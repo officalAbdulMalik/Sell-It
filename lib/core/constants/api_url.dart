@@ -1,0 +1,86 @@
+class ApiUrl {
+  static const String baseUrl = 'https://techwow-backend.onrender.com/api';
+  static const String storageBaseUrl = 'https://f005.backblazeb2.com/file/techwow/';
+  static const String login = '$baseUrl/user/login';
+  static const String register = '$baseUrl/user/signup';
+  static const String forgotPassword = '$baseUrl/user/forgot-password';
+  static const String verifyEmail = '$baseUrl/user/verify-email';
+  static const String socialLogin = '$baseUrl/user/social-login';
+  static const String resetPassword = '$baseUrl/user/reset-password';
+  static const String deleteAccount = '$baseUrl/user/delete-account';
+  // repair section
+  static const String myBookings = '$baseUrl/user/booking/my-bookings?status=';
+  static const String getCategories = '$baseUrl/user/catelog/get-categories';
+  static const String getBrands = '$baseUrl/user/catelog/get-brands';
+  static const String getModels = '$baseUrl/user/catelog/get-models';
+  static const String getParts = '$baseUrl/user/catelog/get-parts';
+  static const String getBundleOffers = '$baseUrl/user/catelog/bundle-offers';
+  static const String createBooking = '$baseUrl/user/booking/create';
+  static String getStores(double lat, double lng) =>
+      '$baseUrl/store/nearby?lat=$lat&lng=$lng';
+  //user info
+  static const String getUserInfo = '$baseUrl/user/info';
+  static const String updateUserInfo = '$baseUrl/user/update-user-info';
+  static const String postReview = '$baseUrl/review/post';
+  static String resolveUrl(String? url) {
+    if (url == null || url.isEmpty) return '';
+    return url.startsWith('http') ? url : '$storageBaseUrl$url';
+  }
+
+  static String uploadImage(String folder) => '$baseUrl/upload/images?folder=$folder';
+  //ai buy back end point
+  static const String getCategoriesBuyBack = '$baseUrl/buyback-category/get';
+  static const String getBrandsBuyBack = '$baseUrl/buyback-brand/get';
+  static const String getModelsBuyBack = '$baseUrl/buyback-model/get';
+  static const String createModelAssesment = '$baseUrl/assesment/create';
+  static const String createAssesmentImageUpload =
+      '$baseUrl/assesment/upload-image/';
+  static const String submitAssessment = '$baseUrl/assesment/submit';
+  static const String getAssesment = '$baseUrl/assesment/my-submissions';
+  static const String patchAssessmentEndPoint =
+      '$baseUrl/assesment/generate-ai';
+  static const String updateAssessmentData = '$baseUrl/assesment/update/:assessmentId';
+
+  // shop section end point
+  static const String getProducts = '$baseUrl/user/catelog/get-products';
+  static const String getProduct = '$baseUrl/user/catelog/get-product';
+  static const String getTrendingProducts =
+      '$baseUrl/user/catelog/get-trending-products';
+  static const String createPaymentIntent = '$baseUrl/payment/create-intent';
+  static const String createOrder = '$baseUrl/orders/create';
+  static const String getOrder = '$baseUrl/orders/my-orders';
+  static const String chargeCard = '$baseUrl/payment/charge-card';
+
+  // payment
+  static const String addCard = '$baseUrl/payment/add-card';
+  static const String getCards = '$baseUrl/payment/get-cards';
+  static const String removeCard =
+      '$baseUrl/payment/remove-card'; // Add parameter when using
+  static const String setDefaultPaymentMethod =
+      '$baseUrl/payment/set-default-payment-method'; // Add parameter when using
+  // notification
+  static const String createNotification = '$baseUrl/user/test-notification';
+  static const String updateFcm = '$baseUrl/notifications/update-fcm';
+  static const String getNotifications = '$baseUrl/notifications';
+  // stripe
+  static const String StripePublishedKey =
+      "pk_test_51OErWQEg99xjeZX1tuCJky4CsWs2zZZF6rte9NCpfwekuwLg2C1BC8yiGNXjXjXwenPw2EWn5TkcXpJcsWDKhBD400G8H8mD1v";
+  // static const String StripeSecretKey =
+  //     "sk_test_51OErWQEg99xjeZX1xciJdinaFtd9QDcPxYcQdvAt5ji6VBcDQnKtyEC73rERSrS1kzo2YhMGmbbzU94oHh6WIiUa00cOB9Kutx";
+  // FAQS
+  static const String getFaqs = "$baseUrl/user/catelog/get-faqs";
+  // CHATS
+  static const String sendMessage = "$baseUrl/user/techbot/chat";
+  static const String getChats = "$baseUrl/user/techbot/history";
+  // BOOKING CHAT
+  static const String socketBaseUrl = 'https://techwow-backend.onrender.com';
+  static const String sendChatMessage = "$baseUrl/chat/send";
+  static const String getChatMessages = "$baseUrl/chat/get-messages";
+  static const String getBookingChatMessages = "$baseUrl/chat/inbox";
+
+  // ads
+  static const String getAds = "$baseUrl/advertisement";
+
+  // home section latest updates
+  static const String getLatestUpdates = "$baseUrl/user/recent-updates";
+}

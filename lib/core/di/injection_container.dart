@@ -1,0 +1,47 @@
+import 'package:get_it/get_it.dart';
+import '../../data/network/base_api_services.dart';
+import '../../data/network/network_api_services.dart';
+import '../../features/auth/data/datasources/auth_remote_data_source.dart';
+import '../../features/auth/data/repositories/auth_repository_impl.dart';
+import '../../features/auth/data/repositories/login_repository.dart';
+import '../../features/auth/domain/repositories/auth_repository.dart';
+import '../../features/auth/presentation/bloc/auth_bloc.dart';
+import '../../features/auth/presentation/bloc/login_bloc.dart';
+import '../../features/auth/presentation/bloc/signup_bloc.dart';
+
+final sl = GetIt.instance;
+
+Future<void> init() async {
+  // ==================== Features - Auth ====================
+  // BLoLs / Blocs
+  sl.registerFactory(() => AuthBloc(authRepository: sl()));
+  sl.registerFactory(() => LoginBloc(loginRepository: sl()));
+  sl.registerFactory(() => SignupBloc(loginRepository: sl()));
+
+  // Repository
+  sl.registerLazySingleton<AuthRepository>(
+    () => AuthRepositoryImpl(remoteDataSource: sl()),
+  );
+  sl.registerLazySingleton<LoginRepository>(
+    () => LoginRepository(apiService: sl()),
+  );
+
+  // Data sources
+  sl.registerLazySingleton<AuthRemoteDataSource>(
+    () => AuthRemoteDataSourceImpl(),
+  );
+
+  // ==================== Features - Chat ====================
+  // TODO: Add Chat DI
+
+  // ==================== Features - Sell MyAds ====================
+  // TODO: Add Sell MyAds DI
+
+  // ==================== Features - Profile Account ====================
+  // TODO: Add Profile Account DI
+
+  // ==================== Core / Network ====================
+  sl.registerLazySingleton<BaseApiService>(
+    () => NetworkApiServices(),
+  );
+}

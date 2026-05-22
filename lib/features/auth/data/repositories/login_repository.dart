@@ -1,0 +1,135 @@
+import 'package:cell_it/core/constants/local/shared_pref.dart';
+import 'package:cell_it/core/constants/api_url.dart';
+import 'package:cell_it/data/network/base_api_services.dart';
+import 'package:cell_it/features/auth/data/models/login_model.dart';
+import 'package:cell_it/features/auth/data/models/forgot_password_model.dart';
+import 'package:cell_it/features/auth/data/models/verify_email_model.dart';
+
+class LoginRepository {
+  final BaseApiService apiService;
+  LoginRepository({required this.apiService});
+
+  Future<LoginResponseModel> login({required Map<String, String> data}) async {
+    try {
+      final dynamic response = await apiService.postApi(ApiUrl.login, data);
+      final LoginResponseModel model = LoginResponseModel.fromJson(response);
+      if (model.status == true) {
+        await SharedPref.instance.saveToken(model.token!);
+        await SharedPref.instance.saveIsLogin(true);
+        await SharedPref.instance.saveHasSeenOnboarding(true);
+      }
+      return model;
+    } catch (e) {
+      print("LoginRepository: ${e.toString()}");
+      return LoginResponseModel(msg: e.toString());
+    }
+  }
+
+  Future<LoginResponseModel> register({
+    required Map<String, String> data,
+  }) async {
+    try {
+      final dynamic response = await apiService.postApi(ApiUrl.register, data);
+      final LoginResponseModel model = LoginResponseModel.fromJson(response);
+      if (model.status == true) {
+        await SharedPref.instance.saveToken(model.token!);
+        await SharedPref.instance.saveIsLogin(true);
+        await SharedPref.instance.saveHasSeenOnboarding(true);
+      }
+      return model;
+    } catch (e) {
+      return LoginResponseModel(msg: e.toString());
+    }
+  }
+
+  Future<ForgotPasswordResponseModel> forgotPassword({
+    required Map<String, String> data,
+  }) async {
+    try {
+      final dynamic response = await apiService.postApi(
+        ApiUrl.forgotPassword,
+        data,
+      );
+      return ForgotPasswordResponseModel.fromJson(response);
+    } catch (e) {
+      return ForgotPasswordResponseModel(status: false, msg: e.toString());
+    }
+  }
+
+  Future<VerifyEmailResponseModel> verifyEmail({
+    required Map<String, String> data,
+  }) async {
+    try {
+      final dynamic response = await apiService.postApi(
+        ApiUrl.verifyEmail,
+        data,
+      );
+      return VerifyEmailResponseModel.fromJson(response);
+    } catch (e) {
+      return VerifyEmailResponseModel(status: false, msg: e.toString());
+    }
+  }
+
+  Future<ForgotPasswordResponseModel> resetPassword({
+    required Map<String, String> data,
+  }) async {
+    try {
+      final dynamic response = await apiService.putApi(
+        ApiUrl.resetPassword,
+        data,
+      );
+      return ForgotPasswordResponseModel.fromJson(response);
+    } catch (e) {
+      return ForgotPasswordResponseModel(status: false, msg: e.toString());
+    }
+  }
+
+  Future<LoginResponseModel> socialLogin({
+    required Map<String, String> socialData,
+    required String authProvider,
+  }) async {
+    try {
+      final Map<String, dynamic> data = {
+        'idToken': socialData['uid'],
+        'firebaseUID': socialData['uid'],
+        'authProvider': authProvider,
+        'email': socialData['email'],
+        'fullname': socialData['fullname'],
+        'fullName': socialData['fullname'], // Added for compatibility
+        'name': socialData['fullname'], // Added for compatibility
+        'profileImage': socialData['profileImage'],
+        'image': socialData['profileImage'], // Added for compatibility
+      };
+      print("social login payload: $data");
+
+      final dynamic response = await apiService.postApiWithBody(
+        ApiUrl.socialLogin,
+        data,
+      );
+      print("response of social login: $response");
+      final LoginResponseModel model = LoginResponseModel.fromJson(response);
+      if (model.status == true) {
+        await SharedPref.instance.saveToken(model.token!);
+        await SharedPref.instance.saveIsLogin(true);
+        await SharedPref.instance.saveHasSeenOnboarding(true);
+      }
+      return model;
+    } catch (e) {
+      print("LoginRepository SocialLogin Error: ${e.toString()}");
+      return LoginResponseModel(status: false, msg: e.toString());
+    }
+  }
+
+  Future<LoginResponseModel> deleteAccount() async {
+    try {
+      final token = await SharedPref.instance.getToken();
+      final dynamic response = await apiService.deleteApiAuthorized(
+        ApiUrl.deleteAccount,
+        token ?? '',
+      );
+      return LoginResponseModel.fromJson(response);
+    } catch (e) {
+      return LoginResponseModel(status: false, msg: e.toString());
+    }
+  }
+}

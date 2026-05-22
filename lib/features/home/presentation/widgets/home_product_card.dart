@@ -1,0 +1,139 @@
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/features/ad_details/presentation/pages/ad_details_screen.dart';
+import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class HomeProductCard extends StatelessWidget {
+  final HomeProductData product;
+
+  const HomeProductCard({super.key, required this.product});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => AdDetailsScreen(product: product),
+          ),
+        );
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.whiteColor,
+          borderRadius: BorderRadius.circular(22.r),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x1209101D),
+              blurRadius: 24,
+              spreadRadius: 0,
+              offset: Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(22.r),
+                  ),
+                ),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.vertical(
+                        top: Radius.circular(22.r),
+                      ),
+                      child: Image.asset(product.imageUrl, fit: BoxFit.cover),
+                    ),
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: Padding(
+                        padding: EdgeInsets.all(10.w),
+                        child: Container(
+                          width: 36.w,
+                          height: 36.w,
+                          decoration: const BoxDecoration(
+                            color: AppColors.whiteColor,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.favorite_border_rounded,
+                            size: 17.sp,
+                            color: AppColors.primaryColor,
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 10.w,
+                      bottom: 10.h,
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 4.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.primaryColor,
+                          borderRadius: BorderRadius.circular(999.r),
+                        ),
+                        child: Text(
+                          product.tag,
+                          style: AppTextStyles.title1.copyWith(fontSize: 8.sp),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.price,
+                    style: AppTextStyles.title2.copyWith(
+                      color: AppColors.blackTextColor,
+                    ),
+                  ),
+                  SizedBox(height: 2.h),
+                  Text(
+                    product.title,
+                    style: AppTextStyles.title2.copyWith(
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  SizedBox(height: 2.h),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.location_on_outlined,
+                        size: 13.sp,
+                        color: const Color(0xFFA1A8B7),
+                      ),
+                      SizedBox(width: 2.w),
+                      Text(product.location, style: AppTextStyles.cardText),
+                    ],
+                  ),
+                  SizedBox(height: 2.h),
+                  Text(product.timeAgo, style: AppTextStyles.cardText),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -1,0 +1,371 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:cell_it/data/exception/app_exceptions.dart';
+import 'package:cell_it/data/network/base_api_services.dart';
+
+class NetworkApiServices implements BaseApiService {
+  // ─── Shared Headers ────────────────────────────────────────────────────────
+
+  Map<String, String> _jsonHeaders() => {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+  };
+
+  Map<String, String> _authorizedHeaders(String token) => {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'Authorization': 'Bearer $token',
+  };
+
+  // ─── GET ───────────────────────────────────────────────────────────────────
+
+  /// GET, no authentication. Optional custom [headers].
+  @override
+  Future<dynamic> getApi(String url, {Map<String, String>? headers}) async {
+    if (kDebugMode) print('[GET] $url');
+    try {
+      final response = await http
+          .get(Uri.parse(url), headers: headers ?? _jsonHeaders())
+          .timeout(const Duration(seconds: 20));
+      if (kDebugMode) print('[RESPONSE] ${response.body}');
+      return _convertResponse(response);
+    } on SocketException {
+      throw NoInternetException('No Internet Connection');
+    } on TimeoutException {
+      throw FetchDataException('Network Request timed out');
+    }
+  }
+
+  /// GET with Bearer [token] authorization.
+  @override
+  Future<dynamic> getApiAuthorized(String url, String token) async {
+    if (kDebugMode) print('[GET AUTH] $url');
+    try {
+      final response = await http
+          .get(Uri.parse(url), headers: _authorizedHeaders(token))
+          .timeout(const Duration(seconds: 20));
+      if (kDebugMode) print('[RESPONSE] ${response.body}');
+      return _convertResponse(response);
+    } on SocketException {
+      throw NoInternetException('No Internet Connection');
+    } on TimeoutException {
+      throw FetchDataException('Network Request timed out');
+    }
+  }
+
+  // ─── POST ──────────────────────────────────────────────────────────────────
+
+  /// POST, no authentication. [data] sent as form-encoded body (or use [headers] override).
+  @override
+  Future<dynamic> postApi(
+    String url,
+    dynamic data, {
+    Map<String, String>? headers,
+  }) async {
+    if (kDebugMode) print('[POST] $url');
+    try {
+      final response = await http
+          .post(Uri.parse(url), body: data, headers: headers)
+          .timeout(const Duration(seconds: 10));
+      if (kDebugMode) print('[RESPONSE] ${response.body}');
+      return _convertResponse(response);
+    } on SocketException {
+      throw NoInternetException('No Internet Connection');
+    } on TimeoutException {
+      throw FetchDataException('Network Request timed out');
+    }
+  }
+
+  /// POST, no authentication. [body] is JSON-encoded automatically.
+  @override
+  Future<dynamic> postApiWithBody(String url, Map<String, dynamic> body) async {
+    if (kDebugMode) print('[POST JSON] $url | body: $body');
+    try {
+      final response = await http
+          .post(Uri.parse(url), body: jsonEncode(body), headers: _jsonHeaders())
+          .timeout(const Duration(seconds: 10));
+      if (kDebugMode) print('[RESPONSE] ${response.body}');
+      return _convertResponse(response);
+    } on SocketException {
+      throw NoInternetException('No Internet Connection');
+    } on TimeoutException {
+      throw FetchDataException('Network Request timed out');
+    }
+  }
+
+  /// POST, with Bearer [token] authorization. Optional [data] is JSON-encoded.
+  @override
+  Future<dynamic> postApiAuthorized(
+    String url,
+    String token, {
+    Map<String, dynamic>? data,
+  }) async {
+    if (kDebugMode) print('[POST AUTH] $url | data: $data');
+    try {
+      final response = await http
+          .post(
+            Uri.parse(url),
+            body: data != null ? jsonEncode(data) : null,
+            headers: _authorizedHeaders(token),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (kDebugMode) print('[RESPONSE] ${response.body}');
+      return _convertResponse(response);
+    } on SocketException {
+      throw NoInternetException('No Internet Connection');
+    } on TimeoutException {
+      throw FetchDataException('Network Request timed out');
+    }
+  }
+
+  /// POST, with Bearer [token] authorization. [body] is JSON-encoded.
+  @override
+  Future<dynamic> postApiAuthorizedWithBody(
+    String url,
+    String token,
+    Map<String, dynamic> body,
+  ) async {
+    if (kDebugMode) print('[POST AUTH BODY] $url | body: $body');
+    try {
+      final response = await http
+          .post(
+            Uri.parse(url),
+            body: jsonEncode(body),
+            headers: _authorizedHeaders(token),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (kDebugMode) print('[RESPONSE] ${response.body}');
+      return _convertResponse(response);
+    } on SocketException {
+      throw NoInternetException('No Internet Connection');
+    } on TimeoutException {
+      throw FetchDataException('Network Request timed out');
+    }
+  }
+
+  // ─── PATCH ─────────────────────────────────────────────────────────────────
+
+  /// PATCH, with Bearer [token] authorization. [body] is JSON-encoded.
+  @override
+  Future<dynamic> patchApiAuthorizedWithBody(
+    String url,
+    String token,
+    Map<String, dynamic> body,
+  ) async {
+    if (kDebugMode) print('[PATCH AUTH BODY] $url | body: $body');
+    try {
+      final response = await http
+          .patch(
+            Uri.parse(url),
+            body: jsonEncode(body),
+            headers: _authorizedHeaders(token),
+          )
+          .timeout(const Duration(seconds: 10));
+      if (kDebugMode) print('[RESPONSE] ${response.body}');
+      return _convertResponse(response);
+    } on SocketException {
+      throw NoInternetException('No Internet Connection');
+    } on TimeoutException {
+      throw FetchDataException('Network Request timed out');
+    }
+  }
+
+  @override
+  Future<dynamic> putApiAuthorizedWithBody(
+    String url,
+    String token,
+    Map<String, dynamic> body,
+  ) async {
+    if (kDebugMode) print('[PUT AUTH BODY] $url | body: $body');
+    try {
+      final response = await http
+          .put(
+            Uri.parse(url),
+            body: jsonEncode(body),
+            headers: _authorizedHeaders(token),
+          )
+          .timeout(const Duration(seconds: 10));
+
+      if (kDebugMode) print('[RESPONSE] ${response.body}');
+      return _convertResponse(response);
+    } on SocketException {
+      throw NoInternetException('No Internet Connection');
+    } on TimeoutException {
+      throw FetchDataException('Network Request timed out');
+    }
+  }
+
+  @override
+  Future<dynamic> patchApiAuthorized(
+    String url,
+    String token, {
+    Map<String, dynamic>? data,
+  }) async {
+    if (kDebugMode) print('[PATCH AUTH] $url | data: $data');
+    try {
+      final response = await http
+          .patch(
+            Uri.parse(url),
+            body: data != null ? jsonEncode(data) : null,
+            headers: _authorizedHeaders(token),
+          )
+          .timeout(const Duration(seconds: 10));
+
+      if (kDebugMode) print('[RESPONSE] ${response.body}');
+      return _convertResponse(response);
+    } on SocketException {
+      throw NoInternetException('No Internet Connection');
+    } on TimeoutException {
+      throw FetchDataException('Network Request timed out');
+    }
+  }
+
+  @override
+  Future<dynamic> deleteApiAuthorized(String url, String token) async {
+    if (kDebugMode) print('[DELETE AUTH] $url');
+    try {
+      final response = await http
+          .delete(Uri.parse(url), headers: _authorizedHeaders(token))
+          .timeout(const Duration(seconds: 10));
+
+      if (kDebugMode) print('[RESPONSE] ${response.body}');
+      return _convertResponse(response);
+    } on SocketException {
+      throw NoInternetException('No Internet Connection');
+    } on TimeoutException {
+      throw FetchDataException('Network Request timed out');
+    }
+  }
+
+  // ─── Helper Methods ────────────────────────────────────────────────────────
+  String _extractErrorMessage(
+    Map<String, dynamic> responseJson,
+    String defaultMsg,
+  ) {
+    // 1. Check for top-level 'msg'
+    if (responseJson['msg'] != null) {
+      return responseJson['msg'].toString();
+    }
+
+    // 2. Check for 'errors' object/list
+    if (responseJson['errors'] != null) {
+      final errors = responseJson['errors'];
+
+      // Case A: 'errors' is a Map (like {"msg": ["Invalid email address"]})
+      if (errors is Map) {
+        if (errors['msg'] != null) {
+          final msg = errors['msg'];
+          if (msg is List && msg.isNotEmpty) {
+            return msg[0].toString();
+          }
+          return msg.toString();
+        }
+        if (errors['message'] != null) {
+          return errors['message'].toString();
+        }
+        // Fallback to string representation of the map if it's small
+        if (errors.isNotEmpty && errors.toString().length < 100) {
+          return errors.toString();
+        }
+      }
+
+      // Case B: 'errors' is a List (legacy/standard approach)
+      if (errors is List && errors.isNotEmpty) {
+        final firstError = errors[0];
+        if (firstError is String) {
+          return firstError;
+        }
+        if (firstError is Map) {
+          return firstError['msg']?.toString() ??
+              firstError['message']?.toString() ??
+              defaultMsg;
+        }
+        return firstError.toString();
+      }
+    }
+
+    // 3. Fallback to top-level 'message' (standard for some frameworks)
+    if (responseJson['message'] != null) {
+      return responseJson['message'].toString();
+    }
+
+    return defaultMsg;
+  }
+
+  // ─── Response Converter ────────────────────────────────────────────────────
+
+  dynamic _convertResponse(http.Response response) {
+    if (kDebugMode) print('[STATUS] ${response.statusCode}');
+    try {
+      final dynamic responseJson = jsonDecode(response.body);
+      switch (response.statusCode) {
+        case 200:
+        case 201:
+          return responseJson;
+        case 400:
+          throw BadRequestException(
+            _extractErrorMessage(responseJson, 'Bad Request'),
+          );
+        case 401:
+        case 403:
+          throw UnauthorizedException(
+            _extractErrorMessage(responseJson, 'Unauthorized'),
+          );
+        case 404:
+          throw FetchDataException('Not Found');
+        default:
+          if (response.statusCode >= 500) {
+            throw FetchDataException('Server Error: ${response.statusCode}');
+          }
+          return responseJson;
+      }
+    } on FormatException {
+      // Server returned plain text (e.g. "Not authorized, token failed")
+      // Wrap it in a standard map so BLoC can handle it gracefully
+      return {'status': false, 'msg': response.body};
+    }
+  }
+
+  dynamic convertResponse(http.Response response) {
+    try {
+      final dynamic responseJson = jsonDecode(response.body);
+      return responseJson;
+    } on FormatException {
+      // Server returned plain text (e.g. "Not authorized, token failed")
+      // Wrap it in a standard map so BLoC can handle it gracefully
+      return {'status': false, 'msg': response.body};
+    }
+  }
+
+  @override
+  Future<dynamic> putApi(
+    String url,
+    dynamic data, {
+    Map<String, String>? headers,
+  }) async {
+    if (kDebugMode) print('[PUT] $url | data: $data');
+    dynamic responseJson;
+    try {
+      final response = await http
+          .put(
+            Uri.parse(url),
+            body: data != null ? jsonEncode(data) : null,
+            headers: headers ?? _jsonHeaders(),
+          )
+          .timeout(const Duration(seconds: 10));
+
+      if (kDebugMode) print('[RESPONSE] ${response.body}');
+      responseJson = _convertResponse(response);
+    } on SocketException {
+      throw NoInternetException('No Internet Connection');
+    } on TimeoutException {
+      throw FetchDataException('Network Request timed out');
+    }
+
+    return responseJson;
+  }
+}

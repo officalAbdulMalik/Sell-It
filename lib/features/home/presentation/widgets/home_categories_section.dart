@@ -1,0 +1,136 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class HomeCategoriesSection extends StatelessWidget {
+  const HomeCategoriesSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Categories',
+          style: AppTextStyles.title.copyWith(fontSize: 16.sp),
+        ),
+        SizedBox(height: 10.h),
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
+          decoration: BoxDecoration(
+            color: AppColors.whiteColor,
+            borderRadius: BorderRadius.circular(22.r),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.whiteColor,
+                blurRadius: 24,
+                spreadRadius: 0,
+                offset: Offset(0, 8),
+              ),
+            ],
+          ),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: List.generate(
+                    7,
+                    (index) => Padding(
+                      padding: EdgeInsets.only(right: 12.w),
+                      child: _CategoryItem(category: _categories[index]),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 14.h),
+                Row(
+                  children: List.generate(
+                    7,
+                    (index) => Padding(
+                      padding: EdgeInsets.only(right: 12.w),
+                      child: _CategoryItem(category: _categories[index + 7]),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: 22.h),
+      ],
+    );
+  }
+}
+
+class _CategoryItem extends StatelessWidget {
+  final _CategoryData category;
+
+  const _CategoryItem({required this.category});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        // Handle category tap here
+      },
+      behavior: HitTestBehavior.opaque,
+      child: SizedBox(
+        width: 50.w,
+        child: Column(
+          children: [
+            Container(
+              width: 40.w,
+              height: 40.w,
+              decoration: BoxDecoration(
+                color: AppColors.colorWith10Opacity,
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              alignment: Alignment.center,
+              child: Image.asset(category.imagePath, height: 19.h, width: 19.w),
+            ),
+            SizedBox(height: 6.h),
+            Text(
+              category.label,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontFamily: 'PlusJakartaSans',
+                fontSize: 9.5.sp,
+                fontWeight: FontWeight.w700,
+                height: 1.28,
+                color: const Color(0xFF8B8E97),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryData {
+  final String label;
+  final String imagePath;
+
+  const _CategoryData({required this.label, required this.imagePath});
+}
+
+const List<_CategoryData> _categories = [
+  _CategoryData(label: 'Phones', imagePath: AppImages.carIcon),
+  _CategoryData(label: 'Cars', imagePath: AppImages.carIcon),
+  _CategoryData(label: 'Buy\nProperty', imagePath: AppImages.carIcon),
+  _CategoryData(label: 'For\nRent', imagePath: AppImages.carIcon),
+  _CategoryData(label: 'Electronics', imagePath: AppImages.carIcon),
+  _CategoryData(label: 'Bikes', imagePath: AppImages.carIcon),
+  _CategoryData(label: 'Business', imagePath: AppImages.carIcon),
+  _CategoryData(label: 'Services', imagePath: AppImages.carIcon),
+  _CategoryData(label: 'Pets', imagePath: AppImages.carIcon),
+  _CategoryData(label: 'Furniture', imagePath: AppImages.carIcon),
+  _CategoryData(label: 'Fashion', imagePath: AppImages.carIcon),
+  _CategoryData(label: 'Sports', imagePath: AppImages.carIcon),
+  _CategoryData(label: 'Kids', imagePath: AppImages.carIcon),
+  _CategoryData(label: 'Other', imagePath: AppImages.carIcon),
+];

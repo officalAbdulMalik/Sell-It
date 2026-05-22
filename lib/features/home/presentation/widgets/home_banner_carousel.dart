@@ -1,0 +1,107 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class HomeBannerCarousel extends StatelessWidget {
+  const HomeBannerCarousel({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Container(
+          height: 195.h,
+          width: double.infinity,
+
+          child: Stack(
+            children: [
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                top: 0,
+                child: const _BannerSellerIllustration(),
+              ),
+              Positioned(
+                right: -22.w,
+                top: 16.h,
+                child: Container(
+                  width: 154.w,
+                  height: 154.w,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.whiteColor.withValues(alpha: 0.08),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 22.w,
+                top: 50.h,
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8.r),
+                    border: Border.all(
+                      color: AppColors.whiteColor.withValues(alpha: 0.85),
+                    ),
+                  ),
+                  child: Text(
+                    'Start now',
+                    style: AppTextStyles.buttonText.copyWith(
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.whiteColor,
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                left: 22.w,
+                top: 75.h,
+                child: Text(
+                  'Advertise Your\nCompany\nOn Sell It',
+                  style: AppTextStyles.title1,
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: 12.h),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(
+            6,
+            (index) => Container(
+              width: index == 0 ? 14.w : 8.w,
+              height: 8.h,
+              margin: EdgeInsets.symmetric(horizontal: 3.w),
+              decoration: BoxDecoration(
+                color: index == 0
+                    ? AppColors.primaryColor
+                    : const Color(0xFFD3D8E5),
+                borderRadius: BorderRadius.circular(20.r),
+              ),
+            ),
+          ),
+        ),
+        SizedBox(height: 16.h),
+      ],
+    );
+  }
+}
+
+class _BannerSellerIllustration extends StatelessWidget {
+  const _BannerSellerIllustration();
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      child: Stack(
+        alignment: Alignment.center,
+        children: [Image.asset(AppImages.banner, height: 189.h)],
+      ),
+    );
+  }
+}
