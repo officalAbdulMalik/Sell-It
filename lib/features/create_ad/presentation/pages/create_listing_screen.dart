@@ -31,7 +31,7 @@ class CreateListingScreen extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppColors.ScrollColor,
                     image: const DecorationImage(
-                      image: AssetImage(AppImages.banner),
+                      image: AssetImage(AppImages.gradientCar),
                       fit: BoxFit.cover,
                     ),
                   ),

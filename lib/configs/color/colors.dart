@@ -18,6 +18,7 @@ class AppColors {
   static const Color blackTextColor = Color(0xff0B0B0F);
   static const Color cardLightTextColor = Color(0xff8B8E97);
   static const Color ScrollColor = Color(0xFFE2E8F0);
+  static const Color TabColor = Color(0xff51526A);
 
   static Color blackTextColorOpacity = Color(0xff0B0B0F).withValues(alpha: 0.1);
   static Color colorWith10Opacity = const Color(

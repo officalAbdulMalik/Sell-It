@@ -5,6 +5,7 @@ import 'package:cell_it/core/widgets/bottom_sheets/chat_bot_bottom_sheet.dart';
 import 'package:cell_it/features/ad_details/presentation/pages/ad_details_screen.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/features/home/presentation/pages/home_screen.dart';
+import 'package:cell_it/features/chat/presentation/pages/chat_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 import 'package:cell_it/features/navigation/presentation/widgets/app_bottom_bar.dart';
 import 'package:flutter/material.dart';
@@ -49,15 +50,15 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
 
   void _handleTabSelection(int index) {
-    if (index == 1) {
-      showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        builder: (context) => const ChatBotBottomSheet(),
-      );
-      return;
-    }
+    // if (index == 1) {
+    //   showModalBottomSheet(
+    //     context: context,
+    //     isScrollControlled: true,
+    //     backgroundColor: Colors.transparent,
+    //     builder: (context) => const ChatBotBottomSheet(),
+    //   );
+    //   return;
+    // }
     if (index == 3) {
       Navigator.push(
         context,
@@ -93,6 +94,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final currentPage = _pages[_currentIndex];
     final Widget body = switch (_currentIndex) {
       0 => const HomeScreen(),
+      1 => const ChatScreen(),
       _ => _NavigationPlaceholder(
         title: currentPage.title,
         subtitle: currentPage.subtitle,
