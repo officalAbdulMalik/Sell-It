@@ -1,3 +1,5 @@
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -14,16 +16,22 @@ class SocialButtonComponent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorscheme = Theme.of(context).colorScheme;
-    final textTheme = Theme.of(context).textTheme;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         height: 47.h,
         decoration: BoxDecoration(
-          color: colorscheme.onPrimary,
+          color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(8.r),
-          border: Border.all(color: colorscheme.onSecondary),
+          border: Border.all(color: AppColors.borderOutlineColor),
+          boxShadow: [
+            BoxShadow(
+              offset: Offset(0, 1),
+              blurRadius: 2,
+              spreadRadius: 0,
+              color: AppColors.black5pacity,
+            ),
+          ],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -32,10 +40,10 @@ class SocialButtonComponent extends StatelessWidget {
             SizedBox(width: 8.w),
             Text(
               text,
-              style: textTheme.titleMedium!.copyWith(
+              style: AppTextStyles.buttonText2.copyWith(
                 fontSize: 15.sp,
                 fontWeight: FontWeight.w600,
-                color: colorscheme.primary,
+                color: AppColors.titleTextColor,
               ),
             ),
           ],

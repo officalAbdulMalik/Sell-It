@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -18,23 +19,8 @@ class LeaveAdCreationDialog extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             // Red Icon
-            Container(
-              width: 80.w,
-              height: 80.w,
-              decoration: const BoxDecoration(
-                color: Color(0xFFFF4B4B),
-                shape: BoxShape.circle,
-              ),
-              child: Center(
-                child: Text(
-                  '!',
-                  style: TextStyle(
-                    color: Colors.white,
-                    fontSize: 48.sp,
-                    fontWeight: FontWeight.bold,
-                  ),
-                ),
-              ),
+            Center(
+              child: Image.asset(AppImages.danger, height: 125.h, width: 125.w),
             ),
             SizedBox(height: 24.h),
 

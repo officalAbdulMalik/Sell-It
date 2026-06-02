@@ -4,6 +4,7 @@ import 'package:cell_it/features/auth/data/models/login_model.dart';
 import 'package:cell_it/features/auth/data/repositories/login_repository.dart';
 import 'package:cell_it/features/auth/presentation/services/social_auth_service.dart';
 import 'package:cell_it/core/utils/auth_error_mapper.dart';
+import 'package:cell_it/features/auth/data/models/signup_response_model.dart';
 
 part 'signup_event.dart';
 part 'signup_state.dart';
@@ -57,17 +58,15 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
         'profileImage': event.profileImage!.trim(),
     };
 
-    final LoginResponseModel response = await loginRepository.register(
-      data: data,
-    );
+    final response = await loginRepository.register(data: data);
 
-    if (response.status == true) {
-      emit(SignupLoaded(responseModel: response));
+    if (response.success == true) {
+      emit(SignupSuccess(responseModel: response));
     } else {
       emit(
         SignupError(
           error: AuthErrorMapper.mapError(
-            response.msg ?? 'Signup failed. Please try again.',
+            response.message ?? 'Signup failed. Please try again.',
           ),
         ),
       );
@@ -83,9 +82,23 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
       final socialAuthService = SocialAuthService();
       Map<String, String>? socialData;
       if (event.authProvider == 'google') {
-        socialData = await socialAuthService.signInWithGoogle();
+        await socialAuthService.signInWithGoogle();
+        final user = socialAuthService.currentUser;
+        if (user != null) {
+          socialData = {
+            'provider': 'google',
+            'idToken': await user.getIdToken(true) ?? '',
+            'uid': user.uid,
+            'email': user.email ?? '',
+            'fullname': user.displayName ?? '',
+            'profileImage': user.photoURL ?? '',
+          };
+        }
       } else if (event.authProvider == 'apple') {
-        socialData = await socialAuthService.signInWithApple();
+        final map = await socialAuthService.signInWithApple();
+        if (map != null) {
+          socialData = map.map((k, v) => MapEntry(k, v.toString()));
+        }
       }
 
       if (socialData != null) {

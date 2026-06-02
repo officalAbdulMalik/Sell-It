@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/configs/color/colors.dart';
@@ -30,20 +31,23 @@ class AdInfoHeader extends StatelessWidget {
               Expanded(
                 child: Text(
                   product.price,
-                  style: AppTextStyles.title.copyWith(fontSize: 24.sp),
+                  style: AppTextStyles.title.copyWith(
+                    fontSize: 29.sp,
+                    color: AppColors.blackTextColor,
+                  ),
                 ),
               ),
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1), // Indigo blue
+                  color: AppColors.stepperTextColor, // Indigo blue
                   borderRadius: BorderRadius.circular(999.r),
                 ),
                 child: Text(
                   product.tag.toUpperCase(),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
-                    fontSize: 9.sp,
+                    fontSize: 8.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColors.whiteColor,
                     letterSpacing: 0.5,
@@ -52,7 +56,7 @@ class AdInfoHeader extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 5.h),
           Text(
             product.title,
             style: AppTextStyles.title2.copyWith(fontSize: 16.sp),
@@ -69,32 +73,16 @@ class AdInfoHeader extends StatelessWidget {
             },
             child: Row(
               children: [
-                Icon(
-                  Icons.location_on_outlined,
-                  color: const Color(0xFF6366F1),
-                  size: 16.sp,
-                ),
+                Image.asset(AppImages.locationIcon, height: 18.h, width: 18.w),
                 SizedBox(width: 4.w),
-                Text(
-                  product.location,
-                  style: AppTextStyles.description.copyWith(
-                    fontSize: 12.sp,
-                    color: const Color(0xFF64748B),
-                  ),
-                ),
+                Text(product.location, style: AppTextStyles.cardText3),
                 Icon(
                   Icons.chevron_right_rounded,
-                  color: const Color(0xFF6366F1),
-                  size: 16.sp,
+                  color: AppColors.stepperTextColor,
+                  size: 20.sp,
                 ),
                 const Spacer(),
-                Text(
-                  product.timeAgo,
-                  style: AppTextStyles.description.copyWith(
-                    fontSize: 12.sp,
-                    color: const Color(0xFF94A3B8),
-                  ),
-                ),
+                Text(product.timeAgo, style: AppTextStyles.cardText3),
               ],
             ),
           ),

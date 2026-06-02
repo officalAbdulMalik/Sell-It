@@ -8,20 +8,35 @@ class AppColors {
   static const Color backgroundColor = Color(0xFFF8F9FA);
   static const Color titleTextColor = Color(0xFF030712);
   static const Color subtitleTextColor = Color(0xFF6B7280);
+  static const Color attachColor = Color(0xff333333);
   static const Color labelTextColor = Color(0xff1F2937);
 
+  static const Color borderOutlineColor = Color(0xffF3F4F6);
+  static const Color borderDashedOutlineColor = Color(0xffD9D9D9);
+  static const Color color1E1E1E = Color(0xff1E1E1E);
+
   static const Color TextFieldHintColor = Color(0xffD1D5DB);
+  static const Color descriptiontextColor = Color(0xff9899B0);
+
   static const Color whiteColor = Color(0xFFFFFFFF);
   static const Color blackColor = Color(0xFF000000);
   static const Color errorTextColor = Color(0xff991B1B);
-  static const Color redColor = Color(0xffEF4444);
+  static const Color redColor = Color(0xffFF3B30);
   static const Color blackTextColor = Color(0xff0B0B0F);
   static const Color cardLightTextColor = Color(0xff8B8E97);
   static const Color ScrollColor = Color(0xFFE2E8F0);
   static const Color TabColor = Color(0xff51526A);
+  static const Color chatIconColor = Color(0xff1C1917);
+  static const Color chatIconLightColor = Color(0xff6B7280);
 
   static Color blackTextColorOpacity = Color(0xff0B0B0F).withValues(alpha: 0.1);
   static Color colorWith10Opacity = const Color(
     0xFF4C6FFF,
-  ).withValues(alpha: 0.1);
+  ).withValues(alpha: 0.10);
+  static Color stepperTextColor = Color(0xff4C6FFF);
+
+  static Color black5pacity = const Color(0xff000000).withValues(alpha: 0.05);
+
+  static const Color neutralColor700 = Color(0xFF757575);
+  static const Color containerColor = Color(0xff161722);
 }

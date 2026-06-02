@@ -1,26 +1,36 @@
 class VerifyEmailResponseModel {
-  final bool? status;
-  final String? msg;
+  final bool? success;
+  final String? message;
+  final String? token;
+  final Map<String, dynamic>? user;
 
-  VerifyEmailResponseModel({this.status, this.msg});
+  VerifyEmailResponseModel({this.success, this.message, this.token, this.user});
 
   VerifyEmailResponseModel copyWith({
-    bool? status,
-    String? msg,
+    bool? success,
+    String? message,
+    String? token,
+    Map<String, dynamic>? user,
   }) =>
       VerifyEmailResponseModel(
-        status: status ?? this.status,
-        msg: msg ?? this.msg,
+        success: success ?? this.success,
+        message: message ?? this.message,
+        token: token ?? this.token,
+        user: user ?? this.user,
       );
 
   factory VerifyEmailResponseModel.fromJson(Map<String, dynamic> json) =>
       VerifyEmailResponseModel(
-        status: json["status"],
-        msg: json["msg"],
+        success: json["success"],
+        message: json["message"],
+        token: json["token"],
+        user: json["user"],
       );
 
   Map<String, dynamic> toJson() => {
-        "status": status,
-        "msg": msg,
+        "success": success,
+        "message": message,
+        "token": token,
+        "user": user,
       };
 }

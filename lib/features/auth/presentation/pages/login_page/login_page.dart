@@ -87,7 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   SizedBox(height: 8.h),
                   Text(
                     'Please enter your details to sign in.',
-                    style: AppTextStyles.description,
+                    style: AppTextStyles.bodyMedium16,
                   ),
                   SizedBox(height: 32.h),
 
@@ -98,7 +98,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 4.w),
                     child: Text('Email', style: AppTextStyles.labelText),
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 10.h),
                   CustomTextField(
                     controller: emailController,
                     hintText: 'alex@example.com',
@@ -118,7 +118,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 4.w),
                     child: Text('Password', style: AppTextStyles.labelText),
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 10.h),
                   CustomTextField(
                     controller: passwordController,
                     hintText: '**********',
@@ -164,32 +164,35 @@ class _LoginScreenState extends State<LoginScreen> {
                       }
                     },
                     builder: (context, state) {
+                      final isLoading = state is LoginLoading;
                       return ButtonComponent(
                         text: 'Sign in',
                         width: double.infinity,
                         showIconLeft: false,
-                        // isLoading: state is LoginLoading,
-                        onPressed: () {
-                          Navigator.pushReplacementNamed(
-                            context,
-                            RoutesName.home,
-                          );
-                          // if (_validateForm()) {
-                          //   final email = emailController.text.trim();
-                          //   final password = passwordController.text.trim();
-                          //   context.read<LoginBloc>().add(
-                          //     LoginRequestEvent(
-                          //       data: {'email': email, 'password': password},
-                          //     ),
-                          //   );
-                          // }
-                        },
+                        isLoading: isLoading,
+                        onPressed: isLoading
+                            ? null
+                            : () {
+                                if (_validateForm()) {
+                                  final email = emailController.text.trim();
+                                  final password =
+                                      passwordController.text.trim();
+                                  context.read<LoginBloc>().add(
+                                    LoginRequestEvent(
+                                      data: {
+                                        'email': email,
+                                        'password': password,
+                                      },
+                                    ),
+                                  );
+                                }
+                              },
                         showIcon: false,
                       );
                     },
                   ),
 
-                  SizedBox(height: 50.h),
+                  SizedBox(height: 40.h),
 
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
@@ -203,7 +206,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       ),
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 10.w),
-                        child: Text('OR', style: AppTextStyles.description1),
+                        child: Text('OR', style: AppTextStyles.buttonText3),
                       ),
                       SizedBox(
                         width: 117.w,
@@ -221,25 +224,24 @@ class _LoginScreenState extends State<LoginScreen> {
                     image: AppImages.googleIcon,
                     text: 'Continue with google',
                     onTap: () {
-                      // context.read<LoginBloc>().add(
-                      //   const SocialLoginRequestEvent(authProvider: 'google'),
-                      // );
+                      context.read<LoginBloc>().add(
+                        const SocialLoginRequestEvent(authProvider: 'google'),
+                      );
                     },
                   ),
 
-                  // if (Platform.isIOS) ...[
-                  SizedBox(height: 12.h),
-                  SocialButtonComponent(
-                    image: AppImages.appleIcon,
-                    text: 'Continue with Apple',
-                    onTap: () {
-                      // context.read<LoginBloc>().add(
-                      //   const SocialLoginRequestEvent(authProvider: 'apple'),
-                      // );
-                    },
-                  ),
-
-                  // ],
+                  if (Platform.isIOS) ...[
+                    SizedBox(height: 12.h),
+                    SocialButtonComponent(
+                      image: AppImages.appleIcon,
+                      text: 'Continue with Apple',
+                      onTap: () {
+                        context.read<LoginBloc>().add(
+                          const SocialLoginRequestEvent(authProvider: 'apple'),
+                        );
+                      },
+                    ),
+                  ],
                   SizedBox(height: 24.h),
 
                   Row(

@@ -3,80 +3,114 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 class SocialAuthService {
+  SocialAuthService();
+
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  Future<Map<String, String>?> signInWithGoogle() async {
+  static const String webClientId =
+      "1023530107728-n7aan2l6b1qrip0nvlrg1ul4obpipea5.apps.googleusercontent.com";
+
+  Future<void> signInWithGoogle() async {
     try {
-      await GoogleSignIn.instance.initialize(
-        serverClientId:
-            "604178481422-nfp7r2ublsccsu4hue9pcq5f96m4ia4q.apps.googleusercontent.com",
-      );
+      print("🚀 Starting Google Sign-In");
 
-      final GoogleSignInAccount? googleUser = await GoogleSignIn.instance
+      // Initialize
+      await GoogleSignIn.instance.initialize(serverClientId: webClientId);
+      print("✅ GoogleSignIn initialized");
+
+      // Sign in
+      final GoogleSignInAccount googleUser = await GoogleSignIn.instance
           .authenticate();
-      if (googleUser == null) return null;
 
+      print("👤 Google User: ${googleUser.email}");
+
+      // Auth tokens
       final GoogleSignInAuthentication googleAuth =
           await googleUser.authentication;
 
-      final AuthCredential credential = GoogleAuthProvider.credential(
+      print("🔑 Google ID Token: ${googleAuth.idToken}");
+
+      // Firebase credential
+      final credential = GoogleAuthProvider.credential(
         idToken: googleAuth.idToken,
       );
+      print("🔥 Signing in with Firebase...");
 
-      final UserCredential userCredential = await _auth.signInWithCredential(
-        credential,
-      );
-      final String? firebaseIdToken = await userCredential.user?.getIdToken();
+      final userCredential = await _auth.signInWithCredential(credential);
 
-      return {
-        'idToken': firebaseIdToken ?? '',
-        'googleIdToken': googleAuth.idToken ?? '',
-        'email': userCredential.user?.email ?? '',
-        'uid': userCredential.user?.uid ?? '',
-        'fullname': userCredential.user?.displayName ?? '',
-        'profileImage': userCredential.user?.photoURL ?? '',
-      };
+      print("✅ Firebase login success");
+
+      print("👤 UID: ${userCredential.user?.uid}");
+      print("📧 Email: ${userCredential.user?.email}");
+
+      // Firebase ID token (THIS is for backend)
+      final idToken = await userCredential.user?.getIdToken(true);
+
+      print("🚀 FIREBASE ID TOKEN:");
+      print(idToken);
     } catch (e) {
-      print('Error signing in with Google: $e');
-      rethrow;
+      print("❌ Google Sign-In Error: $e");
     }
   }
 
-  Future<Map<String, String>?> signInWithApple() async {
+  /// APPLE SIGN IN
+  Future<Map<String, dynamic>?> signInWithApple() async {
     try {
       final appleCredential = await SignInWithApple.getAppleIDCredential(
-        scopes: [
+        scopes: const [
           AppleIDAuthorizationScopes.email,
           AppleIDAuthorizationScopes.fullName,
         ],
       );
 
-      final AuthCredential credential = OAuthProvider('apple.com').credential(
+      final oauthCredential = OAuthProvider('apple.com').credential(
         idToken: appleCredential.identityToken,
         accessToken: appleCredential.authorizationCode,
       );
 
       final UserCredential userCredential = await _auth.signInWithCredential(
-        credential,
+        oauthCredential,
       );
-      final String? firebaseIdToken = await userCredential.user?.getIdToken();
+
+      final User? user = userCredential.user;
+
+      final String fullName =
+          '${appleCredential.givenName ?? ''} ${appleCredential.familyName ?? ''}'
+              .trim();
+
+      final String? firebaseIdToken = await user?.getIdToken(true);
 
       return {
+        'provider': 'apple',
         'idToken': firebaseIdToken ?? '',
         'appleIdToken': appleCredential.identityToken ?? '',
-        'email': userCredential.user?.email ?? '',
-        'uid': userCredential.user?.uid ?? '',
-        'fullname': userCredential.user?.displayName ?? '',
-        'profileImage': userCredential.user?.photoURL ?? '',
+        'uid': user?.uid ?? '',
+        'email': user?.email ?? '',
+        'fullname': fullName.isNotEmpty ? fullName : (user?.displayName ?? ''),
+        'profileImage': user?.photoURL ?? '',
       };
     } catch (e) {
-      print('Error signing in with Apple: $e');
-      rethrow;
+      throw Exception('Apple Sign-In Failed: $e');
     }
   }
 
+  /// CURRENT USER
+  User? get currentUser => _auth.currentUser;
+
+  /// CHECK LOGIN STATUS
+  bool get isLoggedIn => _auth.currentUser != null;
+
+  /// GET FRESH FIREBASE TOKEN
+  Future<String?> getFirebaseIdToken() async {
+    return await _auth.currentUser?.getIdToken(true);
+  }
+
+  /// SIGN OUT
   Future<void> signOut() async {
+    try {
+      await GoogleSignIn.instance.signOut();
+    } catch (_) {}
+
     await _auth.signOut();
-    await GoogleSignIn.instance.signOut();
   }
 }

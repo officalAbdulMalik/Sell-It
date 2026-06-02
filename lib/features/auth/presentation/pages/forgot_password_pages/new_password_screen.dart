@@ -12,7 +12,8 @@ import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.
 
 class NewPasswordScreen extends StatefulWidget {
   final String email;
-  const NewPasswordScreen({super.key, required this.email});
+  final String otp;
+  const NewPasswordScreen({super.key, required this.email, required this.otp});
 
   @override
   State<NewPasswordScreen> createState() => _NewPasswordScreenState();
@@ -141,54 +142,48 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                       showIconLeft: false,
                       // isLoading: state is LoginLoading,
                       onPressed: () {
-                        // Front-end flow testing
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Password updated successfully'),
-                            backgroundColor: Colors.green,
+                        // Navigator.pushNamedAndRemoveUntil(
+                        //   context,
+                        //   RoutesName.login,
+                        //   (route) => false,
+                        // );
+                        if (_passwordController.text.isEmpty) {
+                          setState(
+                            () => _errorMessage = 'Please enter password',
+                          );
+                          return;
+                        }
+                        if (_passwordController.text.length < 8) {
+                          setState(
+                            () => _errorMessage =
+                                'Password must be at least 8 characters',
+                          );
+                          return;
+                        }
+                        // Optional match check if confirm password is provided
+                        if (_confirmPasswordController.text.isNotEmpty &&
+                            _passwordController.text !=
+                                _confirmPasswordController.text) {
+                          setState(
+                            () => _errorMessage = 'Passwords do not match',
+                          );
+                          return;
+                        }
+
+                        setState(() => _errorMessage = null);
+                        context.read<LoginBloc>().add(
+                          ResetPasswordRequestEvent(
+                            data: {
+                              'email': widget.email.trim(),
+                              'otp': widget.otp,
+                              'password': _passwordController.text,
+                              'confirmPassword':
+                                  _confirmPasswordController.text.isEmpty
+                                  ? _passwordController.text
+                                  : _confirmPasswordController.text,
+                            },
                           ),
                         );
-                        Navigator.pushNamedAndRemoveUntil(
-                          context,
-                          RoutesName.login,
-                          (route) => false,
-                        );
-                        // if (_passwordController.text.isEmpty) {
-                        //   setState(
-                        //     () => _errorMessage = 'Please enter password',
-                        //   );
-                        //   return;
-                        // }
-                        // if (_passwordController.text.length < 8) {
-                        //   setState(
-                        //     () => _errorMessage =
-                        //         'Password must be at least 8 characters',
-                        //   );
-                        //   return;
-                        // }
-                        // // Optional match check if confirm password is provided
-                        // if (_confirmPasswordController.text.isNotEmpty &&
-                        //     _passwordController.text !=
-                        //         _confirmPasswordController.text) {
-                        //   setState(
-                        //     () => _errorMessage = 'Passwords do not match',
-                        //   );
-                        //   return;
-                        // }
-
-                        // setState(() => _errorMessage = null);
-                        // context.read<LoginBloc>().add(
-                        //   ResetPasswordRequestEvent(
-                        //     data: {
-                        //       'email': widget.email.trim(),
-                        //       'password': _passwordController.text,
-                        //       'confirmPassword':
-                        //           _confirmPasswordController.text.isEmpty
-                        //           ? _passwordController.text
-                        //           : _confirmPasswordController.text,
-                        //     },
-                        //   ),
-                        // );
                       },
                       showIcon: false,
                     );

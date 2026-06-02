@@ -7,8 +7,32 @@ import 'package:cell_it/features/home/presentation/widgets/custom_search_text_fi
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class HelpCenterBottomSheet extends StatelessWidget {
+class HelpCenterBottomSheet extends StatefulWidget {
   const HelpCenterBottomSheet({super.key});
+
+  @override
+  State<HelpCenterBottomSheet> createState() => _HelpCenterBottomSheetState();
+}
+
+class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController.addListener(() {
+      setState(() {
+        _searchQuery = _searchController.text;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   static final List<Map<String, String>> _faqs = [
     {
@@ -43,26 +67,42 @@ class HelpCenterBottomSheet extends StatelessWidget {
     },
   ];
 
+  List<Map<String, String>> get _filteredFaqs {
+    if (_searchQuery.isEmpty) return _faqs;
+    return _faqs.where((faq) {
+      return faq['question']!.toLowerCase().contains(
+            _searchQuery.toLowerCase(),
+          ) ||
+          faq['answer']!.toLowerCase().contains(_searchQuery.toLowerCase());
+    }).toList();
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Determine bottom padding for keyboard
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+    final screenHeight = MediaQuery.of(context).size.height;
+    final filteredFaqs = _filteredFaqs;
 
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.9,
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-      ),
-      padding: EdgeInsets.only(bottom: bottomInset),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildHeader(context),
-          Expanded(
-            child: _buildFaqList(context, _faqs),
-          ),
-        ],
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 150),
+      curve: Curves.easeOut,
+      padding: EdgeInsets.only(bottom: keyboardHeight),
+      child: Container(
+        constraints: BoxConstraints(
+          maxHeight: screenHeight * 0.9,
+        ),
+        decoration: BoxDecoration(
+          color: AppColors.whiteColor,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _buildHeader(context),
+            Flexible(child: _buildBody(context, filteredFaqs)),
+          ],
+        ),
       ),
     );
   }
@@ -78,37 +118,71 @@ class HelpCenterBottomSheet extends StatelessWidget {
           const wrapperContainer(),
           Row(
             children: [
-              GestureDetector(
-                onTap: () => Navigator.pop(context),
-                child: Icon(
-                  Icons.arrow_back_rounded,
-                  color: AppColors.subtitleTextColor,
-                  size: 24.sp,
-                ),
-              ),
-              SizedBox(width: 16.w),
+              const BackIconWidget(),
+              SizedBox(width: 12.w),
               Text('Help Center', style: AppTextStyles.labelText1),
             ],
           ),
           SizedBox(height: 20.h),
           CustomSearchTextField(
             imagePath: AppImages.searchIcon,
-            searchController: TextEditingController(),
+            searchController: _searchController,
             fillColor: AppColors.bgColor,
+            hintText: "Search Topics",
           ),
         ],
       ),
     );
   }
 
-  Widget _buildFaqList(BuildContext context, List<Map<String, String>> faqs) {
+  Widget _buildBody(BuildContext context, List<Map<String, String>> faqs) {
+    if (faqs.isEmpty && _searchQuery.isNotEmpty) {
+      return ListView(
+        padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 24.h),
+        children: [
+          SizedBox(height: 40.h),
+          Center(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(AppImages.notfound, height: 80.w, width: 80.w),
+                SizedBox(height: 24.h),
+                Text(
+                  'No Result Found',
+                  style: AppTextStyles.headerText.copyWith(
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                Text(
+                  'We couldn\'t find any articles matching "$_searchQuery". Try a different term or get in touch with us.',
+                  textAlign: TextAlign.center,
+                  style: AppTextStyles.buttonText1.copyWith(
+                    color: AppColors.subtitleTextColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 40.h),
+          _buildContactButtons(context),
+        ],
+      );
+    }
+
     return ListView(
       padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 24.h),
       children: [
         Text('FAQs', style: AppTextStyles.title.copyWith(fontSize: 24.sp)),
         SizedBox(height: 20.h),
         ...faqs.map((faq) => _buildFaqItem(faq['question']!, faq['answer']!)),
-        SizedBox(height: 32.h),
+      ],
+    );
+  }
+
+  Widget _buildContactButtons(BuildContext context) {
+    return Column(
+      children: [
         SizedBox(
           width: double.infinity,
           height: 52.h,
@@ -130,19 +204,20 @@ class HelpCenterBottomSheet extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12.r),
               ),
             ),
-            icon: Icon(Icons.support_agent_rounded, size: 20.sp),
+            icon: Image.asset(AppImages.sss, height: 18.h, width: 18.w),
             label: Text(
               'Contact Support',
               style: AppTextStyles.buttonText.copyWith(
                 color: AppColors.whiteColor,
+                fontSize: 15.sp,
               ),
             ),
           ),
         ),
-        SizedBox(height: 12.h),
+        SizedBox(height: 18.h),
         SizedBox(
           width: double.infinity,
-          height: 52.h,
+          height: 47.h,
           child: OutlinedButton.icon(
             onPressed: () {
               Navigator.pop(context);
@@ -159,10 +234,18 @@ class HelpCenterBottomSheet extends StatelessWidget {
                 borderRadius: BorderRadius.circular(12.r),
               ),
             ),
-            icon: Icon(Icons.auto_awesome, size: 20.sp, color: AppColors.titleTextColor),
+            icon: Image.asset(
+              AppImages.bot,
+              height: 20.h,
+              width: 20.w,
+              color: AppColors.titleTextColor,
+            ),
             label: Text(
               'Chat with our Bot',
-              style: AppTextStyles.buttonText,
+              style: AppTextStyles.buttonText.copyWith(
+                color: AppColors.titleTextColor,
+                fontSize: 15.sp,
+              ),
             ),
           ),
         ),
@@ -176,7 +259,7 @@ class HelpCenterBottomSheet extends StatelessWidget {
         return Container(
           margin: EdgeInsets.only(bottom: 12.h),
           decoration: BoxDecoration(
-            color: const Color(0xFFF8FAFC),
+            color: AppColors.bgColor,
             borderRadius: BorderRadius.circular(12.r),
           ),
           child: Theme(
@@ -186,24 +269,36 @@ class HelpCenterBottomSheet extends StatelessWidget {
               collapsedIconColor: AppColors.titleTextColor,
               title: Text(
                 question,
-                style: AppTextStyles.title2.copyWith(fontSize: 14.sp),
+                style: AppTextStyles.buttonText1.copyWith(
+                  color: AppColors.titleTextColor,
+                ),
               ),
               childrenPadding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
               expandedAlignment: Alignment.centerLeft,
               children: [
                 Text(
                   answer,
-                  style: AppTextStyles.description.copyWith(
-                    fontSize: 13.sp,
-                    color: const Color(0xFF64748B),
-                    height: 1.5,
+                  style: AppTextStyles.buttonText1.copyWith(
+                    color: AppColors.subtitleTextColor,
                   ),
                 ),
               ],
             ),
           ),
         );
-      }
+      },
+    );
+  }
+}
+
+class BackIconWidget extends StatelessWidget {
+  const BackIconWidget({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => Navigator.pop(context),
+      child: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
     );
   }
 }

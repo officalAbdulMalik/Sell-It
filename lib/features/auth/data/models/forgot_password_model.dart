@@ -1,31 +1,34 @@
 class ForgotPasswordResponseModel {
-  final bool? status;
-  final String? msg;
-  final int? otp;
+  final bool? success;
+  final String? message;
+  final String? otp;
 
-  ForgotPasswordResponseModel({this.status, this.msg, this.otp});
+  // Backward-compatible getters so BLoC checks still work
+  bool? get status => success;
+  String? get msg => message;
+
+  ForgotPasswordResponseModel({this.success, this.message, this.otp});
 
   ForgotPasswordResponseModel copyWith({
-    bool? status,
-    String? msg,
-    int? otp,
-  }) =>
-      ForgotPasswordResponseModel(
-        status: status ?? this.status,
-        msg: msg ?? this.msg,
-        otp: otp ?? this.otp,
-      );
+    bool? success,
+    String? message,
+    String? otp,
+  }) => ForgotPasswordResponseModel(
+    success: success ?? this.success,
+    message: message ?? this.message,
+    otp: otp ?? this.otp,
+  );
 
   factory ForgotPasswordResponseModel.fromJson(Map<String, dynamic> json) =>
       ForgotPasswordResponseModel(
-        status: json["status"],
-        msg: json["msg"],
-        otp: json["otp"],
+        success: json['success'],
+        message: json['message'],
+        otp: json['data']?['otp']?.toString(),
       );
 
   Map<String, dynamic> toJson() => {
-        "status": status,
-        "msg": msg,
-        "otp": otp,
-      };
+    'success': success,
+    'message': message,
+    'data': {'otp': otp},
+  };
 }

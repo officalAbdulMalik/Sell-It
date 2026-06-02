@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -63,16 +64,9 @@ class ChatBotBottomSheet extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Icon(
-                    Icons.auto_awesome,
-                    color: AppColors.titleTextColor,
-                    size: 24.sp,
-                  ),
+                  Image.asset(AppImages.sparkles, height: 18.h, width: 18.w),
                   SizedBox(width: 8.w),
-                  Text(
-                    'Chat Bot',
-                    style: AppTextStyles.title2.copyWith(fontSize: 18.sp),
-                  ),
+                  Text('Chat Bot', style: AppTextStyles.headerText),
                 ],
               ),
               GestureDetector(
@@ -106,13 +100,12 @@ class ChatBotBottomSheet extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(16.r),
-          border: Border.all(color: const Color(0xFFF1F5F9)),
+          border: Border.all(color: AppColors.borderOutlineColor),
         ),
         child: Text(
           message,
-          style: AppTextStyles.description.copyWith(
+          style: AppTextStyles.buttonText1.copyWith(
             color: AppColors.titleTextColor,
-            fontSize: 14.sp,
           ),
         ),
       ),
@@ -126,14 +119,13 @@ class ChatBotBottomSheet extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
         margin: EdgeInsets.only(left: 40.w),
         decoration: BoxDecoration(
-          color: const Color(0xFFE2E8F0),
+          color: AppColors.ScrollColor,
           borderRadius: BorderRadius.circular(16.r),
         ),
         child: Text(
           message,
-          style: AppTextStyles.description.copyWith(
+          style: AppTextStyles.buttonText1.copyWith(
             color: AppColors.titleTextColor,
-            fontSize: 14.sp,
           ),
         ),
       ),
@@ -147,16 +139,16 @@ class ChatBotBottomSheet extends StatelessWidget {
         color: AppColors.whiteColor,
         border: Border(top: BorderSide(color: Color(0xFFF1F5F9))),
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Container(
-              height: 48.h,
-              decoration: BoxDecoration(
-                color: AppColors.whiteColor,
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: const Color(0xFFF1F5F9)),
-              ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.bgColor,
+          borderRadius: BorderRadius.circular(12.r),
+          border: Border.all(color: AppColors.borderOutlineColor),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            Expanded(
               child: TextFormField(
                 decoration: InputDecoration(
                   border: InputBorder.none,
@@ -165,28 +157,34 @@ class ChatBotBottomSheet extends StatelessWidget {
                     vertical: 14.h,
                   ),
                   hintText: 'Write your message',
-                  hintStyle: AppTextStyles.description1.copyWith(
-                    color: const Color(0xFF94A3B8),
+                  hintStyle: AppTextStyles.bodyMedium17,
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.only(right: 8.w),
+              child: GestureDetector(
+                onTap: () {},
+                child: Container(
+                  height: 40.w,
+                  width: 40.w,
+                  decoration: BoxDecoration(
+                    color: AppColors.primaryColor,
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(8.0),
+                    child: Image.asset(
+                      AppImages.send,
+                      height: 16.h,
+                      width: 16.w,
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-          SizedBox(width: 12.w),
-          Container(
-            height: 48.w,
-            width: 48.w,
-            decoration: BoxDecoration(
-              color: AppColors.primaryColor,
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            child: Icon(
-              Icons.send_rounded,
-              color: AppColors.whiteColor,
-              size: 20.sp,
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

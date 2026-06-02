@@ -87,6 +87,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Create Account', style: AppTextStyles.title),
+                  SizedBox(height: 8.h),
                   Text(
                     'Join us to get started.',
                     style: AppTextStyles.description,
@@ -99,7 +100,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 4.w),
                     child: Text('Full Name', style: AppTextStyles.labelText),
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 10.h),
                   CustomTextField(
                     controller: nameController,
 
@@ -117,7 +118,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 4.w),
                     child: Text('Email', style: AppTextStyles.labelText),
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 10.h),
                   CustomTextField(
                     keyboardType: TextInputType.emailAddress,
                     controller: emailController,
@@ -135,7 +136,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     padding: EdgeInsets.symmetric(horizontal: 4.w),
                     child: Text('Phone', style: AppTextStyles.labelText),
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 10.h),
                   PhoneField(
                     phoneController: phoneController,
                     onCountryChanged: (country) {
@@ -167,6 +168,24 @@ class _SignupScreenState extends State<SignupScreen> {
 
                   BlocConsumer<SignupBloc, SignupState>(
                     listener: (context, state) {
+                      if (state is SignupSuccess) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              'OTP: ${state.responseModel.otpCode} - ${state.responseModel.message}',
+                            ),
+                            backgroundColor: Colors.green,
+                          ),
+                        );
+                        Navigator.pushNamed(
+                          context,
+                          RoutesName.verificationCode,
+                          arguments: {
+                            'email': emailController.text.trim(),
+                            'isForgotPassword': false,
+                          },
+                        );
+                      }
                       if (state is SignupLoaded) {
                         Navigator.pushReplacementNamed(
                           context,
@@ -181,20 +200,19 @@ class _SignupScreenState extends State<SignupScreen> {
                       return ButtonComponent(
                         text: 'Create Account',
                         showIconLeft: false,
-                        //  isLoading: state is SignupLoading,
+                        isLoading: state is SignupLoading,
                         onPressed: () {
-                          Navigator.pushNamed(context, RoutesName.login);
-                          // if (_validateForm()) {
-                          //   context.read<SignupBloc>().add(
-                          //     SignupRequestEvent(
-                          //       fullname: nameController.text.trim(),
-                          //       email: emailController.text.trim(),
-                          //       password: passwordController.text.trim(),
-                          //       phoneNumber:
-                          //           '+$_selectedPhoneCode${phoneController.text.trim()}',
-                          //     ),
-                          //   );
-                          // }
+                          if (_validateForm()) {
+                            context.read<SignupBloc>().add(
+                              SignupRequestEvent(
+                                fullname: nameController.text.trim(),
+                                email: emailController.text.trim(),
+                                password: passwordController.text.trim(),
+                                phoneNumber:
+                                    '+$_selectedPhoneCode${phoneController.text.trim()}',
+                              ),
+                            );
+                          }
                         },
                         showIcon: false,
                       );
@@ -214,7 +232,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       ),
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 10.w),
-                        child: Text('OR', style: AppTextStyles.description1),
+                        child: Text('OR', style: AppTextStyles.buttonText3),
                       ),
                       SizedBox(
                         width: 117.w,

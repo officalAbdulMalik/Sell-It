@@ -59,9 +59,17 @@ class AnalyzingVideoScreen extends StatelessWidget {
                       right: 12.w,
                       child: Row(
                         children: [
-                          Icon(Icons.play_arrow, color: AppColors.whiteColor, size: 16.sp),
+                          Icon(
+                            Icons.play_arrow,
+                            color: AppColors.whiteColor,
+                            size: 16.sp,
+                          ),
                           SizedBox(width: 4.w),
-                          Icon(Icons.volume_up, color: AppColors.whiteColor, size: 16.sp),
+                          Icon(
+                            Icons.volume_up,
+                            color: AppColors.whiteColor,
+                            size: 16.sp,
+                          ),
                           SizedBox(width: 8.w),
                           Text(
                             '0:36 / 3:47',
@@ -74,13 +82,21 @@ class AnalyzingVideoScreen extends StatelessWidget {
                           Expanded(
                             child: LinearProgressIndicator(
                               value: 0.15,
-                              backgroundColor: AppColors.whiteColor.withValues(alpha: 0.3),
-                              valueColor: const AlwaysStoppedAnimation<Color>(AppColors.whiteColor),
+                              backgroundColor: AppColors.whiteColor.withValues(
+                                alpha: 0.3,
+                              ),
+                              valueColor: const AlwaysStoppedAnimation<Color>(
+                                AppColors.whiteColor,
+                              ),
                               minHeight: 2.h,
                             ),
                           ),
                           SizedBox(width: 8.w),
-                          Icon(Icons.fullscreen, color: AppColors.whiteColor, size: 16.sp),
+                          Icon(
+                            Icons.fullscreen,
+                            color: AppColors.whiteColor,
+                            size: 16.sp,
+                          ),
                         ],
                       ),
                     ),
@@ -88,7 +104,7 @@ class AnalyzingVideoScreen extends StatelessWidget {
                 ),
               ),
               SizedBox(height: 20.h),
-              
+
               // AI Extraction Card
               GestureDetector(
                 onTap: () {
@@ -122,16 +138,16 @@ class AnalyzingVideoScreen extends StatelessWidget {
                           Container(
                             padding: EdgeInsets.all(10.w),
                             decoration: BoxDecoration(
-                              color: AppColors.primaryColor.withValues(alpha: 0.1),
-                              borderRadius: BorderRadius.circular(12.r),
+                              color: AppColors.colorWith10Opacity,
+                              borderRadius: BorderRadius.circular(10.r),
                             ),
-                            child: Icon(
-                              Icons.auto_awesome,
-                              color: AppColors.primaryColor,
-                              size: 20.sp,
+                            child: Image.asset(
+                              AppImages.ai,
+                              height: 36.h,
+                              width: 36.w,
                             ),
                           ),
-                          SizedBox(width: 16.w),
+                          SizedBox(width: 10.w),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -167,14 +183,16 @@ class AnalyzingVideoScreen extends StatelessWidget {
                       LinearProgressIndicator(
                         value: 0.5,
                         backgroundColor: AppColors.ScrollColor,
-                        valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryColor),
+                        valueColor: const AlwaysStoppedAnimation<Color>(
+                          AppColors.primaryColor,
+                        ),
                         minHeight: 4.h,
                         borderRadius: BorderRadius.circular(4.r),
                       ),
                       SizedBox(height: 20.h),
                       const Divider(color: AppColors.ScrollColor, height: 1),
                       SizedBox(height: 16.h),
-                      
+
                       // Status Items
                       const ExtractionStatusItem(
                         title: 'Title',

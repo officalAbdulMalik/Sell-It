@@ -1,15 +1,20 @@
-import 'package:cell_it/features/auth/presentation/pages/signup_page/signup_screen.dart';
-import 'package:cell_it/features/home/presentation/pages/home_screen.dart';
+import 'package:cell_it/core/constants/local/shared_pref.dart';
+import 'package:cell_it/core/constants/local/token_manager.dart';
+import 'package:cell_it/features/auth/presentation/pages/splash_page/splash_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'configs/routes/routes.dart';
 import 'core/di/injection_container.dart' as di;
-import 'features/auth/presentation/bloc/signup_bloc.dart';
+import 'package:firebase_core/firebase_core.dart';
+import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await di.init();
+
+  await SharedPref.instance.init();
+  await TokenManager.instance.init();
   runApp(const MyApp());
 }
 
@@ -35,10 +40,7 @@ class MyApp extends StatelessWidget {
             ),
             useMaterial3: true,
           ),
-          home: BlocProvider<SignupBloc>(
-            create: (context) => di.sl<SignupBloc>(),
-            child: const SignupScreen(),
-          ),
+          home: const SplashScreen(),
           onGenerateRoute: Routes.generateRoute,
         );
       },

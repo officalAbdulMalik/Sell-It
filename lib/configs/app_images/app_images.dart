@@ -23,4 +23,28 @@ class AppImages {
   static const String locationIcon = 'assets/home_images/location.png';
   static const String carIcon = 'assets/home_images/car.png';
   static const String gradientCar = 'assets/home_images/gradientCar.png';
+  static const String see = 'assets/home_images/see.png';
+  static const String bot = 'assets/home_images/bot.png';
+  static const String notfound = 'assets/home_images/notfound.png';
+  static const String sss = 'assets/home_images/sss.png';
+  static const String all = 'assets/home_images/all.png';
+  static const String arrowleft = 'assets/home_images/arrow-left.png';
+  static const String sparkles = 'assets/home_images/sparkles.png';
+  static const String send = 'assets/home_images/send.png';
+  static const String capture = 'assets/home_images/capture.png';
+  static const String upload = 'assets/home_images/upload.png';
+  static const String ai = 'assets/home_images/ai.png';
+  static const String delete = 'assets/home_images/delete.png';
+
+  static const String location1 = 'assets/home_images/location1.png';
+
+  static const String danger = 'assets/home_images/danger.png';
+  static const String checked = 'assets/home_images/checked.png';
+  static const String attach = 'assets/home_images/attach.png';
+  static const String share = 'assets/home_images/share.png';
+
+  static const String phone = 'assets/home_images/phone.png';
+
+  static const String infos = 'assets/home_images/infos.png';
+  static const String chats = 'assets/home_images/chats.png';
 }

@@ -75,7 +75,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   padding: EdgeInsets.symmetric(horizontal: 4.w),
                   child: Text('Email', style: AppTextStyles.labelText),
                 ),
-                SizedBox(height: 8.h),
+                SizedBox(height: 10.h),
                 CustomTextField(
                   controller: emailController,
                   hintText: 'alex@example.com',
@@ -104,40 +104,40 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       Navigator.pushNamed(
                         context,
                         RoutesName.verificationCode,
-                        arguments: emailController.text.trim(),
+                        arguments: {
+                          'email': emailController.text.trim(),
+                          'isForgotPassword': true,
+                        },
                       );
                     } else if (state is LoginError) {
                       setState(() => _errorMessage = state.error);
                     }
                   },
                   builder: (context, state) {
+                    final isLoading = state is LoginLoading;
                     return ButtonComponent(
                       showIconLeft: false,
                       text: 'Send Reset Link',
                       width: double.infinity,
-                      // isLoading: state is LoginLoading,
-                      onPressed: () {
-                        // Front-end flow testing
-                        Navigator.pushNamed(
-                          context,
-                          RoutesName.verificationCode,
-                          arguments: emailController.text.trim().isEmpty
-                              ? 'alex@example.com'
-                              : emailController.text.trim(),
-                        );
-                        // if (emailController.text.trim().isEmpty) {
-                        //   setState(
-                        //     () => _errorMessage = 'Please enter your email',
-                        //   );
-                        //   return;
-                        // }
-                        // setState(() => _errorMessage = null);
-                        // context.read<LoginBloc>().add(
-                        //   ForgotPasswordRequestEvent(
-                        //     data: {'email': emailController.text.trim()},
-                        //   ),
-                        // );
-                      },
+                      isLoading: isLoading,
+                      onPressed: isLoading
+                          ? null
+                          : () {
+                              final email = emailController.text.trim();
+                              if (email.isEmpty) {
+                                setState(
+                                  () => _errorMessage =
+                                      'Please enter your email',
+                                );
+                                return;
+                              }
+                              setState(() => _errorMessage = null);
+                              context.read<LoginBloc>().add(
+                                ForgotPasswordRequestEvent(
+                                  data: {'email': email},
+                                ),
+                              );
+                            },
                       showIcon: false,
                     );
                   },

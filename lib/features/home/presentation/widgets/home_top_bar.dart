@@ -38,7 +38,9 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                       SizedBox(height: 2.h),
                       Text(
                         'Welcome back, Saamy',
-                        style: AppTextStyles.descriptions,
+                        style: AppTextStyles.bodyMedium16.copyWith(
+                          fontSize: 12.sp,
+                        ),
                       ),
                     ],
                   ),

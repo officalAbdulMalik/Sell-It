@@ -177,38 +177,29 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                       SizedBox(height: 12.h),
                       Row(
                         children: [
-                          Icon(
-                            Icons.location_on_outlined,
-                            color: AppColors.primaryColor,
-                            size: 14.sp,
+                          Image.asset(
+                            AppImages.locationIcon,
+                            height: 15.h,
+                            width: 15.w,
                           ),
                           SizedBox(width: 4.w),
                           Text(
                             'Peshawar, Pakistan',
-                            style: AppTextStyles.description1.copyWith(
-                              fontSize: 12.sp,
-                              color: AppColors.TextFieldHintColor,
-                            ),
+                            style: AppTextStyles.cardText3,
                           ),
                           Icon(
                             Icons.chevron_right,
                             color: AppColors.primaryColor,
-                            size: 16.sp,
+                            size: 20.sp,
                           ),
                           const Spacer(),
-                          Text(
-                            '25 days ago',
-                            style: AppTextStyles.description1.copyWith(
-                              fontSize: 12.sp,
-                              color: AppColors.TextFieldHintColor,
-                            ),
-                          ),
+                          Text('25 days ago', style: AppTextStyles.cardText3),
                         ],
                       ),
                     ],
                   ),
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 10.h),
 
                 // Tabs
                 Container(
@@ -300,15 +291,13 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
           Text(
             title,
             style: AppTextStyles.buttonText2.copyWith(
-              color: isActive
-                  ? AppColors.primaryColor
-                  : AppColors.titleTextColor,
-              fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+              fontSize: 11.sp,
+              color: isActive ? AppColors.primaryColor : AppColors.TabColor,
             ),
           ),
           SizedBox(height: 8.h),
           if (isActive)
-            Container(height: 2.h, width: 40.w, color: AppColors.primaryColor)
+            Container(height: 2.h, width: 50.w, color: AppColors.primaryColor)
           else
             Container(height: 2.h),
         ],
@@ -327,22 +316,13 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Description',
-            style: AppTextStyles.title.copyWith(
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
+          Text('Description', style: AppTextStyles.title4),
           SizedBox(height: 12.h),
           Text(
             'Selling my personal MacBook Pro 16" with M3 Pro chip — purchased directly from Apple in December 2023. My daily driver for video editing and software development, performing flawlessly. The laptop has been kept in a pristine condition with no scratches or dents. It comes with the original charger and original packaging.',
             maxLines: _isExpanded ? null : 2,
             overflow: _isExpanded ? null : TextOverflow.ellipsis,
-            style: AppTextStyles.description1.copyWith(
-              color: AppColors.TextFieldHintColor,
-              height: 1.5,
-            ),
+            style: AppTextStyles.bodyMedium19,
           ),
           SizedBox(height: 8.h),
           GestureDetector(

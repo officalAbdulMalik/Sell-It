@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_description.dart';
@@ -29,7 +30,7 @@ class _AdDetailsScreenState extends State<AdDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.bgColor,
       appBar: _buildAppBar(context),
       body: SingleChildScrollView(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
@@ -82,15 +83,11 @@ class _AdDetailsScreenState extends State<AdDetailsScreen> {
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
     return AppBar(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.whiteColor,
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(
-        icon: Icon(
-          Icons.arrow_back_rounded,
-          color: AppColors.titleTextColor,
-          size: 24.sp,
-        ),
+        icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
         onPressed: () => Navigator.pop(context),
       ),
       actions: [
@@ -104,15 +101,11 @@ class _AdDetailsScreenState extends State<AdDetailsScreen> {
             width: 36.w,
             height: 36.w,
             decoration: const BoxDecoration(
-              color: Color(0xFF1E293B), // Dark circle
+              color: AppColors.containerColor, // Dark circle
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: Icon(
-              Icons.ios_share_rounded,
-              color: AppColors.whiteColor,
-              size: 18.sp,
-            ),
+            child: Image.asset(AppImages.share, height: 13.h, width: 13.w),
           ),
         ),
         SizedBox(width: 8.w),
@@ -153,17 +146,18 @@ class _AdDetailsScreenState extends State<AdDetailsScreen> {
               child: ElevatedButton.icon(
                 onPressed: () {},
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F172A), // Dark almost black
+                  backgroundColor:
+                      AppColors.blackTextColor, // Dark almost black
                   foregroundColor: AppColors.whiteColor,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                 ),
-                icon: Icon(Icons.phone_outlined, size: 18.sp),
+                icon: Image.asset(AppImages.phone, height: 10.h, width: 10.w),
                 label: Text(
                   'Call',
-                  style: AppTextStyles.buttonText.copyWith(
+                  style: AppTextStyles.buttonText4.copyWith(
                     color: AppColors.whiteColor,
                   ),
                 ),
@@ -178,17 +172,17 @@ class _AdDetailsScreenState extends State<AdDetailsScreen> {
               child: ElevatedButton.icon(
                 onPressed: () {},
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: const Color(0xFF6366F1), // Indigo blue
+                  backgroundColor: AppColors.stepperTextColor, // Indigo blue
                   foregroundColor: AppColors.whiteColor,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                 ),
-                icon: Icon(Icons.chat_bubble_outline_rounded, size: 18.sp),
+                icon: Image.asset(AppImages.chats, height: 10.h, width: 10.w),
                 label: Text(
                   'Chat',
-                  style: AppTextStyles.buttonText.copyWith(
+                  style: AppTextStyles.buttonText4.copyWith(
                     color: AppColors.whiteColor,
                   ),
                 ),

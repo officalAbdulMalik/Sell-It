@@ -1,5 +1,6 @@
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/widgets/bottom_sheets/help_center_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -139,19 +140,9 @@ class NotificationsBottomSheet extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Icon(
-                      Icons.arrow_back_rounded,
-                      color: AppColors.titleTextColor,
-                      size: 24.sp,
-                    ),
-                  ),
+                  BackIconWidget(),
                   SizedBox(width: 16.w),
-                  Text(
-                    'Notifications',
-                    style: AppTextStyles.title2.copyWith(fontSize: 18.sp),
-                  ),
+                  Text('Notifications', style: AppTextStyles.headerText),
                   SizedBox(width: 8.w),
                   Container(
                     width: 20.w,
@@ -161,25 +152,11 @@ class NotificationsBottomSheet extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
-                    child: Text(
-                      '2',
-                      style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 12.sp,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.whiteColor,
-                      ),
-                    ),
+                    child: Text('2', style: AppTextStyles.cardText1),
                   ),
                 ],
               ),
-              Text(
-                'Mark all read',
-                style: AppTextStyles.buttonText.copyWith(
-                  color: AppColors.primaryColor,
-                  fontSize: 14.sp,
-                ),
-              ),
+              Text('Mark all read', style: AppTextStyles.buttonText4),
             ],
           ),
         ],

@@ -11,7 +11,12 @@ import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.
 
 class VerificationCodeScreen extends StatefulWidget {
   final String email;
-  const VerificationCodeScreen({super.key, required this.email});
+  final bool isForgotPassword;
+  const VerificationCodeScreen({
+    super.key,
+    required this.email,
+    this.isForgotPassword = false,
+  });
 
   @override
   State<VerificationCodeScreen> createState() => _VerificationCodeScreenState();
@@ -70,10 +75,7 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Check your Email',
-              style: AppTextStyles.title,
-            ),
+            Text('Check your Email', style: AppTextStyles.title),
             SizedBox(height: 8.h),
             Text(
               'We sent a code to ${widget.email.trim()}',
@@ -99,16 +101,16 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
-                        state.verifyEmailResponseModel.msg ??
+                        state.verifyEmailResponseModel.message ??
                             'Account verified successfully',
                       ),
                       backgroundColor: Colors.green,
                     ),
                   );
-                  Navigator.pushNamed(
+                  Navigator.pushNamedAndRemoveUntil(
                     context,
-                    RoutesName.newPassword,
-                    arguments: widget.email.trim(),
+                    RoutesName.home,
+                    (route) => false,
                   );
                 } else if (state is LoginError) {
                   setState(() => _errorMessage = state.error);
@@ -118,27 +120,30 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
                 return ButtonComponent(
                   text: 'Verify Code',
                   showIconLeft: false,
-                  // isLoading: state is LoginLoading,
+                  isLoading: state is LoginLoading,
                   onPressed: () {
-                    // Front-end flow testing
-                    Navigator.pushNamed(
-                      context,
-                      RoutesName.newPassword,
-                      arguments: widget.email.trim(),
+                    final otp = _otpControllers.map((c) => c.text).join();
+                    if (otp.length < 6) {
+                      setState(
+                        () => _errorMessage = 'Please enter all 6 digits',
+                      );
+                      return;
+                    }
+                    if (widget.isForgotPassword) {
+                      Navigator.pushNamed(
+                        context,
+                        RoutesName.newPassword,
+                        arguments: {'email': widget.email.trim(), 'otp': otp},
+                      );
+                      return;
+                    }
+
+                    setState(() => _errorMessage = null);
+                    context.read<LoginBloc>().add(
+                      VerifyEmailRequestEvent(
+                        data: {'email': widget.email.trim(), 'code': otp},
+                      ),
                     );
-                    // final otp = _otpControllers.map((c) => c.text).join();
-                    // if (otp.length < 6) {
-                    //   setState(
-                    //     () => _errorMessage = 'Please enter all 6 digits',
-                    //   );
-                    //   return;
-                    // }
-                    // setState(() => _errorMessage = null);
-                    // context.read<LoginBloc>().add(
-                    //   VerifyEmailRequestEvent(
-                    //     data: {'email': widget.email.trim(), 'otp': otp},
-                    //   ),
-                    // );
                   },
                   showIcon: false,
                 );
@@ -177,7 +182,10 @@ class OtpBox extends StatelessWidget {
           fillColor: AppColors.whiteColor,
           hintText: "○",
           errorStyle: const TextStyle(fontSize: 0, height: 0),
-          hintStyle: TextStyle(fontSize: 10.sp, color: AppColors.TextFieldHintColor),
+          hintStyle: TextStyle(
+            fontSize: 10.sp,
+            color: AppColors.TextFieldHintColor,
+          ),
           filled: true,
           contentPadding: EdgeInsets.zero,
           border: OutlineInputBorder(
@@ -190,7 +198,10 @@ class OtpBox extends StatelessWidget {
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12.r),
-            borderSide: const BorderSide(color: AppColors.primaryColor, width: 1.5),
+            borderSide: const BorderSide(
+              color: AppColors.primaryColor,
+              width: 1.5,
+            ),
           ),
         ),
         onChanged: (value) {

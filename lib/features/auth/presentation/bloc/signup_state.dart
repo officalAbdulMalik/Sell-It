@@ -19,6 +19,14 @@ final class SignupLoaded extends SignupState {
   List<Object?> get props => [responseModel];
 }
 
+final class SignupSuccess extends SignupState {
+  final SignupResponseModel responseModel;
+  const SignupSuccess({required this.responseModel});
+
+  @override
+  List<Object?> get props => [responseModel];
+}
+
 final class SignupError extends SignupState {
   final String error;
   const SignupError({required this.error});

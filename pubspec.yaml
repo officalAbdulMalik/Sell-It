@@ -40,14 +40,15 @@ dependencies:
   dartz: ^0.10.1
   flutter_screenutil: ^5.9.3
   shared_preferences: ^2.3.2
-  firebase_auth: ^5.4.1
+  firebase_auth: ^6.5.2
   google_sign_in: ^7.2.0
-  sign_in_with_apple: ^6.1.2
+  sign_in_with_apple: ^7.0.1
   bloc: ^9.0.0
   country_picker: ^2.0.27
   http: ^1.6.0
   share_plus: ^12.0.2
   circle_flags: ^5.0.1
+  firebase_core: ^4.10.0
 
 dev_dependencies:
   flutter_test:

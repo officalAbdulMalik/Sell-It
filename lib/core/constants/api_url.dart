@@ -1,10 +1,11 @@
 class ApiUrl {
-  static const String baseUrl = 'https://techwow-backend.onrender.com/api';
-  static const String storageBaseUrl = 'https://f005.backblazeb2.com/file/techwow/';
-  static const String login = '$baseUrl/user/login';
-  static const String register = '$baseUrl/user/signup';
-  static const String forgotPassword = '$baseUrl/user/forgot-password';
-  static const String verifyEmail = '$baseUrl/user/verify-email';
+  static const String baseUrl = 'https://sell-it-backend-c9lb.onrender.com/api';
+  static const String storageBaseUrl =
+      'https://f005.backblazeb2.com/file/techwow/';
+  static const String login = '$baseUrl/auth/signin';
+  static const String register = '$baseUrl/auth/signup';
+  static const String forgotPassword = '$baseUrl/auth/forgot-password';
+  static const String verifyEmail = '$baseUrl/auth/verify-email';
   static const String socialLogin = '$baseUrl/user/social-login';
   static const String resetPassword = '$baseUrl/user/reset-password';
   static const String deleteAccount = '$baseUrl/user/delete-account';
@@ -27,7 +28,8 @@ class ApiUrl {
     return url.startsWith('http') ? url : '$storageBaseUrl$url';
   }
 
-  static String uploadImage(String folder) => '$baseUrl/upload/images?folder=$folder';
+  static String uploadImage(String folder) =>
+      '$baseUrl/upload/images?folder=$folder';
   //ai buy back end point
   static const String getCategoriesBuyBack = '$baseUrl/buyback-category/get';
   static const String getBrandsBuyBack = '$baseUrl/buyback-brand/get';
@@ -39,7 +41,8 @@ class ApiUrl {
   static const String getAssesment = '$baseUrl/assesment/my-submissions';
   static const String patchAssessmentEndPoint =
       '$baseUrl/assesment/generate-ai';
-  static const String updateAssessmentData = '$baseUrl/assesment/update/:assessmentId';
+  static const String updateAssessmentData =
+      '$baseUrl/assesment/update/:assessmentId';
 
   // shop section end point
   static const String getProducts = '$baseUrl/user/catelog/get-products';

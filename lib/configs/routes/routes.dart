@@ -46,20 +46,27 @@ class Routes {
           settings: settings,
         );
       case RoutesName.verificationCode:
-        final email = settings.arguments as String? ?? '';
+        final args = settings.arguments as Map<String, dynamic>? ?? {};
+        final email = args['email'] as String? ?? '';
+        final isForgotPassword = args['isForgotPassword'] as bool? ?? false;
         return MaterialPageRoute(
           builder: (context) => BlocProvider<LoginBloc>(
             create: (context) => sl<LoginBloc>(),
-            child: VerificationCodeScreen(email: email),
+            child: VerificationCodeScreen(
+              email: email,
+              isForgotPassword: isForgotPassword,
+            ),
           ),
           settings: settings,
         );
       case RoutesName.newPassword:
-        final email = settings.arguments as String? ?? '';
+        final args = settings.arguments as Map<String, dynamic>? ?? {};
+        final email = args['email'] as String? ?? '';
+        final otp = args['otp'] as String? ?? '';
         return MaterialPageRoute(
           builder: (context) => BlocProvider<LoginBloc>(
             create: (context) => sl<LoginBloc>(),
-            child: NewPasswordScreen(email: email),
+            child: NewPasswordScreen(email: email, otp: otp),
           ),
           settings: settings,
         );

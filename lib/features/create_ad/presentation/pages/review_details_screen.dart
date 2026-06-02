@@ -163,10 +163,10 @@ class ReviewDetailsScreen extends StatelessWidget {
                       SizedBox(height: 4.h),
                       Row(
                         children: [
-                          Icon(
-                            Icons.location_on,
-                            color: AppColors.primaryColor,
-                            size: 16.sp,
+                          Image.asset(
+                            AppImages.location1,
+                            height: 13.h,
+                            width: 11.w,
                           ),
                           SizedBox(width: 4.w),
                           Text(
@@ -332,14 +332,10 @@ class ReviewDetailsScreen extends StatelessWidget {
                 color: AppColors.primaryColor.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
-              child: Icon(
-                Icons.check,
-                color: AppColors.primaryColor,
-                size: 12.sp,
-              ),
+              child: Image.asset(AppImages.checked, height: 15.h, width: 15.w),
             )
           else
-            Icon(Icons.delete_outline, color: AppColors.redColor, size: 16.sp),
+            Image.asset(AppImages.delete, height: 15.h, width: 15.w),
         ],
       ),
     );

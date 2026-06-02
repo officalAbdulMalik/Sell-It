@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -23,7 +24,7 @@ class CustomStepAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       centerTitle: true,
       leading: IconButton(
-        icon: const Icon(Icons.arrow_back, color: AppColors.titleTextColor),
+        icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
         onPressed: () {
           if (currentStep == 1) {
             showDialog(
@@ -37,9 +38,9 @@ class CustomStepAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
       title: Text(
         title,
-        style: AppTextStyles.labelText1.copyWith(
+        style: AppTextStyles.buttonText1.copyWith(
           fontSize: 18.sp,
-          fontWeight: FontWeight.w600,
+          color: AppColors.blackTextColor,
         ),
       ),
       actions: [
@@ -48,15 +49,12 @@ class CustomStepAppBar extends StatelessWidget implements PreferredSizeWidget {
             margin: EdgeInsets.only(right: 16.w),
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
             decoration: BoxDecoration(
-              color: AppColors.primaryColor.withValues(alpha: 0.1),
+              color: AppColors.colorWith10Opacity,
               borderRadius: BorderRadius.circular(20.r),
             ),
             child: Text(
               '$currentStep / $totalSteps',
-              style: AppTextStyles.buttonText2.copyWith(
-                fontSize: 12.sp,
-                color: AppColors.primaryColor,
-              ),
+              style: AppTextStyles.cardText2,
             ),
           ),
         ),
@@ -66,7 +64,9 @@ class CustomStepAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: LinearProgressIndicator(
           value: currentStep / totalSteps,
           backgroundColor: AppColors.ScrollColor,
-          valueColor: const AlwaysStoppedAnimation<Color>(AppColors.primaryColor),
+          valueColor: const AlwaysStoppedAnimation<Color>(
+            AppColors.primaryColor,
+          ),
           minHeight: 2.h,
         ),
       ),

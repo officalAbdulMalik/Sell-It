@@ -73,13 +73,13 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     final VerifyEmailResponseModel response = await loginRepository.verifyEmail(
       data: event.data,
     );
-    if (response.status == true) {
+    if (response.success == true) {
       emit(VerifyEmailLoaded(verifyEmailResponseModel: response));
     } else {
       emit(
         LoginError(
           error: AuthErrorMapper.mapError(
-            response.msg ?? 'Verification failed. Please try again.',
+            response.message ?? 'Verification failed. Please try again.',
           ),
         ),
       );
@@ -123,9 +123,23 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       final socialAuthService = SocialAuthService();
       Map<String, String>? socialData;
       if (event.authProvider == 'google') {
-        socialData = await socialAuthService.signInWithGoogle();
+        await socialAuthService.signInWithGoogle();
+        final user = socialAuthService.currentUser;
+        if (user != null) {
+          socialData = {
+            'provider': 'google',
+            'idToken': await user.getIdToken(true) ?? '',
+            'uid': user.uid,
+            'email': user.email ?? '',
+            'fullname': user.displayName ?? '',
+            'profileImage': user.photoURL ?? '',
+          };
+        }
       } else if (event.authProvider == 'apple') {
-        socialData = await socialAuthService.signInWithApple();
+        final map = await socialAuthService.signInWithApple();
+        if (map != null) {
+          socialData = map.map((k, v) => MapEntry(k, v.toString()));
+        }
       }
 
       if (socialData != null) {

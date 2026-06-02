@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import '../../../../../configs/color/colors.dart';
 import '../../../../../configs/routes/routes_name.dart';
+import '../../../../../core/constants/local/token_manager.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -15,10 +16,15 @@ class _SplashScreenState extends State<SplashScreen> {
   void initState() {
     super.initState();
 
-    // Auto-navigation to login screen after 3 seconds
     Timer(const Duration(seconds: 3), () {
       if (mounted) {
-        Navigator.pushReplacementNamed(context, RoutesName.login);
+        if (TokenManager.instance.hasToken()) {
+          // Already logged in → go straight to home
+          Navigator.pushReplacementNamed(context, RoutesName.home);
+        } else {
+          // Not logged in → go to login
+          Navigator.pushReplacementNamed(context, RoutesName.login);
+        }
       }
     });
   }

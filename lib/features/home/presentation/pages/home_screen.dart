@@ -21,22 +21,6 @@ class HomeScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
       appBar: const HomeTopBar(),
-      floatingActionButton: FloatingActionButton.extended(
-        backgroundColor: AppColors.primaryColor,
-        onPressed: () {
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => const CreateListingScreen(),
-            ),
-          );
-        },
-        icon: Icon(Icons.add, color: AppColors.whiteColor, size: 20.sp),
-        label: Text(
-          'Sell',
-          style: AppTextStyles.buttonText.copyWith(color: AppColors.whiteColor),
-        ),
-      ),
       body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 130.h),
         child: Column(

@@ -14,7 +14,7 @@ class CreateListingScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       appBar: const CustomStepAppBar(
-        title: 'CreateListing',
+        title: 'Create Listing',
         currentStep: 1,
         totalSteps: 4,
       ),
@@ -77,37 +77,18 @@ class CreateListingScreen extends StatelessWidget {
                   ),
                 );
               },
-              child: Container(
-                width: 80.w,
-                height: 80.w,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.redColor.withValues(alpha: 0.2),
-                ),
-                child: Center(
-                  child: Container(
-                    width: 60.w,
-                    height: 60.w,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.redColor,
-                    ),
-                  ),
-                ),
+              child: Center(
+                child: Image.asset(AppImages.capture, fit: BoxFit.contain),
               ),
             ),
             SizedBox(height: 30.h),
             // Choose from library Button
             TextButton.icon(
               onPressed: () {},
-              icon: Icon(Icons.upload_outlined, color: AppColors.primaryColor, size: 20.sp),
+              icon: Image.asset(AppImages.upload, height: 15.h, width: 14.w),
               label: Text(
                 'Choose from library',
-                style: AppTextStyles.buttonText2.copyWith(
-                  fontSize: 14.sp,
-                  color: AppColors.primaryColor,
-                  fontWeight: FontWeight.w500,
-                ),
+                style: AppTextStyles.buttonText5,
               ),
             ),
             SizedBox(height: 30.h),
