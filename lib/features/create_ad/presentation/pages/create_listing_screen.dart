@@ -5,9 +5,39 @@ import 'package:cell_it/features/create_ad/presentation/pages/analyzing_video_sc
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:image_picker/image_picker.dart';
 
-class CreateListingScreen extends StatelessWidget {
+class CreateListingScreen extends StatefulWidget {
   const CreateListingScreen({super.key});
+
+  @override
+  State<CreateListingScreen> createState() => _CreateListingScreenState();
+}
+
+class _CreateListingScreenState extends State<CreateListingScreen> {
+  final ImagePicker _picker = ImagePicker();
+
+  /// Navigate to analyzing screen, passing the selected video path.
+  void _goToAnalyze(String videoPath) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AnalyzingVideoScreen(videoPath: videoPath),
+      ),
+    );
+  }
+
+  /// Record a new video with the camera.
+  Future<void> _recordVideo() async {
+    final XFile? video = await _picker.pickVideo(source: ImageSource.camera);
+    if (video != null) _goToAnalyze(video.path);
+  }
+
+  /// Pick an existing video from the gallery.
+  Future<void> _pickFromLibrary() async {
+    final XFile? video = await _picker.pickVideo(source: ImageSource.gallery);
+    if (video != null) _goToAnalyze(video.path);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +52,8 @@ class CreateListingScreen extends StatelessWidget {
         child: Column(
           children: [
             SizedBox(height: 16.h),
-            // Camera Viewfinder Placeholder
+
+            // Camera Viewfinder area (static preview / placeholder)
             Expanded(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -37,76 +68,82 @@ class CreateListingScreen extends StatelessWidget {
                   ),
                   child: Stack(
                     children: [
-                      // Top Left Corner
                       Positioned(
                         top: 16.h,
                         left: 16.w,
-                        child: _buildCorner(isTopLeft: true),
+                        child: _Corner(isTopLeft: true),
                       ),
-                      // Top Right Corner
                       Positioned(
                         top: 16.h,
                         right: 16.w,
-                        child: _buildCorner(isTopRight: true),
+                        child: _Corner(isTopRight: true),
                       ),
-                      // Bottom Left Corner
                       Positioned(
                         bottom: 16.h,
                         left: 16.w,
-                        child: _buildCorner(isBottomLeft: true),
+                        child: _Corner(isBottomLeft: true),
                       ),
-                      // Bottom Right Corner
                       Positioned(
                         bottom: 16.h,
                         right: 16.w,
-                        child: _buildCorner(isBottomRight: true),
+                        child: _Corner(isBottomRight: true),
                       ),
                     ],
                   ),
                 ),
               ),
             ),
+
             SizedBox(height: 40.h),
+
             // Record Button
             GestureDetector(
-              onTap: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (context) => const AnalyzingVideoScreen(),
-                  ),
-                );
-              },
+              onTap: _recordVideo,
               child: Center(
                 child: Image.asset(AppImages.capture, fit: BoxFit.contain),
               ),
             ),
+
             SizedBox(height: 30.h),
-            // Choose from library Button
+
+            // Choose from library
             TextButton.icon(
-              onPressed: () {},
+              onPressed: _pickFromLibrary,
               icon: Image.asset(AppImages.upload, height: 15.h, width: 14.w),
               label: Text(
                 'Choose from library',
                 style: AppTextStyles.buttonText5,
               ),
             ),
+
             SizedBox(height: 30.h),
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildCorner({
-    bool isTopLeft = false,
-    bool isTopRight = false,
-    bool isBottomLeft = false,
-    bool isBottomRight = false,
-  }) {
+// ─── Private corner widget ────────────────────────────────────────────────────
+
+class _Corner extends StatelessWidget {
+  final bool isTopLeft;
+  final bool isTopRight;
+  final bool isBottomLeft;
+  final bool isBottomRight;
+
+  const _Corner({
+    this.isTopLeft = false,
+    this.isTopRight = false,
+    this.isBottomLeft = false,
+    this.isBottomRight = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     final double size = 30.w;
     final double thickness = 2.w;
-    final Color color = AppColors.primaryColor;
+    final Color color = AppColors.stepperTextColor;
 
     return SizedBox(
       width: size,

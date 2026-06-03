@@ -64,9 +64,7 @@ class CustomStepAppBar extends StatelessWidget implements PreferredSizeWidget {
         child: LinearProgressIndicator(
           value: currentStep / totalSteps,
           backgroundColor: AppColors.ScrollColor,
-          valueColor: const AlwaysStoppedAnimation<Color>(
-            AppColors.primaryColor,
-          ),
+          valueColor: AlwaysStoppedAnimation<Color>(AppColors.stepperTextColor),
           minHeight: 2.h,
         ),
       ),

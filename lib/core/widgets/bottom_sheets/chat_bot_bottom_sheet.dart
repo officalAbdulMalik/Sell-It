@@ -169,7 +169,7 @@ class ChatBotBottomSheet extends StatelessWidget {
                   height: 40.w,
                   width: 40.w,
                   decoration: BoxDecoration(
-                    color: AppColors.primaryColor,
+                    color: AppColors.stepperTextColor,
                     borderRadius: BorderRadius.circular(10.r),
                   ),
                   child: Padding(

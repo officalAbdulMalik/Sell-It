@@ -8,6 +8,7 @@ import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:cell_it/configs/routes/routes_name.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/auth/presentation/bloc/login_bloc.dart';
+import 'package:cell_it/features/auth/presentation/widgets/auth_back_app_bar.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
@@ -25,35 +26,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 0,
-        automaticallyImplyLeading: false,
-        titleSpacing: 16.w,
-        title: GestureDetector(
-          onTap: () => Navigator.pop(context),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.arrow_back,
-                size: 16.sp,
-                color: AppColors.subtitleTextColor,
-              ),
-              SizedBox(width: 8.w),
-              Text(
-                'BACK TO LOGIN',
-                style: AppTextStyles.buttonText1.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12.sp,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      appBar: const AuthBackAppBar(),
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(

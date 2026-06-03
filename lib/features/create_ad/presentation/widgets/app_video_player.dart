@@ -1,0 +1,364 @@
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:video_player/video_player.dart';
+
+/// A fully functional video player widget.
+///
+/// Accepts either a local file path [videoPath] or a network [videoUrl].
+/// Shows a loading indicator while initializing, a play/pause overlay,
+/// a scrub-able seek bar, and time + fullscreen controls — exactly matching
+/// the design from the screenshot.
+class AppVideoPlayer extends StatefulWidget {
+  /// Local file path (e.g. from image_picker). Takes priority over [videoUrl].
+  final String? videoPath;
+
+  /// Remote URL. Used only when [videoPath] is null.
+  final String? videoUrl;
+
+  /// Fixed display height. Defaults to 200.h.
+  final double? height;
+
+  const AppVideoPlayer({
+    super.key,
+    this.videoPath,
+    this.videoUrl,
+    this.height,
+  }) : assert(
+          videoPath != null || videoUrl != null,
+          'Provide either videoPath or videoUrl',
+        );
+
+  @override
+  State<AppVideoPlayer> createState() => _AppVideoPlayerState();
+}
+
+class _AppVideoPlayerState extends State<AppVideoPlayer> {
+  late VideoPlayerController _controller;
+  bool _isInitialized = false;
+  bool _isError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _initController();
+  }
+
+  Future<void> _initController() async {
+    try {
+      if (widget.videoPath != null) {
+        _controller = VideoPlayerController.contentUri(
+          Uri.parse(widget.videoPath!),
+        );
+      } else {
+        _controller = VideoPlayerController.networkUrl(
+          Uri.parse(widget.videoUrl!),
+        );
+      }
+
+      await _controller.initialize();
+
+      // Keep UI in sync when position/playing state changes
+      _controller.addListener(_onControllerUpdate);
+
+      if (mounted) setState(() => _isInitialized = true);
+    } catch (_) {
+      if (mounted) setState(() => _isError = true);
+    }
+  }
+
+  void _onControllerUpdate() {
+    if (mounted) setState(() {});
+  }
+
+  void _togglePlay() {
+    _controller.value.isPlaying ? _controller.pause() : _controller.play();
+  }
+
+  /// Format Duration → "m:ss"
+  String _formatDuration(Duration d) {
+    final m = d.inMinutes;
+    final s = (d.inSeconds % 60).toString().padLeft(2, '0');
+    return '$m:$s';
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onControllerUpdate);
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final h = widget.height ?? 200.h;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12.r),
+      child: SizedBox(
+        width: double.infinity,
+        height: h,
+        child: _isError
+            ? _ErrorPlaceholder(height: h)
+            : !_isInitialized
+                ? _LoadingPlaceholder(height: h)
+                : _PlayerBody(
+                    controller: _controller,
+                    onTogglePlay: _togglePlay,
+                    formatDuration: _formatDuration,
+                  ),
+      ),
+    );
+  }
+}
+
+// ─── Sub-widgets ─────────────────────────────────────────────────────────────
+
+class _LoadingPlaceholder extends StatelessWidget {
+  final double height;
+  const _LoadingPlaceholder({required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      color: AppColors.blackColor,
+      child: Center(
+        child: CircularProgressIndicator(
+          color: AppColors.stepperTextColor,
+          strokeWidth: 2,
+        ),
+      ),
+    );
+  }
+}
+
+class _ErrorPlaceholder extends StatelessWidget {
+  final double height;
+  const _ErrorPlaceholder({required this.height});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: height,
+      color: AppColors.blackColor,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.error_outline, color: AppColors.redColor, size: 32.sp),
+            SizedBox(height: 8.h),
+            Text(
+              'Could not load video',
+              style: AppTextStyles.cardText.copyWith(
+                color: AppColors.whiteColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _PlayerBody extends StatelessWidget {
+  final VideoPlayerController controller;
+  final VoidCallback onTogglePlay;
+  final String Function(Duration) formatDuration;
+
+  const _PlayerBody({
+    required this.controller,
+    required this.onTogglePlay,
+    required this.formatDuration,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final value = controller.value;
+    final position = value.position;
+    final duration = value.duration;
+    final progress =
+        duration.inMilliseconds > 0
+            ? (position.inMilliseconds / duration.inMilliseconds).clamp(
+                0.0,
+                1.0,
+              )
+            : 0.0;
+
+    return GestureDetector(
+      onTap: onTogglePlay,
+      child: Stack(
+        children: [
+          // ── Video Frame ─────────────────────────────────────────────────
+          Positioned.fill(
+            child: FittedBox(
+              fit: BoxFit.cover,
+              child: SizedBox(
+                width: controller.value.size.width,
+                height: controller.value.size.height,
+                child: VideoPlayer(controller),
+              ),
+            ),
+          ),
+
+          // ── Dark gradient overlay at the bottom ──────────────────────────
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 70.h,
+            child: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.bottomCenter,
+                  end: Alignment.topCenter,
+                  colors: [
+                    AppColors.blackColor.withValues(alpha: 0.7),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // ── Centre Play / Pause icon ─────────────────────────────────────
+          if (!value.isPlaying)
+            Center(
+              child: Container(
+                padding: EdgeInsets.all(12.w),
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: AppColors.blackColor.withValues(alpha: 0.45),
+                ),
+                child: Icon(
+                  Icons.play_arrow,
+                  color: AppColors.whiteColor,
+                  size: 30.sp,
+                ),
+              ),
+            ),
+
+          // ── Controls bar ─────────────────────────────────────────────────
+          Positioned(
+            bottom: 10.h,
+            left: 10.w,
+            right: 10.w,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Seek bar
+                _SeekBar(
+                  controller: controller,
+                  progress: progress,
+                ),
+                SizedBox(height: 4.h),
+                // Play · Volume · Time · Fullscreen row
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: onTogglePlay,
+                      child: Icon(
+                        value.isPlaying ? Icons.pause : Icons.play_arrow,
+                        color: AppColors.whiteColor,
+                        size: 16.sp,
+                      ),
+                    ),
+                    SizedBox(width: 4.w),
+                    Icon(
+                      Icons.volume_up,
+                      color: AppColors.whiteColor,
+                      size: 16.sp,
+                    ),
+                    SizedBox(width: 6.w),
+                    Text(
+                      '${formatDuration(position)} / ${formatDuration(duration)}',
+                      style: TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 10.sp,
+                        color: AppColors.whiteColor,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                    const Spacer(),
+                    Icon(
+                      Icons.fullscreen,
+                      color: AppColors.whiteColor,
+                      size: 16.sp,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Thin scrub-able seek bar that sits above the controls row.
+class _SeekBar extends StatelessWidget {
+  final VideoPlayerController controller;
+  final double progress;
+
+  const _SeekBar({required this.controller, required this.progress});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      // Scrubbing: map tap x-position to a seek position
+      onHorizontalDragUpdate: (details) {
+        final box = context.findRenderObject() as RenderBox?;
+        if (box == null) return;
+        final dx = details.localPosition.dx.clamp(0.0, box.size.width);
+        final ratio = dx / box.size.width;
+        final target =
+            controller.value.duration * ratio.clamp(0.0, 1.0);
+        controller.seekTo(target);
+      },
+      child: SizedBox(
+        height: 14.h, // larger touch target
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // Track
+            Container(
+              height: 2.h,
+              decoration: BoxDecoration(
+                color: AppColors.whiteColor.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(2.r),
+              ),
+            ),
+            // Progress fill
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: progress,
+                child: Container(
+                  height: 2.h,
+                  decoration: BoxDecoration(
+                    color: AppColors.whiteColor,
+                    borderRadius: BorderRadius.circular(2.r),
+                  ),
+                ),
+              ),
+            ),
+            // Thumb dot
+            Align(
+              alignment: Alignment(progress * 2 - 1, 0),
+              child: Container(
+                width: 10.w,
+                height: 10.w,
+                decoration: const BoxDecoration(
+                  color: AppColors.whiteColor,
+                  shape: BoxShape.circle,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -4,7 +4,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
-
 import 'package:cell_it/configs/components/button_component.dart';
 import 'package:cell_it/configs/components/social_button_component.dart';
 import 'package:cell_it/configs/components/custom_text_field.dart';
@@ -12,6 +11,8 @@ import 'package:cell_it/configs/routes/routes_name.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/auth/presentation/bloc/login_bloc.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.dart';
+import 'package:cell_it/features/auth/presentation/widgets/auth_or_divider.dart';
+import 'package:cell_it/features/auth/presentation/widgets/auth_footer_link.dart';
 import 'package:cell_it/core/utils/validation_helper.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -175,8 +176,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             : () {
                                 if (_validateForm()) {
                                   final email = emailController.text.trim();
-                                  final password =
-                                      passwordController.text.trim();
+                                  final password = passwordController.text
+                                      .trim();
                                   context.read<LoginBloc>().add(
                                     LoginRequestEvent(
                                       data: {
@@ -194,29 +195,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   SizedBox(height: 40.h),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        width: 117.w,
-                        child: Divider(
-                          color: AppColors.TextFieldHintColor,
-                          thickness: 1,
-                        ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 10.w),
-                        child: Text('OR', style: AppTextStyles.buttonText3),
-                      ),
-                      SizedBox(
-                        width: 117.w,
-                        child: Divider(
-                          color: AppColors.TextFieldHintColor,
-                          thickness: 1,
-                        ),
-                      ),
-                    ],
-                  ),
+                  const AuthOrDivider(),
 
                   SizedBox(height: 34.h),
 
@@ -244,26 +223,13 @@ class _LoginScreenState extends State<LoginScreen> {
                   ],
                   SizedBox(height: 24.h),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        "Don't have an account? ",
-                        style: AppTextStyles.buttonText1,
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.pushReplacementNamed(
-                            context,
-                            RoutesName.signUp,
-                          );
-                        },
-                        child: Text(
-                          'Sign Up',
-                          style: AppTextStyles.buttonText2,
-                        ),
-                      ),
-                    ],
+                  AuthFooterLink(
+                    leadingText: "Don't have an account? ",
+                    linkText: 'Sign Up',
+                    onTap: () => Navigator.pushReplacementNamed(
+                      context,
+                      RoutesName.signUp,
+                    ),
                   ),
                 ],
               ),

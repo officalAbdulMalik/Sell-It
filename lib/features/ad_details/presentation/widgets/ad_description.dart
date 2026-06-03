@@ -19,16 +19,15 @@ class AdDescription extends StatelessWidget {
         children: [
           Text(
             'Description',
-            style: AppTextStyles.title2.copyWith(fontSize: 14.sp),
+            style: AppTextStyles.title2.copyWith(
+              fontSize: 13.sp,
+              color: AppColors.blackTextColor,
+            ),
           ),
           SizedBox(height: 12.h),
           Text(
             'Selling my personal MacBook Pro 16" with M3 Pro chip — purchased directly from Apple in December 2023. My daily driver for video editing and software development, performing flawlessly.',
-            style: AppTextStyles.description.copyWith(
-              fontSize: 13.sp,
-              color: const Color(0xFF94A3B8),
-              height: 1.5,
-            ),
+            style: AppTextStyles.bodyMedium19,
           ),
           SizedBox(height: 12.h),
           Row(
@@ -37,15 +36,15 @@ class AdDescription extends StatelessWidget {
                 'Read more',
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF6366F1),
+                  fontSize: 11.sp,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.stepperTextColor,
                 ),
               ),
               Icon(
                 Icons.chevron_right_rounded,
-                color: const Color(0xFF6366F1),
-                size: 16.sp,
+                color: AppColors.stepperTextColor,
+                size: 19.sp,
               ),
             ],
           ),

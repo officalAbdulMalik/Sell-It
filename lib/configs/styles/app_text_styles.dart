@@ -45,6 +45,13 @@ class AppTextStyles {
     fontWeight: FontWeight.w700,
     color: AppColors.titleTextColor,
   );
+  // 16sp | w700
+  static TextStyle get title3 => TextStyle(
+    fontFamily: 'PlusJakartaSans',
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w700,
+    color: AppColors.blackTextColor,
+  );
   // 16sp | w500
   static TextStyle get description => TextStyle(
     fontFamily: 'PlusJakartaSans',
@@ -66,12 +73,19 @@ class AppTextStyles {
     fontWeight: FontWeight.w400,
     color: AppColors.TextFieldHintColor,
   );
+
   // 16sp | w400 | DM Sans
   static TextStyle get bodyMedium19 => TextStyle(
     fontFamily: 'DM Sans',
     fontSize: 12.sp,
     fontWeight: FontWeight.w400,
     color: AppColors.descriptiontextColor,
+  );
+  static TextStyle get bodyMedium20 => TextStyle(
+    fontFamily: 'DM Sans',
+    fontSize: 10.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.TabColor,
   );
 
   // 15sp | w500
@@ -93,7 +107,7 @@ class AppTextStyles {
     fontFamily: 'PlusJakartaSans',
     fontSize: 14.sp,
     fontWeight: FontWeight.w700,
-    color: AppColors.primaryColor,
+    color: AppColors.stepperTextColor,
   );
   // 14sp | w700
   static TextStyle get buttonText3 => TextStyle(
@@ -128,7 +142,7 @@ class AppTextStyles {
     fontFamily: 'PlusJakartaSans',
     fontSize: 13.sp,
     fontWeight: FontWeight.w700,
-    color: AppColors.primaryColor,
+    color: AppColors.stepperTextColor,
   );
   // 13sp | w600
   static TextStyle get buttonText5 => TextStyle(
@@ -138,11 +152,11 @@ class AppTextStyles {
     color: AppColors.stepperTextColor,
   );
   // 12sp | w700
-  static TextStyle get title3 => TextStyle(
+  static TextStyle get title5 => TextStyle(
     fontFamily: 'PlusJakartaSans',
     fontSize: 12.sp,
     fontWeight: FontWeight.w700,
-    color: AppColors.primaryColor,
+    color: AppColors.stepperTextColor,
   );
   // 12sp | w500
   static TextStyle get descriptions => TextStyle(
@@ -150,6 +164,13 @@ class AppTextStyles {
     fontSize: 12.sp,
     fontWeight: FontWeight.w500,
     color: AppColors.subtitleTextColor,
+  );
+  // 12sp | w500
+  static TextStyle get descriptions2 => TextStyle(
+    fontFamily: 'PlusJakartaSans',
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.blackTextColor,
   );
   // 11sp | w700
   static TextStyle get cardText2 => TextStyle(

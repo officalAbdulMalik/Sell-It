@@ -49,6 +49,8 @@ dependencies:
   share_plus: ^12.0.2
   circle_flags: ^5.0.1
   firebase_core: ^4.10.0
+  video_player: ^2.9.2
+  image_picker: ^1.1.2
 
 dev_dependencies:
   flutter_test:

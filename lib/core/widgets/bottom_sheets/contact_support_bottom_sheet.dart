@@ -207,7 +207,7 @@ class _ContactSupportBottomSheetState extends State<ContactSupportBottomSheet> {
         child: ElevatedButton(
           onPressed: () {},
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryColor,
+            backgroundColor: AppColors.stepperTextColor,
             foregroundColor: AppColors.whiteColor,
             elevation: 0,
             shape: RoundedRectangleBorder(

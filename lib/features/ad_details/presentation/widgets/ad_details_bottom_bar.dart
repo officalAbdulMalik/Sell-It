@@ -1,0 +1,76 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class AdDetailsBottomBar extends StatelessWidget {
+  const AdDetailsBottomBar({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 32.h),
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        border: Border(
+          top: BorderSide(color: const Color(0xFFF1F5F9), width: 1.h),
+        ),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            flex: 1,
+            child: SizedBox(
+              height: 52.h,
+              child: ElevatedButton.icon(
+                onPressed: () {},
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                      AppColors.blackTextColor, // Dark almost black
+                  foregroundColor: AppColors.whiteColor,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                icon: Image.asset(AppImages.phone, height: 13.h, width: 13.w),
+                label: Text(
+                  'Call',
+                  style: AppTextStyles.buttonText4.copyWith(
+                    color: AppColors.whiteColor,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            flex: 2,
+            child: SizedBox(
+              height: 52.h,
+              child: ElevatedButton.icon(
+                onPressed: () {},
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.stepperTextColor, // Indigo blue
+                  foregroundColor: AppColors.whiteColor,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                ),
+                icon: Image.asset(AppImages.chats, height: 13.h, width: 13.w),
+                label: Text(
+                  'Chat',
+                  style: AppTextStyles.buttonText4.copyWith(
+                    color: AppColors.whiteColor,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

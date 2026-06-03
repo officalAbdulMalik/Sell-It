@@ -1,20 +1,13 @@
-import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/configs/components/button_component.dart';
-import 'package:cell_it/configs/routes/routes_name.dart';
-import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
-import 'package:cell_it/core/constants/local/shared_pref.dart';
-import 'package:cell_it/core/constants/local/token_manager.dart';
-import 'package:cell_it/core/widgets/bottom_sheets/chat_bot_bottom_sheet.dart';
 import 'package:cell_it/features/ad_details/presentation/pages/ad_details_screen.dart';
-import 'package:cell_it/features/auth/presentation/services/social_auth_service.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/features/home/presentation/pages/home_screen.dart';
 import 'package:cell_it/features/chat/presentation/pages/chat_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
+import 'package:cell_it/features/navigation/presentation/widgets/account_screen.dart';
 import 'package:cell_it/features/navigation/presentation/widgets/app_bottom_bar.dart';
+import 'package:cell_it/features/navigation/presentation/widgets/navigation_placeholder.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -55,15 +48,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
 
   void _handleTabSelection(int index) {
-    // if (index == 1) {
-    //   showModalBottomSheet(
-    //     context: context,
-    //     isScrollControlled: true,
-    //     backgroundColor: Colors.transparent,
-    //     builder: (context) => const ChatBotBottomSheet(),
-    //   );
-    //   return;
-    // }
     if (index == 3) {
       Navigator.push(
         context,
@@ -75,7 +59,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
               location: 'Peshawar, Pakistan',
               timeAgo: '25 days ago',
               tag: 'USED',
-              imageUrl: AppImages.banner, // Use a dummy image
+              imageUrl: AppImages.banner,
             ),
           ),
         ),
@@ -98,8 +82,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final Widget body = switch (_currentIndex) {
       0 => const HomeScreen(),
       1 => const ChatScreen(),
-      4 => const _AccountScreen(),
-      _ => _NavigationPlaceholder(
+      4 => const AccountScreen(),
+      _ => NavigationPlaceholder(
         title: currentPage.title,
         subtitle: currentPage.subtitle,
       ),
@@ -125,6 +109,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 }
 
+// ── Screen-local data model ───────────────────────────────────────────────────
+
 class _NavigationPageData {
   final String title;
   final String subtitle;
@@ -135,101 +121,4 @@ class _NavigationPageData {
     required this.subtitle,
     required this.accentColor,
   });
-}
-
-class _NavigationPlaceholder extends StatelessWidget {
-  final String title;
-  final String subtitle;
-
-  const _NavigationPlaceholder({required this.title, required this.subtitle});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(24.w, 24.h, 24.w, 140.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(title, style: AppTextStyles.bodyMedium10),
-          SizedBox(height: 8.h),
-          Text(subtitle, style: AppTextStyles.description),
-          SizedBox(height: 28.h),
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: AppColors.whiteColor.withValues(alpha: 0.72),
-                borderRadius: BorderRadius.circular(28.r),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _AccountScreen extends StatelessWidget {
-  const _AccountScreen();
-
-  Future<void> _logout(BuildContext context) async {
-    await TokenManager.instance.clearToken();
-    await SharedPref.instance.clearAuth();
-    if (context.mounted) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
-        RoutesName.login,
-        (route) => false,
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(24.w, 24.h, 24.w, 140.h),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Account', style: AppTextStyles.bodyMedium10),
-          SizedBox(height: 8.h),
-          Text(
-            'Profile and settings will appear here.',
-            style: AppTextStyles.description,
-          ),
-          SizedBox(height: 28.h),
-          Expanded(
-            child: Container(
-              width: double.infinity,
-              decoration: BoxDecoration(
-                color: AppColors.whiteColor.withValues(alpha: 0.72),
-                borderRadius: BorderRadius.circular(28.r),
-              ),
-              padding: EdgeInsets.all(24.w),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  ButtonComponent(
-                    text: 'Logout',
-                    showIconLeft: false,
-                    showIcon: false,
-                    backgroundColor: AppColors.redColor,
-                    onPressed: () => _logout(context),
-                  ),
-                  SizedBox(height: 12.h),
-                  ElevatedButton(
-                    onPressed: () async {
-                      await SocialAuthService().signInWithGoogle();
-                      print("login successfull!");
-                    },
-                    child: Text('test'),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }

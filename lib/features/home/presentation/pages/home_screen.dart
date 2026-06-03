@@ -1,15 +1,13 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/core/widgets/bottom_sheets/locations_bottom_sheet.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_banner_carousel.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_categories_section.dart';
+import 'package:cell_it/features/home/presentation/widgets/home_location_row.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_product_grid.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_top_bar.dart';
 import 'package:cell_it/features/home/presentation/widgets/section_header.dart';
-import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -31,41 +29,7 @@ class HomeScreen extends StatelessWidget {
               searchController: TextEditingController(),
             ),
             SizedBox(height: 15.h),
-            //location
-            GestureDetector(
-              onTap: () {
-                showModalBottomSheet(
-                  context: context,
-                  isScrollControlled: true,
-                  backgroundColor: Colors.transparent,
-                  builder: (context) => const LocationsBottomSheet(),
-                );
-              },
-              child: Row(
-                children: [
-                  Image.asset(
-                    AppImages.locationIcon,
-                    width: 12.w,
-                    height: 12.h,
-                  ),
-                  SizedBox(width: 4.w),
-                  Text(
-                    'Peshawar, Pakistan',
-                    style: AppTextStyles.buttonText.copyWith(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.blackTextColor,
-                    ),
-                  ),
-                  SizedBox(width: 4.w),
-                  Icon(
-                    Icons.keyboard_arrow_down_rounded,
-                    size: 18.sp,
-                    color: AppColors.primaryColor,
-                  ),
-                ],
-              ),
-            ),
+            const HomeLocationRow(),
             SizedBox(height: 15.h),
 
             HomeBannerCarousel(),

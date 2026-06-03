@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -66,17 +67,14 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
             children: [
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: Icon(
-                  Icons.arrow_back_rounded,
-                  color: AppColors.titleTextColor,
-                  size: 24.sp,
+                child: Image.asset(
+                  AppImages.arrowleft,
+                  height: 24.h,
+                  width: 24.w,
                 ),
               ),
               SizedBox(width: 16.w),
-              Text(
-                'Locations',
-                style: AppTextStyles.title2.copyWith(fontSize: 18.sp),
-              ),
+              Text('Locations', style: AppTextStyles.labelText1),
             ],
           ),
         ],
@@ -116,8 +114,8 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
                 shape: BoxShape.circle,
                 border: Border.all(
                   color: isSelected
-                      ? AppColors.primaryColor
-                      : const Color(0xFFCBD5E1),
+                      ? AppColors.stepperTextColor
+                      : const Color(0xFF8B8E97).withValues(alpha: 0.60),
                   width: isSelected ? 6.sp : 2.sp,
                 ),
               ),
@@ -127,10 +125,10 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
               child: Text(
                 title,
                 style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 14.sp,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF1E293B), // Dark text
+                  fontFamily: 'DMSans',
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w400,
+                  color: const Color(0xFF0B0B0F), // Dark text
                 ),
               ),
             ),

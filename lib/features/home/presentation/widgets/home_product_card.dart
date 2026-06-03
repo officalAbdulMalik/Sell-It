@@ -68,7 +68,7 @@ class HomeProductCard extends StatelessWidget {
                           child: Icon(
                             Icons.favorite_border_rounded,
                             size: 17.sp,
-                            color: AppColors.primaryColor,
+                            color: AppColors.stepperTextColor,
                           ),
                         ),
                       ),
@@ -82,12 +82,15 @@ class HomeProductCard extends StatelessWidget {
                           vertical: 4.h,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.primaryColor,
+                          color: AppColors.stepperTextColor,
                           borderRadius: BorderRadius.circular(999.r),
                         ),
                         child: Text(
-                          product.tag,
-                          style: AppTextStyles.title1.copyWith(fontSize: 8.sp),
+                          product.tag.toUpperCase(),
+                          style: AppTextStyles.title1.copyWith(
+                            fontSize: 8.sp,
+                            color: AppColors.whiteColor,
+                          ),
                         ),
                       ),
                     ),
@@ -107,13 +110,7 @@ class HomeProductCard extends StatelessWidget {
                     ),
                   ),
                   SizedBox(height: 2.h),
-                  Text(
-                    product.title,
-                    style: AppTextStyles.title2.copyWith(
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+                  Text(product.title, style: AppTextStyles.descriptions2),
                   SizedBox(height: 2.h),
                   Row(
                     children: [
@@ -123,11 +120,23 @@ class HomeProductCard extends StatelessWidget {
                         color: const Color(0xFFA1A8B7),
                       ),
                       SizedBox(width: 2.w),
-                      Text(product.location, style: AppTextStyles.cardText),
+                      Text(
+                        product.location,
+                        style: AppTextStyles.bodyMedium20.copyWith(
+                          fontSize: 11.sp,
+                          color: AppColors.cardLightTextColor,
+                        ),
+                      ),
                     ],
                   ),
                   SizedBox(height: 2.h),
-                  Text(product.timeAgo, style: AppTextStyles.cardText),
+                  Text(
+                    product.timeAgo,
+                    style: AppTextStyles.bodyMedium20.copyWith(
+                      fontSize: 11.sp,
+                      color: AppColors.cardLightTextColor,
+                    ),
+                  ),
                 ],
               ),
             ),

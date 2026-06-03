@@ -62,15 +62,18 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
                   children: [
                     Text(
                       key,
-                      style: AppTextStyles.title2.copyWith(fontSize: 13.sp),
+                      style: AppTextStyles.title2.copyWith(
+                        fontSize: 10.sp,
+                        color: AppColors.blackTextColor,
+                      ),
                     ),
                     Text(
                       value,
                       style: TextStyle(
-                        fontFamily: 'PlusJakartaSans',
-                        fontSize: 13.sp,
-                        fontWeight: FontWeight.w500,
-                        color: const Color(0xFF6366F1),
+                        fontFamily: 'DM Sans',
+                        fontSize: 11.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.stepperTextColor,
                       ),
                     ),
                   ],
@@ -94,16 +97,16 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
                       'Show all 12 fields',
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
-                        fontSize: 13.sp,
+                        fontSize: 10.sp,
                         fontWeight: FontWeight.w600,
-                        color: const Color(0xFF6366F1),
+                        color: AppColors.stepperTextColor,
                       ),
                     ),
                     SizedBox(width: 4.w),
                     Icon(
                       Icons.keyboard_arrow_down_rounded,
-                      color: const Color(0xFF6366F1),
-                      size: 16.sp,
+                      color: AppColors.stepperTextColor,
+                      size: 19.sp,
                     ),
                   ],
                 ),

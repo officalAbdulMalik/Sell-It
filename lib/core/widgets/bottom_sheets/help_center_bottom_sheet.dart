@@ -88,9 +88,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
       curve: Curves.easeOut,
       padding: EdgeInsets.only(bottom: keyboardHeight),
       child: Container(
-        constraints: BoxConstraints(
-          maxHeight: screenHeight * 0.9,
-        ),
+        constraints: BoxConstraints(maxHeight: screenHeight * 0.9),
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
@@ -197,7 +195,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
               );
             },
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryColor,
+              backgroundColor: AppColors.stepperTextColor,
               foregroundColor: AppColors.whiteColor,
               elevation: 0,
               shape: RoundedRectangleBorder(

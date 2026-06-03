@@ -1,8 +1,8 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/features/chat/presentation/widgets/chat_header.dart';
 import 'package:cell_it/features/chat/presentation/widgets/chat_item_widget.dart';
-import 'package:cell_it/features/chat/presentation/widgets/chat_tab_widget.dart';
+import 'package:cell_it/features/chat/presentation/widgets/chat_tab_bar.dart';
 import 'package:cell_it/features/chat/presentation/widgets/grouped_chat_item_widget.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
 import 'package:flutter/material.dart';
@@ -21,8 +21,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   final List<ChatItemData> _chatItems = [
     const ChatItemData(
-      imageUrl: AppImages
-          .gradientCar, // Dummy image since specific ones aren't available
+      imageUrl: AppImages.gradientCar,
       title: 'iPhone 14 Pro 256GB',
       price: 'Rs 850',
       category: 'Electronics',
@@ -83,60 +82,16 @@ class _ChatScreenState extends State<ChatScreen> {
       backgroundColor: AppColors.bgColor,
       body: Column(
         children: [
-          // Header Section
-          Container(
-            color: AppColors.whiteColor,
-            padding: EdgeInsets.only(
-              top: MediaQuery.of(context).padding.top + 24.h,
-              left: 16.w,
-              right: 16.w,
-              bottom: 20.h,
-            ),
-            width: double.infinity,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Chats',
-                  style: AppTextStyles.title.copyWith(fontSize: 20.sp),
-                ),
-                SizedBox(height: 4.h),
-                Text('Good afternoon 👋', style: AppTextStyles.descriptions),
-              ],
-            ),
-          ),
+          const ChatHeader(),
 
-          // Body Section
           Expanded(
             child: ListView(
               padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 120.h),
               children: [
-                // Custom Tab Bar
-                Container(
-                  height: 48.h,
-                  decoration: BoxDecoration(
-                    color: AppColors.whiteColor,
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                  child: Row(
-                    children: [
-                      ChatTabWidget(
-                        title: 'All',
-                        isSelected: _selectedTabIndex == 0,
-                        onTap: () => setState(() => _selectedTabIndex = 0),
-                      ),
-                      ChatTabWidget(
-                        title: 'Buying',
-                        isSelected: _selectedTabIndex == 1,
-                        onTap: () => setState(() => _selectedTabIndex = 1),
-                      ),
-                      ChatTabWidget(
-                        title: 'Selling',
-                        isSelected: _selectedTabIndex == 2,
-                        onTap: () => setState(() => _selectedTabIndex = 2),
-                      ),
-                    ],
-                  ),
+                ChatTabBar(
+                  selectedIndex: _selectedTabIndex,
+                  onTabChanged: (index) =>
+                      setState(() => _selectedTabIndex = index),
                 ),
                 SizedBox(height: 18.h),
 
@@ -258,9 +213,6 @@ class _ChatScreenState extends State<ChatScreen> {
                     ),
                   ),
                 ],
-              
-              
-              
               ],
             ),
           ),

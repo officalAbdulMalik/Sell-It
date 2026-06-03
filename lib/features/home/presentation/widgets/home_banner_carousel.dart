@@ -79,7 +79,7 @@ class HomeBannerCarousel extends StatelessWidget {
               margin: EdgeInsets.symmetric(horizontal: 3.w),
               decoration: BoxDecoration(
                 color: index == 0
-                    ? AppColors.primaryColor
+                    ? AppColors.stepperTextColor
                     : const Color(0xFFD3D8E5),
                 borderRadius: BorderRadius.circular(20.r),
               ),

@@ -50,7 +50,11 @@ class ExtractionStatusItem extends StatelessWidget {
             shape: BoxShape.circle,
             color: Color(0xFFE6F4EA), // Light green
           ),
-          child: Icon(Icons.check, color: const Color(0xFF137333), size: 12.sp), // Green check
+          child: Icon(
+            Icons.check,
+            color: const Color(0xFF137333),
+            size: 12.sp,
+          ), // Green check
         );
       case ExtractionStatus.working:
         return Container(
@@ -58,9 +62,11 @@ class ExtractionStatusItem extends StatelessWidget {
           child: SizedBox(
             width: 12.sp,
             height: 12.sp,
-            child: const CircularProgressIndicator(
+            child: CircularProgressIndicator(
               strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryColor),
+              valueColor: AlwaysStoppedAnimation<Color>(
+                AppColors.stepperTextColor,
+              ),
             ),
           ),
         );
@@ -97,14 +103,14 @@ class ExtractionStatusItem extends StatelessWidget {
         return Container(
           padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
           decoration: BoxDecoration(
-            color: AppColors.primaryColor.withValues(alpha: 0.1),
+            color: AppColors.stepperTextColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(4.r),
           ),
           child: Text(
             'Working',
             style: AppTextStyles.buttonText2.copyWith(
               fontSize: 10.sp,
-              color: AppColors.primaryColor,
+              color: AppColors.stepperTextColor,
             ),
           ),
         );

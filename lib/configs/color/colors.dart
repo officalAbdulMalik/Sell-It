@@ -3,7 +3,7 @@ import 'dart:ui';
 class AppColors {
   static const Color bgColor = Color(0xFFF8FAFC);
 
-  static const Color primaryColor = Color(0xFF007BFF);
+  // static const Color stepperTextColor = Color(0xFF007BFF);
   static const Color secondaryColor = Color(0xFF6C757D);
   static const Color backgroundColor = Color(0xFFF8F9FA);
   static const Color titleTextColor = Color(0xFF030712);
@@ -21,6 +21,8 @@ class AppColors {
   static const Color whiteColor = Color(0xFFFFFFFF);
   static const Color blackColor = Color(0xFF000000);
   static const Color errorTextColor = Color(0xff991B1B);
+  static const Color reportTextColor = Color(0xffD4533A);
+
   static const Color redColor = Color(0xffFF3B30);
   static const Color blackTextColor = Color(0xff0B0B0F);
   static const Color cardLightTextColor = Color(0xff8B8E97);
@@ -39,4 +41,5 @@ class AppColors {
 
   static const Color neutralColor700 = Color(0xFF757575);
   static const Color containerColor = Color(0xff161722);
+  static const Color activeStatusColor = Color(0xFF34C98A);
 }

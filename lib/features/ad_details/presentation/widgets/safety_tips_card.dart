@@ -1,4 +1,4 @@
-import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/report_ad_bottom_sheet.dart';
@@ -23,23 +23,14 @@ class SafetyTipsCard extends StatelessWidget {
             children: [
               Icon(
                 Icons.shield_outlined,
-                color: const Color(0xFF64748B),
+                color: AppColors.TabColor,
                 size: 16.sp,
               ),
               SizedBox(width: 6.w),
-              Text(
-                'SAFETY TIPS',
-                style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF64748B),
-                  letterSpacing: 0.5,
-                ),
-              ),
+              Text('SAFETY TIPS', style: AppTextStyles.bodyMedium20),
             ],
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 6.h),
           _buildTip('Meet in a safe, public place to inspect.'),
           SizedBox(height: 6.h),
           _buildTip('Never go alone to meet a buyer / seller.'),
@@ -60,26 +51,24 @@ class SafetyTipsCard extends StatelessWidget {
             child: Container(
               padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
               decoration: BoxDecoration(
-                color: const Color(0xFFFEF2F2), // Light red
+                color: AppColors.reportTextColor.withValues(alpha: 0.10),
                 borderRadius: BorderRadius.circular(8.r),
-                border: Border.all(color: const Color(0xFFFECACA)),
+                border: Border.all(
+                  color: AppColors.reportTextColor.withValues(alpha: 0.10),
+                ),
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(
-                    Icons.flag_outlined,
-                    color: AppColors.redColor,
-                    size: 14.sp,
-                  ),
+                  Image.asset(AppImages.infos, height: 10.h, width: 10.w),
                   SizedBox(width: 6.w),
                   Text(
                     'Report Ad',
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.redColor,
+                      fontSize: 10.sp,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.reportTextColor,
                     ),
                   ),
                 ],
@@ -100,22 +89,14 @@ class SafetyTipsCard extends StatelessWidget {
           child: Container(
             width: 3.w,
             height: 3.w,
-            decoration: const BoxDecoration(
-              color: Color(0xFF64748B),
+            decoration: BoxDecoration(
+              color: AppColors.TabColor,
               shape: BoxShape.circle,
             ),
           ),
         ),
         SizedBox(width: 8.w),
-        Expanded(
-          child: Text(
-            text,
-            style: AppTextStyles.description.copyWith(
-              fontSize: 12.sp,
-              color: const Color(0xFF64748B),
-            ),
-          ),
-        ),
+        Expanded(child: Text(text, style: AppTextStyles.bodyMedium20)),
       ],
     );
   }

@@ -90,7 +90,9 @@ class ChatItemWidget extends StatelessWidget {
                     Text(
                       data.time,
                       style: AppTextStyles.descriptions.copyWith(
-                        color: const Color(0xFFA1A1AA), // A slightly lighter grey for time
+                        color: const Color(
+                          0xFFA1A1AA,
+                        ), // A slightly lighter grey for time
                         fontSize: 11.sp,
                       ),
                     ),
@@ -102,13 +104,14 @@ class ChatItemWidget extends StatelessWidget {
                   children: [
                     Text(
                       data.price,
-                      style: AppTextStyles.title3.copyWith(
-                        fontSize: 14.sp,
-                      ),
+                      style: AppTextStyles.title3.copyWith(fontSize: 14.sp),
                     ),
                     SizedBox(width: 10.w),
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 2.h,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.colorWith10Opacity,
                         borderRadius: BorderRadius.circular(12.r),
@@ -169,16 +172,14 @@ class ChatItemWidget extends StatelessWidget {
                     if (data.unreadCount > 0)
                       Container(
                         padding: EdgeInsets.all(6.w),
-                        decoration: const BoxDecoration(
-                          color: AppColors.primaryColor,
+                        decoration: BoxDecoration(
+                          color: AppColors.stepperTextColor,
                           shape: BoxShape.circle,
                         ),
                         alignment: Alignment.center,
                         child: Text(
                           data.unreadCount.toString(),
-                          style: AppTextStyles.title1.copyWith(
-                            fontSize: 10.sp,
-                          ),
+                          style: AppTextStyles.title1.copyWith(fontSize: 10.sp),
                         ),
                       ),
                   ],

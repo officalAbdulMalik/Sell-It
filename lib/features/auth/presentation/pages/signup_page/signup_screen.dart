@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,6 +11,8 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/auth/presentation/bloc/signup_bloc.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.dart';
+import 'package:cell_it/features/auth/presentation/widgets/auth_or_divider.dart';
+import 'package:cell_it/features/auth/presentation/widgets/auth_footer_link.dart';
 import 'package:cell_it/core/utils/validation_helper.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -103,7 +104,6 @@ class _SignupScreenState extends State<SignupScreen> {
                   SizedBox(height: 10.h),
                   CustomTextField(
                     controller: nameController,
-
                     hintText: 'e.g., Alex Doe',
                     prefixIcon: Image.asset(AppImages.personIcon, scale: 4.sp),
                     onChanged: (_) {
@@ -220,29 +220,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
                   SizedBox(height: 30.h),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SizedBox(
-                        width: 117.w,
-                        child: const Divider(
-                          color: AppColors.TextFieldHintColor,
-                          thickness: 1,
-                        ),
-                      ),
-                      Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 10.w),
-                        child: Text('OR', style: AppTextStyles.buttonText3),
-                      ),
-                      SizedBox(
-                        width: 117.w,
-                        child: const Divider(
-                          color: AppColors.TextFieldHintColor,
-                          thickness: 1,
-                        ),
-                      ),
-                    ],
-                  ),
+                  const AuthOrDivider(),
                   SizedBox(height: 34.h),
 
                   SocialButtonComponent(
@@ -266,30 +244,16 @@ class _SignupScreenState extends State<SignupScreen> {
                       // );
                     },
                   ),
-
                   // ],
                   SizedBox(height: 20.h),
 
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Text(
-                        'Already have an account? ',
-                        style: AppTextStyles.buttonText1,
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          Navigator.pushReplacementNamed(
-                            context,
-                            RoutesName.login,
-                          );
-                        },
-                        child: Text(
-                          'Sign In',
-                          style: AppTextStyles.buttonText2,
-                        ),
-                      ),
-                    ],
+                  AuthFooterLink(
+                    leadingText: 'Already have an account? ',
+                    linkText: 'Sign In',
+                    onTap: () => Navigator.pushReplacementNamed(
+                      context,
+                      RoutesName.login,
+                    ),
                   ),
                   SizedBox(height: 20.h),
                 ],

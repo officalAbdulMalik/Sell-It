@@ -33,11 +33,8 @@ class AdRecommendedSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Recommended for you',
-          style: AppTextStyles.title2.copyWith(fontSize: 16.sp),
-        ),
-        SizedBox(height: 16.h),
+        Text('Recommended for you', style: AppTextStyles.labelText),
+        SizedBox(height: 10.h),
         HomeProductGrid(products: recommendedProducts),
       ],
     );

@@ -31,7 +31,7 @@ class ChatTabWidget extends StatelessWidget {
                 style: AppTextStyles.buttonText2.copyWith(
                   fontSize: 11.sp,
                   color: isSelected
-                      ? AppColors.primaryColor
+                      ? AppColors.stepperTextColor
                       : AppColors.TabColor,
                 ),
               ),
@@ -40,7 +40,7 @@ class ChatTabWidget extends StatelessWidget {
                 Container(
                   height: 2.h,
                   width: 40.w, // Adjust width based on design
-                  color: AppColors.primaryColor,
+                  color: AppColors.stepperTextColor,
                 ),
               if (!isSelected)
                 SizedBox(height: 2.h), // Placeholder to maintain height

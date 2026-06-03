@@ -1,7 +1,7 @@
-import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_description.dart';
+import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_app_bar.dart';
+import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_bottom_bar.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_section.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_info_header.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_media_carousel.dart';
@@ -13,7 +13,6 @@ import 'package:cell_it/features/ad_details/presentation/widgets/seller_profile_
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:share_plus/share_plus.dart';
 
 class AdDetailsScreen extends StatefulWidget {
   final HomeProductData product;
@@ -31,7 +30,7 @@ class _AdDetailsScreenState extends State<AdDetailsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
-      appBar: _buildAppBar(context),
+      appBar: AdDetailsAppBar(product: widget.product),
       body: SingleChildScrollView(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         child: Column(
@@ -49,22 +48,22 @@ class _AdDetailsScreenState extends State<AdDetailsScreen> {
                 });
               },
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 10.h),
             _buildTabContent(),
             if (_selectedTabIndex == 0) ...[
-              SizedBox(height: 16.h),
+              SizedBox(height: 10.h),
               const SellerProfileCard(),
-              SizedBox(height: 16.h),
+              SizedBox(height: 10.h),
               const SafetyTipsCard(),
             ],
-            SizedBox(height: 24.h),
+            SizedBox(height: 10.h),
             const AdRecommendedSection(),
             // Adding a bottom spacer so content isn't hidden behind the fixed bottom bar
             SizedBox(height: 100.h),
           ],
         ),
       ),
-      bottomNavigationBar: _buildBottomBar(),
+      bottomNavigationBar: const AdDetailsBottomBar(),
     );
   }
 
@@ -79,118 +78,5 @@ class _AdDetailsScreenState extends State<AdDetailsScreen> {
       default:
         return const AdDescription();
     }
-  }
-
-  PreferredSizeWidget _buildAppBar(BuildContext context) {
-    return AppBar(
-      backgroundColor: AppColors.whiteColor,
-      elevation: 0,
-      scrolledUnderElevation: 0,
-      leading: IconButton(
-        icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
-        onPressed: () => Navigator.pop(context),
-      ),
-      actions: [
-        GestureDetector(
-          onTap: () {
-            Share.share(
-              'Check out this amazing product: ${widget.product.title} for ${widget.product.price} on Cell It!',
-            );
-          },
-          child: Container(
-            width: 36.w,
-            height: 36.w,
-            decoration: const BoxDecoration(
-              color: AppColors.containerColor, // Dark circle
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Image.asset(AppImages.share, height: 13.h, width: 13.w),
-          ),
-        ),
-        SizedBox(width: 8.w),
-        Container(
-          width: 36.w,
-          height: 36.w,
-          decoration: const BoxDecoration(
-            color: Color(0xFFE0E7FF), // Light indigo circle
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: Icon(
-            Icons.favorite_rounded,
-            color: const Color(0xFF6366F1),
-            size: 18.sp,
-          ), // Indigo heart
-        ),
-        SizedBox(width: 16.w),
-      ],
-    );
-  }
-
-  Widget _buildBottomBar() {
-    return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 32.h),
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        border: Border(
-          top: BorderSide(color: const Color(0xFFF1F5F9), width: 1.h),
-        ),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            flex: 1,
-            child: SizedBox(
-              height: 52.h,
-              child: ElevatedButton.icon(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      AppColors.blackTextColor, // Dark almost black
-                  foregroundColor: AppColors.whiteColor,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                ),
-                icon: Image.asset(AppImages.phone, height: 10.h, width: 10.w),
-                label: Text(
-                  'Call',
-                  style: AppTextStyles.buttonText4.copyWith(
-                    color: AppColors.whiteColor,
-                  ),
-                ),
-              ),
-            ),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            flex: 2,
-            child: SizedBox(
-              height: 52.h,
-              child: ElevatedButton.icon(
-                onPressed: () {},
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.stepperTextColor, // Indigo blue
-                  foregroundColor: AppColors.whiteColor,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
-                  ),
-                ),
-                icon: Image.asset(AppImages.chats, height: 10.h, width: 10.w),
-                label: Text(
-                  'Chat',
-                  style: AppTextStyles.buttonText4.copyWith(
-                    color: AppColors.whiteColor,
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
   }
 }

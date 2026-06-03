@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -44,14 +45,17 @@ class _ReportAdBottomSheetState extends State<ReportAdBottomSheet> {
               children: [
                 Text(
                   'Message',
-                  style: AppTextStyles.title2.copyWith(fontSize: 14.sp),
+                  style: AppTextStyles.title2.copyWith(
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.color1E1E1E,
+                  ),
                 ),
                 SizedBox(height: 8.h),
                 _buildTextField(
                   hint: 'Please describe your issue in detail...',
                   maxLines: 5,
                 ),
-                SizedBox(height: 24.h),
+                SizedBox(height: 10.h),
                 ...List.generate(_reportOptions.length, (index) {
                   return _buildRadioOption(
                     title: _reportOptions[index],
@@ -86,10 +90,10 @@ class _ReportAdBottomSheetState extends State<ReportAdBottomSheet> {
             children: [
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: Icon(
-                  Icons.arrow_back_rounded,
-                  color: AppColors.titleTextColor,
-                  size: 24.sp,
+                child: Image.asset(
+                  AppImages.arrowleft,
+                  height: 24.h,
+                  width: 24.w,
                 ),
               ),
               SizedBox(width: 16.w),
@@ -120,8 +124,9 @@ class _ReportAdBottomSheetState extends State<ReportAdBottomSheet> {
             vertical: 14.h,
           ),
           hintText: hint,
-          hintStyle: AppTextStyles.description1.copyWith(
-            color: const Color(0xFFCBD5E1),
+          hintStyle: AppTextStyles.title2.copyWith(
+            color: const Color(0xFFD1D5DB),
+            fontWeight: FontWeight.w400,
           ),
         ),
       ),
@@ -141,29 +146,35 @@ class _ReportAdBottomSheetState extends State<ReportAdBottomSheet> {
         margin: EdgeInsets.only(bottom: 8.h),
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFEFF6FF) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12.r),
+          color: isSelected
+              ? const Color(0xFF4C6FFF).withValues(alpha: 0.05)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(10.r),
         ),
         child: Row(
           children: [
-            Icon(
-              isSelected
-                  ? Icons.radio_button_checked_rounded
-                  : Icons.radio_button_off_rounded,
-              color: isSelected
-                  ? AppColors.primaryColor
-                  : const Color(0xFFCBD5E1),
-              size: 20.sp,
+            Container(
+              width: 20.sp,
+              height: 20.sp,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: isSelected
+                      ? AppColors.stepperTextColor
+                      : const Color(0xFF8B8E97).withValues(alpha: 0.60),
+                  width: isSelected ? 6.sp : 2.sp,
+                ),
+              ),
             ),
             SizedBox(width: 12.w),
             Expanded(
               child: Text(
                 title,
                 style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF1E293B), // Dark text
+                  fontFamily: 'DMSans',
+                  fontSize: 12.sp,
+                  fontWeight: FontWeight.w400,
+                  color: const Color(0xFF0B0B0F), // Dark text
                 ),
               ),
             ),
@@ -187,7 +198,7 @@ class _ReportAdBottomSheetState extends State<ReportAdBottomSheet> {
           onPressed: () {},
           style: ElevatedButton.styleFrom(
             backgroundColor: const Color(
-              0xFFC04734,
+              0xFFC24E39,
             ), // Custom red color from design
             foregroundColor: AppColors.whiteColor,
             elevation: 0,
@@ -199,6 +210,7 @@ class _ReportAdBottomSheetState extends State<ReportAdBottomSheet> {
             'Submit Report',
             style: AppTextStyles.buttonText.copyWith(
               color: AppColors.whiteColor,
+              fontSize: 15.sp,
             ),
           ),
         ),

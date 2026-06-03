@@ -47,7 +47,7 @@ class ButtonComponent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final defaultBgColor = backgroundColor ?? AppColors.primaryColor;
+    final defaultBgColor = backgroundColor ?? AppColors.stepperTextColor;
     final defaultFgColor = iconcolor ?? AppColors.whiteColor;
 
     return SizedBox(

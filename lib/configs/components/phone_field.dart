@@ -92,7 +92,7 @@ class _PhoneFieldState extends State<PhoneField> {
         borderRadius: BorderRadius.circular(12.r),
         border: Border.all(
           color: _focusNode.hasFocus
-              ? AppColors.primaryColor
+              ? AppColors.stepperTextColor
               : const Color(0xFFE6E6E6),
           width: _focusNode.hasFocus ? 1.5 : 1,
         ),

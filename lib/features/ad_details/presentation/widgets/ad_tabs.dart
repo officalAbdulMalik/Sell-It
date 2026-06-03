@@ -49,20 +49,18 @@ class AdTabs extends StatelessWidget {
             title,
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
-              fontSize: 14.sp,
-              fontWeight: isActive ? FontWeight.w700 : FontWeight.w600,
-              color: isActive
-                  ? const Color(0xFF6366F1)
-                  : const Color(0xFF64748B),
+              fontSize: 11.sp,
+              fontWeight: FontWeight.w700,
+              color: isActive ? AppColors.stepperTextColor : AppColors.TabColor,
             ),
           ),
           if (isActive) ...[
             SizedBox(height: 6.h),
             Container(
               height: 3.h,
-              width: 32.w,
+              width: 45.w,
               decoration: BoxDecoration(
-                color: const Color(0xFF6366F1),
+                color: AppColors.stepperTextColor,
                 borderRadius: BorderRadius.circular(2.r),
               ),
             ),

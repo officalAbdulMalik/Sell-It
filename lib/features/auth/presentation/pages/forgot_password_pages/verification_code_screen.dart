@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/components/button_component.dart';
 import 'package:cell_it/configs/routes/routes_name.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/auth/presentation/bloc/login_bloc.dart';
+import 'package:cell_it/features/auth/presentation/widgets/auth_back_app_bar.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.dart';
+import 'package:cell_it/features/auth/presentation/widgets/otp_box.dart';
 
 class VerificationCodeScreen extends StatefulWidget {
   final String email;
   final bool isForgotPassword;
+
   const VerificationCodeScreen({
     super.key,
     required this.email,
@@ -41,35 +43,7 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leadingWidth: 0,
-        automaticallyImplyLeading: false,
-        titleSpacing: 16.w,
-        title: GestureDetector(
-          onTap: () => Navigator.pop(context),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.arrow_back,
-                size: 16.sp,
-                color: AppColors.subtitleTextColor,
-              ),
-              SizedBox(width: 8.w),
-              Text(
-                'BACK TO LOGIN',
-                style: AppTextStyles.buttonText1.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontSize: 12.sp,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
+      appBar: const AuthBackAppBar(),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
         child: Column(
@@ -151,64 +125,6 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class OtpBox extends StatelessWidget {
-  final TextEditingController controller;
-  const OtpBox({super.key, required this.controller});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 48.w,
-      height: 63.h,
-      child: TextField(
-        textAlign: TextAlign.center,
-        textAlignVertical: TextAlignVertical.center,
-        keyboardType: TextInputType.number,
-        controller: controller,
-        maxLength: 1,
-        style: TextStyle(
-          fontFamily: 'PlusJakartaSans',
-          fontSize: 16.sp,
-          fontWeight: FontWeight.w600,
-          color: AppColors.titleTextColor,
-        ),
-        decoration: InputDecoration(
-          counterText: "",
-          fillColor: AppColors.whiteColor,
-          hintText: "○",
-          errorStyle: const TextStyle(fontSize: 0, height: 0),
-          hintStyle: TextStyle(
-            fontSize: 10.sp,
-            color: AppColors.TextFieldHintColor,
-          ),
-          filled: true,
-          contentPadding: EdgeInsets.zero,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12.r),
-            borderSide: const BorderSide(color: Color(0xFFE6E6E6)),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12.r),
-            borderSide: const BorderSide(color: Color(0xFFE6E6E6)),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12.r),
-            borderSide: const BorderSide(
-              color: AppColors.primaryColor,
-              width: 1.5,
-            ),
-          ),
-        ),
-        onChanged: (value) {
-          if (value.length == 1) {
-            FocusScope.of(context).nextFocus();
-          }
-        },
       ),
     );
   }

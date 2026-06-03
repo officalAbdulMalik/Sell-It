@@ -39,13 +39,10 @@ class _SplashScreenState extends State<SplashScreen> {
           duration: const Duration(milliseconds: 800),
           curve: Curves.easeIn,
           builder: (context, opacity, child) {
-            return Opacity(
-              opacity: opacity,
-              child: child,
-            );
+            return Opacity(opacity: opacity, child: child);
           },
           child: RichText(
-            text: const TextSpan(
+            text: TextSpan(
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 48,
@@ -55,15 +52,11 @@ class _SplashScreenState extends State<SplashScreen> {
               children: [
                 TextSpan(
                   text: 'Sell ',
-                  style: TextStyle(
-                    color: AppColors.primaryColor,
-                  ),
+                  style: TextStyle(color: AppColors.stepperTextColor),
                 ),
                 TextSpan(
                   text: 'it',
-                  style: TextStyle(
-                    color: AppColors.titleTextColor,
-                  ),
+                  style: TextStyle(color: AppColors.titleTextColor),
                 ),
               ],
             ),

@@ -79,7 +79,7 @@ class AdMediaCarousel extends StatelessWidget {
                             child: Container(
                               height: 4.h,
                               decoration: BoxDecoration(
-                                color: AppColors.primaryColor,
+                                color: AppColors.stepperTextColor,
                                 borderRadius: BorderRadius.circular(2.r),
                               ),
                             ),

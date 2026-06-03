@@ -125,7 +125,7 @@ class LocationsBottomSheet extends StatelessWidget {
             alignment: Alignment.center,
             child: Icon(
               Icons.my_location_rounded,
-              color: AppColors.primaryColor,
+              color: AppColors.stepperTextColor,
               size: 22.sp,
             ),
           ),
@@ -151,7 +151,7 @@ class LocationsBottomSheet extends StatelessWidget {
           ),
           Icon(
             Icons.chevron_right_rounded,
-            color: AppColors.primaryColor,
+            color: AppColors.stepperTextColor,
             size: 24.sp,
           ),
         ],
@@ -225,7 +225,7 @@ class LocationsBottomSheet extends StatelessWidget {
           ),
           Icon(
             Icons.chevron_right_rounded,
-            color: AppColors.primaryColor,
+            color: AppColors.stepperTextColor,
             size: 24.sp,
           ),
         ],

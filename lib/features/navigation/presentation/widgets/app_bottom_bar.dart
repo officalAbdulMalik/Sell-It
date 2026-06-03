@@ -104,8 +104,8 @@ class AppBottomBar extends StatelessWidget {
                   Container(
                     width: _sellButtonSize.w,
                     height: _sellButtonSize.w,
-                    decoration: const BoxDecoration(
-                      color: AppColors.primaryColor,
+                    decoration: BoxDecoration(
+                      color: AppColors.stepperTextColor,
                       shape: BoxShape.circle,
                       boxShadow: [
                         BoxShadow(

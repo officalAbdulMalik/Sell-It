@@ -70,7 +70,7 @@ class LeaveAdCreationDialog extends StatelessWidget {
                   );
                 },
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primaryColor,
+                  backgroundColor: AppColors.stepperTextColor,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r),
                   ),
@@ -99,7 +99,7 @@ class LeaveAdCreationDialog extends StatelessWidget {
                   Navigator.of(context).pop();
                 },
                 style: TextButton.styleFrom(
-                  backgroundColor: AppColors.primaryColor.withValues(
+                  backgroundColor: AppColors.stepperTextColor.withValues(
                     alpha: 0.15,
                   ),
                   shape: RoundedRectangleBorder(
@@ -112,7 +112,7 @@ class LeaveAdCreationDialog extends StatelessWidget {
                     fontFamily: 'Plus Jakarta Sans',
                     fontWeight: FontWeight.w600,
                     fontSize: 16.sp,
-                    color: AppColors.primaryColor,
+                    color: AppColors.stepperTextColor,
                   ),
                 ),
               ),

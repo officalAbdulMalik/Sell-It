@@ -215,7 +215,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                           thread.time,
                           style: AppTextStyles.descriptions.copyWith(
                             color: thread.unreadCount > 0
-                                ? AppColors.primaryColor
+                                ? AppColors.stepperTextColor
                                 : const Color(0xFFA1A1AA),
                             fontSize: 11.sp,
                             fontWeight: thread.unreadCount > 0
@@ -227,8 +227,8 @@ class GroupedChatItemWidget extends StatelessWidget {
                         if (thread.unreadCount > 0)
                           Container(
                             padding: EdgeInsets.all(6.w),
-                            decoration: const BoxDecoration(
-                              color: AppColors.primaryColor,
+                            decoration: BoxDecoration(
+                              color: AppColors.stepperTextColor,
                               shape: BoxShape.circle,
                             ),
                             alignment: Alignment.center,

@@ -1,0 +1,60 @@
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class ReviewBottomButton extends StatelessWidget {
+  final String label;
+  final VoidCallback onPressed;
+
+  const ReviewBottomButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 0,
+      child: Container(
+        padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 32.h),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.bottomCenter,
+            end: Alignment.topCenter,
+            colors: [
+              AppColors.bgColor,
+              AppColors.bgColor.withValues(alpha: 0.9),
+              AppColors.bgColor.withValues(alpha: 0.0),
+            ],
+            stops: const [0.0, 0.7, 1.0],
+          ),
+        ),
+        child: SizedBox(
+          width: double.infinity,
+          height: 50.h,
+          child: ElevatedButton(
+            onPressed: onPressed,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.stepperTextColor,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              elevation: 0,
+            ),
+            child: Text(
+              label,
+              style: AppTextStyles.buttonText.copyWith(
+                color: AppColors.whiteColor,
+                fontSize: 16.sp,
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

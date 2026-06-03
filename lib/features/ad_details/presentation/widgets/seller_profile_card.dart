@@ -22,7 +22,7 @@ class SellerProfileCard extends StatelessWidget {
                 width: 48.w,
                 height: 48.w,
                 decoration: BoxDecoration(
-                  color: const Color(0xFF6366F1), // Indigo blue
+                  color: AppColors.stepperTextColor, // Indigo blue
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 alignment: Alignment.center,
@@ -30,7 +30,7 @@ class SellerProfileCard extends StatelessWidget {
                   'JM',
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
-                    fontSize: 16.sp,
+                    fontSize: 14.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColors.whiteColor,
                   ),
@@ -43,7 +43,7 @@ class SellerProfileCard extends StatelessWidget {
                   width: 14.w,
                   height: 14.w,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981), // Green dot
+                    color: AppColors.activeStatusColor, // Green dot
                     shape: BoxShape.circle,
                     border: Border.all(color: AppColors.whiteColor, width: 2.w),
                   ),
@@ -56,17 +56,11 @@ class SellerProfileCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  'James Mitchell',
-                  style: AppTextStyles.title2.copyWith(fontSize: 15.sp),
-                ),
+                Text('James Mitchell', style: AppTextStyles.title3),
                 SizedBox(height: 4.h),
                 Text(
                   'Member since Jan 2022 · 47 listings',
-                  style: AppTextStyles.description.copyWith(
-                    fontSize: 12.sp,
-                    color: const Color(0xFF94A3B8),
-                  ),
+                  style: AppTextStyles.bodyMedium20,
                 ),
               ],
             ),
