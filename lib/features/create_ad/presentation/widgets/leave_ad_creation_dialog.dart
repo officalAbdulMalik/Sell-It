@@ -2,10 +2,14 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/ad_preview_screen.dart';
 
 class LeaveAdCreationDialog extends StatelessWidget {
-  const LeaveAdCreationDialog({super.key});
+  final AnalyzeVideoResponseModel? data;
+  final String? videoPath;
+
+  const LeaveAdCreationDialog({super.key, this.data, this.videoPath});
 
   @override
   Widget build(BuildContext context) {
@@ -63,9 +67,13 @@ class LeaveAdCreationDialog extends StatelessWidget {
                   // Pop the dialog
                   Navigator.of(context).pop();
                   // Navigate to AdPreviewScreen
+                  final safeData = data ?? AnalyzeVideoResponseModel.empty();
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => const AdPreviewScreen(),
+                      builder: (context) => AdPreviewScreen(
+                        data: safeData,
+                        videoPath: videoPath,
+                      ),
                     ),
                   );
                 },

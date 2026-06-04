@@ -2,9 +2,12 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 
 class AdPreviewDetailsTab extends StatelessWidget {
-  const AdPreviewDetailsTab({super.key});
+  final AnalyzeVideoResponseModel data;
+
+  const AdPreviewDetailsTab({super.key, required this.data});
 
   @override
   Widget build(BuildContext context) {
@@ -18,19 +21,19 @@ class AdPreviewDetailsTab extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _DetailRow(label: 'Brand', value: 'Apple'),
+          _DetailRow(label: 'Brand', value: data.brand.isNotEmpty ? data.brand : '-'),
           const Divider(color: AppColors.ScrollColor, height: 1),
-          _DetailRow(label: 'Model', value: 'MacBook Pro 16"'),
+          _DetailRow(label: 'Model', value: data.model.isNotEmpty ? data.model : '-'),
           const Divider(color: AppColors.ScrollColor, height: 1),
-          _DetailRow(label: 'Year', value: '2023'),
+          _DetailRow(label: 'Year', value: data.year.isNotEmpty ? data.year : '-'),
           const Divider(color: AppColors.ScrollColor, height: 1),
-          _DetailRow(label: 'Processor', value: 'M3 Pro (12-core)'),
+          _DetailRow(label: 'Processor', value: data.processor.isNotEmpty ? data.processor : '-'),
           const Divider(color: AppColors.ScrollColor, height: 1),
-          _DetailRow(label: 'Memory', value: '18GB Unified'),
+          _DetailRow(label: 'Memory', value: data.memory.isNotEmpty ? data.memory : '-'),
           const Divider(color: AppColors.ScrollColor, height: 1),
-          _DetailRow(label: 'Storage', value: '512GB SSD'),
+          _DetailRow(label: 'Storage', value: data.storage.isNotEmpty ? data.storage : '-'),
           const Divider(color: AppColors.ScrollColor, height: 1),
-          _DetailRow(label: 'Retail Price', value: '\$3,499 new'),
+          _DetailRow(label: 'Retail Price', value: 'Rs ${data.estimatedMarketPrice}'),
           SizedBox(height: 12.h),
           Center(
             child: Row(

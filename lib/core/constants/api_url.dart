@@ -43,6 +43,11 @@ class ApiUrl {
       '$baseUrl/assesment/generate-ai';
   static const String updateAssessmentData =
       '$baseUrl/assesment/update/:assessmentId';
+  static const String analyzeVideo = '$baseUrl/buyback/analyze-video';
+  static String updateBuybackAssessment(String id) =>
+      '$baseUrl/buyback/update-assessment/$id';
+  static String getBuybackAssessment(String id) =>
+      '$baseUrl/buyback/assessment/$id';
 
   // shop section end point
   static const String getProducts = '$baseUrl/user/catelog/get-products';

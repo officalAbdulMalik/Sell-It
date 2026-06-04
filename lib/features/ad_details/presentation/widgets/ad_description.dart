@@ -2,9 +2,12 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
 
 class AdDescription extends StatelessWidget {
-  const AdDescription({super.key});
+  final AdDetailsModel? data;
+
+  const AdDescription({super.key, this.data});
 
   @override
   Widget build(BuildContext context) {
@@ -26,7 +29,7 @@ class AdDescription extends StatelessWidget {
           ),
           SizedBox(height: 12.h),
           Text(
-            'Selling my personal MacBook Pro 16" with M3 Pro chip — purchased directly from Apple in December 2023. My daily driver for video editing and software development, performing flawlessly.',
+            data?.description ?? '',
             style: AppTextStyles.bodyMedium19,
           ),
           SizedBox(height: 12.h),

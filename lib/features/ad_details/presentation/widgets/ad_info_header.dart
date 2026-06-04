@@ -5,13 +5,15 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/map_action_bottom_sheet.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
+import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AdInfoHeader extends StatelessWidget {
   final HomeProductData product;
+  final AdDetailsModel? data;
 
-  const AdInfoHeader({super.key, required this.product});
+  const AdInfoHeader({super.key, required this.product, this.data});
 
   @override
   Widget build(BuildContext context) {
@@ -30,7 +32,7 @@ class AdInfoHeader extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  product.price,
+                  data != null ? 'Rs ${data!.estimatedMarketPrice}' : product.price,
                   style: AppTextStyles.title.copyWith(
                     fontSize: 29.sp,
                     color: AppColors.blackTextColor,
@@ -58,7 +60,7 @@ class AdInfoHeader extends StatelessWidget {
           ),
           SizedBox(height: 5.h),
           Text(
-            product.title,
+            data != null ? data!.suggestedTitle : product.title,
             style: AppTextStyles.title2.copyWith(fontSize: 16.sp),
           ),
           SizedBox(height: 12.h),

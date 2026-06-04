@@ -2,9 +2,11 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
 
 class AdDetailsSection extends StatefulWidget {
-  const AdDetailsSection({super.key});
+  final AdDetailsModel? data;
+  const AdDetailsSection({super.key, this.data});
 
   @override
   State<AdDetailsSection> createState() => _AdDetailsSectionState();
@@ -13,24 +15,34 @@ class AdDetailsSection extends StatefulWidget {
 class _AdDetailsSectionState extends State<AdDetailsSection> {
   bool _showAll = false;
 
-  final List<Map<String, String>> _allFields = [
-    {'Brand': 'Apple'},
-    {'Model': 'MacBook Pro 16"'},
-    {'Year': '2023'},
-    {'Processor': 'M3 Pro (12-core)'},
-    {'Memory': '18GB Unified'},
-    {'Storage': '512GB SSD'},
-    {'Retail Price': '\$3,499 new'},
-    {'Condition': 'Excellent'},
-    {'Battery Health': '100%'},
-    {'Cycle Count': '24'},
-    {'Warranty': 'AppleCare+ 2026'},
-    {'Color': 'Space Black'},
-  ];
+  List<Map<String, String>> _getAllFields() {
+    if (widget.data == null) return [];
+    
+    final data = widget.data!;
+    final List<Map<String, String>> fields = [];
+    
+    if (data.brand.isNotEmpty) fields.add({'Brand': data.brand});
+    if (data.model.isNotEmpty) fields.add({'Model': data.model});
+    if (data.category.isNotEmpty) fields.add({'Category': data.category});
+    if (data.year.isNotEmpty) fields.add({'Year': data.year});
+    if (data.processor.isNotEmpty) fields.add({'Processor': data.processor});
+    if (data.memory.isNotEmpty) fields.add({'Memory': data.memory});
+    if (data.storage.isNotEmpty) fields.add({'Storage': data.storage});
+    if (data.detectedCondition.isNotEmpty) fields.add({'Condition': data.detectedCondition});
+    
+    for (var f in data.additionalFields) {
+      if (f.label.isNotEmpty && f.value.isNotEmpty) {
+        fields.add({f.label: f.value});
+      }
+    }
+    
+    return fields;
+  }
 
   @override
   Widget build(BuildContext context) {
-    final fieldsToShow = _showAll ? _allFields : _allFields.take(7).toList();
+    final allFieldsData = _getAllFields();
+    final fieldsToShow = _showAll ? allFieldsData : allFieldsData.take(7).toList();
 
     return Container(
       decoration: BoxDecoration(
@@ -81,7 +93,7 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
               );
             },
           ),
-          if (!_showAll)
+          if (!_showAll && allFieldsData.length > 7)
             GestureDetector(
               onTap: () {
                 setState(() {
@@ -94,7 +106,7 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Show all 12 fields',
+                      'Show all ${allFieldsData.length} fields',
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 10.sp,

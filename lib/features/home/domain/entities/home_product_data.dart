@@ -1,4 +1,5 @@
 class HomeProductData {
+  final String id;
   final String title;
   final String price;
   final String location;
@@ -7,6 +8,7 @@ class HomeProductData {
   final String imageUrl;
 
   const HomeProductData({
+    this.id = '',
     required this.title,
     required this.price,
     required this.location,

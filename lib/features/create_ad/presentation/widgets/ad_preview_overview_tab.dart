@@ -2,9 +2,12 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 
 class AdPreviewOverviewTab extends StatefulWidget {
-  const AdPreviewOverviewTab({super.key});
+  final AnalyzeVideoResponseModel data;
+
+  const AdPreviewOverviewTab({super.key, required this.data});
 
   @override
   State<AdPreviewOverviewTab> createState() => _AdPreviewOverviewTabState();
@@ -28,7 +31,7 @@ class _AdPreviewOverviewTabState extends State<AdPreviewOverviewTab> {
           Text('Description', style: AppTextStyles.title4),
           SizedBox(height: 12.h),
           Text(
-            'Selling my personal MacBook Pro 16" with M3 Pro chip — purchased directly from Apple in December 2023. My daily driver for video editing and software development, performing flawlessly. The laptop has been kept in a pristine condition with no scratches or dents. It comes with the original charger and original packaging.',
+            widget.data.description.isNotEmpty ? widget.data.description : 'No description available.',
             maxLines: _isExpanded ? null : 2,
             overflow: _isExpanded ? null : TextOverflow.ellipsis,
             style: AppTextStyles.bodyMedium19,

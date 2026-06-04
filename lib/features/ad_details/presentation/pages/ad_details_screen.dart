@@ -11,7 +11,11 @@ import 'package:cell_it/features/ad_details/presentation/widgets/ad_tabs.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/safety_tips_card.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/seller_profile_card.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
+import 'package:cell_it/features/ad_details/presentation/bloc/ad_details_bloc.dart';
+import 'package:cell_it/features/ad_details/presentation/bloc/ad_details_event.dart';
+import 'package:cell_it/features/ad_details/presentation/bloc/ad_details_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AdDetailsScreen extends StatefulWidget {
@@ -28,55 +32,73 @@ class _AdDetailsScreenState extends State<AdDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bgColor,
-      appBar: AdDetailsAppBar(product: widget.product),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            AdMediaCarousel(imageUrl: widget.product.imageUrl),
-            SizedBox(height: 16.h),
-            AdInfoHeader(product: widget.product),
-            SizedBox(height: 16.h),
-            AdTabs(
-              selectedIndex: _selectedTabIndex,
-              onTabChanged: (index) {
-                setState(() {
-                  _selectedTabIndex = index;
-                });
-              },
-            ),
-            SizedBox(height: 10.h),
-            _buildTabContent(),
-            if (_selectedTabIndex == 0) ...[
-              SizedBox(height: 10.h),
-              const SellerProfileCard(),
-              SizedBox(height: 10.h),
-              const SafetyTipsCard(),
-            ],
-            SizedBox(height: 10.h),
-            const AdRecommendedSection(),
-            // Adding a bottom spacer so content isn't hidden behind the fixed bottom bar
-            SizedBox(height: 100.h),
-          ],
+    return BlocProvider(
+      create: (context) {
+        final id = widget.product.id.isNotEmpty ? widget.product.id : '6a2109c098ab72505f75ba47'; // fallback to user's specified ID if empty for testing
+        return AdDetailsBloc()..add(GetAdDetailsRequested(assessmentId: id));
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.bgColor,
+        appBar: AdDetailsAppBar(product: widget.product),
+        body: BlocBuilder<AdDetailsBloc, AdDetailsState>(
+          builder: (context, state) {
+            if (state is AdDetailsLoading || state is AdDetailsInitial) {
+              return const Center(child: CircularProgressIndicator());
+            } else if (state is AdDetailsFailure) {
+              return Center(child: Text(state.message));
+            } else if (state is AdDetailsLoaded) {
+              final data = state.data;
+              return SingleChildScrollView(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    AdMediaCarousel(imageUrl: data.extractedImages.isNotEmpty ? data.extractedImages[0] : widget.product.imageUrl),
+                    SizedBox(height: 16.h),
+                    AdInfoHeader(product: widget.product, data: data),
+                    SizedBox(height: 16.h),
+                    AdTabs(
+                      selectedIndex: _selectedTabIndex,
+                      onTabChanged: (index) {
+                        setState(() {
+                          _selectedTabIndex = index;
+                        });
+                      },
+                    ),
+                    SizedBox(height: 10.h),
+                    _buildTabContent(data),
+                    if (_selectedTabIndex == 0) ...[
+                      SizedBox(height: 10.h),
+                      const SellerProfileCard(),
+                      SizedBox(height: 10.h),
+                      const SafetyTipsCard(),
+                    ],
+                    SizedBox(height: 10.h),
+                    const AdRecommendedSection(),
+                    // Adding a bottom spacer so content isn't hidden behind the fixed bottom bar
+                    SizedBox(height: 100.h),
+                  ],
+                ),
+              );
+            }
+            return const SizedBox();
+          },
         ),
+        bottomNavigationBar: const AdDetailsBottomBar(),
       ),
-      bottomNavigationBar: const AdDetailsBottomBar(),
     );
   }
 
-  Widget _buildTabContent() {
+  Widget _buildTabContent(data) {
     switch (_selectedTabIndex) {
       case 0:
-        return const AdDescription();
+        return AdDescription(data: data);
       case 1:
-        return const AdDetailsSection();
+        return AdDetailsSection(data: data);
       case 2:
-        return const AdPhotosSection();
+        return AdPhotosSection(data: data);
       default:
-        return const AdDescription();
+        return AdDescription(data: data);
     }
   }
 }

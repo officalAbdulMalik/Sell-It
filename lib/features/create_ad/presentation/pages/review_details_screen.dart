@@ -1,6 +1,7 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/leave_ad_creation_dialog.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
@@ -9,7 +10,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ReviewDetailsScreen extends StatelessWidget {
-  const ReviewDetailsScreen({super.key});
+  final AnalyzeVideoResponseModel data;
+  final String videoPath;
+
+  const ReviewDetailsScreen({
+    super.key,
+    required this.data,
+    required this.videoPath,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -28,7 +36,7 @@ class ReviewDetailsScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const ReviewImageCarousel(),
+                ReviewImageCarousel(images: data.extractedImages),
                 SizedBox(height: 16.h),
 
                 // TITLE Card
@@ -39,7 +47,9 @@ class ReviewDetailsScreen extends StatelessWidget {
                       const _SectionLabel('TITLE'),
                       SizedBox(height: 4.h),
                       Text(
-                        'Sony WH-1000XM5 Wireless\nHeadphones',
+                        data.suggestedTitle.isNotEmpty
+                            ? data.suggestedTitle
+                            : 'No Title',
                         style: AppTextStyles.title.copyWith(fontSize: 16.sp),
                       ),
                     ],
@@ -57,7 +67,7 @@ class ReviewDetailsScreen extends StatelessWidget {
                             const _SectionLabel('PRICE'),
                             SizedBox(height: 4.h),
                             Text(
-                              'Rs 249',
+                              'Rs ${data.estimatedMarketPrice}',
                               style: AppTextStyles.title.copyWith(
                                 fontSize: 20.sp,
                               ),
@@ -86,7 +96,9 @@ class ReviewDetailsScreen extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(20.r),
                               ),
                               child: Text(
-                                'New',
+                                data.detectedCondition.isNotEmpty
+                                    ? data.detectedCondition
+                                    : 'Unknown',
                                 style: AppTextStyles.buttonText2.copyWith(
                                   color: AppColors.stepperTextColor,
                                   fontSize: 12.sp,
@@ -108,7 +120,9 @@ class ReviewDetailsScreen extends StatelessWidget {
                       const _SectionLabel('CATEGORY'),
                       SizedBox(height: 4.h),
                       Text(
-                        'Electronics > Audio',
+                        data.category.isNotEmpty
+                            ? data.category
+                            : 'No Category',
                         style: AppTextStyles.description1.copyWith(
                           color: AppColors.titleTextColor,
                           fontWeight: FontWeight.w500,
@@ -126,7 +140,9 @@ class ReviewDetailsScreen extends StatelessWidget {
                       const _SectionLabel('DESCRIPTION'),
                       SizedBox(height: 4.h),
                       Text(
-                        'Selling my personal MacBook Pro 16" with M3 Pro chip — purchased directly from Apple in December 2023. My daily driver for video editing and software development, performing flawlessly.',
+                        data.description.isNotEmpty
+                            ? data.description
+                            : 'No Description',
                         style: AppTextStyles.description1.copyWith(
                           color: AppColors.titleTextColor,
                           height: 1.4,
@@ -171,18 +187,30 @@ class ReviewDetailsScreen extends StatelessWidget {
                     children: [
                       const _SectionLabel('DETAILS'),
                       SizedBox(height: 12.h),
-                      _ReviewDetailRow(label: 'Brand', value: 'Apple'),
+                      _ReviewDetailRow(
+                        label: 'Brand',
+                        value: data.brand.isNotEmpty ? data.brand : '-',
+                      ),
                       _ReviewDetailRow(
                         label: 'Model',
-                        value: 'MacBook Pro 16"',
+                        value: data.model.isNotEmpty ? data.model : '-',
                       ),
-                      _ReviewDetailRow(label: 'Year', value: '2023'),
+                      _ReviewDetailRow(
+                        label: 'Year',
+                        value: data.year.isNotEmpty ? data.year : '-',
+                      ),
                       _ReviewDetailRow(
                         label: 'Processor',
-                        value: 'M3 Pro (12-core)',
+                        value: data.processor.isNotEmpty ? data.processor : '-',
                       ),
-                      _ReviewDetailRow(label: 'Memory', value: '18GB Unified'),
-                      _ReviewDetailRow(label: 'Storage', value: '512GB SSD'),
+                      _ReviewDetailRow(
+                        label: 'Memory',
+                        value: data.memory.isNotEmpty ? data.memory : '-',
+                      ),
+                      _ReviewDetailRow(
+                        label: 'Storage',
+                        value: data.storage.isNotEmpty ? data.storage : '-',
+                      ),
                       _ReviewDetailRow(
                         label: 'Feature',
                         value: 'Detail',
@@ -222,7 +250,8 @@ class ReviewDetailsScreen extends StatelessWidget {
               print('Preview Listing--------------------->');
               showDialog(
                 context: context,
-                builder: (context) => const LeaveAdCreationDialog(),
+                builder: (context) =>
+                    LeaveAdCreationDialog(data: data, videoPath: videoPath),
               );
             },
           ),
@@ -286,42 +315,55 @@ class _ReviewDetailRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(bottom: 12.h),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: AppTextStyles.description1.copyWith(
-                color: AppColors.titleTextColor,
-                fontWeight: FontWeight.w600,
-                fontSize: 13.sp,
+    return Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: 16.h),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: AppTextStyles.description1.copyWith(
+                    color: AppColors.titleTextColor,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.sp,
+                  ),
+                ),
               ),
-            ),
-          ),
-          Text(
-            value,
-            style: AppTextStyles.description1.copyWith(
-              color: AppColors.stepperTextColor,
-              fontWeight: FontWeight.w500,
-              fontSize: 13.sp,
-            ),
-          ),
-          SizedBox(width: 8.w),
-          if (isChecked)
-            Container(
-              padding: EdgeInsets.all(2.w),
-              decoration: BoxDecoration(
-                color: AppColors.stepperTextColor.withValues(alpha: 0.1),
-                shape: BoxShape.circle,
+              Text(
+                value,
+                style: AppTextStyles.description1.copyWith(
+                  color: AppColors.stepperTextColor,
+                  fontWeight: FontWeight.w500,
+                  fontSize: 13.sp,
+                ),
               ),
-              child: Image.asset(AppImages.checked, height: 15.h, width: 15.w),
-            )
-          else
-            Image.asset(AppImages.delete, height: 15.h, width: 15.w),
-        ],
-      ),
+              SizedBox(width: 8.w),
+              if (isChecked)
+                Container(
+                  padding: EdgeInsets.all(2.w),
+                  decoration: BoxDecoration(
+                    color: AppColors.stepperTextColor.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Image.asset(
+                    AppImages.checked,
+                    height: 15.h,
+                    width: 15.w,
+                  ),
+                )
+              else
+                Image.asset(AppImages.delete, height: 15.h, width: 15.w),
+            ],
+          ),
+        ),
+        Divider(
+          color: Colors.grey.withValues(alpha: 0.2),
+          height: 1,
+          thickness: 1,
+        ),
+      ],
     );
   }
 }

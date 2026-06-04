@@ -6,11 +6,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class ReviewBottomButton extends StatelessWidget {
   final String label;
   final VoidCallback onPressed;
+  final bool isLoading;
 
   const ReviewBottomButton({
     super.key,
     required this.label,
     required this.onPressed,
+    this.isLoading = false,
   });
 
   @override
@@ -45,13 +47,22 @@ class ReviewBottomButton extends StatelessWidget {
               ),
               elevation: 0,
             ),
-            child: Text(
-              label,
-              style: AppTextStyles.buttonText.copyWith(
-                color: AppColors.whiteColor,
-                fontSize: 16.sp,
-              ),
-            ),
+            child: isLoading
+                ? SizedBox(
+                    height: 20.h,
+                    width: 20.h,
+                    child: CircularProgressIndicator(
+                      color: AppColors.whiteColor,
+                      strokeWidth: 2.w,
+                    ),
+                  )
+                : Text(
+                    label,
+                    style: AppTextStyles.buttonText.copyWith(
+                      color: AppColors.whiteColor,
+                      fontSize: 16.sp,
+                    ),
+                  ),
           ),
         ),
       ),

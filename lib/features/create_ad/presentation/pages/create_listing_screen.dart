@@ -1,125 +1,176 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/features/create_ad/presentation/pages/analyzing_video_screen.dart';
+import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_bloc.dart';
+import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_event.dart';
+import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state.dart';
+import 'package:cell_it/features/create_ad/presentation/pages/review_details_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 
-class CreateListingScreen extends StatefulWidget {
+class CreateListingScreen extends StatelessWidget {
   const CreateListingScreen({super.key});
 
   @override
-  State<CreateListingScreen> createState() => _CreateListingScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) => AnalyzeVideoBloc(),
+      child: const _CreateListingView(),
+    );
+  }
 }
 
-class _CreateListingScreenState extends State<CreateListingScreen> {
+class _CreateListingView extends StatefulWidget {
+  const _CreateListingView();
+
+  @override
+  State<_CreateListingView> createState() => _CreateListingViewState();
+}
+
+class _CreateListingViewState extends State<_CreateListingView> {
   final ImagePicker _picker = ImagePicker();
 
-  /// Navigate to analyzing screen, passing the selected video path.
-  void _goToAnalyze(String videoPath) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => AnalyzingVideoScreen(videoPath: videoPath),
-      ),
-    );
+  /// Trigger analysis via BLoC instead of navigating directly.
+  void _startAnalysis(String videoPath) {
+    context.read<AnalyzeVideoBloc>().add(AnalyzeVideoRequested(videoPath: videoPath));
   }
 
   /// Record a new video with the camera.
   Future<void> _recordVideo() async {
     final XFile? video = await _picker.pickVideo(source: ImageSource.camera);
-    if (video != null) _goToAnalyze(video.path);
+    if (video != null) _startAnalysis(video.path);
   }
 
   /// Pick an existing video from the gallery.
   Future<void> _pickFromLibrary() async {
     final XFile? video = await _picker.pickVideo(source: ImageSource.gallery);
-    if (video != null) _goToAnalyze(video.path);
+    if (video != null) _startAnalysis(video.path);
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.whiteColor,
-      appBar: const CustomStepAppBar(
-        title: 'Create Listing',
-        currentStep: 1,
-        totalSteps: 4,
-      ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            SizedBox(height: 16.h),
+    return BlocConsumer<AnalyzeVideoBloc, AnalyzeVideoState>(
+      listener: (context, state) {
+        if (state is AnalyzeVideoSuccess) {
+          // For now, navigate directly to ReviewDetailsScreen
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => ReviewDetailsScreen(
+                data: state.data,
+                videoPath: state.videoPath,
+              ),
+            ),
+          );
+        } else if (state is AnalyzeVideoFailure) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Failed to analyze video: ${state.message}')),
+          );
+        }
+      },
+      builder: (context, state) {
+        final isLoading = state is AnalyzeVideoLoading;
 
-            // Camera Viewfinder area (static preview / placeholder)
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
-                child: Container(
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: AppColors.ScrollColor,
-                    image: const DecorationImage(
-                      image: AssetImage(AppImages.gradientCar),
-                      fit: BoxFit.cover,
+        return Scaffold(
+          backgroundColor: AppColors.whiteColor,
+          appBar: const CustomStepAppBar(
+            title: 'Create Listing',
+            currentStep: 1,
+            totalSteps: 4,
+          ),
+          body: SafeArea(
+            child: Column(
+              children: [
+                SizedBox(height: 16.h),
+
+                // Camera Viewfinder area (static preview / placeholder)
+                Expanded(
+                  child: Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: Container(
+                      width: double.infinity,
+                      decoration: const BoxDecoration(
+                        color: AppColors.ScrollColor,
+                        image: DecorationImage(
+                          image: AssetImage(AppImages.gradientCar),
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      child: Stack(
+                        children: [
+                          const Positioned(
+                            top: 16,
+                            left: 16,
+                            child: _Corner(isTopLeft: true),
+                          ),
+                          const Positioned(
+                            top: 16,
+                            right: 16,
+                            child: _Corner(isTopRight: true),
+                          ),
+                          const Positioned(
+                            bottom: 16,
+                            left: 16,
+                            child: _Corner(isBottomLeft: true),
+                          ),
+                          const Positioned(
+                            bottom: 16,
+                            right: 16,
+                            child: _Corner(isBottomRight: true),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                  child: Stack(
-                    children: [
-                      Positioned(
-                        top: 16.h,
-                        left: 16.w,
-                        child: _Corner(isTopLeft: true),
+                ),
+
+                SizedBox(height: 40.h),
+
+                // Record Button or Loading Indicator
+                isLoading
+                    ? SizedBox(
+                        height: 70.h,
+                        child: Center(
+                          child: CircularProgressIndicator(
+                            color: AppColors.stepperTextColor,
+                          ),
+                        ),
+                      )
+                    : GestureDetector(
+                        onTap: _recordVideo,
+                        child: Center(
+                          child: Image.asset(
+                            AppImages.capture,
+                            fit: BoxFit.contain,
+                            height: 70.h,
+                          ),
+                        ),
                       ),
-                      Positioned(
-                        top: 16.h,
-                        right: 16.w,
-                        child: _Corner(isTopRight: true),
-                      ),
-                      Positioned(
-                        bottom: 16.h,
-                        left: 16.w,
-                        child: _Corner(isBottomLeft: true),
-                      ),
-                      Positioned(
-                        bottom: 16.h,
-                        right: 16.w,
-                        child: _Corner(isBottomRight: true),
-                      ),
-                    ],
+
+                SizedBox(height: 30.h),
+
+                // Choose from library
+                Opacity(
+                  opacity: isLoading ? 0.5 : 1.0,
+                  child: TextButton.icon(
+                    onPressed: isLoading ? null : _pickFromLibrary,
+                    icon: Image.asset(AppImages.upload, height: 15.h, width: 14.w),
+                    label: Text(
+                      'Choose from library',
+                      style: AppTextStyles.buttonText5,
+                    ),
                   ),
                 ),
-              ),
+
+                SizedBox(height: 30.h),
+              ],
             ),
-
-            SizedBox(height: 40.h),
-
-            // Record Button
-            GestureDetector(
-              onTap: _recordVideo,
-              child: Center(
-                child: Image.asset(AppImages.capture, fit: BoxFit.contain),
-              ),
-            ),
-
-            SizedBox(height: 30.h),
-
-            // Choose from library
-            TextButton.icon(
-              onPressed: _pickFromLibrary,
-              icon: Image.asset(AppImages.upload, height: 15.h, width: 14.w),
-              label: Text(
-                'Choose from library',
-                style: AppTextStyles.buttonText5,
-              ),
-            ),
-
-            SizedBox(height: 30.h),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 }

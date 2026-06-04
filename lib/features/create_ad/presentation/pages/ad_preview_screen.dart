@@ -5,19 +5,25 @@ import 'package:cell_it/features/create_ad/presentation/widgets/ad_preview_info_
 import 'package:cell_it/features/create_ad/presentation/widgets/ad_preview_overview_tab.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/ad_preview_photos_tab.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/ad_preview_tab_bar.dart';
+import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/app_video_player.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/video_player_placeholder.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_bloc.dart';
+import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_event.dart';
+import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state.dart';
 
 class AdPreviewScreen extends StatefulWidget {
   /// When provided, shows the real user video. Otherwise falls back to a
   /// static image placeholder (useful for demo / deep-link navigation).
   final String? videoPath;
+  final AnalyzeVideoResponseModel data;
 
-  const AdPreviewScreen({super.key, this.videoPath});
+  const AdPreviewScreen({super.key, this.videoPath, required this.data});
 
   @override
   State<AdPreviewScreen> createState() => _AdPreviewScreenState();
@@ -28,47 +34,78 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bgColor,
-      appBar: const CustomStepAppBar(title: '', currentStep: 4, totalSteps: 4),
-      body: Stack(
-        children: [
-          SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 100.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return BlocProvider(
+      create: (context) => AnalyzeVideoBloc(),
+      child: BlocConsumer<AnalyzeVideoBloc, AnalyzeVideoState>(
+        listener: (context, state) {
+          if (state is UpdateAssessmentSuccess) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.message)),
+            );
+            // Navigate back to home or show success dialog
+            Navigator.of(context).popUntil((route) => route.isFirst);
+          } else if (state is UpdateAssessmentFailure) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(content: Text(state.message)),
+            );
+          }
+        },
+        builder: (context, state) {
+          final isLoading = state is UpdateAssessmentLoading;
+          return Scaffold(
+            backgroundColor: AppColors.bgColor,
+            appBar: const CustomStepAppBar(title: '', currentStep: 4, totalSteps: 4),
+            body: Stack(
               children: [
-                // Use real player when a videoPath is available
-                if (widget.videoPath != null)
-                  AppVideoPlayer(videoPath: widget.videoPath!)
-                else
-                  VideoPlayerPlaceholder(
-                    imagePath: AppImages.gradientCar,
-                    progress: 0.25,
-                    timeText: '0:36 / 3:47',
+                SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 100.h),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Use real player when a videoPath is available
+                      if (widget.videoPath != null)
+                        AppVideoPlayer(videoPath: widget.videoPath!)
+                      else
+                        VideoPlayerPlaceholder(
+                          imagePath: AppImages.gradientCar,
+                          progress: 0.25,
+                          timeText: '0:36 / 3:47',
+                        ),
+
+                      SizedBox(height: 16.h),
+
+                      AdPreviewInfoCard(data: widget.data),
+                      SizedBox(height: 10.h),
+
+                      AdPreviewTabBar(
+                        selectedIndex: _selectedTabIndex,
+                        onTabChanged: (index) =>
+                            setState(() => _selectedTabIndex = index),
+                      ),
+                      SizedBox(height: 16.h),
+
+                      if (_selectedTabIndex == 0) AdPreviewOverviewTab(data: widget.data),
+                      if (_selectedTabIndex == 1) AdPreviewDetailsTab(data: widget.data),
+                      if (_selectedTabIndex == 2) AdPreviewPhotosTab(data: widget.data),
+                    ],
                   ),
-
-                SizedBox(height: 16.h),
-
-                const AdPreviewInfoCard(),
-                SizedBox(height: 10.h),
-
-                AdPreviewTabBar(
-                  selectedIndex: _selectedTabIndex,
-                  onTabChanged: (index) =>
-                      setState(() => _selectedTabIndex = index),
                 ),
-                SizedBox(height: 16.h),
 
-                if (_selectedTabIndex == 0) const AdPreviewOverviewTab(),
-                if (_selectedTabIndex == 1) const AdPreviewDetailsTab(),
-                if (_selectedTabIndex == 2) const AdPreviewPhotosTab(),
+                ReviewBottomButton(
+                  label: 'Publish',
+                  isLoading: isLoading,
+                  onPressed: isLoading
+                      ? () {}
+                      : () {
+                          context.read<AnalyzeVideoBloc>().add(
+                            UpdateAssessmentRequested(data: widget.data),
+                          );
+                        },
+                ),
               ],
             ),
-          ),
-
-          ReviewBottomButton(label: 'Publish', onPressed: () {}),
-        ],
+          );
+        },
       ),
     );
   }

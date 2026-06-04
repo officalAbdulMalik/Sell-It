@@ -1,11 +1,14 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AdPreviewInfoCard extends StatelessWidget {
-  const AdPreviewInfoCard({super.key});
+  final AnalyzeVideoResponseModel data;
+
+  const AdPreviewInfoCard({super.key, required this.data});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +26,7 @@ class AdPreviewInfoCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Rs 2,499',
+                'Rs ${data.estimatedMarketPrice}',
                 style: AppTextStyles.title.copyWith(
                   fontSize: 24.sp,
                   fontWeight: FontWeight.w700,
@@ -48,7 +51,7 @@ class AdPreviewInfoCard extends StatelessWidget {
           ),
           SizedBox(height: 8.h),
           Text(
-            'Apple MacBook Pro 16" M3 Pro',
+            data.suggestedTitle.isNotEmpty ? data.suggestedTitle : 'No Title',
             style: AppTextStyles.title.copyWith(
               fontSize: 14.sp,
               fontWeight: FontWeight.w600,
