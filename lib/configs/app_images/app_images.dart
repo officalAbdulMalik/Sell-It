@@ -35,6 +35,9 @@ class AppImages {
   static const String upload = 'assets/home_images/upload.png';
   static const String ai = 'assets/home_images/ai.png';
   static const String delete = 'assets/home_images/delete.png';
+  static const String reportuser = 'assets/home_images/reportuser.png';
+
+  static const String blockuser = 'assets/home_images/blockuser.png';
 
   static const String location1 = 'assets/home_images/location1.png';
   static const String mapImage = 'assets/home_images/map.png';

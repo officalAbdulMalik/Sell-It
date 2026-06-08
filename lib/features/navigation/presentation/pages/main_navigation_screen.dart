@@ -4,6 +4,7 @@ import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/features/home/presentation/pages/home_screen.dart';
 import 'package:cell_it/features/chat/presentation/pages/chat_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
+import 'package:cell_it/features/my_ads/presentation/pages/my_ads_screen.dart';
 import 'package:cell_it/features/navigation/presentation/widgets/account_screen.dart';
 import 'package:cell_it/features/navigation/presentation/widgets/app_bottom_bar.dart';
 import 'package:cell_it/features/navigation/presentation/widgets/navigation_placeholder.dart';
@@ -48,24 +49,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
 
   void _handleTabSelection(int index) {
-    if (index == 3) {
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => const AdDetailsScreen(
-            product: HomeProductData(
-              title: 'Apple MacBook Pro 16" M3 Pro',
-              price: 'Rs 2,499',
-              location: 'Peshawar, Pakistan',
-              timeAgo: '25 days ago',
-              tag: 'USED',
-              imageUrl: AppImages.banner,
-            ),
-          ),
-        ),
-      );
-      return;
-    }
     setState(() => _currentIndex = index);
   }
 
@@ -82,6 +65,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     final Widget body = switch (_currentIndex) {
       0 => const HomeScreen(),
       1 => const ChatScreen(),
+      3 => const MyAdsScreen(),
       4 => const AccountScreen(),
       _ => NavigationPlaceholder(
         title: currentPage.title,

@@ -48,6 +48,7 @@ class ApiUrl {
       '$baseUrl/buyback/update-assessment/$id';
   static String getBuybackAssessment(String id) =>
       '$baseUrl/buyback/assessment/$id';
+  static const String getMyAssessments = '$baseUrl/buyback/my-assessments';
 
   // shop section end point
   static const String getProducts = '$baseUrl/user/catelog/get-products';
@@ -82,9 +83,11 @@ class ApiUrl {
   static const String getChats = "$baseUrl/user/techbot/history";
   // BOOKING CHAT
   static const String socketBaseUrl = 'https://techwow-backend.onrender.com';
-  static const String sendChatMessage = "$baseUrl/chat/send";
-  static const String getChatMessages = "$baseUrl/chat/get-messages";
-  static const String getBookingChatMessages = "$baseUrl/chat/inbox";
+  static const String chatSocketUrl = 'https://sell-it-backend-c9lb.onrender.com';
+  static const String createRoom = '$baseUrl/chat/room';
+  static const String sendRoomMessage = '$baseUrl/chat/message';
+  static String getRoomMessages(String roomId) => '$baseUrl/chat/messages/$roomId';
+  static const String getInbox = '$baseUrl/chat/inbox';
 
   // ads
   static const String getAds = "$baseUrl/advertisement";

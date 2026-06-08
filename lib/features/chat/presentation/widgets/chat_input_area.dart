@@ -12,8 +12,14 @@ import 'package:record/record.dart';
 class ChatInputArea extends StatefulWidget {
   final Function(String, String, String)? onSendOffer;
   final Function(String)? onSendAudio;
+  final Function(String)? onSendMessage;
 
-  const ChatInputArea({super.key, this.onSendOffer, this.onSendAudio});
+  const ChatInputArea({
+    super.key,
+    this.onSendOffer,
+    this.onSendAudio,
+    this.onSendMessage,
+  });
 
   @override
   State<ChatInputArea> createState() => _ChatInputAreaState();
@@ -306,8 +312,11 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               : null, // we stop when they tap cancel or send
           onTap: () {
             if (_isTyping) {
+              if (widget.onSendMessage != null && _controller.text.trim().isNotEmpty) {
+                widget.onSendMessage!(_controller.text.trim());
+              }
               _controller.clear();
-              debugPrint('Message sent');
+              setState(() => _isTyping = false);
             } else {
               debugPrint('Hold to record voice');
             }

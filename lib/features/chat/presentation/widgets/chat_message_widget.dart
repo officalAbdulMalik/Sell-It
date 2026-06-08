@@ -248,28 +248,21 @@ class _MessageOptionsBottomSheet extends StatelessWidget {
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
                   behavior: HitTestBehavior.opaque,
-                  child: Icon(
-                    Icons.arrow_back,
-                    color: AppColors.chatIconColor,
-                    size: 24.sp,
+                  child: Image.asset(
+                    AppImages.arrowleft,
+                    height: 24.h,
+                    width: 24.w,
                   ),
                 ),
                 SizedBox(width: 16.w),
-                Text(
-                  'Options',
-                  style: AppTextStyles.headerText.copyWith(
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.titleTextColor,
-                  ),
-                ),
+                Text('Options', style: AppTextStyles.headerText),
               ],
             ),
           ),
           SizedBox(height: 16.h),
           _buildOptionItem(
             context: context,
-            icon: Icons.delete_outline,
+            imagePath: AppImages.delete,
             label: 'Delete Chat',
             color: AppColors.redColor,
             onTap: () {
@@ -288,9 +281,9 @@ class _MessageOptionsBottomSheet extends StatelessWidget {
           ),
           _buildOptionItem(
             context: context,
-            icon: Icons.error_outline,
+            imagePath: AppImages.reportuser,
             label: 'Report User',
-            color: AppColors.titleTextColor,
+            color: AppColors.blackTextColor,
             onTap: () {
               Navigator.pop(context);
               showModalBottomSheet(
@@ -303,9 +296,9 @@ class _MessageOptionsBottomSheet extends StatelessWidget {
           ),
           _buildOptionItem(
             context: context,
-            icon: Icons.block,
+            imagePath: AppImages.blockuser,
             label: 'Block User',
-            color: AppColors.titleTextColor,
+            color: AppColors.blackTextColor,
             onTap: () {
               Navigator.pop(context);
               showDialog(
@@ -328,7 +321,7 @@ class _MessageOptionsBottomSheet extends StatelessWidget {
 
   Widget _buildOptionItem({
     required BuildContext context,
-    required IconData icon,
+    required String imagePath,
     required String label,
     required Color color,
     required VoidCallback onTap,
@@ -339,16 +332,9 @@ class _MessageOptionsBottomSheet extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
         child: Row(
           children: [
-            Icon(icon, color: color, size: 24.sp),
-            SizedBox(width: 20.w),
-            Text(
-              label,
-              style: AppTextStyles.headerText.copyWith(
-                color: color,
-                fontSize: 16.sp,
-                fontWeight: FontWeight.w400,
-              ),
-            ),
+            Image.asset(imagePath, height: 17.h, width: 17.w),
+            SizedBox(width: 28.w),
+            Text(label, style: AppTextStyles.title9.copyWith(color: color)),
           ],
         ),
       ),
@@ -501,28 +487,21 @@ class _ReportUserBottomSheetState extends State<_ReportUserBottomSheet> {
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
                   behavior: HitTestBehavior.opaque,
-                  child: Icon(
-                    Icons.arrow_back,
-                    color: AppColors.chatIconColor,
-                    size: 24.sp,
+                  child: Image.asset(
+                    AppImages.arrowleft,
+                    height: 24.h,
+                    width: 24.w,
                   ),
                 ),
-                SizedBox(width: 16.w),
-                Text(
-                  'Report User',
-                  style: AppTextStyles.headerText.copyWith(
-                    fontSize: 20.sp,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.titleTextColor,
-                  ),
-                ),
+                SizedBox(width: 12.w),
+                Text('Report User', style: AppTextStyles.headerText),
               ],
             ),
           ),
           SizedBox(height: 16.h),
           Flexible(
             child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              padding: EdgeInsets.symmetric(horizontal: 24.w),
               child: Column(
                 children: [
                   ...List.generate(_options.length, (index) {
@@ -547,22 +526,42 @@ class _ReportUserBottomSheetState extends State<_ReportUserBottomSheet> {
                         ),
                         child: Row(
                           children: [
-                            Icon(
-                              isSelected
-                                  ? Icons.radio_button_checked
-                                  : Icons.radio_button_off,
-                              color: isSelected
-                                  ? AppColors.stepperTextColor
-                                  : const Color(0xFFD1D5DB), // light grey
-                              size: 22.sp,
-                            ),
+                            isSelected
+                                ? Container(
+                                    height: 22.sp,
+                                    width: 22.sp,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.stepperTextColor,
+                                      shape: BoxShape.circle,
+                                    ),
+                                    alignment: Alignment.center,
+                                    child: Container(
+                                      height: 8.sp,
+                                      width: 8.sp,
+                                      decoration: BoxDecoration(
+                                        color: AppColors.whiteColor,
+                                        shape: BoxShape.circle,
+                                      ),
+                                    ),
+                                  )
+                                : Container(
+                                    height: 22.sp,
+                                    width: 22.sp,
+                                    decoration: BoxDecoration(
+                                      color: Colors.transparent,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: const Color(0xFFD1D5DB),
+                                        width: 2,
+                                      ),
+                                    ),
+                                  ),
                             SizedBox(width: 16.w),
                             Expanded(
                               child: Text(
                                 _options[index],
-                                style: AppTextStyles.bodyMedium17.copyWith(
-                                  color: AppColors.titleTextColor,
-                                  fontSize: 14.sp,
+                                style: AppTextStyles.bodyMedium19.copyWith(
+                                  color: AppColors.blackTextColor,
                                 ),
                               ),
                             ),
@@ -725,15 +724,36 @@ class _LocationBottomSheetState extends State<_LocationBottomSheet> {
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          isSelected
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_off,
-                          color: isSelected
-                              ? AppColors.stepperTextColor
-                              : const Color(0xFFD1D5DB),
-                          size: 22.sp,
-                        ),
+                        isSelected
+                            ? Container(
+                                height: 22.sp,
+                                width: 22.sp,
+                                decoration: BoxDecoration(
+                                  color: AppColors.stepperTextColor,
+                                  shape: BoxShape.circle,
+                                ),
+                                alignment: Alignment.center,
+                                child: Container(
+                                  height: 8.sp,
+                                  width: 8.sp,
+                                  decoration: BoxDecoration(
+                                    color: AppColors.whiteColor,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                              )
+                            : Container(
+                                height: 22.sp,
+                                width: 22.sp,
+                                decoration: BoxDecoration(
+                                  color: Colors.transparent,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: const Color(0xFFD1D5DB),
+                                    width: 2,
+                                  ),
+                                ),
+                              ),
                         SizedBox(width: 16.w),
                         Expanded(
                           child: Text(

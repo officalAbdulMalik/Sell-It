@@ -18,23 +18,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class AdDetailsScreen extends StatefulWidget {
+class SpecificAdsScreen extends StatefulWidget {
   final HomeProductData product;
 
-  const AdDetailsScreen({super.key, required this.product});
+  const SpecificAdsScreen({super.key, required this.product});
 
   @override
-  State<AdDetailsScreen> createState() => _AdDetailsScreenState();
+  State<SpecificAdsScreen> createState() => _SpecificAdsScreenState();
 }
 
-class _AdDetailsScreenState extends State<AdDetailsScreen> {
+class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
   int _selectedTabIndex = 0;
 
   @override
   Widget build(BuildContext context) {
+    print("speicif ads------------------------");
     return BlocProvider(
       create: (context) {
-        final id = widget.product.id.isNotEmpty ? widget.product.id : '6a2109c098ab72505f75ba47'; // fallback to user's specified ID if empty for testing
+        final id = widget.product.id.isNotEmpty
+            ? widget.product.id
+            : '6a2109c098ab72505f75ba47'; // fallback to user's specified ID if empty for testing
         return AdDetailsBloc()..add(GetAdDetailsRequested(assessmentId: id));
       },
       child: Scaffold(
@@ -53,7 +56,11 @@ class _AdDetailsScreenState extends State<AdDetailsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AdMediaCarousel(imageUrl: data.extractedImages.isNotEmpty ? data.extractedImages[0] : widget.product.imageUrl),
+                    AdMediaCarousel(
+                      imageUrl: data.extractedImages.isNotEmpty
+                          ? data.extractedImages[0]
+                          : widget.product.imageUrl,
+                    ),
                     SizedBox(height: 16.h),
                     AdInfoHeader(product: widget.product, data: data),
                     SizedBox(height: 16.h),

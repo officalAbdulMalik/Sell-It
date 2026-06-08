@@ -1,11 +1,16 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/chat/presentation/widgets/chat_header.dart';
 import 'package:cell_it/features/chat/presentation/widgets/chat_item_widget.dart';
 import 'package:cell_it/features/chat/presentation/widgets/chat_tab_bar.dart';
 import 'package:cell_it/features/chat/presentation/widgets/grouped_chat_item_widget.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
+import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_bloc.dart';
+import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_event.dart';
+import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ChatScreen extends StatefulWidget {
@@ -85,139 +90,75 @@ class _ChatScreenState extends State<ChatScreen> {
           const ChatHeader(),
 
           Expanded(
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 120.h),
-              children: [
-                ChatTabBar(
-                  selectedIndex: _selectedTabIndex,
-                  onTabChanged: (index) =>
-                      setState(() => _selectedTabIndex = index),
-                ),
-                SizedBox(height: 18.h),
+            child: BlocProvider(
+              create: (context) => InboxBloc()..add(GetInboxRequested()),
+              child: BlocBuilder<InboxBloc, InboxState>(
+                builder: (context, state) {
+                  if (state is InboxLoading || state is InboxInitial) {
+                    return Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.stepperTextColor,
+                      ),
+                    );
+                  } else if (state is InboxFailure) {
+                    return Center(child: Text(state.message));
+                  } else if (state is InboxLoaded) {
+                    final inboxes = state.inboxList;
 
-                // Search Bar
-                CustomSearchTextField(
-                  imagePath: AppImages.searchIcon,
-                  searchController: _searchController,
-                  hintText: 'Search Conversations',
-                ),
-                SizedBox(height: 10.h),
+                    if (inboxes.isEmpty) {
+                      return Center(
+                        child: Text(
+                          'No conversations yet.',
+                          style: AppTextStyles.bodyMedium17.copyWith(
+                            color: AppColors.subtitleTextColor,
+                          ),
+                        ),
+                      );
+                    }
 
-                // Content based on selected tab
-                if (_selectedTabIndex == 0) ...[
-                  ChatItemWidget(data: _chatItems[0]),
-                  const GroupedChatItemWidget(
-                    data: GroupedChatItemData(
-                      imageUrl: AppImages.gradientCar,
-                      title: 'Trek FX3 Mountain Bike',
-                      priceAndCategory: 'Rs 450 • Sports',
-                      chatCount: 3,
-                      threads: [
-                        ThreadItemData(
-                          userName: 'Chris P.',
-                          userInitials: 'CP',
-                          avatarColor: Color(0xFF3B82F6),
-                          isOnline: true,
-                          lastMessage: 'Is this still available?',
-                          time: '5m',
-                          unreadCount: 1,
-                        ),
-                        ThreadItemData(
-                          userName: 'Sarah M.',
-                          userInitials: 'SM',
-                          avatarColor: Color(0xFFEC4899),
-                          isOnline: false,
-                          lastMessage: 'Can you do \$380?',
-                          time: '45m',
-                          unreadCount: 0,
-                        ),
-                        ThreadItemData(
-                          userName: 'Tom W.',
-                          userInitials: 'TW',
-                          avatarColor: Color(0xFF14B8A6),
-                          isOnline: false,
-                          lastMessage: 'I can pick up today!',
-                          time: '2h',
-                          unreadCount: 0,
-                        ),
-                      ],
-                    ),
-                  ),
-                  ChatItemWidget(data: _chatItems[1]),
-                ] else if (_selectedTabIndex == 1)
-                  ..._chatItems.map((item) => ChatItemWidget(data: item))
-                else if (_selectedTabIndex == 2) ...[
-                  const GroupedChatItemWidget(
-                    data: GroupedChatItemData(
-                      imageUrl: AppImages.gradientCar,
-                      title: 'Trek FX3 Mountain Bike',
-                      priceAndCategory: 'Rs 450 • Sports',
-                      chatCount: 3,
-                      threads: [
-                        ThreadItemData(
-                          userName: 'Chris P.',
-                          userInitials: 'CP',
-                          avatarColor: Color(0xFF3B82F6),
-                          isOnline: true,
-                          lastMessage: 'Is this still available?',
-                          time: '5m',
-                          unreadCount: 1,
-                        ),
-                        ThreadItemData(
-                          userName: 'Sarah M.',
-                          userInitials: 'SM',
-                          avatarColor: Color(0xFFEC4899),
-                          isOnline: false,
-                          lastMessage: 'Can you do \$380?',
-                          time: '45m',
-                          unreadCount: 0,
-                        ),
-                        ThreadItemData(
-                          userName: 'Tom W.',
-                          userInitials: 'TW',
-                          avatarColor: Color(0xFF14B8A6),
-                          isOnline: false,
-                          lastMessage: 'I can pick up today!',
-                          time: '2h',
-                          unreadCount: 0,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const GroupedChatItemWidget(
-                    data: GroupedChatItemData(
-                      imageUrl: AppImages.gradientCar,
-                      title: 'Sony WH-1000XM5 Headphones',
-                      priceAndCategory: '\$220 • Electronics',
-                      chatCount: 2,
-                      threads: [
-                        ThreadItemData(
-                          userName: 'Lucy A.',
-                          userInitials: 'LA',
-                          avatarColor: Color(0xFFF97316),
-                          isOnline: true,
-                          lastMessage: "I'll take it! Can we meet tonight?",
-                          time: '1h',
-                          unreadCount: 2,
-                        ),
-                        ThreadItemData(
-                          userName: 'Kevin B.',
-                          userInitials: 'KB',
+                    return ListView.builder(
+                      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 120.h),
+                      itemCount: inboxes.length,
+                      itemBuilder: (context, index) {
+                        final inbox = inboxes[index];
+
+                        final chatItemData = ChatItemData(
+                          imageUrl: AppImages.gradientCar, // fallback
+                          title: inbox.suggestedTitle,
+                          price: 'N/A', // or add to model
+                          category: 'Ad', // or add to model
+                          userName: 'User', // we don't have name from API
+                          userInitials: 'U',
                           avatarColor: Color(0xFF8B5CF6),
                           isOnline: false,
-                          lastMessage: 'Still available?',
-                          time: '3h',
+                          time: _formatDate(inbox.lastMessageTime),
                           unreadCount: 0,
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ],
+                        );
+
+                        return ChatItemWidget(
+                          data: chatItemData,
+                          adId: inbox.adId,
+                        );
+                      },
+                    );
+                  }
+                  return const SizedBox();
+                },
+              ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  String _formatDate(String dateString) {
+    if (dateString.isEmpty) return '';
+    try {
+      final date = DateTime.parse(dateString).toLocal();
+      return '${date.hour}:${date.minute.toString().padLeft(2, '0')}';
+    } catch (e) {
+      return '';
+    }
   }
 }

@@ -33,8 +33,9 @@ class ChatItemData {
 
 class ChatItemWidget extends StatelessWidget {
   final ChatItemData data;
+  final String adId;
 
-  const ChatItemWidget({super.key, required this.data});
+  const ChatItemWidget({super.key, required this.data, required this.adId});
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +43,7 @@ class ChatItemWidget extends StatelessWidget {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => const ConversationScreen()),
+          MaterialPageRoute(builder: (context) => ConversationScreen(adId: adId)),
         );
       },
       child: Container(

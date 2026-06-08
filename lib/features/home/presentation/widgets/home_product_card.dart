@@ -17,7 +17,7 @@ class HomeProductCard extends StatelessWidget {
         Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (context) => AdDetailsScreen(product: product),
+            builder: (context) => SpecificAdsScreen(product: product),
           ),
         );
       },
