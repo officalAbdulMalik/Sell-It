@@ -17,35 +17,34 @@ class ChatTabWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Expanded(
-      child: GestureDetector(
-        onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Container(
-          alignment: Alignment.center,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                title,
-                style: AppTextStyles.buttonText2.copyWith(
-                  fontSize: 11.sp,
-                  color: isSelected
-                      ? AppColors.stepperTextColor
-                      : AppColors.TabColor,
-                ),
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: 50.w, // custom width
+        alignment: Alignment.center,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              style: AppTextStyles.buttonText2.copyWith(
+                fontSize: 11.sp,
+                color: isSelected
+                    ? AppColors.stepperTextColor
+                    : AppColors.TabColor,
               ),
-              SizedBox(height: 4.h),
-              if (isSelected)
-                Container(
-                  height: 2.h,
-                  width: 40.w, // Adjust width based on design
-                  color: AppColors.stepperTextColor,
-                ),
-              if (!isSelected)
-                SizedBox(height: 2.h), // Placeholder to maintain height
-            ],
-          ),
+            ),
+            SizedBox(height: 4.h),
+            if (isSelected)
+              Container(
+                height: 2.h,
+                width: 40.w, // Adjust width based on design
+                color: AppColors.stepperTextColor,
+              ),
+            if (!isSelected)
+              SizedBox(height: 2.h), // Placeholder to maintain height
+          ],
         ),
       ),
     );

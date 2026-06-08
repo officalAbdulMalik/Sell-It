@@ -17,6 +17,18 @@ class AppTextStyles {
     fontWeight: FontWeight.w700,
     color: AppColors.whiteColor,
   );
+  static TextStyle get title8 => TextStyle(
+    fontFamily: 'PlusJakartaSans',
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w700,
+    color: AppColors.chatIconColor,
+  );
+  static TextStyle get title9 => TextStyle(
+    fontFamily: 'PlusJakartaSans',
+    fontSize: 15.sp,
+    fontWeight: FontWeight.w700,
+    color: AppColors.stepperTextColor,
+  );
   // 13sp | w700
   static TextStyle get title4 => TextStyle(
     fontFamily: 'PlusJakartaSans',
@@ -59,34 +71,6 @@ class AppTextStyles {
     fontWeight: FontWeight.w500,
     color: AppColors.subtitleTextColor,
   );
-  // 16sp | w500 | DM Sans
-  static TextStyle get bodyMedium16 => TextStyle(
-    fontFamily: 'DM Sans',
-    fontSize: 16.sp,
-    fontWeight: FontWeight.w500,
-    color: AppColors.subtitleTextColor,
-  );
-  // 16sp | w400 | DM Sans
-  static TextStyle get bodyMedium18 => TextStyle(
-    fontFamily: 'DM Sans',
-    fontSize: 16.sp,
-    fontWeight: FontWeight.w400,
-    color: AppColors.TextFieldHintColor,
-  );
-
-  // 16sp | w400 | DM Sans
-  static TextStyle get bodyMedium19 => TextStyle(
-    fontFamily: 'DM Sans',
-    fontSize: 12.sp,
-    fontWeight: FontWeight.w400,
-    color: AppColors.descriptiontextColor,
-  );
-  static TextStyle get bodyMedium20 => TextStyle(
-    fontFamily: 'DM Sans',
-    fontSize: 10.sp,
-    fontWeight: FontWeight.w400,
-    color: AppColors.TabColor,
-  );
 
   // 15sp | w500
   static TextStyle get description1 => TextStyle(
@@ -95,13 +79,7 @@ class AppTextStyles {
     fontWeight: FontWeight.w500,
     color: AppColors.TextFieldHintColor,
   );
-  // 15sp | w500 | DM Sans
-  static TextStyle get bodyMedium17 => TextStyle(
-    fontFamily: 'DM Sans',
-    fontSize: 15.sp,
-    fontWeight: FontWeight.w500,
-    color: AppColors.subtitleTextColor,
-  );
+
   // 14sp | w700
   static TextStyle get buttonText2 => TextStyle(
     fontFamily: 'PlusJakartaSans',
@@ -136,6 +114,13 @@ class AppTextStyles {
     fontSize: 14.sp,
     fontWeight: FontWeight.w500,
     color: AppColors.subtitleTextColor,
+  );
+  // 14sp | w400
+  static TextStyle get ChatTextStyle => TextStyle(
+    fontFamily: 'PlusJakartaSans',
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.chatIconColor,
   );
   // 13sp | w700
   static TextStyle get buttonText4 => TextStyle(
@@ -193,6 +178,15 @@ class AppTextStyles {
     fontWeight: FontWeight.w700,
     color: AppColors.whiteColor,
   );
+  // 10sp | w400
+  static TextStyle get cardText3 => TextStyle(
+    fontFamily: 'PlusJakartaSans',
+    fontSize: 10.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.cardLightTextColor,
+  );
+
+  //family change
   // 10sp | w500 | Poppins
   static TextStyle get bodyMedium10 => TextStyle(
     fontFamily: 'Poppins',
@@ -200,11 +194,46 @@ class AppTextStyles {
     fontWeight: FontWeight.w500,
     color: AppColors.neutralColor700,
   );
-  // 10sp | w400
-  static TextStyle get cardText3 => TextStyle(
-    fontFamily: 'PlusJakartaSans',
+  // 15sp | w500 | DM Sans
+  static TextStyle get bodyMedium17 => TextStyle(
+    fontFamily: 'DM Sans',
+    fontSize: 15.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.subtitleTextColor,
+  );
+  // 15sp | w400 | DM Sans
+  static TextStyle get bodyMedium15 => TextStyle(
+    fontFamily: 'DM Sans',
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w700,
+    color: AppColors.stepperTextColor,
+  );
+  // 16sp | w500 | DM Sans
+  static TextStyle get bodyMedium16 => TextStyle(
+    fontFamily: 'DM Sans',
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.subtitleTextColor,
+  );
+  // 16sp | w400 | DM Sans
+  static TextStyle get bodyMedium18 => TextStyle(
+    fontFamily: 'DM Sans',
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.TextFieldHintColor,
+  );
+
+  // 16sp | w400 | DM Sans
+  static TextStyle get bodyMedium19 => TextStyle(
+    fontFamily: 'DM Sans',
+    fontSize: 12.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.descriptiontextColor,
+  );
+  static TextStyle get bodyMedium20 => TextStyle(
+    fontFamily: 'DM Sans',
     fontSize: 10.sp,
     fontWeight: FontWeight.w400,
-    color: AppColors.cardLightTextColor,
+    color: AppColors.TabColor,
   );
 }

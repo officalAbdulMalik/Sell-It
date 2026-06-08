@@ -1,5 +1,6 @@
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/features/chat/presentation/pages/conversation_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -140,9 +141,19 @@ class GroupedChatItemWidget extends StatelessWidget {
                   height: 24.h,
                   thickness: 1,
                 ),
-                Row(
-                  children: [
-                    // Avatar with online status
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => const ConversationScreen(),
+                      ),
+                    );
+                  },
+                  child: Row(
+                    children: [
+                      // Avatar with online status
                     Stack(
                       children: [
                         Container(
@@ -247,6 +258,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
               ],
             );
           }),

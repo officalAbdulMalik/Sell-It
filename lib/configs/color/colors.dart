@@ -10,6 +10,9 @@ class AppColors {
   static const Color subtitleTextColor = Color(0xFF6B7280);
   static const Color attachColor = Color(0xff333333);
   static const Color labelTextColor = Color(0xff1F2937);
+  static const Color intigoColor = Color(0xff8B5CF6);
+  static const Color liveColor = Color(0xff22C55E);
+  static const Color dotsColor = Color(0xff57534E);
 
   static const Color borderOutlineColor = Color(0xffF3F4F6);
   static const Color borderDashedOutlineColor = Color(0xffD9D9D9);
@@ -26,6 +29,8 @@ class AppColors {
   static const Color redColor = Color(0xffFF3B30);
   static const Color blackTextColor = Color(0xff0B0B0F);
   static const Color cardLightTextColor = Color(0xff8B8E97);
+  static const Color timeTextColor = Color(0xffA8A29E);
+
   static const Color ScrollColor = Color(0xFFE2E8F0);
   static const Color TabColor = Color(0xff51526A);
   static const Color chatIconColor = Color(0xff1C1917);

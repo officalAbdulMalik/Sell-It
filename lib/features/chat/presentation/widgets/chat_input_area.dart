@@ -1,0 +1,652 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:record/record.dart';
+
+class ChatInputArea extends StatefulWidget {
+  final Function(String, String, String)? onSendOffer;
+  final Function(String)? onSendAudio;
+
+  const ChatInputArea({super.key, this.onSendOffer, this.onSendAudio});
+
+  @override
+  State<ChatInputArea> createState() => _ChatInputAreaState();
+}
+
+class _ChatInputAreaState extends State<ChatInputArea> {
+  final TextEditingController _controller = TextEditingController();
+  final _audioRecorder = AudioRecorder();
+  bool _isTyping = false;
+  bool _isRecording = false;
+  Timer? _recordTimer;
+  Timer? _waveTimer;
+  int _recordingDuration = 0;
+  List<int> _currentHeights = [];
+  final List<int> _baseHeights = [
+    4,
+    6,
+    8,
+    5,
+    12,
+    16,
+    12,
+    8,
+    20,
+    24,
+    18,
+    10,
+    6,
+    8,
+    14,
+    18,
+    12,
+    16,
+    20,
+    22,
+    14,
+    10,
+    6,
+    4,
+  ];
+  final _random = math.Random();
+
+  Future<void> _startRecording() async {
+    try {
+      if (await _audioRecorder.hasPermission()) {
+        final directory = await getApplicationDocumentsDirectory();
+        final path =
+            '${directory.path}/voice_note_${DateTime.now().millisecondsSinceEpoch}.m4a';
+        await _audioRecorder.start(const RecordConfig(), path: path);
+        setState(() {
+          _isRecording = true;
+          _recordingDuration = 0;
+        });
+        _recordTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+          setState(() {
+            _recordingDuration++;
+          });
+        });
+        _waveTimer = Timer.periodic(const Duration(milliseconds: 150), (timer) {
+          setState(() {
+            _currentHeights = _baseHeights.map((h) {
+              final variation = _random.nextInt(10) - 5;
+              final newH = h + variation;
+              return newH > 3 ? newH : 3;
+            }).toList();
+          });
+        });
+      }
+    } catch (e) {
+      debugPrint('Error starting record: $e');
+    }
+  }
+
+  Future<void> _stopRecording() async {
+    try {
+      _recordTimer?.cancel();
+      _waveTimer?.cancel();
+      final path = await _audioRecorder.stop();
+      setState(() {
+        _isRecording = false;
+        _currentHeights = List.from(_baseHeights);
+      });
+      if (path != null) {
+        debugPrint('Voice note saved at: $path');
+      }
+    } catch (e) {
+      debugPrint('Error stopping record: $e');
+      _recordTimer?.cancel();
+      _waveTimer?.cancel();
+      setState(() {
+        _isRecording = false;
+        _currentHeights = List.from(_baseHeights);
+      });
+    }
+  }
+
+  String _formatDuration(int seconds) {
+    final minutes = seconds ~/ 60;
+    final remainingSeconds = seconds % 60;
+    return '$minutes:${remainingSeconds.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _currentHeights = List.from(_baseHeights);
+    _controller.addListener(() {
+      setState(() {
+        _isTyping = _controller.text.trim().isNotEmpty;
+      });
+    });
+  }
+
+  @override
+  void dispose() {
+    _recordTimer?.cancel();
+    _waveTimer?.cancel();
+    _audioRecorder.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: AppColors.whiteColor,
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).padding.bottom + 13.h,
+        top: 12.h,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _buildQuickReplies(),
+          SizedBox(height: 8.h),
+          Container(
+            padding: EdgeInsets.only(top: 14.h),
+            decoration: BoxDecoration(
+              color: AppColors.whiteColor,
+              border: Border(top: BorderSide(color: Color(0xffE7E5E0))),
+            ),
+            child: _isRecording ? _buildRecordingUI() : _buildNormalInputUI(),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDummyWaveform({required Color color}) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+      children: _currentHeights
+          .map(
+            (h) => Container(
+              width: 3.w,
+              height: h.h,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(2.r),
+              ),
+            ),
+          )
+          .toList(),
+    );
+  }
+
+  Widget _buildRecordingUI() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      child: Row(
+        children: [
+          GestureDetector(
+            onTap: () {
+              _stopRecording(); // discard
+            },
+            child: Container(
+              padding: EdgeInsets.all(10.w),
+              decoration: const BoxDecoration(
+                color: AppColors.redColor,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.delete_outline,
+                color: AppColors.whiteColor,
+                size: 18.sp,
+              ),
+            ),
+          ),
+          SizedBox(width: 12.w),
+          Text(
+            _formatDuration(_recordingDuration),
+            style: AppTextStyles.bodyMedium17.copyWith(
+              color: AppColors.titleTextColor,
+            ),
+          ),
+          SizedBox(width: 12.w),
+          Expanded(
+            child: _buildDummyWaveform(color: AppColors.stepperTextColor),
+          ),
+          SizedBox(width: 12.w),
+          GestureDetector(
+            onTap: () {
+              final durationString = _formatDuration(_recordingDuration);
+              _stopRecording();
+              if (widget.onSendAudio != null) {
+                widget.onSendAudio!(durationString);
+              }
+            },
+            child: Container(
+              padding: EdgeInsets.all(10.w),
+              decoration: BoxDecoration(
+                color: AppColors.stepperTextColor,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.send, color: AppColors.whiteColor, size: 18.sp),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildNormalInputUI() {
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: () => _showAttachmentBottomSheet(context),
+          behavior: HitTestBehavior.opaque,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 4.w),
+            child: Icon(
+              Icons.add,
+              color: AppColors.secondaryColor,
+              size: 28.sp,
+            ),
+          ),
+        ),
+        SizedBox(width: 8.w),
+        Expanded(
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            decoration: BoxDecoration(
+              color: AppColors.bgColor,
+              borderRadius: BorderRadius.circular(22.r),
+            ),
+            child: TextField(
+              controller: _controller,
+              style: AppTextStyles.bodyMedium16.copyWith(
+                color: AppColors.titleTextColor,
+              ),
+              decoration: InputDecoration(
+                hintText: 'Type a message...',
+                hintStyle: AppTextStyles.bodyMedium19.copyWith(
+                  fontSize: 13.sp,
+                  color: AppColors.timeTextColor,
+                ),
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.symmetric(vertical: 15.h),
+                isDense: true,
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: 9.w),
+        GestureDetector(
+          onTap: () => _showOfferBottomSheet(context),
+          behavior: HitTestBehavior.opaque,
+          child: Container(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            decoration: BoxDecoration(
+              color: AppColors.stepperTextColor.withOpacity(0.2),
+              borderRadius: BorderRadius.circular(20.r),
+              border: Border.all(
+                color: AppColors.stepperTextColor.withOpacity(0.4),
+              ),
+            ),
+            child: Text(
+              'Offer',
+              style: AppTextStyles.title3.copyWith(
+                color: AppColors.stepperTextColor,
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: 9.w),
+        GestureDetector(
+          onLongPressStart: !_isTyping ? (_) => _startRecording() : null,
+          onLongPressEnd: !_isTyping
+              ? (_) {}
+              : null, // we stop when they tap cancel or send
+          onTap: () {
+            if (_isTyping) {
+              _controller.clear();
+              debugPrint('Message sent');
+            } else {
+              debugPrint('Hold to record voice');
+            }
+          },
+          child: Container(
+            padding: EdgeInsets.all(12.w),
+            decoration: BoxDecoration(
+              color: AppColors.stepperTextColor,
+              shape: BoxShape.circle,
+            ),
+            child: Image.asset(
+              _isTyping ? AppImages.chatsend : AppImages.mic,
+              height: _isTyping ? 14.h : 18.h,
+              width: 14.w,
+            ),
+          ),
+        ),
+        SizedBox(width: 9.w),
+      ],
+    );
+  }
+
+  Widget _buildQuickReplies() {
+    final replies = [
+      'Is this still available? 👋',
+      'Can you lower the price?',
+      'I can pick it up today',
+    ];
+
+    return SizedBox(
+      height: 33.h,
+      child: ListView.separated(
+        padding: EdgeInsets.symmetric(horizontal: 14.w),
+        scrollDirection: Axis.horizontal,
+        itemCount: replies.length,
+        separatorBuilder: (context, index) => SizedBox(width: 8.w),
+        itemBuilder: (context, index) {
+          return GestureDetector(
+            onTap: () {
+              _controller.text = replies[index];
+              _controller.selection = TextSelection.fromPosition(
+                TextPosition(offset: _controller.text.length),
+              );
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+              decoration: BoxDecoration(
+                color: AppColors.whiteColor,
+                borderRadius: BorderRadius.circular(20.r),
+                border: Border.all(color: Color(0xffE7E5E0)),
+              ),
+              child: Center(
+                child: Text(
+                  replies[index],
+                  style: AppTextStyles.bodyMedium19.copyWith(
+                    color: AppColors.dotsColor,
+                  ),
+                ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  void _showAttachmentBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          padding: EdgeInsets.only(
+            top: 12.h,
+            bottom: MediaQuery.of(context).padding.bottom + 16.h,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.whiteColor,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Grabber
+              Container(
+                width: 40.w,
+                height: 4.h,
+                decoration: BoxDecoration(
+                  color: AppColors.ScrollColor,
+                  borderRadius: BorderRadius.circular(4.r),
+                ),
+              ),
+              SizedBox(height: 24.h),
+              _buildAttachmentOption(
+                Icons.camera_alt_outlined,
+                'Camera',
+                () => _pickImage(ImageSource.camera, context),
+              ),
+              _buildAttachmentOption(
+                Icons.photo_outlined,
+                'Photos',
+                () => _pickImage(ImageSource.gallery, context),
+              ),
+              _buildAttachmentOption(
+                Icons.location_on_outlined,
+                'Location',
+                () {},
+              ),
+              SizedBox(height: 16.h),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _pickImage(ImageSource source, BuildContext context) async {
+    Navigator.pop(context); // Close the bottom sheet
+    final picker = ImagePicker();
+    try {
+      final XFile? image = await picker.pickImage(source: source);
+      if (image != null) {
+        debugPrint('Image picked: ${image.path}');
+      }
+    } catch (e) {
+      debugPrint('Error picking image: $e');
+    }
+  }
+
+  Widget _buildAttachmentOption(
+    IconData icon,
+    String title,
+    VoidCallback onTap,
+  ) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
+        child: Row(
+          children: [
+            Icon(icon, color: AppColors.stepperTextColor, size: 24.sp),
+            SizedBox(width: 24.w),
+            Text(
+              title,
+              style: AppTextStyles.bodyMedium19.copyWith(
+                color: AppColors.blackTextColor,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showOfferBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return _OfferBottomSheet(onSendOffer: widget.onSendOffer);
+      },
+    );
+  }
+}
+
+class _OfferBottomSheet extends StatefulWidget {
+  final Function(String, String, String)? onSendOffer;
+
+  const _OfferBottomSheet({super.key, this.onSendOffer});
+
+  @override
+  State<_OfferBottomSheet> createState() => _OfferBottomSheetState();
+}
+
+class _OfferBottomSheetState extends State<_OfferBottomSheet> {
+  int _selectedOfferIndex = 0;
+  final List<Map<String, dynamic>> _offers = [
+    {'amount': '765', 'percentage': '90%', 'label': 'Best Chance'},
+    {'amount': '723', 'percentage': '85%', 'label': 'Fair Offer'},
+    {'amount': '680', 'percentage': '80%', 'label': 'Low Offer'},
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.only(
+        top: 12.h,
+        bottom: MediaQuery.of(context).padding.bottom + 16.h,
+        left: 20.w,
+        right: 20.w,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 40.w,
+              height: 4.h,
+              decoration: BoxDecoration(
+                color: AppColors.ScrollColor,
+                borderRadius: BorderRadius.circular(4.r),
+              ),
+            ),
+          ),
+          SizedBox(height: 24.h),
+          Row(
+            children: [
+              GestureDetector(
+                onTap: () => Navigator.pop(context),
+                behavior: HitTestBehavior.opaque,
+                child: Image.asset(
+                  AppImages.arrowleft,
+                  height: 24.h,
+                  width: 24.w,
+                ),
+              ),
+              SizedBox(width: 4.w),
+              Text('Make an Offer', style: AppTextStyles.headerText.copyWith()),
+            ],
+          ),
+          SizedBox(height: 20.h),
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+            decoration: BoxDecoration(
+              color: AppColors.bgColor,
+              borderRadius: BorderRadius.circular(14.r),
+            ),
+            child: Row(
+              children: [
+                Text('Rs', style: AppTextStyles.bodyMedium15),
+                SizedBox(width: 8.w),
+                Text(
+                  _offers[_selectedOfferIndex]['amount'],
+                  style: AppTextStyles.descriptions2.copyWith(
+                    fontSize: 22.sp,
+
+                    color: AppColors.chatIconColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 15.h),
+          Row(
+            children: List.generate(_offers.length, (index) {
+              final isSelected = _selectedOfferIndex == index;
+              final offer = _offers[index];
+              return Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedOfferIndex = index;
+                    });
+                  },
+                  child: Container(
+                    margin: EdgeInsets.only(
+                      left: index == 0 ? 0 : 6.w,
+                      right: index == _offers.length - 1 ? 0 : 6.w,
+                    ),
+                    padding: EdgeInsets.symmetric(
+                      vertical: 16.h,
+                      horizontal: 10.w,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppColors.stepperTextColor.withValues(alpha: 0.1)
+                          : AppColors.bgColor,
+                      borderRadius: BorderRadius.circular(16.r),
+                      border: Border.all(
+                        color: isSelected
+                            ? AppColors.stepperTextColor
+                            : AppColors.bgColor,
+                        width: 2,
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          'Rs ${offer['amount']}',
+                          style: AppTextStyles.title9.copyWith(
+                            color: isSelected
+                                ? AppColors.stepperTextColor
+                                : AppColors.chatIconColor,
+                          ),
+                        ),
+                        SizedBox(height: 2.h),
+                        Text(
+                          '${offer['percentage']} · ${offer['label']}',
+                          style: AppTextStyles.bodyMedium20.copyWith(
+                            color: isSelected
+                                ? AppColors.stepperTextColor
+                                : AppColors.chatIconColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              );
+            }),
+          ),
+          SizedBox(height: 23.h),
+          GestureDetector(
+            onTap: () {
+              Navigator.pop(context);
+              if (widget.onSendOffer != null) {
+                widget.onSendOffer!(
+                  _offers[_selectedOfferIndex]['amount'],
+                  '\$450',
+                  _offers[_selectedOfferIndex]['percentage'],
+                );
+              }
+            },
+            child: Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(vertical: 14.h),
+              decoration: BoxDecoration(
+                color: AppColors.stepperTextColor,
+                borderRadius: BorderRadius.circular(8.r),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                'Send Offer . Rs ${_offers[_selectedOfferIndex]['amount']}',
+                style: AppTextStyles.buttonText.copyWith(
+                  color: AppColors.whiteColor,
+                  fontSize: 15.sp,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

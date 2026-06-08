@@ -1,0 +1,967 @@
+import 'dart:async';
+import 'dart:math' as math;
+import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class ChatMessageData {
+  final String text;
+  final String time;
+  final bool isMe;
+  final bool isOffer;
+  final bool isLocation;
+  final bool isAudio;
+  final String? audioDuration;
+  final String? offerAmount;
+  final String? originalPrice;
+  final String? percentage;
+
+  const ChatMessageData({
+    required this.text,
+    required this.time,
+    required this.isMe,
+    this.isOffer = false,
+    this.isLocation = false,
+    this.isAudio = false,
+    this.audioDuration,
+    this.offerAmount,
+    this.originalPrice,
+    this.percentage,
+  });
+}
+
+class ChatMessageWidget extends StatelessWidget {
+  final ChatMessageData message;
+
+  const ChatMessageWidget({super.key, required this.message});
+
+  void _showOptionsBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return const _MessageOptionsBottomSheet();
+      },
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (message.isLocation) {
+      return Align(
+        alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: 12.h, left: 16.w, right: 16.w),
+          child: _buildLocationContent(context),
+        ),
+      );
+    }
+
+    return Align(
+      alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
+      child: GestureDetector(
+        onLongPress: () => _showOptionsBottomSheet(context),
+        child: Container(
+          margin: EdgeInsets.only(bottom: 12.h, left: 16.w, right: 16.w),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+          constraints: BoxConstraints(
+            maxWidth: MediaQuery.of(context).size.width * 0.75,
+          ),
+          decoration: BoxDecoration(
+            color: message.isOffer
+                ? AppColors.whiteColor
+                : (message.isMe
+                      ? AppColors.stepperTextColor
+                      : AppColors.whiteColor),
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(18.r),
+              topRight: Radius.circular(18.r),
+              bottomLeft: Radius.circular(
+                (message.isMe && !message.isOffer) ? 16.r : 4.r,
+              ),
+              bottomRight: Radius.circular(
+                (message.isMe && !message.isOffer) ? 4.r : 16.r,
+              ),
+            ),
+          ),
+          child: message.isAudio
+              ? _AudioBubbleWidget(message: message)
+              : message.isOffer
+              ? _buildOfferContent()
+              : Column(
+                  crossAxisAlignment: message.isMe
+                      ? CrossAxisAlignment.end
+                      : CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      message.text,
+                      style: AppTextStyles.ChatTextStyle.copyWith(
+                        color: message.isMe
+                            ? AppColors.whiteColor
+                            : AppColors.chatIconColor,
+                      ),
+                    ),
+                    SizedBox(height: 6.h),
+                    Text(
+                      message.time,
+                      style: AppTextStyles.descriptions.copyWith(
+                        fontSize: 11.sp,
+                        color: message.isMe
+                            ? AppColors.whiteColor.withValues(alpha: 0.7)
+                            : AppColors.timeTextColor,
+                      ),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildOfferContent() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          message.isMe ? 'Offer Sent' : 'Offer Received',
+          style: AppTextStyles.title2.copyWith(
+            color: AppColors.stepperTextColor,
+            fontSize: 11.sp,
+          ),
+        ),
+        SizedBox(height: 6.h),
+        Text(
+          'Rs ${message.offerAmount}',
+          style: AppTextStyles.title.copyWith(
+            fontSize: 26.sp,
+            color: AppColors.chatIconColor,
+          ),
+        ),
+        SizedBox(height: 2.h),
+        Text(
+          'Listed at ${message.originalPrice ?? '\$450'} · ${message.percentage} of asking',
+          style: AppTextStyles.bodyMedium19.copyWith(
+            color: AppColors.timeTextColor,
+          ),
+        ),
+        SizedBox(height: 10.h),
+        Text(
+          message.time,
+          style: AppTextStyles.cardText3.copyWith(
+            color: AppColors.timeTextColor,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildLocationContent(BuildContext context) {
+    return GestureDetector(
+      onTap: () {
+        showModalBottomSheet(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (context) => const _LocationBottomSheet(),
+        );
+      },
+      onLongPress: () => _showOptionsBottomSheet(context),
+      child: Container(
+        height: 150.h,
+        width: 250.w,
+        decoration: BoxDecoration(
+          border: Border.all(color: AppColors.stepperTextColor, width: 2.w),
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(18.r),
+            topRight: Radius.circular(18.r),
+            bottomLeft: Radius.circular(message.isMe ? 16.r : 4.r),
+            bottomRight: Radius.circular(message.isMe ? 4.r : 16.r),
+          ),
+          image: const DecorationImage(
+            image: AssetImage(AppImages.mapImage),
+            fit: BoxFit.cover,
+          ),
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              bottom: 8.h,
+              right: 8.w,
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                decoration: BoxDecoration(
+                  color: AppColors.whiteColor.withValues(alpha: 0.8),
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: Text(
+                  message.time,
+                  style: AppTextStyles.descriptions.copyWith(
+                    fontSize: 11.sp,
+                    color: AppColors.titleTextColor,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _MessageOptionsBottomSheet extends StatelessWidget {
+  const _MessageOptionsBottomSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.only(
+        top: 12.h,
+        bottom: MediaQuery.of(context).padding.bottom + 16.h,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 40.w,
+              height: 4.h,
+              decoration: BoxDecoration(
+                color: AppColors.ScrollColor,
+                borderRadius: BorderRadius.circular(4.r),
+              ),
+            ),
+          ),
+          SizedBox(height: 24.h),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  behavior: HitTestBehavior.opaque,
+                  child: Icon(
+                    Icons.arrow_back,
+                    color: AppColors.chatIconColor,
+                    size: 24.sp,
+                  ),
+                ),
+                SizedBox(width: 16.w),
+                Text(
+                  'Options',
+                  style: AppTextStyles.headerText.copyWith(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.titleTextColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 16.h),
+          _buildOptionItem(
+            context: context,
+            icon: Icons.delete_outline,
+            label: 'Delete Chat',
+            color: AppColors.redColor,
+            onTap: () {
+              Navigator.pop(context);
+              showDialog(
+                context: context,
+                builder: (context) => ActionConfirmationDialog(
+                  title: 'Delete Chat',
+                  subtitle: 'Are you sure you want to delete this\nChat?',
+                  onYes: () {
+                    // Handle deletion here
+                  },
+                ),
+              );
+            },
+          ),
+          _buildOptionItem(
+            context: context,
+            icon: Icons.error_outline,
+            label: 'Report User',
+            color: AppColors.titleTextColor,
+            onTap: () {
+              Navigator.pop(context);
+              showModalBottomSheet(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (context) => const _ReportUserBottomSheet(),
+              );
+            },
+          ),
+          _buildOptionItem(
+            context: context,
+            icon: Icons.block,
+            label: 'Block User',
+            color: AppColors.titleTextColor,
+            onTap: () {
+              Navigator.pop(context);
+              showDialog(
+                context: context,
+                builder: (context) => ActionConfirmationDialog(
+                  title: 'Block User',
+                  subtitle: 'Are you sure you want to block this\nUser?',
+                  onYes: () {
+                    // Handle block user
+                  },
+                ),
+              );
+            },
+          ),
+          SizedBox(height: 8.h),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOptionItem({
+    required BuildContext context,
+    required IconData icon,
+    required String label,
+    required Color color,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
+        child: Row(
+          children: [
+            Icon(icon, color: color, size: 24.sp),
+            SizedBox(width: 20.w),
+            Text(
+              label,
+              style: AppTextStyles.headerText.copyWith(
+                color: color,
+                fontSize: 16.sp,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class ActionConfirmationDialog extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final VoidCallback onYes;
+
+  const ActionConfirmationDialog({
+    super.key,
+    required this.title,
+    required this.subtitle,
+    required this.onYes,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
+      backgroundColor: AppColors.whiteColor,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 32.h),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              title,
+              style: AppTextStyles.title.copyWith(
+                fontSize: 24.sp,
+                color: AppColors.titleTextColor,
+                fontWeight: FontWeight.w700,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 16.h),
+            Text(
+              subtitle,
+              style: AppTextStyles.descriptions.copyWith(
+                fontSize: 15.sp,
+                color: AppColors.subtitleTextColor,
+                height: 1.5,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 32.h),
+            GestureDetector(
+              onTap: () {
+                Navigator.pop(context);
+                onYes();
+              },
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(vertical: 16.h),
+                decoration: BoxDecoration(
+                  color: AppColors.stepperTextColor,
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  'Yes',
+                  style: AppTextStyles.buttonText.copyWith(
+                    color: AppColors.whiteColor,
+                    fontSize: 16.sp,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 16.h),
+            GestureDetector(
+              onTap: () => Navigator.pop(context),
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(vertical: 16.h),
+                decoration: BoxDecoration(
+                  color: AppColors.colorWith10Opacity,
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  'No',
+                  style: AppTextStyles.buttonText.copyWith(
+                    color: AppColors.stepperTextColor,
+                    fontSize: 16.sp,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ReportUserBottomSheet extends StatefulWidget {
+  const _ReportUserBottomSheet({super.key});
+
+  @override
+  State<_ReportUserBottomSheet> createState() => _ReportUserBottomSheetState();
+}
+
+class _ReportUserBottomSheetState extends State<_ReportUserBottomSheet> {
+  int _selectedOptionIndex = 0;
+  final List<String> _options = [
+    'Inappropriate profile picture',
+    'This user is threatening me',
+    'This user is insulting me',
+    'Spam',
+    'Fraud',
+    'Other',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.only(
+        top: 12.h,
+        bottom:
+            MediaQuery.of(context).viewInsets.bottom +
+            MediaQuery.of(context).padding.bottom +
+            16.h,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 40.w,
+              height: 4.h,
+              decoration: BoxDecoration(
+                color: AppColors.ScrollColor,
+                borderRadius: BorderRadius.circular(4.r),
+              ),
+            ),
+          ),
+          SizedBox(height: 24.h),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  behavior: HitTestBehavior.opaque,
+                  child: Icon(
+                    Icons.arrow_back,
+                    color: AppColors.chatIconColor,
+                    size: 24.sp,
+                  ),
+                ),
+                SizedBox(width: 16.w),
+                Text(
+                  'Report User',
+                  style: AppTextStyles.headerText.copyWith(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.titleTextColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 16.h),
+          Flexible(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 20.w),
+              child: Column(
+                children: [
+                  ...List.generate(_options.length, (index) {
+                    final isSelected = _selectedOptionIndex == index;
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _selectedOptionIndex = index;
+                        });
+                      },
+                      child: Container(
+                        margin: EdgeInsets.only(bottom: 8.h),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 14.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppColors.colorWith10Opacity
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              isSelected
+                                  ? Icons.radio_button_checked
+                                  : Icons.radio_button_off,
+                              color: isSelected
+                                  ? AppColors.stepperTextColor
+                                  : const Color(0xFFD1D5DB), // light grey
+                              size: 22.sp,
+                            ),
+                            SizedBox(width: 16.w),
+                            Expanded(
+                              child: Text(
+                                _options[index],
+                                style: AppTextStyles.bodyMedium17.copyWith(
+                                  color: AppColors.titleTextColor,
+                                  fontSize: 14.sp,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  }),
+                  SizedBox(height: 16.h),
+                  Container(
+                    height: 120.h,
+                    padding: EdgeInsets.all(16.w),
+                    decoration: BoxDecoration(
+                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: TextField(
+                      maxLines: null,
+                      style: AppTextStyles.bodyMedium17.copyWith(
+                        color: AppColors.titleTextColor,
+                        fontSize: 14.sp,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: 'Comment',
+                        hintStyle: AppTextStyles.bodyMedium17.copyWith(
+                          color: AppColors.titleTextColor,
+                          fontSize: 14.sp,
+                        ),
+                        border: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: 16.h),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            child: GestureDetector(
+              onTap: () {
+                Navigator.pop(context);
+                // Handle submit report
+              },
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(vertical: 16.h),
+                decoration: BoxDecoration(
+                  color: AppColors.reportTextColor,
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  'Submit Report',
+                  style: AppTextStyles.buttonText.copyWith(
+                    color: AppColors.whiteColor,
+                    fontSize: 16.sp,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LocationBottomSheet extends StatefulWidget {
+  const _LocationBottomSheet({super.key});
+
+  @override
+  State<_LocationBottomSheet> createState() => _LocationBottomSheetState();
+}
+
+class _LocationBottomSheetState extends State<_LocationBottomSheet> {
+  int _selectedOptionIndex = 0;
+  final List<String> _options = [
+    'Open in Maps',
+    'Open in Google Maps',
+    'Cancel',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.only(
+        top: 12.h,
+        bottom: MediaQuery.of(context).padding.bottom + 16.h,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Center(
+            child: Container(
+              width: 40.w,
+              height: 4.h,
+              decoration: BoxDecoration(
+                color: AppColors.ScrollColor,
+                borderRadius: BorderRadius.circular(4.r),
+              ),
+            ),
+          ),
+          SizedBox(height: 24.h),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            child: Row(
+              children: [
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  behavior: HitTestBehavior.opaque,
+                  child: Icon(
+                    Icons.arrow_back,
+                    color: AppColors.chatIconColor,
+                    size: 24.sp,
+                  ),
+                ),
+                SizedBox(width: 16.w),
+                Text(
+                  'Location',
+                  style: AppTextStyles.headerText.copyWith(
+                    fontSize: 20.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.titleTextColor,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 16.h),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            child: Column(
+              children: List.generate(_options.length, (index) {
+                final isSelected = _selectedOptionIndex == index;
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedOptionIndex = index;
+                    });
+                  },
+                  child: Container(
+                    margin: EdgeInsets.only(bottom: 8.h),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 14.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? AppColors.colorWith10Opacity
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          isSelected
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_off,
+                          color: isSelected
+                              ? AppColors.stepperTextColor
+                              : const Color(0xFFD1D5DB),
+                          size: 22.sp,
+                        ),
+                        SizedBox(width: 16.w),
+                        Expanded(
+                          child: Text(
+                            _options[index],
+                            style: AppTextStyles.bodyMedium17.copyWith(
+                              color: AppColors.titleTextColor,
+                              fontSize: 14.sp,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+            ),
+          ),
+          SizedBox(height: 24.h),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            child: GestureDetector(
+              onTap: () {
+                Navigator.pop(context);
+              },
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(vertical: 16.h),
+                decoration: BoxDecoration(
+                  color: AppColors.stepperTextColor,
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  'Continue',
+                  style: AppTextStyles.buttonText.copyWith(
+                    color: AppColors.whiteColor,
+                    fontSize: 16.sp,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _AudioBubbleWidget extends StatefulWidget {
+  final ChatMessageData message;
+  const _AudioBubbleWidget({required this.message});
+
+  @override
+  State<_AudioBubbleWidget> createState() => _AudioBubbleWidgetState();
+}
+
+class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
+  bool _isPlaying = false;
+  Timer? _playTimer;
+  Timer? _waveTimer;
+  int _playSeconds = 0;
+  List<int> _currentHeights = [];
+  final List<int> _baseHeights = [
+    4,
+    6,
+    8,
+    5,
+    12,
+    16,
+    12,
+    8,
+    20,
+    24,
+    18,
+    10,
+    6,
+    8,
+    14,
+    18,
+    12,
+    16,
+    20,
+    22,
+    14,
+    10,
+    6,
+    4,
+  ];
+  final _random = math.Random();
+
+  @override
+  void initState() {
+    super.initState();
+    _currentHeights = List.from(_baseHeights);
+  }
+
+  @override
+  void dispose() {
+    _playTimer?.cancel();
+    _waveTimer?.cancel();
+    super.dispose();
+  }
+
+  void _togglePlay() {
+    if (_isPlaying) {
+      _stopPlay();
+    } else {
+      _startPlay();
+    }
+  }
+
+  void _startPlay() {
+    setState(() {
+      _isPlaying = true;
+      _playSeconds = 0;
+    });
+
+    final durationParts =
+        widget.message.audioDuration?.split(':') ?? ['0', '10'];
+    final maxSeconds =
+        int.tryParse(durationParts[0])! * 60 + int.tryParse(durationParts[1])!;
+
+    _playTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_playSeconds >= maxSeconds) {
+        _stopPlay();
+      } else {
+        setState(() {
+          _playSeconds++;
+        });
+      }
+    });
+
+    _waveTimer = Timer.periodic(const Duration(milliseconds: 150), (timer) {
+      setState(() {
+        _currentHeights = _baseHeights.map((h) {
+          final variation = _random.nextInt(10) - 5;
+          final newH = h + variation;
+          return newH > 3 ? newH : 3;
+        }).toList();
+      });
+    });
+  }
+
+  void _stopPlay() {
+    _playTimer?.cancel();
+    _waveTimer?.cancel();
+    setState(() {
+      _isPlaying = false;
+      _currentHeights = List.from(_baseHeights);
+      _playSeconds = 0;
+    });
+  }
+
+  String _formatDuration(int seconds) {
+    final m = seconds ~/ 60;
+    final s = seconds % 60;
+    return '$m:${s.toString().padLeft(2, '0')}';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final color = widget.message.isMe
+        ? AppColors.whiteColor
+        : AppColors.titleTextColor;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            GestureDetector(
+              onTap: _togglePlay,
+              behavior: HitTestBehavior.opaque,
+              child: Icon(
+                _isPlaying ? Icons.pause : Icons.play_arrow,
+                color: color,
+                size: 28.sp,
+              ),
+            ),
+            SizedBox(height: 4.h),
+            Text(
+              _isPlaying
+                  ? _formatDuration(_playSeconds)
+                  : (widget.message.audioDuration ?? '0:00'),
+              style: AppTextStyles.descriptions.copyWith(
+                fontSize: 11.sp,
+                color: widget.message.isMe
+                    ? AppColors.whiteColor.withValues(alpha: 0.7)
+                    : AppColors.timeTextColor,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(width: 8.w),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              children: _currentHeights
+                  .map(
+                    (h) => Container(
+                      width: 3.w,
+                      height: h.h,
+                      margin: EdgeInsets.symmetric(horizontal: 1.w),
+                      decoration: BoxDecoration(
+                        color: color,
+                        borderRadius: BorderRadius.circular(2.r),
+                      ),
+                    ),
+                  )
+                  .toList(),
+            ),
+            SizedBox(height: 4.h),
+            Text(
+              widget.message.time,
+              style: AppTextStyles.descriptions.copyWith(
+                fontSize: 11.sp,
+                color: widget.message.isMe
+                    ? AppColors.whiteColor.withValues(alpha: 0.7)
+                    : AppColors.timeTextColor,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}

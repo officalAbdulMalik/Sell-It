@@ -37,6 +37,7 @@ class AppImages {
   static const String delete = 'assets/home_images/delete.png';
 
   static const String location1 = 'assets/home_images/location1.png';
+  static const String mapImage = 'assets/home_images/map.png';
 
   static const String danger = 'assets/home_images/danger.png';
   static const String checked = 'assets/home_images/checked.png';
@@ -47,4 +48,6 @@ class AppImages {
 
   static const String infos = 'assets/home_images/infos.png';
   static const String chats = 'assets/home_images/chats.png';
+  static const String mic = 'assets/home_images/mic.png';
+  static const String chatsend = 'assets/home_images/chatsend.png';
 }
