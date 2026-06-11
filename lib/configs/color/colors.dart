@@ -13,6 +13,10 @@ class AppColors {
   static const Color intigoColor = Color(0xff8B5CF6);
   static const Color liveColor = Color(0xff22C55E);
   static const Color dotsColor = Color(0xff57534E);
+  static const Color bannerColor = Color(0xffFFE9BB);
+  static const Color bannerColor1 = Color(0xffFFDFDB);
+
+  static const Color orangeColor = Color(0xffD58011);
 
   static const Color borderOutlineColor = Color(0xffF3F4F6);
   static const Color borderDashedOutlineColor = Color(0xffD9D9D9);
@@ -27,6 +31,8 @@ class AppColors {
   static const Color reportTextColor = Color(0xffD4533A);
 
   static const Color redColor = Color(0xffFF3B30);
+  static const Color redColor1 = Color(0xffEF4444);
+
   static const Color blackTextColor = Color(0xff0B0B0F);
   static const Color cardLightTextColor = Color(0xff8B8E97);
   static const Color timeTextColor = Color(0xffA8A29E);
@@ -45,6 +51,11 @@ class AppColors {
   static Color black5pacity = const Color(0xff000000).withValues(alpha: 0.05);
 
   static const Color neutralColor700 = Color(0xFF757575);
+
+  static const Color containercolor = Color(0xFFD5E9FF);
+
   static const Color containerColor = Color(0xff161722);
   static const Color activeStatusColor = Color(0xFF34C98A);
+  static const Color reactoveColor = Color(0xFFCDFAD8);
+  static const Color boosterColor = Color(0xFFFFE4CA);
 }

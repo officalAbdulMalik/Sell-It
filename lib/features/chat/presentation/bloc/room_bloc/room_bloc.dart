@@ -1,9 +1,9 @@
-import 'dart:convert';
+// import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:http/http.dart' as http;
+// import 'package:http/http.dart' as http;
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:cell_it/core/constants/api_url.dart';
-import 'package:cell_it/core/constants/local/token_manager.dart';
+// import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/chat/data/models/chat_message_model.dart';
 import 'room_event.dart';
 import 'room_state.dart';
@@ -25,6 +25,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   ) async {
     emit(RoomLoading());
     try {
+      // API call commented out for local UI testing
+      /*
       final token = TokenManager.instance.getToken() ?? '';
       
       final response = await http.post(
@@ -48,6 +50,11 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         final errorMsg = jsonMap['message'] ?? 'Failed to initialize room';
         emit(RoomFailure(message: errorMsg));
       }
+      */
+
+      // Mock Response for Local Testing
+      await Future.delayed(const Duration(milliseconds: 500));
+      add(LoadRoomHistory(roomId: event.adId.isNotEmpty ? event.adId : 'room-1'));
     } catch (e) {
       emit(RoomFailure(message: e.toString()));
     }
@@ -58,6 +65,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     Emitter<RoomState> emit,
   ) async {
     try {
+      // API call commented out for local UI testing
+      /*
       final token = TokenManager.instance.getToken() ?? '';
       
       final response = await http.get(
@@ -90,6 +99,53 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         final errorMsg = jsonMap['message'] ?? 'Failed to load messages';
         emit(RoomFailure(message: errorMsg));
       }
+      */
+
+      // Mock Response for Local Testing
+      await Future.delayed(const Duration(milliseconds: 800));
+      final List<ChatMessageModel> messages = [
+        ChatMessageModel(
+          id: 'msg-1',
+          roomId: event.roomId,
+          senderId: 'other',
+          message: 'Hello! Are you interested in this MacBook / Device?',
+          isRead: true,
+          createdAt: DateTime.now().subtract(const Duration(minutes: 10)).toIso8601String(),
+          updatedAt: DateTime.now().subtract(const Duration(minutes: 10)).toIso8601String(),
+        ),
+        ChatMessageModel(
+          id: 'msg-2',
+          roomId: event.roomId,
+          senderId: 'me',
+          message: 'Hi, yes! Is it still available?',
+          isRead: true,
+          createdAt: DateTime.now().subtract(const Duration(minutes: 8)).toIso8601String(),
+          updatedAt: DateTime.now().subtract(const Duration(minutes: 8)).toIso8601String(),
+        ),
+        ChatMessageModel(
+          id: 'msg-3',
+          roomId: event.roomId,
+          senderId: 'other',
+          message: 'Yes, it is! I can ship it today.',
+          isRead: true,
+          createdAt: DateTime.now().subtract(const Duration(minutes: 5)).toIso8601String(),
+          updatedAt: DateTime.now().subtract(const Duration(minutes: 5)).toIso8601String(),
+        ),
+        ChatMessageModel(
+          id: 'msg-audio',
+          roomId: event.roomId,
+          senderId: 'other',
+          message: '[Audio:0:12]',
+          isRead: true,
+          createdAt: DateTime.now().subtract(const Duration(minutes: 3)).toIso8601String(),
+          updatedAt: DateTime.now().subtract(const Duration(minutes: 3)).toIso8601String(),
+        ),
+      ];
+      emit(RoomLoaded(
+        messages: messages,
+        roomId: event.roomId,
+        adId: '',
+      ));
     } catch (e) {
       emit(RoomFailure(message: e.toString()));
     }
@@ -102,6 +158,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     if (state is RoomLoaded) {
       final currentState = state as RoomLoaded;
       try {
+        // API call commented out for local UI testing
+        /*
         final token = TokenManager.instance.getToken() ?? '';
         
         final response = await http.post(
@@ -125,7 +183,38 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
           
           // Optionally emit via socket if server doesn't auto-broadcast to sender
         }
+        */
+
+        // Mock Response for Local Testing
+        final myMsg = ChatMessageModel(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          roomId: currentState.roomId,
+          senderId: 'me',
+          message: event.message,
+          isRead: true,
+          createdAt: DateTime.now().toIso8601String(),
+          updatedAt: DateTime.now().toIso8601String(),
+        );
+        final updatedMessages = List<ChatMessageModel>.from(currentState.messages)..add(myMsg);
+        emit(currentState.copyWith(messages: updatedMessages));
+
+        // Simulate a reply after 1 second
+        Future.delayed(const Duration(seconds: 1), () {
+          if (!isClosed) {
+            final replyMsg = ChatMessageModel(
+              id: (DateTime.now().millisecondsSinceEpoch + 1).toString(),
+              roomId: currentState.roomId,
+              senderId: 'other',
+              message: 'Thanks for the message! I will get back to you shortly.',
+              isRead: false,
+              createdAt: DateTime.now().toIso8601String(),
+              updatedAt: DateTime.now().toIso8601String(),
+            );
+            add(MessageReceived(message: replyMsg));
+          }
+        });
       } catch (e) {
+        // ignore: avoid_print
         print("Error sending message: $e");
       }
     }
@@ -145,6 +234,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     }
   }
 
+  // ignore: unused_element
   void _initSocket(String roomId) {
     if (_socket != null) {
       _socket?.disconnect();

@@ -88,7 +88,25 @@ class _ChatScreenState extends State<ChatScreen> {
       body: Column(
         children: [
           const ChatHeader(),
-
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: ChatTabBar(
+              selectedIndex: _selectedTabIndex,
+              onTabChanged: (index) {
+                setState(() => _selectedTabIndex = index);
+              },
+            ),
+          ),
+          SizedBox(height: 16.h),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            child: CustomSearchTextField(
+              imagePath: AppImages.searchIcon,
+              searchController: _searchController,
+              hintText: 'Search Conversations',
+            ),
+          ),
+          SizedBox(height: 16.h),
           Expanded(
             child: BlocProvider(
               create: (context) => InboxBloc()..add(GetInboxRequested()),

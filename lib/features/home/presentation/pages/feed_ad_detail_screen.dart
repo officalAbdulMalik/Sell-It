@@ -1,0 +1,527 @@
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
+import 'package:cell_it/features/ad_details/presentation/widgets/ad_description.dart';
+import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_bottom_bar.dart';
+import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_section.dart';
+import 'package:cell_it/features/ad_details/presentation/widgets/ad_media_carousel.dart';
+import 'package:cell_it/features/ad_details/presentation/widgets/ad_photos_section.dart';
+import 'package:cell_it/features/ad_details/presentation/widgets/ad_tabs.dart';
+import 'package:cell_it/features/ad_details/presentation/widgets/safety_tips_card.dart';
+import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_bloc.dart';
+import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_event.dart';
+import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_state.dart';
+import 'package:cell_it/features/chat/presentation/pages/chat_screen.dart';
+import 'package:cell_it/features/chat/presentation/pages/conversation_screen.dart';
+import 'package:cell_it/features/home/data/models/feed_item_model.dart';
+import 'package:cell_it/features/home/presentation/bloc/feed_ad_bloc.dart';
+import 'package:cell_it/features/home/presentation/bloc/feed_ad_event.dart';
+import 'package:cell_it/features/home/presentation/bloc/feed_ad_state.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class FeedAdDetailScreen extends StatefulWidget {
+  /// Pass [id] to fetch from API. Optionally supply [previewItem] so the
+  /// basic info (image, title, price) renders instantly while loading.
+  final String id;
+  final FeedItemModel? previewItem;
+
+  const FeedAdDetailScreen({super.key, required this.id, this.previewItem});
+
+  @override
+  State<FeedAdDetailScreen> createState() => _FeedAdDetailScreenState();
+}
+
+class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
+  int _selectedTabIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => FeedAdBloc()..add(FeedAdFetchRequested(widget.id)),
+        ),
+        BlocProvider(create: (_) => CreateRoomBloc()),
+      ],
+      child: Scaffold(
+        backgroundColor: AppColors.bgColor,
+        appBar: _buildAppBar(),
+        bottomNavigationBar: BlocConsumer<CreateRoomBloc, CreateRoomState>(
+          listener: (context, state) {
+            if (state is CreateRoomSuccess) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const ChatScreen()),
+              );
+            } else if (state is CreateRoomFailure) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.message)));
+            }
+          },
+          builder: (context, state) {
+            return AdDetailsBottomBar(
+              isChatLoading: state is CreateRoomLoading,
+              onChatTapped: () {
+                context.read<CreateRoomBloc>().add(
+                  CreateRoomRequested(adId: widget.id),
+                );
+              },
+            );
+          },
+        ),
+        body: BlocBuilder<FeedAdBloc, FeedAdState>(
+          builder: (context, state) {
+            if (state is FeedAdLoading || state is FeedAdInitial) {
+              return _buildLoadingOrPreview();
+            }
+            if (state is FeedAdError) {
+              return _buildError(context, state.message);
+            }
+            if (state is FeedAdLoaded) {
+              return _buildContent(context, state);
+            }
+            return const SizedBox.shrink();
+          },
+        ),
+      ),
+    );
+  }
+
+  // ── App Bar ────────────────────────────────────────────────────────────────
+
+  PreferredSizeWidget _buildAppBar() {
+    return AppBar(
+      backgroundColor: AppColors.whiteColor,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+      leading: IconButton(
+        icon: Icon(
+          Icons.arrow_back_ios_new_rounded,
+          size: 18.sp,
+          color: AppColors.titleTextColor,
+        ),
+        onPressed: () => Navigator.pop(context),
+      ),
+      title: Text(
+        widget.previewItem?.displayTitle ?? 'Product Details',
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: AppTextStyles.title2.copyWith(fontSize: 16.sp),
+      ),
+      actions: [
+        IconButton(
+          icon: Icon(
+            Icons.favorite_border_rounded,
+            color: AppColors.stepperTextColor,
+            size: 22.sp,
+          ),
+          onPressed: () {},
+        ),
+        IconButton(
+          icon: Icon(
+            Icons.share_outlined,
+            color: AppColors.titleTextColor,
+            size: 22.sp,
+          ),
+          onPressed: () {},
+        ),
+      ],
+    );
+  }
+
+  // ── Loading / Preview ──────────────────────────────────────────────────────
+
+  Widget _buildLoadingOrPreview() {
+    final preview = widget.previewItem;
+    return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (preview != null && preview.firstImage.isNotEmpty)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16.r),
+              child: SizedBox(
+                height: 240.h,
+                width: double.infinity,
+                child: Image.network(
+                  preview.firstImage,
+                  fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) =>
+                      _imagePlaceholder(height: 240.h),
+                ),
+              ),
+            )
+          else
+            _imagePlaceholder(height: 240.h),
+          SizedBox(height: 20.h),
+          Center(
+            child: CircularProgressIndicator(
+              color: AppColors.stepperTextColor,
+              strokeWidth: 2.5,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ── Loaded content ─────────────────────────────────────────────────────────
+
+  Widget _buildContent(BuildContext context, FeedAdLoaded state) {
+    final ad = state.ad;
+    final adModel = _toAdDetailsModel(ad);
+
+    return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Media carousel
+          AdMediaCarousel(imageUrl: ad.firstImage),
+          SizedBox(height: 16.h),
+
+          // Price + title + seller info
+          _InfoCard(ad: ad, seller: state.seller),
+          SizedBox(height: 16.h),
+
+          // Tabs
+          AdTabs(
+            selectedIndex: _selectedTabIndex,
+            onTabChanged: (i) => setState(() => _selectedTabIndex = i),
+          ),
+          SizedBox(height: 10.h),
+
+          // Tab content
+          _buildTabContent(adModel),
+
+          // Seller card & safety tips (only on Overview tab)
+          if (_selectedTabIndex == 0) ...[
+            SizedBox(height: 10.h),
+            _SellerCard(seller: state.seller, adId: ad.id),
+            SizedBox(height: 10.h),
+            const SafetyTipsCard(),
+          ],
+          SizedBox(height: 100.h),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabContent(AdDetailsModel adModel) {
+    switch (_selectedTabIndex) {
+      case 0:
+        return AdDescription(data: adModel);
+      case 1:
+        return AdDetailsSection(data: adModel);
+      case 2:
+        return AdPhotosSection(data: adModel);
+      default:
+        return AdDescription(data: adModel);
+    }
+  }
+
+  // ── Error ──────────────────────────────────────────────────────────────────
+
+  Widget _buildError(BuildContext context, String message) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(32.w),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.error_outline_rounded,
+              size: 52.sp,
+              color: AppColors.redColor1,
+            ),
+            SizedBox(height: 12.h),
+            Text('Failed to load ad', style: AppTextStyles.title2),
+            SizedBox(height: 6.h),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.descriptions.copyWith(
+                color: AppColors.cardLightTextColor,
+              ),
+            ),
+            SizedBox(height: 20.h),
+            ElevatedButton.icon(
+              onPressed: () => context.read<FeedAdBloc>().add(
+                FeedAdFetchRequested(widget.id),
+              ),
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Retry'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.stepperTextColor,
+                foregroundColor: AppColors.whiteColor,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Helpers ────────────────────────────────────────────────────────────────
+
+  Widget _imagePlaceholder({required double height}) => Container(
+    height: height,
+    width: double.infinity,
+    decoration: BoxDecoration(
+      color: AppColors.borderOutlineColor,
+      borderRadius: BorderRadius.circular(16.r),
+    ),
+    child: Center(
+      child: Icon(
+        Icons.image_outlined,
+        size: 40.sp,
+        color: AppColors.cardLightTextColor,
+      ),
+    ),
+  );
+
+  /// Converts FeedItemModel to a real AdDetailsModel so typed widgets work.
+  AdDetailsModel _toAdDetailsModel(FeedItemModel ad) => AdDetailsModel(
+    assessmentId: ad.id,
+    suggestedTitle: ad.aiAnalysis.suggestedTitle,
+    brand: ad.aiAnalysis.brand,
+    model: ad.aiAnalysis.model,
+    detectedCondition: ad.aiAnalysis.detectedCondition,
+    estimatedMarketPrice: ad.aiAnalysis.estimatedMarketPrice,
+    category: ad.aiAnalysis.category,
+    description: ad.aiAnalysis.description,
+    year: '',
+    processor: '',
+    memory: '',
+    storage: '',
+    additionalFields: const [],
+    extractedImages: ad.extractedImages,
+    status: ad.status,
+    createdAt: ad.createdAt,
+    updatedAt: ad.createdAt,
+  );
+}
+
+// ── Info card with real seller data ──────────────────────────────────────────
+
+class _InfoCard extends StatelessWidget {
+  final FeedItemModel ad;
+  final FeedAdSeller seller;
+
+  const _InfoCard({required this.ad, required this.seller});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        borderRadius: BorderRadius.circular(16.r),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Text(
+                  ad.displayPrice,
+                  style: AppTextStyles.title.copyWith(
+                    fontSize: 26.sp,
+                    color: AppColors.titleTextColor,
+                  ),
+                ),
+              ),
+              if (ad.aiAnalysis.detectedCondition.isNotEmpty)
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 10.w,
+                    vertical: 4.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.stepperTextColor,
+                    borderRadius: BorderRadius.circular(999.r),
+                  ),
+                  child: Text(
+                    ad.aiAnalysis.detectedCondition
+                        .split(' ')
+                        .first
+                        .toUpperCase(),
+                    style: AppTextStyles.cardText1.copyWith(fontSize: 9.sp),
+                  ),
+                ),
+            ],
+          ),
+          SizedBox(height: 4.h),
+          Text(
+            ad.displayTitle,
+            style: AppTextStyles.title2.copyWith(
+              fontSize: 15.sp,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          SizedBox(height: 8.h),
+          Row(
+            children: [
+              Icon(
+                Icons.category_outlined,
+                size: 13.sp,
+                color: AppColors.cardLightTextColor,
+              ),
+              SizedBox(width: 4.w),
+              Text(
+                ad.aiAnalysis.category,
+                style: AppTextStyles.descriptions.copyWith(
+                  fontSize: 12.sp,
+                  color: AppColors.cardLightTextColor,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Seller card with real seller data ────────────────────────────────────────
+
+class _SellerCard extends StatelessWidget {
+  final FeedAdSeller seller;
+  final String adId;
+
+  const _SellerCard({required this.seller, required this.adId});
+
+  String get _initials {
+    final parts = seller.name.trim().split(' ');
+    if (parts.length >= 2) return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    if (parts[0].isNotEmpty) return parts[0][0].toUpperCase();
+    return '?';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        borderRadius: BorderRadius.circular(16.r),
+      ),
+      child: Row(
+        children: [
+          Stack(
+            children: [
+              Container(
+                width: 48.w,
+                height: 48.w,
+                decoration: BoxDecoration(
+                  color: AppColors.stepperTextColor,
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                alignment: Alignment.center,
+                child: Text(
+                  _initials,
+                  style: AppTextStyles.title2.copyWith(
+                    color: AppColors.whiteColor,
+                    fontSize: 16.sp,
+                  ),
+                ),
+              ),
+              Positioned(
+                right: -2.w,
+                bottom: -2.h,
+                child: Container(
+                  width: 14.w,
+                  height: 14.w,
+                  decoration: BoxDecoration(
+                    color: AppColors.activeStatusColor,
+                    shape: BoxShape.circle,
+                    border: Border.all(color: AppColors.whiteColor, width: 2.w),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(width: 14.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(seller.name, style: AppTextStyles.title3),
+                SizedBox(height: 3.h),
+                Text(
+                  seller.email,
+                  style: AppTextStyles.cardText.copyWith(fontSize: 11.sp),
+                ),
+              ],
+            ),
+          ),
+          BlocConsumer<CreateRoomBloc, CreateRoomState>(
+            listener: (context, state) {
+              if (state is CreateRoomSuccess) {
+                // Navigate to Chat Screen (ConversationScreen expects adId currently)
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => ConversationScreen(adId: adId),
+                  ),
+                );
+              } else if (state is CreateRoomFailure) {
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(state.message)));
+              }
+            },
+            builder: (context, state) {
+              final isLoading = state is CreateRoomLoading;
+              return GestureDetector(
+                onTap: isLoading
+                    ? null
+                    : () {
+                        context.read<CreateRoomBloc>().add(
+                          CreateRoomRequested(adId: adId),
+                        );
+                      },
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 8.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.containercolor,
+                    borderRadius: BorderRadius.circular(10.r),
+                  ),
+                  child: isLoading
+                      ? SizedBox(
+                          width: 14.w,
+                          height: 14.w,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: AppColors.stepperTextColor,
+                          ),
+                        )
+                      : Text(
+                          'Chat',
+                          style: AppTextStyles.descriptions.copyWith(
+                            color: AppColors.stepperTextColor,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 12.sp,
+                          ),
+                        ),
+                ),
+              );
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}

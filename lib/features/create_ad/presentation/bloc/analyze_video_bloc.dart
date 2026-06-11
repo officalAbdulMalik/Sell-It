@@ -1,9 +1,9 @@
-import 'dart:convert';
+// import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:http/http.dart' as http;
-import 'package:http_parser/http_parser.dart';
-import 'package:cell_it/core/constants/api_url.dart';
-import 'package:cell_it/core/constants/local/token_manager.dart';
+// import 'package:http/http.dart' as http;
+// import 'package:http_parser/http_parser.dart';
+// import 'package:cell_it/core/constants/api_url.dart';
+// import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'analyze_video_event.dart';
 import 'analyze_video_state.dart';
@@ -20,6 +20,8 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
   ) async {
     emit(AnalyzeVideoLoading());
     try {
+      // API call commented out for local UI testing
+      /*
       final token = TokenManager.instance.getToken() ?? '';
       final request = http.MultipartRequest(
         'POST',
@@ -47,8 +49,41 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         print('Analyze Video Failed: $errorMsg');
         emit(AnalyzeVideoFailure(message: errorMsg));
       }
+      */
+
+      // Mock Response for Local Testing
+      await Future.delayed(const Duration(milliseconds: 1500));
+      final model = AnalyzeVideoResponseModel(
+        assessmentId: 'mock-assessment-123',
+        suggestedTitle: 'MacBook Pro 14"',
+        brand: 'Apple',
+        model: 'M3 Pro',
+        detectedCondition: 'Good',
+        estimatedMarketPrice: 1500,
+        category: 'Laptops',
+        description:
+            'MacBook Pro in excellent condition. Includes original charger and box. Minimal wear and tear on the body.',
+        year: '2023',
+        processor: 'M3 Pro (12-core)',
+        memory: '18GB Unified',
+        storage: '512GB SSD',
+        additionalFields: [
+          const AnalyzeVideoAdditionalField(
+            label: 'Warranty',
+            value: '1 Year Apple Care',
+          ),
+        ],
+        extractedImages: [
+          'https://picsum.photos/id/0/400/300',
+          'https://picsum.photos/id/1/400/300',
+          'https://picsum.photos/id/2/400/300',
+        ],
+        status: 'ANALYZED',
+        createdAt: DateTime.now().toIso8601String(),
+        updatedAt: DateTime.now().toIso8601String(),
+      );
+      emit(AnalyzeVideoSuccess(data: model, videoPath: event.videoPath));
     } catch (e) {
-      print('Analyze Video Exception: $e');
       emit(AnalyzeVideoFailure(message: e.toString()));
     }
   }
@@ -59,6 +94,8 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
   ) async {
     emit(UpdateAssessmentLoading());
     try {
+      // API call commented out for local UI testing
+      /*
       final token = TokenManager.instance.getToken() ?? '';
       final url = ApiUrl.updateBuybackAssessment(event.data.assessmentId);
       
@@ -97,6 +134,15 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         final errorMsg = jsonMap['message'] ?? 'Failed to update assessment';
         emit(UpdateAssessmentFailure(message: errorMsg));
       }
+      */
+
+      // Mock Response for Local Testing
+      await Future.delayed(const Duration(milliseconds: 1500));
+      emit(
+        UpdateAssessmentSuccess(
+          message: 'Assessment updated successfully (Mocked)',
+        ),
+      );
     } catch (e) {
       emit(UpdateAssessmentFailure(message: e.toString()));
     }

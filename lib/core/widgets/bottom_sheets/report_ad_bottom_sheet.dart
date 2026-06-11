@@ -74,7 +74,7 @@ class _ReportAdBottomSheetState extends State<ReportAdBottomSheet> {
 
   Widget _buildHeader(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
+      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 8.h),
       child: Column(
         children: [
           Container(

@@ -1,3 +1,27 @@
+class AnalyzeVideoAdditionalField {
+  final String label;
+  final String value;
+
+  const AnalyzeVideoAdditionalField({
+    required this.label,
+    required this.value,
+  });
+
+  factory AnalyzeVideoAdditionalField.fromJson(Map<String, dynamic> json) {
+    return AnalyzeVideoAdditionalField(
+      label: json['label']?.toString() ?? '',
+      value: json['value']?.toString() ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'label': label,
+      'value': value,
+    };
+  }
+}
+
 class AnalyzeVideoResponseModel {
   final String assessmentId;
   final String suggestedTitle;
@@ -11,7 +35,7 @@ class AnalyzeVideoResponseModel {
   final String processor;
   final String memory;
   final String storage;
-  final List<dynamic> additionalFields;
+  final List<AnalyzeVideoAdditionalField> additionalFields;
   final List<String> extractedImages;
   final String status;
   final String createdAt;
@@ -73,7 +97,10 @@ class AnalyzeVideoResponseModel {
       processor: json['processor']?.toString() ?? '',
       memory: json['memory']?.toString() ?? '',
       storage: json['storage']?.toString() ?? '',
-      additionalFields: json['additionalFields'] ?? [],
+      additionalFields: (json['additionalFields'] as List?)
+              ?.map((e) => AnalyzeVideoAdditionalField.fromJson(Map<String, dynamic>.from(e)))
+              .toList() ??
+          [],
       extractedImages: (json['extractedImages'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
@@ -83,4 +110,45 @@ class AnalyzeVideoResponseModel {
       updatedAt: json['updatedAt']?.toString() ?? '',
     );
   }
+
+  AnalyzeVideoResponseModel copyWith({
+    String? assessmentId,
+    String? suggestedTitle,
+    String? brand,
+    String? model,
+    String? detectedCondition,
+    num? estimatedMarketPrice,
+    String? category,
+    String? description,
+    String? year,
+    String? processor,
+    String? memory,
+    String? storage,
+    List<AnalyzeVideoAdditionalField>? additionalFields,
+    List<String>? extractedImages,
+    String? status,
+    String? createdAt,
+    String? updatedAt,
+  }) {
+    return AnalyzeVideoResponseModel(
+      assessmentId: assessmentId ?? this.assessmentId,
+      suggestedTitle: suggestedTitle ?? this.suggestedTitle,
+      brand: brand ?? this.brand,
+      model: model ?? this.model,
+      detectedCondition: detectedCondition ?? this.detectedCondition,
+      estimatedMarketPrice: estimatedMarketPrice ?? this.estimatedMarketPrice,
+      category: category ?? this.category,
+      description: description ?? this.description,
+      year: year ?? this.year,
+      processor: processor ?? this.processor,
+      memory: memory ?? this.memory,
+      storage: storage ?? this.storage,
+      additionalFields: additionalFields ?? this.additionalFields,
+      extractedImages: extractedImages ?? this.extractedImages,
+      status: status ?? this.status,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+    );
+  }
 }
+

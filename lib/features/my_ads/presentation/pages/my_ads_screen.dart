@@ -1,15 +1,83 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_state.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ads_overview_section.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ads_empty_view.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ads_error_view.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/tab_info_banner.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class MyAdsScreen extends StatelessWidget {
+// ────────────────────────────────────────────────────────────────────────────
+class MyAdsScreen extends StatefulWidget {
   const MyAdsScreen({super.key});
+
+  @override
+  State<MyAdsScreen> createState() => _MyAdsScreenState();
+}
+
+class _MyAdsScreenState extends State<MyAdsScreen>
+    with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+  final TextEditingController _searchController = TextEditingController();
+  String _searchQuery = '';
+
+  final List<String> _tabs = [
+    'All',
+    'Active',
+    'Pending',
+    'Rejected',
+    'Inactive',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: _tabs.length, vsync: this);
+    _tabController.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  static const _inactiveStatuses = {'inactive', 'sold', 'expired', 'paused'};
+
+  List<MyAdModel> _filterAds(List<MyAdModel> ads) {
+    final tab = _tabs[_tabController.index].toLowerCase();
+    List<MyAdModel> filtered;
+
+    if (tab == 'all') {
+      filtered = ads;
+    } else if (tab == 'inactive') {
+      filtered = ads
+          .where((a) => _inactiveStatuses.contains(a.status.toLowerCase()))
+          .toList();
+    } else {
+      filtered = ads.where((a) => a.status.toLowerCase() == tab).toList();
+    }
+
+    if (_searchQuery.isNotEmpty) {
+      filtered = filtered
+          .where(
+            (a) =>
+                a.title.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+                a.price.toLowerCase().contains(_searchQuery.toLowerCase()) ||
+                a.category.toLowerCase().contains(_searchQuery.toLowerCase()),
+          )
+          .toList();
+    }
+    return filtered;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -17,91 +85,249 @@ class MyAdsScreen extends StatelessWidget {
       create: (context) => MyAdsBloc()..add(GetMyAdsRequested()),
       child: Scaffold(
         backgroundColor: AppColors.bgColor,
-        appBar: AppBar(
-          backgroundColor: AppColors.bgColor,
-          elevation: 0,
-          title: Text(
-            'My Ads',
-            style: AppTextStyles.headerText.copyWith(
-              color: AppColors.titleTextColor,
-            ),
-          ),
-          centerTitle: true,
-          automaticallyImplyLeading: false,
-        ),
-        body: BlocBuilder<MyAdsBloc, MyAdsState>(
-          builder: (context, state) {
-            if (state is MyAdsLoading || state is MyAdsInitial) {
-              return Center(
-                child: CircularProgressIndicator(
-                  color: AppColors.stepperTextColor,
-                ),
-              );
-            } else if (state is MyAdsFailure) {
-              return Center(
-                child: Padding(
-                  padding: EdgeInsets.all(20.w),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.error_outline,
-                        color: AppColors.redColor,
-                        size: 48.sp,
-                      ),
-                      SizedBox(height: 16.h),
-                      Text(
-                        state.message,
-                        textAlign: TextAlign.center,
-                        style: AppTextStyles.bodyMedium17.copyWith(
-                          color: AppColors.titleTextColor,
+        body: SafeArea(
+          child: BlocBuilder<MyAdsBloc, MyAdsState>(
+            builder: (context, state) {
+              return CustomScrollView(
+                slivers: [
+                  // ── Header ───────────────────────────────────────────────
+                  SliverAppBar(
+                    backgroundColor: AppColors.whiteColor,
+                    surfaceTintColor: Colors.transparent,
+                    elevation: 0,
+                    pinned: true,
+                    titleSpacing: 20.w,
+                    toolbarHeight: 70.h,
+                    title: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              // Title with total count
+                              Builder(
+                                builder: (ctx) {
+                                  final count = state is MyAdsLoaded
+                                      ? state.ads.length
+                                      : 0;
+                                  return Text(
+                                    'My Adssss ($count)',
+                                    style: AppTextStyles.title.copyWith(
+                                      fontSize: 20.sp,
+                                    ),
+                                  );
+                                },
+                              ),
+
+                              Row(
+                                children: [
+                                  Text(
+                                    'Good afternoon',
+                                    style: AppTextStyles.descriptions,
+                                  ),
+                                  SizedBox(width: 4.w),
+                                  Text('👋', style: TextStyle(fontSize: 13.sp)),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  SliverToBoxAdapter(child: SizedBox(height: 20.h)),
+
+                  // ── Overview section ─────────────────────────────────────
+                  SliverToBoxAdapter(child: const MyAdsOverviewSection()),
+
+                  SliverToBoxAdapter(child: SizedBox(height: 10.h)),
+
+                  // ── Filter tabs ──────────────────────────────────────────
+                  SliverToBoxAdapter(
+                    child: Container(
+                      height: 35.h,
+                      decoration: BoxDecoration(
+                        color: AppColors.whiteColor,
+                        border: Border.all(
+                          color: AppColors.whiteColor.withValues(alpha: 0.7),
+                          width: 1,
                         ),
                       ),
-                      SizedBox(height: 16.h),
-                      ElevatedButton(
-                        onPressed: () {
-                          context.read<MyAdsBloc>().add(GetMyAdsRequested());
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.stepperTextColor,
+                      child: TabBar(
+                        controller: _tabController,
+                        isScrollable: true,
+                        tabAlignment: TabAlignment.start,
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        labelPadding: EdgeInsets.symmetric(horizontal: 14.w),
+                        indicator: UnderlineTabIndicator(
+                          borderSide: BorderSide(
+                            color: AppColors.stepperTextColor,
+                            width: 2.5,
+                          ),
+                          insets: EdgeInsets.symmetric(horizontal: -4.w),
                         ),
-                        child: Text(
-                          'Retry',
-                          style: AppTextStyles.buttonText.copyWith(
-                            color: AppColors.whiteColor,
+                        labelColor: AppColors.stepperTextColor,
+                        unselectedLabelColor: AppColors.cardLightTextColor,
+                        labelStyle: AppTextStyles.title1.copyWith(
+                          color: AppColors.stepperTextColor,
+                          fontSize: 11.sp,
+                        ),
+                        unselectedLabelStyle: AppTextStyles.title1.copyWith(
+                          color: AppColors.TabColor,
+                          fontSize: 11.sp,
+                        ),
+                        dividerColor: AppColors.borderOutlineColor,
+                        dividerHeight: 1,
+                        tabs: _tabs
+                            .map((t) => Tab(text: t, height: 36.h))
+                            .toList(),
+                      ),
+                    ),
+                  ),
+
+                  SliverToBoxAdapter(child: SizedBox(height: 8.h)),
+
+                  // ── Search bar ───────────────────────────────────────────
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      child: Container(
+                        height: 44.h,
+                        decoration: BoxDecoration(
+                          color: AppColors.whiteColor,
+                          borderRadius: BorderRadius.circular(8.r),
+
+                          border: Border.all(
+                            color: AppColors.blackColor.withValues(alpha: 0.05),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: AppColors.titleTextColor.withValues(
+                                alpha: 0.04,
+                              ),
+                              blurRadius: 2,
+                              offset: const Offset(0, 1),
+                            ),
+                          ],
+                        ),
+                        child: TextField(
+                          controller: _searchController,
+                          onChanged: (v) => setState(() => _searchQuery = v),
+                          style: AppTextStyles.descriptions.copyWith(
+                            color: AppColors.titleTextColor,
+                            fontSize: 14.sp,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Search Ad',
+                            hintStyle: AppTextStyles.descriptions.copyWith(
+                              color: AppColors.TextFieldHintColor,
+                              fontSize: 13.sp,
+                            ),
+                            prefixIcon: Padding(
+                              padding: const EdgeInsets.all(12.0),
+                              child: Image.asset(
+                                AppImages.searchIcon,
+                                height: 16.h,
+                                width: 16.w,
+                              ),
+                            ),
+                            border: InputBorder.none,
+                            contentPadding: EdgeInsets.symmetric(
+                              vertical: 12.h,
+                              horizontal: 4.w,
+                            ),
                           ),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-              );
-            } else if (state is MyAdsLoaded) {
-              final ads = state.ads;
-
-              if (ads.isEmpty) {
-                return Center(
-                  child: Text(
-                    'No ads found',
-                    style: AppTextStyles.bodyMedium17.copyWith(
-                      color: AppColors.subtitleTextColor,
                     ),
                   ),
-                );
-              }
 
-              return ListView.builder(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-                itemCount: ads.length,
-                itemBuilder: (context, index) {
-                  final ad = ads[index];
-                  return MyAdCard(ad: ad);
-                },
+                  SliverToBoxAdapter(child: SizedBox(height: 10.h)),
+
+                  // ── Contextual tab banner (Pending / Rejected) ──────────────────
+                  if (_tabs[_tabController.index] == 'Pending') ...[
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 14.h),
+                        child: TabInfoBanner(
+                          imagePath: AppImages.accountIcon,
+                          message:
+                              'Ads are reviewed within 2–6 hours. You\'ll get a notification when approved.',
+                          bgColor: AppColors.bannerColor,
+
+                          textColor: AppColors.orangeColor,
+                        ),
+                      ),
+                    ),
+                  ] else if (_tabs[_tabController.index] == 'Rejected') ...[
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 14.h),
+                        child: TabInfoBanner(
+                          imagePath: AppImages.ai,
+                          message:
+                              'Fix the issues below and resubmit. Ads not resubmitted within 30 days will be archived.',
+                          bgColor: AppColors.bannerColor1,
+
+                          textColor: AppColors.redColor,
+                        ),
+                      ),
+                    ),
+                  ],
+
+                  // ── Ad list ──────────────────────────────────────────────
+                  if (state is MyAdsLoading || state is MyAdsInitial)
+                    SliverFillRemaining(
+                      child: Center(
+                        child: CircularProgressIndicator(
+                          color: AppColors.stepperTextColor,
+                          strokeWidth: 2.5,
+                        ),
+                      ),
+                    )
+                  else if (state is MyAdsFailure)
+                    SliverFillRemaining(
+                      child: MyAdsErrorView(
+                        message: state.message,
+                        onRetry: () =>
+                            context.read<MyAdsBloc>().add(GetMyAdsRequested()),
+                      ),
+                    )
+                  else if (state is MyAdsLoaded) ...[
+                    Builder(
+                      builder: (ctx) {
+                        final filtered = _filterAds(state.ads);
+                        if (filtered.isEmpty) {
+                          return SliverFillRemaining(
+                            child: MyAdsEmptyView(
+                              tab: _tabs[_tabController.index],
+                            ),
+                          );
+                        }
+                        return SliverPadding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 20.w,
+                            vertical: 4.h,
+                          ),
+                          sliver: SliverList(
+                            delegate: SliverChildBuilderDelegate(
+                              (_, i) => MyAdCard(ad: filtered[i]),
+                              childCount: filtered.length,
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ],
+
+                  SliverToBoxAdapter(child: SizedBox(height: 20.h)),
+                ],
               );
-            }
-
-            return const SizedBox();
-          },
+            },
+          ),
         ),
       ),
     );

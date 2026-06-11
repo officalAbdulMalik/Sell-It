@@ -1,127 +1,330 @@
+import 'package:cell_it/features/home/presentation/pages/category_products_screen.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/features/home/data/models/feed_item_model.dart';
+import 'package:cell_it/features/home/presentation/bloc/home_feed_bloc.dart';
+import 'package:cell_it/features/home/presentation/bloc/home_feed_state.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
+import 'package:cell_it/features/home/presentation/widgets/feed_horizontal_list.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_banner_carousel.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_categories_section.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_location_row.dart';
-import 'package:cell_it/features/home/presentation/widgets/home_product_grid.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_top_bar.dart';
 import 'package:cell_it/features/home/presentation/widgets/section_header.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bgColor,
-      appBar: const HomeTopBar(),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 130.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CustomSearchTextField(
-              imagePath: AppImages.searchIcon,
-              searchController: TextEditingController(),
-            ),
-            SizedBox(height: 15.h),
-            const HomeLocationRow(),
-            SizedBox(height: 15.h),
+  State<HomeScreen> createState() => _HomeScreenState();
+}
 
-            HomeBannerCarousel(),
-            HomeCategoriesSection(),
-            SectionHeader(title: 'Recently Viewed'),
-            SizedBox(height: 12.h),
-            HomeProductGrid(products: _recentlyViewedProducts),
-            SizedBox(height: 18.h),
-            SectionHeader(title: 'Popular Products'),
-            SizedBox(height: 12.h),
-            HomeProductGrid(products: _popularProducts),
-            SizedBox(height: 18.h),
-            SectionHeader(title: 'Mobile Phones'),
-            SizedBox(height: 12.h),
-            HomeProductGrid(products: _mobilePhoneProducts),
-            SizedBox(height: 18.h),
-            SectionHeader(title: 'Cars'),
-            SizedBox(height: 12.h),
-            HomeProductGrid(products: _mobilePhoneProducts),
-            SizedBox(height: 18.h),
-            SectionHeader(title: 'Property'),
-            SizedBox(height: 12.h),
-            HomeProductGrid(products: _mobilePhoneProducts),
-            SizedBox(height: 18.h),
-            SectionHeader(title: 'Bikes & Motorcycles'),
-            SizedBox(height: 12.h),
-            HomeProductGrid(products: _mobilePhoneProducts),
-            SizedBox(height: 18.h),
-            SectionHeader(title: 'Electronics & Appliances'),
-            SizedBox(height: 12.h),
-            HomeProductGrid(products: _mobilePhoneProducts),
-            SizedBox(height: 18.h),
-          ],
+class _HomeScreenState extends State<HomeScreen> {
+  late final HomeFeedBloc _bloc;
+
+  @override
+  void initState() {
+    super.initState();
+    _bloc = HomeFeedBloc()..add(const HomeFeedFetchRequested());
+  }
+
+  @override
+  void dispose() {
+    _bloc.close();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider.value(
+      value: _bloc,
+      child: Scaffold(
+        backgroundColor: AppColors.bgColor,
+        appBar: const HomeTopBar(),
+        body: RefreshIndicator(
+          color: AppColors.stepperTextColor,
+          onRefresh: () async {
+            _bloc.add(const HomeFeedFetchRequested());
+          },
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 130.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                CustomSearchTextField(
+                  imagePath: AppImages.searchIcon,
+                  searchController: TextEditingController(),
+                ),
+                SizedBox(height: 15.h),
+                const HomeLocationRow(),
+                SizedBox(height: 15.h),
+                HomeBannerCarousel(),
+                HomeCategoriesSection(),
+                BlocBuilder<HomeFeedBloc, HomeFeedState>(
+                  builder: (context, state) {
+                    if (state is HomeFeedLoading) {
+                      return const _FeedSkeleton();
+                    }
+                    if (state is HomeFeedError) {
+                      return _FeedError(
+                        message: state.message,
+                        onRetry: () =>
+                            _bloc.add(const HomeFeedFetchRequested()),
+                      );
+                    }
+                    if (state is HomeFeedLoaded) {
+                      return _FeedContent(state: state);
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
 }
 
-const List<HomeProductData> _recentlyViewedProducts = [
-  HomeProductData(
-    title: 'Mid-Century Lounge\nChair',
-    price: 'Rs 1,240',
-    location: 'Austin, TX',
-    timeAgo: '5h ago',
-    tag: 'NEW',
-    imageUrl: AppImages.banner,
-  ),
-  HomeProductData(
-    title: 'Mid-Century Lounge\nChair',
-    price: 'Rs 1,240',
-    location: 'Austin, TX',
-    timeAgo: '5h ago',
-    tag: 'USED',
-    imageUrl: AppImages.banner,
-  ),
-];
+// ── Feed content ──────────────────────────────────────────────────────────────
 
-const List<HomeProductData> _popularProducts = [
-  HomeProductData(
-    title: 'Mid-Century Lounge\nChair',
-    price: 'Rs 1,240',
-    location: 'Austin, TX',
-    timeAgo: '5h ago',
-    tag: 'NEW',
-    imageUrl: AppImages.banner,
-  ),
-  HomeProductData(
-    title: 'Mid-Century Lounge\nChair',
-    price: 'Rs 1,240',
-    location: 'Austin, TX',
-    timeAgo: '5h ago',
-    tag: 'USED',
-    imageUrl: AppImages.banner,
-  ),
-];
+class _FeedContent extends StatelessWidget {
+  final HomeFeedLoaded state;
 
-const List<HomeProductData> _mobilePhoneProducts = [
-  HomeProductData(
-    title: 'Mid-Century Lounge\nChair',
-    price: 'Rs 1,240',
-    location: 'Austin, TX',
-    timeAgo: '5h ago',
-    tag: 'NEW',
-    imageUrl: AppImages.banner,
-  ),
-  HomeProductData(
-    title: 'Mid-Century Lounge\nChair',
-    price: 'Rs 1,240',
-    location: 'Austin, TX',
-    timeAgo: '5h ago',
-    tag: 'USED',
-    imageUrl: AppImages.banner,
-  ),
-];
+  const _FeedContent({required this.state});
+
+  void _goToCategory(
+    BuildContext context,
+    String name,
+    List<FeedItemModel> items,
+  ) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            CategoryProductsScreen(categoryName: name, items: items),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Recently Viewed
+        if (state.recentlyViewed.isNotEmpty) ...[
+          SectionHeader(
+            title: 'Recently Viewed',
+            onSeeAll: () =>
+                _goToCategory(context, 'Recently Viewed', state.recentlyViewed),
+          ),
+          SizedBox(height: 12.h),
+          FeedHorizontalList(items: state.recentlyViewed),
+          SizedBox(height: 20.h),
+        ],
+
+        // Popular Products
+        if (state.popularProducts.isNotEmpty) ...[
+          SectionHeader(
+            title: 'Popular Products',
+            onSeeAll: () => _goToCategory(
+              context,
+              'Popular Products',
+              state.popularProducts,
+            ),
+          ),
+          SizedBox(height: 12.h),
+          FeedHorizontalList(items: state.popularProducts),
+          SizedBox(height: 20.h),
+        ],
+
+        // ── Known category sections (Phones, Cars, Electronics …) ──────────
+        ..._buildSectionList(context, state.knownCategories, isOther: false),
+
+        // ── Remaining / "Other" categories at the very end ─────────────────
+        if (state.otherCategories.isNotEmpty) ...[
+          Text(
+            'Other Categories',
+            style: AppTextStyles.title2.copyWith(fontWeight: FontWeight.w700),
+          ),
+          SizedBox(height: 16.h),
+          ..._buildSectionList(context, state.otherCategories, isOther: true),
+        ],
+      ],
+    );
+  }
+
+  /// Builds a list of horizontal-scroll sections from [categories].
+  /// [isOther] controls whether to show a heading prefix for each entry.
+  List<Widget> _buildSectionList(
+    BuildContext context,
+    Map<String, List<FeedItemModel>> categories, {
+    required bool isOther,
+  }) {
+    final widgets = <Widget>[];
+    for (final entry in categories.entries) {
+      // Section label row (tappable → CategoryProductsScreen)
+      widgets.add(
+        GestureDetector(
+          onTap: () => _goToCategory(context, entry.key, entry.value),
+          behavior: HitTestBehavior.opaque,
+          child: Row(
+            children: [
+              Text(
+                entry.key,
+                style: AppTextStyles.title2.copyWith(
+                  fontSize: isOther ? 14.sp : 15.sp,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.titleTextColor,
+                ),
+              ),
+              SizedBox(width: 6.w),
+              Icon(
+                Icons.arrow_forward_ios_rounded,
+                size: 12.sp,
+                color: AppColors.stepperTextColor,
+              ),
+            ],
+          ),
+        ),
+      );
+      widgets.add(SizedBox(height: 10.h));
+      widgets.add(FeedHorizontalList(items: entry.value));
+      widgets.add(SizedBox(height: 20.h));
+    }
+    return widgets;
+  }
+}
+
+// ── Skeleton loader ───────────────────────────────────────────────────────────
+
+class _FeedSkeleton extends StatelessWidget {
+  const _FeedSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _SkeletonSection(label: 'Recently Viewed'),
+        SizedBox(height: 20.h),
+        _SkeletonSection(label: 'Popular Products'),
+      ],
+    );
+  }
+}
+
+class _SkeletonSection extends StatelessWidget {
+  final String label;
+
+  const _SkeletonSection({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _Shimmer(width: 130.w, height: 16.h),
+        SizedBox(height: 12.h),
+        SizedBox(
+          height: 210.h,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: 3,
+            separatorBuilder: (_, __) => SizedBox(width: 12.w),
+            itemBuilder: (_, __) =>
+                _Shimmer(width: 160.w, height: 210.h, radius: 18.r),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Shimmer extends StatelessWidget {
+  final double width;
+  final double height;
+  final double radius;
+
+  const _Shimmer({required this.width, required this.height, this.radius = 8});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: AppColors.borderOutlineColor,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
+  }
+}
+
+// ── Error widget ──────────────────────────────────────────────────────────────
+
+class _FeedError extends StatelessWidget {
+  final String message;
+  final VoidCallback onRetry;
+
+  const _FeedError({required this.message, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 40.h),
+      child: Center(
+        child: Column(
+          children: [
+            Icon(
+              Icons.wifi_off_rounded,
+              size: 48.sp,
+              color: AppColors.cardLightTextColor,
+            ),
+            SizedBox(height: 12.h),
+            Text(
+              'Could not load feed',
+              style: AppTextStyles.title2.copyWith(
+                color: AppColors.titleTextColor,
+              ),
+            ),
+            SizedBox(height: 4.h),
+            Text(
+              message,
+              textAlign: TextAlign.center,
+              style: AppTextStyles.descriptions.copyWith(
+                color: AppColors.cardLightTextColor,
+                fontSize: 12.sp,
+              ),
+            ),
+            SizedBox(height: 16.h),
+            ElevatedButton(
+              onPressed: onRetry,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.stepperTextColor,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+              ),
+              child: Text(
+                'Retry',
+                style: AppTextStyles.descriptions2.copyWith(
+                  color: AppColors.whiteColor,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

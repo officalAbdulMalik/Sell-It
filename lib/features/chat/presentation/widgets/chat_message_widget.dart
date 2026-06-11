@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'package:audioplayers/audioplayers.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
@@ -14,6 +15,7 @@ class ChatMessageData {
   final bool isLocation;
   final bool isAudio;
   final String? audioDuration;
+  final String? audioPath;
   final String? offerAmount;
   final String? originalPrice;
   final String? percentage;
@@ -26,6 +28,7 @@ class ChatMessageData {
     this.isLocation = false,
     this.isAudio = false,
     this.audioDuration,
+    this.audioPath,
     this.offerAmount,
     this.originalPrice,
     this.percentage,
@@ -843,17 +846,23 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
     4,
   ];
   final _random = math.Random();
+  late final AudioPlayer _audioPlayer;
 
   @override
   void initState() {
     super.initState();
     _currentHeights = List.from(_baseHeights);
+    _audioPlayer = AudioPlayer();
+    _audioPlayer.onPlayerComplete.listen((event) {
+      _stopPlay();
+    });
   }
 
   @override
   void dispose() {
     _playTimer?.cancel();
     _waveTimer?.cancel();
+    _audioPlayer.dispose();
     super.dispose();
   }
 
@@ -866,6 +875,12 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
   }
 
   void _startPlay() {
+    final path = widget.message.audioPath;
+    if (path == null || path.isEmpty) {
+      debugPrint('Audio path is empty or null');
+      return;
+    }
+
     setState(() {
       _isPlaying = true;
       _playSeconds = 0;
@@ -875,6 +890,11 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
         widget.message.audioDuration?.split(':') ?? ['0', '10'];
     final maxSeconds =
         int.tryParse(durationParts[0])! * 60 + int.tryParse(durationParts[1])!;
+
+    _audioPlayer.play(DeviceFileSource(path)).catchError((e) {
+      debugPrint('Error playing audio: $e');
+      _stopPlay();
+    });
 
     _playTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (_playSeconds >= maxSeconds) {
@@ -898,6 +918,7 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
   }
 
   void _stopPlay() {
+    _audioPlayer.stop();
     _playTimer?.cancel();
     _waveTimer?.cancel();
     setState(() {

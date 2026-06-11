@@ -8,6 +8,9 @@ import 'package:cell_it/features/chat/presentation/widgets/chat_input_area.dart'
 import 'package:cell_it/features/chat/presentation/bloc/room_bloc/room_bloc.dart';
 import 'package:cell_it/features/chat/presentation/bloc/room_bloc/room_event.dart';
 import 'package:cell_it/features/chat/presentation/bloc/room_bloc/room_state.dart';
+import 'package:cell_it/features/home/presentation/bloc/feed_ad_bloc.dart';
+import 'package:cell_it/features/home/presentation/bloc/feed_ad_event.dart';
+import 'package:cell_it/features/home/presentation/bloc/feed_ad_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -44,9 +47,17 @@ class _ConversationScreenState extends State<ConversationScreen> {
   @override
   Widget build(BuildContext context) {
     return DismissKeyboard(
-      child: BlocProvider(
-        create: (context) =>
-            RoomBloc()..add(InitRoomRequested(adId: widget.adId)),
+      child: MultiBlocProvider(
+        providers: [
+          BlocProvider(
+            create: (context) =>
+                RoomBloc()..add(InitRoomRequested(adId: widget.adId)),
+          ),
+          BlocProvider(
+            create: (context) =>
+                FeedAdBloc()..add(FeedAdFetchRequested(widget.adId)),
+          ),
+        ],
         child: Scaffold(
           backgroundColor: AppColors.bgColor,
           appBar: _buildAppBar(context),
@@ -69,7 +80,33 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 final messages = state.messages;
                 return Column(
                   children: [
-                    const ProductInfoCard(),
+                    BlocBuilder<FeedAdBloc, FeedAdState>(
+                      builder: (context, feedState) {
+                        if (feedState is FeedAdLoaded) {
+                          return ProductInfoCard(ad: feedState.ad);
+                        } else if (feedState is FeedAdLoading) {
+                          return Container(
+                            height: 90.h,
+                            margin: EdgeInsets.all(16.w),
+                            decoration: BoxDecoration(
+                              color: AppColors.whiteColor.withValues(alpha: 0.5),
+                              borderRadius: BorderRadius.circular(20.r),
+                            ),
+                            child: Center(
+                              child: SizedBox(
+                                width: 24.w,
+                                height: 24.w,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: AppColors.stepperTextColor,
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+                        return const SizedBox.shrink();
+                      },
+                    ),
                     Expanded(
                       child: ListView.builder(
                         controller: _scrollController,
@@ -77,13 +114,27 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         itemCount: messages.length,
                         itemBuilder: (context, index) {
                           final msg = messages[index];
-                          // For dummy UI purpose, assume isMe is false unless we check ID
-                          // Real app checks msg.senderId == TokenManager.instance.getUserId()
-                          final isMe = false; // Add your logic here
+                          final isMe = msg.senderId == 'me';
+                          final isAudio = msg.message.startsWith('[Audio:');
+                          String? audioDuration;
+                          String? audioPath;
+                          if (isAudio) {
+                            final content = msg.message.substring(7, msg.message.length - 1);
+                            final parts = content.split(':');
+                            if (parts.length >= 2) {
+                              audioDuration = '${parts[0]}:${parts[1]}';
+                              if (parts.length > 2) {
+                                audioPath = parts.sublist(2).join(':');
+                              }
+                            }
+                          }
                           final chatMsgData = ChatMessageData(
-                            text: msg.message,
+                            text: isAudio ? '' : msg.message,
                             time: _formatTime(msg.createdAt),
                             isMe: isMe,
+                            isAudio: isAudio,
+                            audioDuration: audioDuration,
+                            audioPath: audioPath,
                           );
                           return ChatMessageWidget(message: chatMsgData);
                         },
@@ -93,8 +144,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
                       onSendOffer: (amount, original, percent) {
                         // Dummy
                       },
-                      onSendAudio: (duration) {
-                        // Dummy
+                      onSendAudio: (duration, path) {
+                        context.read<RoomBloc>().add(
+                          SendMessageRequested(message: '[Audio:$duration:$path]'),
+                        );
                       },
                       onSendMessage: (text) {
                         context.read<RoomBloc>().add(

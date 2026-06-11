@@ -5,7 +5,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AdDetailsBottomBar extends StatelessWidget {
-  const AdDetailsBottomBar({super.key});
+  final VoidCallback? onChatTapped;
+  final bool isChatLoading;
+
+  const AdDetailsBottomBar({
+    super.key,
+    this.onChatTapped,
+    this.isChatLoading = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,8 +33,7 @@ class AdDetailsBottomBar extends StatelessWidget {
               child: ElevatedButton.icon(
                 onPressed: () {},
                 style: ElevatedButton.styleFrom(
-                  backgroundColor:
-                      AppColors.blackTextColor, // Dark almost black
+                  backgroundColor: AppColors.blackTextColor,
                   foregroundColor: AppColors.whiteColor,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
@@ -50,16 +56,25 @@ class AdDetailsBottomBar extends StatelessWidget {
             child: SizedBox(
               height: 52.h,
               child: ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: isChatLoading ? null : onChatTapped,
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.stepperTextColor, // Indigo blue
+                  backgroundColor: AppColors.stepperTextColor,
                   foregroundColor: AppColors.whiteColor,
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                 ),
-                icon: Image.asset(AppImages.chats, height: 13.h, width: 13.w),
+                icon: isChatLoading
+                    ? SizedBox(
+                        width: 14.w,
+                        height: 14.w,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: AppColors.whiteColor,
+                        ),
+                      )
+                    : Image.asset(AppImages.chats, height: 13.h, width: 13.w),
                 label: Text(
                   'Chat',
                   style: AppTextStyles.buttonText4.copyWith(
@@ -74,3 +89,4 @@ class AdDetailsBottomBar extends StatelessWidget {
     );
   }
 }
+

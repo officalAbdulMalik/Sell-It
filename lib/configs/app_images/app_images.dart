@@ -53,4 +53,25 @@ class AppImages {
   static const String chats = 'assets/home_images/chats.png';
   static const String mic = 'assets/home_images/mic.png';
   static const String chatsend = 'assets/home_images/chatsend.png';
+
+  ///// my ads images path
+  static const String boster = 'assets/myads_images/booster.png';
+  static const String chat = 'assets/myads_images/chat.png';
+  static const String leads = 'assets/myads_images/leads.png';
+  static const String rate = 'assets/myads_images/rate.png';
+  static const String violation = 'assets/myads_images/violation.png';
+  static const String resubmit = 'assets/myads_images/resubmit.png';
+  static const String withdraw = 'assets/myads_images/withdraw.png';
+
+  static const String dublicate = 'assets/myads_images/dublicate.png';
+  static const String view = 'assets/myads_images/view.png';
+  static const String click = 'assets/myads_images/click.png';
+  static const String saves = 'assets/myads_images/saves.png';
+  static const String deleteAd = 'assets/myads_images/delete.png';
+  static const String reactive = 'assets/myads_images/reactive.png';
+  static const String eyeGrey = 'assets/myads_images/eye_grey.png';
+
+  static const String chatGrey = 'assets/myads_images/chat_grey.png';
+  static const String downloadGrey = 'assets/myads_images/download_grey.png';
+  static const String saveGrey = 'assets/myads_images/save_grey.png';
 }

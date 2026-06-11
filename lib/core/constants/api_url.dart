@@ -94,4 +94,8 @@ class ApiUrl {
 
   // home section latest updates
   static const String getLatestUpdates = "$baseUrl/user/recent-updates";
+
+  // marketplace feed
+  static const String getMarketplaceFeed = "$baseUrl/marketplace/feed";
 }
+

@@ -11,7 +11,7 @@ import 'package:record/record.dart';
 
 class ChatInputArea extends StatefulWidget {
   final Function(String, String, String)? onSendOffer;
-  final Function(String)? onSendAudio;
+  final Function(String duration, String path)? onSendAudio;
   final Function(String)? onSendMessage;
 
   const ChatInputArea({
@@ -93,7 +93,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
     }
   }
 
-  Future<void> _stopRecording() async {
+  Future<String?> _stopRecording() async {
     try {
       _recordTimer?.cancel();
       _waveTimer?.cancel();
@@ -105,6 +105,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
       if (path != null) {
         debugPrint('Voice note saved at: $path');
       }
+      return path;
     } catch (e) {
       debugPrint('Error stopping record: $e');
       _recordTimer?.cancel();
@@ -113,6 +114,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
         _isRecording = false;
         _currentHeights = List.from(_baseHeights);
       });
+      return null;
     }
   }
 
@@ -221,11 +223,11 @@ class _ChatInputAreaState extends State<ChatInputArea> {
           ),
           SizedBox(width: 12.w),
           GestureDetector(
-            onTap: () {
+            onTap: () async {
               final durationString = _formatDuration(_recordingDuration);
-              _stopRecording();
-              if (widget.onSendAudio != null) {
-                widget.onSendAudio!(durationString);
+              final path = await _stopRecording();
+              if (widget.onSendAudio != null && path != null) {
+                widget.onSendAudio!(durationString, path);
               }
             },
             child: Container(
@@ -312,7 +314,8 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               : null, // we stop when they tap cancel or send
           onTap: () {
             if (_isTyping) {
-              if (widget.onSendMessage != null && _controller.text.trim().isNotEmpty) {
+              if (widget.onSendMessage != null &&
+                  _controller.text.trim().isNotEmpty) {
                 widget.onSendMessage!(_controller.text.trim());
               }
               _controller.clear();
@@ -322,15 +325,15 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             }
           },
           child: Container(
-            padding: EdgeInsets.all(12.w),
+            padding: EdgeInsets.all(8.w),
             decoration: BoxDecoration(
               color: AppColors.stepperTextColor,
               shape: BoxShape.circle,
             ),
             child: Image.asset(
               _isTyping ? AppImages.chatsend : AppImages.mic,
-              height: _isTyping ? 14.h : 18.h,
-              width: 14.w,
+              height: _isTyping ? 26.h : 22.h,
+              width: 18.w,
             ),
           ),
         ),

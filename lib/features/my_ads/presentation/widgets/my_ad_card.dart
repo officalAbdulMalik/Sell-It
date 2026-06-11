@@ -1,8 +1,8 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/features/ad_details/presentation/pages/ad_details_screen.dart';
-import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
+import 'package:cell_it/features/my_ads/presentation/pages/my_ad_detail_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -11,118 +11,367 @@ class MyAdCard extends StatelessWidget {
 
   const MyAdCard({super.key, required this.ad});
 
+  bool get _isRejected => ad.status.toLowerCase() == 'rejected';
+  bool get _isPending => ad.status.toLowerCase() == 'pending';
+  bool get _isInactive => const {
+    'inactive',
+    'sold',
+    'expired',
+    'paused',
+  }.contains(ad.status.toLowerCase());
+
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        final product = HomeProductData(
-          id: ad.assessmentId,
-          title: ad.suggestedTitle,
-          price: 'N/A', // Price might not be estimated yet
-          location: 'N/A',
-          timeAgo: _formatDate(ad.createdAt),
-          tag: ad.category,
-          imageUrl: ad.extractedImages.isNotEmpty
-              ? ad.extractedImages.first
-              : '', // Handle empty image
-        );
-
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => SpecificAdsScreen(product: product),
-          ),
-        );
-      },
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => MyAdDetailScreen(ad: ad)),
+      ),
       child: Container(
         margin: EdgeInsets.only(bottom: 16.h),
-        padding: EdgeInsets.all(12.w),
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(16.r),
           boxShadow: [
             BoxShadow(
-              color: AppColors.titleTextColor.withValues(alpha: 0.05),
-              blurRadius: 10,
+              color: AppColors.titleTextColor.withValues(alpha: 0.06),
+              blurRadius: 12,
               offset: const Offset(0, 4),
             ),
           ],
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(12.r),
-              child: ad.extractedImages.isNotEmpty
-                  ? Image.network(
-                      ad.extractedImages.first,
-                      height: 80.h,
-                      width: 80.w,
-                      fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) => Container(
-                        height: 80.h,
-                        width: 80.w,
-                        color: Colors.grey[200],
-                        child: Icon(Icons.image_not_supported,
-                            color: Colors.grey),
-                      ),
-                    )
-                  : Container(
-                      height: 80.h,
-                      width: 80.w,
-                      color: Colors.grey[200],
-                      child: Icon(Icons.image_not_supported, color: Colors.grey),
-                    ),
-            ),
-            SizedBox(width: 12.w),
-            Expanded(
-              child: Column(
+        child: Padding(
+          padding: EdgeInsets.all(12.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // ── Top row: image + info + status badge ──────────────────────
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    ad.suggestedTitle,
-                    style: AppTextStyles.title2.copyWith(
-                      color: AppColors.titleTextColor,
-                    ),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    'Condition: ${ad.detectedCondition}',
-                    style: AppTextStyles.descriptions.copyWith(
-                      color: AppColors.timeTextColor,
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  // Image with optional FEATURED/TRENDING badge
+                  Stack(
                     children: [
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 8.w, vertical: 4.h),
-                        decoration: BoxDecoration(
-                          color: AppColors.stepperTextColor.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(6.r),
-                        ),
-                        child: Text(
-                          ad.status.toUpperCase(),
-                          style: AppTextStyles.bodyMedium17.copyWith(
-                            color: AppColors.stepperTextColor,
-                            fontSize: 10.sp,
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(12.r),
+                        child: Image.network(
+                          ad.imageUrl,
+                          height: 90.h,
+                          width: 90.w,
+                          fit: BoxFit.cover,
+                          errorBuilder: (_, __, ___) => Container(
+                            height: 90.h,
+                            width: 90.w,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFF3F4F6),
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                            child: Icon(
+                              Icons.image_not_supported_outlined,
+                              color: AppColors.cardLightTextColor,
+                              size: 28.sp,
+                            ),
                           ),
                         ),
                       ),
-                      Text(
-                        _formatDate(ad.createdAt),
-                        style: AppTextStyles.descriptions.copyWith(
-                          fontSize: 10.sp,
-                          color: AppColors.timeTextColor,
-                        ),
-                      ),
+                      if (ad.badge != null) _BadgeLabel(badge: ad.badge!),
                     ],
                   ),
+
+                  SizedBox(width: 12.w),
+
+                  // Ad info
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Price
+                            Expanded(
+                              child: Text(
+                                ad.price,
+                                style: AppTextStyles.title2.copyWith(
+                                  color: AppColors.blackTextColor,
+                                ),
+                              ),
+                            ),
+                            // Status chip
+                            _StatusBadge(status: ad.status),
+                          ],
+                        ),
+                        SizedBox(height: 4.h),
+                        // Title
+                        Text(
+                          ad.title,
+                          style: AppTextStyles.descriptions2.copyWith(
+                            color: AppColors.blackColor,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        SizedBox(height: 6.h),
+                        // Location
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.location_on_outlined,
+                              size: 12.sp,
+                              color: AppColors.cardLightTextColor,
+                            ),
+                            SizedBox(width: 2.w),
+                            Text(
+                              ad.location,
+                              style: AppTextStyles.bodyMedium20.copyWith(
+                                color: AppColors.cardLightTextColor,
+                              ),
+                            ),
+                            SizedBox(width: 2.w),
+                            Text(
+                              "• " + ad.date,
+                              style: AppTextStyles.bodyMedium20.copyWith(
+                                color: AppColors.cardLightTextColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 4.h),
+                        // Category & ad number
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.label_outline,
+                              size: 12.sp,
+                              color: AppColors.cardLightTextColor,
+                            ),
+                            SizedBox(width: 2.w),
+                            Expanded(
+                              child: Text(
+                                '${ad.category}  ·  ${ad.adNumber}',
+                                style: AppTextStyles.bodyMedium20.copyWith(
+                                  color: AppColors.cardLightTextColor,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
+              ),
+
+              // ── Rejected: Policy Violation box ────────────────────────────
+              if (_isRejected && ad.rejectionReason != null) ...[
+                SizedBox(height: 10.h),
+                _PolicyViolationBox(
+                  title: ad.rejectionTitle ?? 'Policy Violation',
+                  reason: ad.rejectionReason!,
+                ),
+                SizedBox(height: 10.h),
+                _ResubmitButton(onTap: () {}),
+
+                // ── Pending: Edit Submission + Withdraw ───────────────────────
+              ] else if (_isPending) ...[
+                SizedBox(height: 12.h),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _ActionButton(
+                        imagePath: AppImages.resubmit,
+                        label: 'Edit Submission',
+                        onTap: () {},
+                        containerColor: AppColors.containercolor,
+                        isOutlined: true,
+                      ),
+                    ),
+                    SizedBox(width: 10.w),
+                    Expanded(child: _WithdrawButton(onTap: () {})),
+                  ],
+                ),
+                // ── Inactive: Reactivate + Duplicate + Delete ──────────────────
+              ] else if (_isInactive) ...[
+                SizedBox(height: 12.h),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _InactiveButton(
+                        imagePath: AppImages.reactive,
+                        label: 'Reactivate',
+                        containercolor: AppColors.reactoveColor,
+                        color: AppColors.liveColor,
+
+                        onTap: () {},
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: _InactiveButton(
+                        imagePath: AppImages.dublicate,
+                        label: 'Duplicate',
+                        color: AppColors.titleTextColor,
+                        containercolor: AppColors.containercolor,
+                        isOutlined: true,
+                        onTap: () {},
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: _InactiveButton(
+                        imagePath: AppImages.deleteAd,
+                        label: 'Delete',
+                        color: AppColors.redColor,
+                        containercolor: AppColors.bannerColor1,
+                        onTap: () {},
+                      ),
+                    ),
+                  ],
+                ),
+
+                // ── Active: stats + Edit + Promote ──────────────────────────────
+              ] else ...[
+                SizedBox(height: 10.h),
+                Row(
+                  children: [
+                    _StatItem(
+                      imagePath: AppImages.eyeGrey,
+                      value: _formatCount(ad.views),
+                    ),
+                    SizedBox(width: 14.w),
+                    _StatItem(
+                      imagePath: AppImages.saveGrey,
+                      value: _formatCount(ad.likes),
+                    ),
+                    SizedBox(width: 14.w),
+                    _StatItem(
+                      imagePath: AppImages.chatGrey,
+                      value: _formatCount(ad.comments),
+                    ),
+                    SizedBox(width: 14.w),
+                    _StatItem(
+                      imagePath: AppImages.downloadGrey,
+                      value: _formatCount(ad.shares),
+                    ),
+                  ],
+                ),
+                SizedBox(height: 12.h),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _ActionButton(
+                        imagePath: AppImages.resubmit,
+                        label: 'Edit',
+                        containerColor: AppColors.containercolor,
+                        onTap: () {},
+                        isOutlined: true,
+                      ),
+                    ),
+                    SizedBox(width: 10.w),
+                    Expanded(
+                      child: _ActionButton(
+                        imagePath: AppImages.boster,
+                        containerColor: AppColors.boosterColor,
+                        label: 'Promote',
+                        onTap: () {},
+
+                        isOutlined: false,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  String _formatCount(int count) {
+    if (count >= 1000) {
+      return '${(count / 1000).toStringAsFixed(1)}k';
+    }
+    return count.toString();
+  }
+}
+
+// ── Rejection reason box (dynamic title) ───────────────────────────────────
+class _PolicyViolationBox extends StatelessWidget {
+  final String title;
+  final String reason;
+  const _PolicyViolationBox({required this.title, required this.reason});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      decoration: BoxDecoration(
+        color: AppColors.bannerColor1,
+        borderRadius: BorderRadius.circular(10.r),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Image.asset(AppImages.violation, height: 13.h, width: 13.w),
+          SizedBox(width: 8.w),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: AppTextStyles.descriptions2.copyWith(
+                    color: AppColors.redColor1,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.sp,
+                  ),
+                ),
+                SizedBox(height: 3.h),
+                Text(
+                  reason,
+                  style: AppTextStyles.bodyMedium20.copyWith(
+                    color: AppColors.redColor1,
+                    fontSize: 11.sp,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Resubmit button ─────────────────────────────────────────────────────────
+class _ResubmitButton extends StatelessWidget {
+  final VoidCallback onTap;
+  const _ResubmitButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 25.h,
+        width: 100.w,
+        decoration: BoxDecoration(
+          color: AppColors.containercolor,
+          // border: Border.all(color: AppColors.TextFieldHintColor),
+          borderRadius: BorderRadius.circular(10.r),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(AppImages.resubmit, height: 13.h, width: 13.w),
+            SizedBox(width: 5.w),
+            Text(
+              'Resubmit',
+              style: AppTextStyles.bodyMedium20.copyWith(
+                color: AppColors.stepperTextColor,
               ),
             ),
           ],
@@ -130,13 +379,261 @@ class MyAdCard extends StatelessWidget {
       ),
     );
   }
+}
 
-  String _formatDate(String dateString) {
-    try {
-      final date = DateTime.parse(dateString);
-      return '${date.day}/${date.month}/${date.year}';
-    } catch (e) {
-      return dateString;
+// ── Badge (FEATURED / TRENDING) ────────────────────────────────────────────
+class _BadgeLabel extends StatelessWidget {
+  final String badge;
+  const _BadgeLabel({required this.badge});
+
+  @override
+  Widget build(BuildContext context) {
+    final isFeatured = badge.toLowerCase() == 'featured';
+    final color = isFeatured
+        ? const Color(0xFFFF9500)
+        : const Color(0xFFFF3B30);
+
+    return Positioned(
+      top: 0,
+      left: 0,
+      child: Container(
+        padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.only(
+            topLeft: Radius.circular(12.r),
+            bottomRight: Radius.circular(8.r),
+          ),
+        ),
+        child: Text(
+          badge.toUpperCase(),
+          style: AppTextStyles.cardText1.copyWith(
+            fontSize: 9.sp,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ── Status chip ────────────────────────────────────────────────────────────
+class _StatusBadge extends StatelessWidget {
+  final String status;
+  const _StatusBadge({required this.status});
+
+  @override
+  Widget build(BuildContext context) {
+    Color bg;
+    Color text;
+
+    switch (status.toLowerCase()) {
+      case 'active':
+        bg = AppColors.stepperTextColor;
+        text = AppColors.whiteColor;
+        break;
+      case 'pending':
+        bg = AppColors.stepperTextColor;
+        text = AppColors.whiteColor;
+        break;
+      case 'rejected':
+        bg = AppColors.stepperTextColor;
+        text = AppColors.whiteColor;
+        break;
+      case 'sold':
+        bg = AppColors.stepperTextColor;
+        text = AppColors.whiteColor;
+        break;
+      case 'expired':
+        bg = AppColors.stepperTextColor;
+        text = AppColors.whiteColor;
+        break;
+      case 'paused':
+        bg = AppColors.stepperTextColor;
+        text = AppColors.whiteColor;
+        break;
+      case 'inactive':
+        bg = AppColors.stepperTextColor;
+        text = AppColors.stepperTextColor;
+        break;
+      default:
+        bg = AppColors.stepperTextColor;
+        text = AppColors.stepperTextColor;
     }
+
+    return Container(
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(20.r),
+      ),
+      child: Text(
+        status.toUpperCase(),
+        style: AppTextStyles.cardText1.copyWith(
+          color: text,
+          fontSize: 9.sp,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    );
+  }
+}
+
+// ── Stat item ──────────────────────────────────────────────────────────────
+class _StatItem extends StatelessWidget {
+  final String imagePath;
+  final String value;
+  const _StatItem({required this.imagePath, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Image.asset(imagePath, height: 9.50, width: 9.78),
+        SizedBox(width: 3.w),
+        Text(
+          value,
+          style: AppTextStyles.bodyMedium20.copyWith(
+            color: AppColors.blackColor,
+            fontSize: 11.sp,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// ── Action button ──────────────────────────────────────────────────────────
+class _ActionButton extends StatelessWidget {
+  final String imagePath;
+  final String label;
+  final VoidCallback onTap;
+  final bool isOutlined;
+  final Color containerColor;
+
+  const _ActionButton({
+    required this.imagePath,
+    required this.label,
+    required this.onTap,
+    required this.isOutlined,
+    required this.containerColor,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 25.h,
+        decoration: BoxDecoration(
+          color: containerColor,
+          //isOutlined ? AppColors.containercolor : AppColors.boosterColor,
+          // border: isOutlined
+          //     ? Border.all(color: AppColors.TextFieldHintColor, width: 1)
+          //     : null,
+          borderRadius: BorderRadius.circular(7.r),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(imagePath, height: 13.h, width: 13.w),
+            SizedBox(width: 5.w),
+            Text(
+              label,
+              style: AppTextStyles.bodyMedium20.copyWith(
+                color: isOutlined
+                    ? AppColors.titleTextColor
+                    : AppColors.stepperTextColor,
+                fontSize: 11.sp,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Withdraw button (red-tinted) ────────────────────────────────────────────
+class _WithdrawButton extends StatelessWidget {
+  final VoidCallback onTap;
+  const _WithdrawButton({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 36.h,
+        decoration: BoxDecoration(
+          color: AppColors.redColor.withValues(alpha: 0.08),
+          borderRadius: BorderRadius.circular(10.r),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(Icons.cancel_outlined, size: 15.sp, color: AppColors.redColor),
+            SizedBox(width: 5.w),
+            Text(
+              'Withdraw',
+              style: AppTextStyles.descriptions2.copyWith(
+                color: AppColors.redColor,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Inactive 3-button widget ────────────────────────────────────────────────
+class _InactiveButton extends StatelessWidget {
+  final String imagePath;
+  final String label;
+  final Color color;
+  final Color containercolor;
+
+  final bool isOutlined;
+  final VoidCallback onTap;
+
+  const _InactiveButton({
+    required this.imagePath,
+    required this.containercolor,
+    required this.label,
+    required this.color,
+
+    required this.onTap,
+    this.isOutlined = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 25.h,
+        decoration: BoxDecoration(
+          color: containercolor,
+
+          borderRadius: BorderRadius.circular(7.r),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset(imagePath, height: 13.h, width: 13.w),
+            SizedBox(width: 1.w),
+            Text(
+              label,
+              style: AppTextStyles.bodyMedium20.copyWith(
+                color: color,
+                fontSize: 11.sp,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
