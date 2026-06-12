@@ -1,6 +1,7 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/features/my_ads/data/models/my_ads_response_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -68,10 +69,66 @@ const List<StatData> overviewStats = [
 
 // ── Overview Section Widget ─────────────────────────────────────────────
 class MyAdsOverviewSection extends StatelessWidget {
-  const MyAdsOverviewSection({super.key});
+  final MyAdsOverview? overview;
+
+  const MyAdsOverviewSection({super.key, this.overview});
+
+  String _formatNumber(int val) {
+    if (val >= 1000) {
+      return '${(val / 1000).toStringAsFixed(1)}K';
+    }
+    return val.toString();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final List<StatData> currentStats = overview == null
+        ? overviewStats
+        : [
+            StatData(
+              imagePath: AppImages.view,
+              value: _formatNumber(overview!.totalViews),
+              label: 'Total Views',
+              change: '+0%',
+              isPositive: true,
+            ),
+            StatData(
+              imagePath: AppImages.click,
+              value: _formatNumber(overview!.totalClicks),
+              label: 'Total Clicks',
+              change: '+0%',
+              isPositive: true,
+            ),
+            StatData(
+              imagePath: AppImages.saves,
+              value: _formatNumber(overview!.totalSaves),
+              label: 'Total Saves',
+              change: '+0%',
+              isPositive: true,
+            ),
+            StatData(
+              imagePath: AppImages.chats,
+              value: _formatNumber(overview!.totalChats),
+              label: 'Total Chats',
+              change: '+0%',
+              isPositive: true,
+            ),
+            StatData(
+              imagePath: AppImages.leads,
+              value: _formatNumber(overview!.totalLeads),
+              label: 'Total Leads',
+              change: '+0%',
+              isPositive: true,
+            ),
+            StatData(
+              imagePath: AppImages.rate,
+              value: overview!.conversionRate,
+              label: 'Conv. Rate',
+              change: '+0%',
+              isPositive: true,
+            ),
+          ];
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 24.w),
       child: Column(
@@ -88,14 +145,14 @@ class MyAdsOverviewSection extends StatelessWidget {
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: overviewStats.length,
+            itemCount: currentStats.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
               mainAxisSpacing: 10.h,
               crossAxisSpacing: 10.w,
               childAspectRatio: 1.10,
             ),
-            itemBuilder: (_, i) => _OverviewCard(data: overviewStats[i]),
+            itemBuilder: (_, i) => _OverviewCard(data: currentStats[i]),
           ),
         ],
       ),

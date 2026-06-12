@@ -4,6 +4,11 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:video_player/video_player.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_bloc.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_state.dart';
+import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
 
 // ── Stat data ─────────────────────────────────────────────────────────────────
 class _StatData {
@@ -130,209 +135,244 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
 
     return Scaffold(
       backgroundColor: AppColors.bgColor,
-      body: NestedScrollView(
-        headerSliverBuilder: (context, innerBoxIsScrolled) => [
-          // ── Sliver app bar with image ──────────────────────────────────
-          SliverAppBar(
-            expandedHeight: 240.h,
-            pinned: true,
-            backgroundColor: AppColors.whiteColor,
-            leading: GestureDetector(
-              onTap: () => Navigator.pop(context),
-              child: Container(
-                margin: EdgeInsets.all(8.w),
-                decoration: BoxDecoration(
-                  color: AppColors.whiteColor,
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.10),
-                      blurRadius: 8,
-                    ),
-                  ],
+      body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
+        builder: (context, state) {
+          MyAdDetailResponseModel? detailResponse;
+          if (state is MyAdDetailLoaded) {
+            detailResponse = state.detail;
+          }
+
+          return NestedScrollView(
+            headerSliverBuilder: (context, innerBoxIsScrolled) => [
+              // ── Sliver app bar with image ──────────────────────────────────
+              SliverAppBar(
+                pinned: true,
+                backgroundColor: AppColors.whiteColor,
+                elevation: 0,
+                leading: GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Icon(
+                    Icons.arrow_back,
+                    size: 24.sp,
+                    color: const Color(0xFF6B7280), // Match the subtle gray arrow from the image
+                  ),
                 ),
-                child: Icon(
-                  Icons.arrow_back_ios_new_rounded,
-                  size: 16.sp,
-                  color: AppColors.titleTextColor,
-                ),
+                actions: [
+                  _AppBarAction(
+                    icon: Icons.rocket_launch_outlined,
+                    color: const Color(0xFFFF9500),
+                    bg: const Color(0xFFFF9500),
+                    onTap: () {},
+                  ),
+                  SizedBox(width: 8.w),
+                  _AppBarAction(
+                    icon: Icons.edit_outlined,
+                    color: const Color(0xFF4C6FFF),
+                    bg: const Color(0xFF4C6FFF),
+                    onTap: () {},
+                  ),
+                  SizedBox(width: 8.w),
+                  _AppBarAction(
+                    icon: Icons.upload_outlined,
+                    color: AppColors.whiteColor,
+                    bg: AppColors.titleTextColor,
+                    isBgSolid: true,
+                    onTap: () {},
+                  ),
+                  SizedBox(width: 8.w),
+                  _AppBarAction(
+                    icon: Icons.more_vert,
+                    color: AppColors.whiteColor,
+                    bg: const Color(0xFF8B8E97),
+                    isBgSolid: true,
+                    onTap: () {
+                      _showOptionsBottomSheet(context);
+                    },
+                  ),
+                  SizedBox(width: 8.w),
+                ],
               ),
-            ),
-            actions: [
-              _AppBarAction(
-                icon: Icons.rocket_launch_outlined,
-                color: const Color(0xFFFF9500),
-                bg: const Color(0xFFFF9500),
-                onTap: () {},
-              ),
-              SizedBox(width: 8.w),
-              _AppBarAction(
-                icon: Icons.edit_outlined,
-                color: const Color(0xFF4C6FFF),
-                bg: const Color(0xFF4C6FFF),
-                onTap: () {},
-              ),
-              SizedBox(width: 8.w),
-              _AppBarAction(
-                icon: Icons.upload_outlined,
-                color: AppColors.whiteColor,
-                bg: AppColors.titleTextColor,
-                isBgSolid: true,
-                onTap: () {},
-              ),
-              SizedBox(width: 8.w),
-              _AppBarAction(
-                icon: Icons.more_vert,
-                color: AppColors.whiteColor,
-                bg: const Color(0xFF8B8E97),
-                isBgSolid: true,
-                onTap: () {
-                  _showOptionsBottomSheet(context);
-                },
-              ),
-              SizedBox(width: 8.w),
             ],
-            flexibleSpace: FlexibleSpaceBar(
-              collapseMode: CollapseMode.pin,
-              background: _ImageHeader(imageUrl: ad.imageUrl),
-            ),
-          ),
-        ],
-        body: CustomScrollView(
-          slivers: [
-            // ── Price + status + title + location ──────────────────────
-            SliverToBoxAdapter(
-              child: Container(
-                color: AppColors.whiteColor,
-                padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Price row + badge
-                    Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Expanded(
-                          child: Text(
-                            ad.price,
-                            style: AppTextStyles.title.copyWith(
-                              fontSize: 26.sp,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.titleTextColor,
-                            ),
-                          ),
+            body: CustomScrollView(
+              slivers: [
+                // ── Image Header (Video Player / Cover) ──────────────────────
+                SliverToBoxAdapter(
+                  child: Container(
+                    color: AppColors.whiteColor,
+                    padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12.r),
+                      child: SizedBox(
+                        height: 220.h,
+                        child: _ImageHeader(
+                          imageUrl: ad.imageUrl,
+                          videoUrl: detailResponse?.data?.videoUrl,
                         ),
-                        _ConditionBadge(condition: 'USED'),
-                      ],
-                    ),
-                    SizedBox(height: 4.h),
-                    // Title
-                    Text(
-                      ad.title,
-                      style: AppTextStyles.title2.copyWith(
-                        color: AppColors.titleTextColor,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 15.sp,
                       ),
                     ),
-                    SizedBox(height: 8.h),
-                    // Location row
-                    Row(
+                  ),
+                ),
+                // ── Price + status + title + location ──────────────────────
+                SliverToBoxAdapter(
+                  child: Container(
+                    color: AppColors.whiteColor,
+                    padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          size: 14.sp,
-                          color: AppColors.stepperTextColor,
+                        // Price row + badge
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Expanded(
+                              child: Text(
+                                ad.price,
+                                style: AppTextStyles.title.copyWith(
+                                  fontSize: 26.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.titleTextColor,
+                                ),
+                              ),
+                            ),
+                            _ConditionBadge(condition: 'USED'),
+                          ],
                         ),
-                        SizedBox(width: 3.w),
+                        SizedBox(height: 4.h),
+                        // Title
                         Text(
-                          '${ad.location}  ',
-                          style: AppTextStyles.descriptions.copyWith(
-                            color: AppColors.stepperTextColor,
-                            fontWeight: FontWeight.w500,
-                            fontSize: 12.sp,
+                          ad.title,
+                          style: AppTextStyles.title2.copyWith(
+                            color: AppColors.titleTextColor,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 15.sp,
                           ),
                         ),
-                        Icon(
-                          Icons.chevron_right,
-                          size: 14.sp,
-                          color: AppColors.stepperTextColor,
+                        SizedBox(height: 8.h),
+                        // Location row
+                        Row(
+                          children: [
+                            Icon(
+                              Icons.location_on_outlined,
+                              size: 14.sp,
+                              color: AppColors.stepperTextColor,
+                            ),
+                            SizedBox(width: 3.w),
+                            Text(
+                              '${ad.location}  ',
+                              style: AppTextStyles.descriptions.copyWith(
+                                color: AppColors.stepperTextColor,
+                                fontWeight: FontWeight.w500,
+                                fontSize: 12.sp,
+                              ),
+                            ),
+                            Icon(
+                              Icons.chevron_right,
+                              size: 14.sp,
+                              color: AppColors.stepperTextColor,
+                            ),
+                            const Spacer(),
+                            Text(
+                              '25 days ago',
+                              style: AppTextStyles.descriptions.copyWith(
+                                color: AppColors.cardLightTextColor,
+                                fontSize: 12.sp,
+                              ),
+                            ),
+                          ],
                         ),
-                        const Spacer(),
-                        Text(
-                          '25 days ago',
-                          style: AppTextStyles.descriptions.copyWith(
-                            color: AppColors.cardLightTextColor,
-                            fontSize: 12.sp,
-                          ),
-                        ),
+                        SizedBox(height: 14.h),
                       ],
                     ),
-                    SizedBox(height: 14.h),
-                  ],
+                  ),
                 ),
-              ),
-            ),
 
-            // ── Sticky tab bar ─────────────────────────────────────────
-            SliverPersistentHeader(
-              pinned: true,
-              delegate: _TabBarDelegate(
-                tabBar: TabBar(
-                  controller: _tabController,
-                  isScrollable: true,
-                  tabAlignment: TabAlignment.start,
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
-                  labelPadding: EdgeInsets.symmetric(horizontal: 14.w),
-                  indicator: UnderlineTabIndicator(
-                    borderSide: BorderSide(
-                      color: AppColors.stepperTextColor,
-                      width: 2.5,
+                // ── Sticky tab bar ─────────────────────────────────────────
+                SliverPersistentHeader(
+                  pinned: true,
+                  delegate: _TabBarDelegate(
+                    tabBar: TabBar(
+                      controller: _tabController,
+                      isScrollable: true,
+                      tabAlignment: TabAlignment.start,
+                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      labelPadding: EdgeInsets.symmetric(horizontal: 14.w),
+                      indicator: UnderlineTabIndicator(
+                        borderSide: BorderSide(
+                          color: AppColors.stepperTextColor,
+                          width: 2.5,
+                        ),
+                        insets: EdgeInsets.symmetric(horizontal: -4.w),
+                      ),
+                      labelColor: AppColors.stepperTextColor,
+                      unselectedLabelColor: AppColors.cardLightTextColor,
+                      labelStyle: AppTextStyles.descriptions2.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 13.sp,
+                      ),
+                      unselectedLabelStyle: AppTextStyles.descriptions.copyWith(
+                        fontWeight: FontWeight.w500,
+                        fontSize: 13.sp,
+                      ),
+                      dividerColor: AppColors.borderOutlineColor,
+                      dividerHeight: 1,
+                      tabs: _tabs
+                          .map((t) => Tab(text: t, height: 40.h))
+                          .toList(),
                     ),
-                    insets: EdgeInsets.symmetric(horizontal: -4.w),
                   ),
-                  labelColor: AppColors.stepperTextColor,
-                  unselectedLabelColor: AppColors.cardLightTextColor,
-                  labelStyle: AppTextStyles.descriptions2.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13.sp,
-                  ),
-                  unselectedLabelStyle: AppTextStyles.descriptions.copyWith(
-                    fontWeight: FontWeight.w500,
-                    fontSize: 13.sp,
-                  ),
-                  dividerColor: AppColors.borderOutlineColor,
-                  dividerHeight: 1,
-                  tabs: _tabs.map((t) => Tab(text: t, height: 40.h)).toList(),
                 ),
-              ),
-            ),
 
-            // ── Tab body ───────────────────────────────────────────────
-            SliverToBoxAdapter(
-              child: AnimatedSwitcher(
-                duration: const Duration(milliseconds: 250),
-                child: _buildTabBody(_tabController.index, ad),
-              ),
-            ),
+                // ── Tab body ───────────────────────────────────────────────
+                SliverToBoxAdapter(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 250),
+                    child: _buildTabBody(
+                      _tabController.index,
+                      ad,
+                      detailResponse,
+                    ),
+                  ),
+                ),
 
-            SliverToBoxAdapter(child: SizedBox(height: 40.h)),
-          ],
-        ),
+                SliverToBoxAdapter(child: SizedBox(height: 40.h)),
+              ],
+            ),
+          );
+        },
       ),
     );
   }
 
-  Widget _buildTabBody(int index, MyAdModel ad) {
+  Widget _buildTabBody(
+    int index,
+    MyAdModel ad,
+    MyAdDetailResponseModel? detailResponse,
+  ) {
     switch (index) {
       case 0:
-        return _AnalyticsTab(key: const ValueKey('analytics'), ad: ad);
+        return _AnalyticsTab(
+          key: const ValueKey('analytics'),
+          ad: ad,
+          detailResponse: detailResponse,
+        );
       case 1:
-        return _OverviewTab(key: const ValueKey('overview'), ad: ad);
+        return _OverviewTab(
+          key: const ValueKey('overview'),
+          ad: ad,
+          detailResponse: detailResponse,
+        );
       case 2:
-        return _DetailsTab(key: const ValueKey('details'), ad: ad);
+        return _DetailsTab(
+          key: const ValueKey('details'),
+          ad: ad,
+          detailResponse: detailResponse,
+        );
       case 3:
-        return _PhotosTab(key: const ValueKey('photos'), ad: ad);
+        return _PhotosTab(
+          key: const ValueKey('photos'),
+          ad: ad,
+          detailResponse: detailResponse,
+        );
       default:
         return const SizedBox();
     }
@@ -468,195 +508,207 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
           SizedBox(width: 16.w),
         ],
       ),
-      body: ListView(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-        children: [
-          // 1. Image
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12.r),
-            child: SizedBox(
-              height: 220.h,
-              child: _ImageHeader(imageUrl: ad.imageUrl),
-            ),
-          ),
-          SizedBox(height: 16.h),
+      body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
+        builder: (context, state) {
+          MyAdDetailResponseModel? detailResponse;
+          if (state is MyAdDetailLoaded) {
+            detailResponse = state.detail;
+          }
 
-          // 2. Title Block
-          Container(
-            padding: EdgeInsets.all(16.w),
-            decoration: BoxDecoration(
-              color: AppColors.whiteColor,
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        ad.price,
-                        style: AppTextStyles.title.copyWith(
-                          fontSize: 24.sp,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.titleTextColor,
-                        ),
-                      ),
-                    ),
-                    _ConditionBadge(condition: 'USED'),
-                  ],
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  ad.title,
-                  style: AppTextStyles.title2.copyWith(
-                    color: AppColors.titleTextColor,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 14.sp,
+          return ListView(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+            children: [
+              // 1. Image
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12.r),
+                child: SizedBox(
+                  height: 220.h,
+                  child: _ImageHeader(
+                    imageUrl: ad.imageUrl,
+                    videoUrl: detailResponse?.data?.videoUrl,
                   ),
                 ),
-                SizedBox(height: 10.h),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.location_on_outlined,
-                      size: 14.sp,
-                      color: AppColors.stepperTextColor, // #4C6FFF
-                    ),
-                    SizedBox(width: 4.w),
-                    Text(
-                      '${ad.location}  ',
-                      style: AppTextStyles.descriptions.copyWith(
-                        color: AppColors.cardLightTextColor,
-                        fontSize: 12.sp,
-                      ),
-                    ),
-                    Icon(
-                      Icons.chevron_right,
-                      size: 14.sp,
-                      color: AppColors.stepperTextColor,
-                    ),
-                    const Spacer(),
-                    Text(
-                      ad.date,
-                      style: AppTextStyles.descriptions.copyWith(
-                        color: AppColors.cardLightTextColor,
-                        fontSize: 12.sp,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: 12.h),
+              ),
+              SizedBox(height: 16.h),
 
-          // 3. Status Banner
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
-            decoration: BoxDecoration(
-              color: ad.status == 'pending'
-                  ? AppColors.bannerColor
-                  : AppColors.bannerColor1,
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(
-                  ad.status == 'pending'
-                      ? Icons.info_outline
-                      : Icons.warning_amber_rounded,
-                  color: ad.status == 'pending'
-                      ? AppColors.orangeColor
-                      : AppColors.redColor1,
-                  size: 20.sp,
+              // 2. Title Block
+              Container(
+                padding: EdgeInsets.all(16.w),
+                decoration: BoxDecoration(
+                  color: AppColors.whiteColor,
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
-                SizedBox(width: 8.w),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (ad.status == 'rejected') ...[
-                        Text(
-                          ad.rejectionTitle ?? 'Policy Violation',
-                          style: AppTextStyles.title2.copyWith(
-                            color: AppColors.redColor1,
-                            fontSize: 13.sp,
-                            fontWeight: FontWeight.w700,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Expanded(
+                          child: Text(
+                            ad.price,
+                            style: AppTextStyles.title.copyWith(
+                              fontSize: 24.sp,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.titleTextColor,
+                            ),
                           ),
                         ),
-                        SizedBox(height: 2.h),
+                        _ConditionBadge(condition: 'USED'),
                       ],
-                      Text(
-                        ad.status == 'pending'
-                            ? 'Ads are reviewed within 2–6 hours. You\'ll get a notification when approved.'
-                            : (ad.rejectionReason ??
-                                  'Prohibited item — firearms accessories not allowed'),
-                        style: AppTextStyles.descriptions.copyWith(
-                          color: ad.status == 'pending'
-                              ? AppColors.orangeColor
-                              : AppColors.redColor1,
-                          fontSize: 12.sp,
-                          fontWeight: ad.status == 'pending'
-                              ? FontWeight.w500
-                              : FontWeight.w400,
-                        ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      ad.title,
+                      style: AppTextStyles.title2.copyWith(
+                        color: AppColors.titleTextColor,
+                        fontWeight: FontWeight.w600,
+                        fontSize: 14.sp,
                       ),
-                    ],
+                    ),
+                    SizedBox(height: 10.h),
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.location_on_outlined,
+                          size: 14.sp,
+                          color: AppColors.stepperTextColor, // #4C6FFF
+                        ),
+                        SizedBox(width: 4.w),
+                        Text(
+                          '${ad.location}  ',
+                          style: AppTextStyles.descriptions.copyWith(
+                            color: AppColors.cardLightTextColor,
+                            fontSize: 12.sp,
+                          ),
+                        ),
+                        Icon(
+                          Icons.chevron_right,
+                          size: 14.sp,
+                          color: AppColors.stepperTextColor,
+                        ),
+                        const Spacer(),
+                        Text(
+                          ad.date,
+                          style: AppTextStyles.descriptions.copyWith(
+                            color: AppColors.cardLightTextColor,
+                            fontSize: 12.sp,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 12.h),
+
+              // 3. Status Banner
+              Container(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                decoration: BoxDecoration(
+                  color: ad.status == 'pending'
+                      ? AppColors.bannerColor
+                      : AppColors.bannerColor1,
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      ad.status == 'pending'
+                          ? Icons.info_outline
+                          : Icons.warning_amber_rounded,
+                      color: ad.status == 'pending'
+                          ? AppColors.orangeColor
+                          : AppColors.redColor1,
+                      size: 20.sp,
+                    ),
+                    SizedBox(width: 8.w),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (ad.status == 'rejected') ...[
+                            Text(
+                              ad.rejectionTitle ?? 'Policy Violation',
+                              style: AppTextStyles.title2.copyWith(
+                                color: AppColors.redColor1,
+                                fontSize: 13.sp,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            SizedBox(height: 2.h),
+                          ],
+                          Text(
+                            ad.status == 'pending'
+                                ? 'Ads are reviewed within 2–6 hours. You\'ll get a notification when approved.'
+                                : (ad.rejectionReason ??
+                                      'Prohibited item — firearms accessories not allowed'),
+                            style: AppTextStyles.descriptions.copyWith(
+                              color: ad.status == 'pending'
+                                  ? AppColors.orangeColor
+                                  : AppColors.redColor1,
+                              fontSize: 12.sp,
+                              fontWeight: ad.status == 'pending'
+                                  ? FontWeight.w500
+                                  : FontWeight.w400,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 12.h),
+
+              // 4. Tabs
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.whiteColor,
+                  borderRadius: BorderRadius.circular(12.r),
+                ),
+                child: TabBar(
+                  controller: _tabController,
+                  isScrollable: true,
+                  tabAlignment: TabAlignment.start,
+                  padding: EdgeInsets.zero,
+                  labelPadding: EdgeInsets.symmetric(horizontal: 16.w),
+                  indicator: UnderlineTabIndicator(
+                    borderSide: BorderSide(
+                      color: AppColors.stepperTextColor,
+                      width: 2.5,
+                    ),
+                    insets: EdgeInsets.symmetric(horizontal: -4.w),
                   ),
+                  labelColor: AppColors.stepperTextColor,
+                  unselectedLabelColor: AppColors.cardLightTextColor,
+                  labelStyle: AppTextStyles.descriptions2.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.sp,
+                  ),
+                  unselectedLabelStyle: AppTextStyles.descriptions.copyWith(
+                    fontWeight: FontWeight.w500,
+                    fontSize: 13.sp,
+                  ),
+                  dividerColor: Colors.transparent,
+                  tabs: const [
+                    Tab(text: 'Overview', height: 44),
+                    Tab(text: 'Details', height: 44),
+                    Tab(text: 'Photos', height: 44),
+                  ],
                 ),
-              ],
-            ),
-          ),
-          SizedBox(height: 12.h),
+              ),
+              SizedBox(height: 12.h),
 
-          // 4. Tabs
-          Container(
-            decoration: BoxDecoration(
-              color: AppColors.whiteColor,
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            child: TabBar(
-              controller: _tabController,
-              isScrollable: true,
-              tabAlignment: TabAlignment.start,
-              padding: EdgeInsets.zero,
-              labelPadding: EdgeInsets.symmetric(horizontal: 16.w),
-              indicator: UnderlineTabIndicator(
-                borderSide: BorderSide(
-                  color: AppColors.stepperTextColor,
-                  width: 2.5,
-                ),
-                insets: EdgeInsets.symmetric(horizontal: -4.w),
+              // 5. Tab Body
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 250),
+                child: _buildRejectedTabBody(_tabController.index, ad),
               ),
-              labelColor: AppColors.stepperTextColor,
-              unselectedLabelColor: AppColors.cardLightTextColor,
-              labelStyle: AppTextStyles.descriptions2.copyWith(
-                fontWeight: FontWeight.w700,
-                fontSize: 13.sp,
-              ),
-              unselectedLabelStyle: AppTextStyles.descriptions.copyWith(
-                fontWeight: FontWeight.w500,
-                fontSize: 13.sp,
-              ),
-              dividerColor: Colors.transparent,
-              tabs: const [
-                Tab(text: 'Overview', height: 44),
-                Tab(text: 'Details', height: 44),
-                Tab(text: 'Photos', height: 44),
-              ],
-            ),
-          ),
-          SizedBox(height: 12.h),
-
-          // 5. Tab Body
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            child: _buildRejectedTabBody(_tabController.index, ad),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -883,108 +935,26 @@ class _SafetyTipItem extends StatelessWidget {
 // ── Image header ─────────────────────────────────────────────────────────────
 class _ImageHeader extends StatelessWidget {
   final String imageUrl;
-  const _ImageHeader({required this.imageUrl});
+  final String? videoUrl;
+  const _ImageHeader({required this.imageUrl, this.videoUrl});
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        // Image
-        Image.network(
-          imageUrl,
-          fit: BoxFit.cover,
-          errorBuilder: (_, __, ___) => Container(
-            color: const Color(0xFFF3F4F6),
-            child: Icon(
-              Icons.image_not_supported_outlined,
-              size: 48,
-              color: AppColors.cardLightTextColor,
-            ),
-          ),
+    if (videoUrl != null && videoUrl!.isNotEmpty) {
+      return _VideoPlayerWidget(videoUrl: videoUrl!);
+    }
+
+    return Image.network(
+      imageUrl,
+      fit: BoxFit.cover,
+      errorBuilder: (_, __, ___) => Container(
+        color: const Color(0xFFF3F4F6),
+        child: Icon(
+          Icons.image_not_supported_outlined,
+          size: 48,
+          color: AppColors.cardLightTextColor,
         ),
-        // Gradient overlay at bottom
-        Positioned(
-          bottom: 0,
-          left: 0,
-          right: 0,
-          child: Container(
-            height: 60.h,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [
-                  Colors.black.withValues(alpha: 0.50),
-                  Colors.transparent,
-                ],
-              ),
-            ),
-          ),
-        ),
-        // Play button overlay
-        Center(
-          child: Container(
-            width: 52.w,
-            height: 52.w,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.25),
-              shape: BoxShape.circle,
-              border: Border.all(color: Colors.white, width: 2),
-            ),
-            child: Icon(
-              Icons.play_arrow_rounded,
-              color: Colors.white,
-              size: 30.sp,
-            ),
-          ),
-        ),
-        // Duration chip bottom-left
-        Positioned(
-          bottom: 10.h,
-          left: 14.w,
-          child: Row(
-            children: [
-              Icon(Icons.play_arrow_rounded, color: Colors.white, size: 12.sp),
-              SizedBox(width: 4.w),
-              Container(
-                height: 4.h,
-                width: 60.w,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.40),
-                  borderRadius: BorderRadius.circular(4.r),
-                ),
-                child: FractionallySizedBox(
-                  widthFactor: 0.17,
-                  alignment: Alignment.centerLeft,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(4.r),
-                    ),
-                  ),
-                ),
-              ),
-              SizedBox(width: 6.w),
-              Text(
-                '0:36 / 3:47',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 10.sp,
-                  fontWeight: FontWeight.w500,
-                  fontFamily: 'PlusJakartaSans',
-                ),
-              ),
-            ],
-          ),
-        ),
-        // Fullscreen icon bottom-right
-        Positioned(
-          bottom: 10.h,
-          right: 14.w,
-          child: Icon(Icons.fullscreen, color: Colors.white, size: 20.sp),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -1090,10 +1060,67 @@ class _TabBarDelegate extends SliverPersistentHeaderDelegate {
 // ════════════════════════════════════════════════════════════════════════════
 class _AnalyticsTab extends StatelessWidget {
   final MyAdModel ad;
-  const _AnalyticsTab({super.key, required this.ad});
+  final MyAdDetailResponseModel? detailResponse;
+  const _AnalyticsTab({super.key, required this.ad, this.detailResponse});
 
   @override
   Widget build(BuildContext context) {
+    List<_StatData> displayStats = _analyticsStats;
+
+    if (detailResponse?.analytics != null) {
+      final a = detailResponse!.analytics!;
+      displayStats = [
+        _StatData(
+          icon: Icons.remove_red_eye_outlined,
+          iconColor: const Color(0xFF4C6FFF),
+          value: a.clickCount.toString(),
+          label: 'Total Views',
+          change: '-',
+          isPositive: true,
+        ),
+        _StatData(
+          icon: Icons.ads_click_outlined,
+          iconColor: const Color(0xFF00B8D9),
+          value: a.clickCount.toString(),
+          label: 'Total Clicks',
+          change: '-',
+          isPositive: true,
+        ),
+        _StatData(
+          icon: Icons.favorite_outline,
+          iconColor: const Color(0xFFFF3B30),
+          value: a.shareCount.toString(),
+          label: 'Total Shares',
+          change: '-',
+          isPositive: true,
+        ),
+        _StatData(
+          icon: Icons.chat_bubble_outline,
+          iconColor: const Color(0xFF34C98A),
+          value: a.chatCount.toString(),
+          label: 'Total Chats',
+          change: '-',
+          isPositive: true,
+        ),
+        _StatData(
+          icon: Icons.send_outlined,
+          iconColor: const Color(0xFF8B5CF6),
+          value: a.totalLeads.toString(),
+          label: 'Total Leads',
+          change: '-',
+          isPositive: true,
+        ),
+        _StatData(
+          icon: Icons.bar_chart_outlined,
+          iconColor: const Color(0xFFFF9500),
+          value: a.conversionRate,
+          label: 'Conv. Rate',
+          change: '-',
+          isPositive: true,
+        ),
+      ];
+    }
+
     return Padding(
       padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 0),
       child: Column(
@@ -1103,14 +1130,14 @@ class _AnalyticsTab extends StatelessWidget {
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: _analyticsStats.length,
+            itemCount: displayStats.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
               mainAxisSpacing: 10.h,
               crossAxisSpacing: 10.w,
               childAspectRatio: 1.10,
             ),
-            itemBuilder: (_, i) => _AnalyticCard(data: _analyticsStats[i]),
+            itemBuilder: (_, i) => _AnalyticCard(data: displayStats[i]),
           ),
 
           SizedBox(height: 24.h),
@@ -1190,7 +1217,9 @@ class _AnalyticCard extends StatelessWidget {
                 child: Text(
                   data.change,
                   style: AppTextStyles.cardText.copyWith(
-                    color: changeColor,
+                    color: data.change == '-'
+                        ? AppColors.stepperTextColor
+                        : changeColor,
                     fontSize: 9.sp,
                     fontWeight: FontWeight.w600,
                   ),
@@ -1378,7 +1407,8 @@ class _LinePainter extends CustomPainter {
 // ════════════════════════════════════════════════════════════════════════════
 class _OverviewTab extends StatelessWidget {
   final MyAdModel ad;
-  const _OverviewTab({super.key, required this.ad});
+  final MyAdDetailResponseModel? detailResponse;
+  const _OverviewTab({super.key, required this.ad, this.detailResponse});
 
   @override
   Widget build(BuildContext context) {
@@ -1455,7 +1485,8 @@ class _InfoRow extends StatelessWidget {
 // ════════════════════════════════════════════════════════════════════════════
 class _DetailsTab extends StatelessWidget {
   final MyAdModel ad;
-  const _DetailsTab({super.key, required this.ad});
+  final MyAdDetailResponseModel? detailResponse;
+  const _DetailsTab({super.key, required this.ad, this.detailResponse});
 
   @override
   Widget build(BuildContext context) {
@@ -1601,7 +1632,8 @@ class _DetailActionButton extends StatelessWidget {
 // ════════════════════════════════════════════════════════════════════════════
 class _PhotosTab extends StatelessWidget {
   final MyAdModel ad;
-  const _PhotosTab({super.key, required this.ad});
+  final MyAdDetailResponseModel? detailResponse;
+  const _PhotosTab({super.key, required this.ad, this.detailResponse});
 
   // Extra sample images for the grid
   static const List<String> _sampleImages = [
@@ -1615,6 +1647,15 @@ class _PhotosTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    List<String> images = _sampleImages;
+    String? videoUrl;
+    if (detailResponse?.data != null) {
+      if (detailResponse!.data!.extractedImages.isNotEmpty) {
+        images = detailResponse!.data!.extractedImages;
+      }
+      videoUrl = detailResponse!.data!.videoUrl;
+    }
+
     return Padding(
       padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 0),
       child: Column(
@@ -1636,7 +1677,7 @@ class _PhotosTab extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: Text(
-                  '${_sampleImages.length}',
+                  '${images.length}',
                   style: AppTextStyles.cardText.copyWith(
                     color: AppColors.stepperTextColor,
                     fontWeight: FontWeight.w600,
@@ -1649,7 +1690,7 @@ class _PhotosTab extends StatelessWidget {
           GridView.builder(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: _sampleImages.length,
+            itemCount: images.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
               crossAxisSpacing: 8.w,
@@ -1659,7 +1700,7 @@ class _PhotosTab extends StatelessWidget {
             itemBuilder: (_, i) => ClipRRect(
               borderRadius: BorderRadius.circular(10.r),
               child: Image.network(
-                _sampleImages[i],
+                images[i],
                 fit: BoxFit.cover,
                 errorBuilder: (_, __, ___) => Container(
                   color: AppColors.borderOutlineColor,
@@ -1669,6 +1710,206 @@ class _PhotosTab extends StatelessWidget {
                   ),
                 ),
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VideoPlayerWidget extends StatefulWidget {
+  final String videoUrl;
+  const _VideoPlayerWidget({required this.videoUrl});
+
+  @override
+  State<_VideoPlayerWidget> createState() => _VideoPlayerWidgetState();
+}
+
+class _VideoPlayerWidgetState extends State<_VideoPlayerWidget> {
+  late VideoPlayerController _controller;
+  bool _isInitialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl))
+      ..initialize().then((_) {
+        setState(() {
+          _isInitialized = true;
+        });
+      });
+
+    _controller.addListener(() {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  String _formatDuration(Duration duration) {
+    String twoDigits(int n) => n.toString().padLeft(2, '0');
+    final minutes = twoDigits(duration.inMinutes.remainder(60));
+    final seconds = twoDigits(duration.inSeconds.remainder(60));
+    if (duration.inHours > 0) {
+      return '${duration.inHours}:$minutes:$seconds';
+    }
+    return '$minutes:$seconds';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_isInitialized) {
+      return Container(
+        height: 200.h,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: AppColors.bgColor,
+          borderRadius: BorderRadius.circular(12.r),
+        ),
+        child: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    final position = _controller.value.position;
+    final duration = _controller.value.duration;
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12.r),
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          AspectRatio(
+            aspectRatio: _controller.value.aspectRatio,
+            child: VideoPlayer(_controller),
+          ),
+          Positioned.fill(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                _controller.value.isPlaying
+                    ? _controller.pause()
+                    : _controller.play();
+              },
+              child: Container(
+                color: Colors.black.withValues(
+                  alpha: _controller.value.isPlaying ? 0.0 : 0.3,
+                ),
+              ),
+            ),
+          ),
+          // Gradient at the bottom
+          Positioned(
+            bottom: 0,
+            left: 0,
+            right: 0,
+            child: IgnorePointer(
+              child: Container(
+                height: 80.h,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.bottomCenter,
+                    end: Alignment.topCenter,
+                    colors: [
+                      Colors.black.withValues(alpha: 0.70),
+                      Colors.transparent,
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          if (!_controller.value.isPlaying)
+            IgnorePointer(
+              child: Container(
+                width: 52.w,
+                height: 52.w,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.25),
+                  shape: BoxShape.circle,
+                  border: Border.all(color: Colors.white, width: 2),
+                ),
+                child: Icon(
+                  Icons.play_arrow_rounded,
+                  color: Colors.white,
+                  size: 30.sp,
+                ),
+              ),
+            ),
+          Positioned(
+            bottom: 10.h,
+            left: 14.w,
+            right: 14.w,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  height: 16.h,
+                  child: VideoProgressIndicator(
+                    _controller,
+                    allowScrubbing: true,
+                    padding: EdgeInsets.symmetric(vertical: 6.h),
+                    colors: VideoProgressColors(
+                      playedColor: AppColors.stepperTextColor,
+                      bufferedColor: Colors.grey.withValues(alpha: 0.5),
+                      backgroundColor: Colors.white.withValues(alpha: 0.4),
+                    ),
+                  ),
+                ),
+                SizedBox(height: 2.h),
+                Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () {
+                        _controller.value.isPlaying
+                            ? _controller.pause()
+                            : _controller.play();
+                      },
+                      child: Icon(
+                        _controller.value.isPlaying
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
+                        color: Colors.white,
+                        size: 16.sp,
+                      ),
+                    ),
+                    SizedBox(width: 10.w),
+                    GestureDetector(
+                      onTap: () {
+                        _controller.setVolume(_controller.value.volume > 0 ? 0 : 1);
+                      },
+                      child: Icon(
+                        _controller.value.volume > 0
+                            ? Icons.volume_up_rounded
+                            : Icons.volume_off_rounded,
+                        color: Colors.white,
+                        size: 16.sp,
+                      ),
+                    ),
+                    SizedBox(width: 8.w),
+                    Text(
+                      '${_formatDuration(position)} / ${_formatDuration(duration)}',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.w500,
+                        fontFamily: 'PlusJakartaSans',
+                      ),
+                    ),
+                    const Spacer(),
+                    Icon(
+                      Icons.fullscreen_rounded,
+                      color: Colors.white,
+                      size: 16.sp,
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
         ],

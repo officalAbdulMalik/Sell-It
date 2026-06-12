@@ -11,6 +11,7 @@ class MyAdModel {
   final String? badge; // 'featured', 'trending', null
   final String? rejectionTitle; // e.g. 'Policy Violation', 'Missing Images'
   final String? rejectionReason; // shown for rejected ads
+  final String? condition;
   final int views;
   final int likes;
   final int comments;
@@ -27,6 +28,7 @@ class MyAdModel {
     required this.imageUrl,
     required this.status,
     this.badge,
+    this.condition,
     this.rejectionTitle,
     this.rejectionReason,
     this.views = 0,
@@ -47,6 +49,7 @@ class MyAdModel {
       imageUrl: json['imageUrl'] ?? '',
       status: json['status'] ?? 'active',
       badge: json['badge'],
+      condition: json['condition'],
       rejectionTitle: json['rejectionTitle'],
       rejectionReason: json['rejectionReason'],
       views: json['views'] ?? 0,

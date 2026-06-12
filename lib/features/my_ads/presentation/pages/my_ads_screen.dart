@@ -2,6 +2,7 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
+import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_state.dart';
@@ -82,7 +83,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => MyAdsBloc()..add(GetMyAdsRequested()),
+      create: (context) => MyAdsBloc(repository: MyAdsRepository())..add(GetMyAdsRequested()),
       child: Scaffold(
         backgroundColor: AppColors.bgColor,
         body: SafeArea(
@@ -113,7 +114,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                                       ? state.ads.length
                                       : 0;
                                   return Text(
-                                    'My Adssss ($count)',
+                                    'My Ads ($count)',
                                     style: AppTextStyles.title.copyWith(
                                       fontSize: 20.sp,
                                     ),
@@ -141,7 +142,16 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                   SliverToBoxAdapter(child: SizedBox(height: 20.h)),
 
                   // ── Overview section ─────────────────────────────────────
-                  SliverToBoxAdapter(child: const MyAdsOverviewSection()),
+                  SliverToBoxAdapter(
+                    child: Builder(
+                      builder: (ctx) {
+                        if (state is MyAdsLoaded && state.overview != null) {
+                          return MyAdsOverviewSection(overview: state.overview);
+                        }
+                        return const MyAdsOverviewSection();
+                      },
+                    ),
+                  ),
 
                   SliverToBoxAdapter(child: SizedBox(height: 10.h)),
 

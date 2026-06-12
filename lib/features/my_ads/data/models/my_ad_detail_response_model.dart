@@ -1,0 +1,120 @@
+import 'package:cell_it/features/my_ads/data/models/my_ads_response_model.dart';
+
+class MyAdDetailResponseModel {
+  final bool success;
+  final MyAdDetailDataModel? data;
+  final AdAnalyticsModel? analytics;
+
+  MyAdDetailResponseModel({
+    required this.success,
+    this.data,
+    this.analytics,
+  });
+
+  factory MyAdDetailResponseModel.fromJson(Map<String, dynamic> json) {
+    return MyAdDetailResponseModel(
+      success: json['success'] ?? false,
+      data: json['data'] != null ? MyAdDetailDataModel.fromJson(json['data']) : null,
+      analytics: json['analytics'] != null ? AdAnalyticsModel.fromJson(json['analytics']) : null,
+    );
+  }
+}
+
+class MyAdDetailDataModel {
+  final String id;
+  final AiAnalysisModel aiAnalysis;
+  final AdUserModel? user;
+  final String? videoUrl;
+  final List<String> extractedImages;
+  final List<dynamic> additionalFields;
+  final String status;
+  final int clickCount;
+  final int shareCount;
+  final int chatCount;
+  final int engagementScore;
+  final String createdAt;
+  final String updatedAt;
+
+  MyAdDetailDataModel({
+    required this.id,
+    required this.aiAnalysis,
+    this.user,
+    this.videoUrl,
+    required this.extractedImages,
+    required this.additionalFields,
+    required this.status,
+    required this.clickCount,
+    required this.shareCount,
+    required this.chatCount,
+    required this.engagementScore,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+
+  factory MyAdDetailDataModel.fromJson(Map<String, dynamic> json) {
+    return MyAdDetailDataModel(
+      id: json['_id'] ?? '',
+      aiAnalysis: AiAnalysisModel.fromJson(json['aiAnalysis'] ?? {}),
+      user: json['userId'] != null ? AdUserModel.fromJson(json['userId']) : null,
+      videoUrl: json['videoUrl'],
+      extractedImages: List<String>.from(json['extractedImages'] ?? []),
+      additionalFields: json['additionalFields'] ?? [],
+      status: json['status'] ?? 'active',
+      clickCount: json['clickCount'] ?? 0,
+      shareCount: json['shareCount'] ?? 0,
+      chatCount: json['chatCount'] ?? 0,
+      engagementScore: json['engagementScore'] ?? 0,
+      createdAt: json['createdAt'] ?? '',
+      updatedAt: json['updatedAt'] ?? '',
+    );
+  }
+}
+
+class AdUserModel {
+  final String id;
+  final String name;
+  final String email;
+
+  AdUserModel({
+    required this.id,
+    required this.name,
+    required this.email,
+  });
+
+  factory AdUserModel.fromJson(Map<String, dynamic> json) {
+    return AdUserModel(
+      id: json['_id'] ?? '',
+      name: json['name'] ?? '',
+      email: json['email'] ?? '',
+    );
+  }
+}
+
+class AdAnalyticsModel {
+  final int clickCount;
+  final int shareCount;
+  final int chatCount;
+  final int engagementScore;
+  final int totalLeads;
+  final String conversionRate;
+
+  AdAnalyticsModel({
+    required this.clickCount,
+    required this.shareCount,
+    required this.chatCount,
+    required this.engagementScore,
+    required this.totalLeads,
+    required this.conversionRate,
+  });
+
+  factory AdAnalyticsModel.fromJson(Map<String, dynamic> json) {
+    return AdAnalyticsModel(
+      clickCount: json['clickCount'] ?? 0,
+      shareCount: json['shareCount'] ?? 0,
+      chatCount: json['chatCount'] ?? 0,
+      engagementScore: json['engagementScore'] ?? 0,
+      totalLeads: json['totalLeads'] ?? 0,
+      conversionRate: json['conversionRate'] ?? '0.0%',
+    );
+  }
+}

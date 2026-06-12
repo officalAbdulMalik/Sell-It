@@ -2,8 +2,12 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
+import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_bloc.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_event.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/my_ad_detail_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class MyAdCard extends StatelessWidget {
@@ -25,7 +29,14 @@ class MyAdCard extends StatelessWidget {
     return GestureDetector(
       onTap: () => Navigator.push(
         context,
-        MaterialPageRoute(builder: (_) => MyAdDetailScreen(ad: ad)),
+        MaterialPageRoute(
+          builder: (_) => BlocProvider(
+            create: (context) => MyAdDetailBloc(
+              repository: MyAdsRepository(),
+            )..add(FetchMyAdDetail(ad.id)),
+            child: MyAdDetailScreen(ad: ad),
+          ),
+        ),
       ),
       child: Container(
         margin: EdgeInsets.only(bottom: 16.h),
@@ -97,8 +108,12 @@ class MyAdCard extends StatelessWidget {
                                 ),
                               ),
                             ),
-                            // Status chip
-                            _StatusBadge(status: ad.status),
+                            // Status chip (shows condition if available, otherwise status)
+                            _StatusBadge(
+                              status: (ad.condition != null && ad.condition!.isNotEmpty)
+                                  ? ad.condition!
+                                  : ad.status,
+                            ),
                           ],
                         ),
                         SizedBox(height: 4.h),
@@ -458,7 +473,7 @@ class _StatusBadge extends StatelessWidget {
         break;
       default:
         bg = AppColors.stepperTextColor;
-        text = AppColors.stepperTextColor;
+        text = AppColors.whiteColor;
     }
 
     return Container(
