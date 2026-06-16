@@ -6,12 +6,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AiExtractionCard extends StatelessWidget {
+  final int percent;
+  final String currentStep;
+  final Map<String, dynamic> statusMatrix;
   final VoidCallback? onTap;
 
-  const AiExtractionCard({super.key, this.onTap});
+  const AiExtractionCard({
+    super.key,
+    this.percent = 0,
+    this.currentStep = 'Preparing...',
+    this.statusMatrix = const {},
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
+    // Helper to determine status from matrix
+    ExtractionStatus getStatus(String key) {
+      if (!statusMatrix.containsKey(key)) return ExtractionStatus.working;
+      final val = statusMatrix[key];
+      if (val == true || val == 'done') return ExtractionStatus.done;
+      return ExtractionStatus.working;
+    }
+
+    // Default static layout if matrix is empty
+    final bool useStatic = statusMatrix.isEmpty;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
@@ -48,7 +68,7 @@ class AiExtractionCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'AI is extracting details',
+                        currentStep,
                         style: AppTextStyles.labelText.copyWith(
                           fontSize: 16.sp,
                           fontWeight: FontWeight.w700,
@@ -56,7 +76,7 @@ class AiExtractionCard extends StatelessWidget {
                       ),
                       SizedBox(height: 4.h),
                       Text(
-                        'About 10 seconds remaining',
+                        'Extracting details...',
                         style: AppTextStyles.description1.copyWith(
                           fontSize: 12.sp,
                         ),
@@ -65,7 +85,7 @@ class AiExtractionCard extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  '50%',
+                  '$percent%',
                   style: AppTextStyles.buttonText2.copyWith(
                     fontSize: 14.sp,
                     color: AppColors.stepperTextColor,
@@ -76,7 +96,7 @@ class AiExtractionCard extends StatelessWidget {
             SizedBox(height: 16.h),
             // Global Progress Bar
             LinearProgressIndicator(
-              value: 0.5,
+              value: percent / 100.0,
               backgroundColor: AppColors.ScrollColor,
               valueColor: AlwaysStoppedAnimation<Color>(
                 AppColors.stepperTextColor,
@@ -88,37 +108,29 @@ class AiExtractionCard extends StatelessWidget {
             const Divider(color: AppColors.ScrollColor, height: 1),
             SizedBox(height: 16.h),
             // Status Items
-            const ExtractionStatusItem(
-              title: 'Title',
-              status: ExtractionStatus.done,
-            ),
-            const ExtractionStatusItem(
-              title: 'Category',
-              status: ExtractionStatus.done,
-            ),
-            const ExtractionStatusItem(
-              title: 'Condition',
-              status: ExtractionStatus.working,
-            ),
-            const ExtractionStatusItem(
-              title: 'Price',
-              status: ExtractionStatus.working,
-            ),
-            const ExtractionStatusItem(
-              title: 'Description',
-              status: ExtractionStatus.working,
-            ),
-            const ExtractionStatusItem(
-              title: 'Details',
-              status: ExtractionStatus.working,
-            ),
-            const ExtractionStatusItem(
-              title: 'Photos',
-              status: ExtractionStatus.working,
-            ),
+            if (useStatic) ...[
+              const ExtractionStatusItem(title: 'Title', status: ExtractionStatus.done),
+              const ExtractionStatusItem(title: 'Category', status: ExtractionStatus.done),
+              const ExtractionStatusItem(title: 'Condition', status: ExtractionStatus.working),
+              const ExtractionStatusItem(title: 'Price', status: ExtractionStatus.working),
+              const ExtractionStatusItem(title: 'Description', status: ExtractionStatus.working),
+              const ExtractionStatusItem(title: 'Details', status: ExtractionStatus.working),
+              const ExtractionStatusItem(title: 'Photos', status: ExtractionStatus.working),
+            ] else ...[
+              for (final key in statusMatrix.keys)
+                ExtractionStatusItem(
+                  title: _capitalize(key),
+                  status: getStatus(key),
+                ),
+            ],
           ],
         ),
       ),
     );
+  }
+
+  String _capitalize(String text) {
+    if (text.isEmpty) return text;
+    return text[0].toUpperCase() + text.substring(1).replaceAll(RegExp(r'([A-Z])'), r' $1');
   }
 }

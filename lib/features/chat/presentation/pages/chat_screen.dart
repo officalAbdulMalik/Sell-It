@@ -141,12 +141,12 @@ class _ChatScreenState extends State<ChatScreen> {
                         final inbox = inboxes[index];
 
                         final chatItemData = ChatItemData(
-                          imageUrl: AppImages.gradientCar, // fallback
+                          imageUrl: '',
                           title: inbox.suggestedTitle,
-                          price: 'N/A', // or add to model
-                          category: 'Ad', // or add to model
-                          userName: 'User', // we don't have name from API
-                          userInitials: 'U',
+                          price: '',
+                          category: '',
+                          userName: '',
+                          userInitials: '',
                           avatarColor: Color(0xFF8B5CF6),
                           isOnline: false,
                           time: _formatDate(inbox.lastMessageTime),
@@ -156,6 +156,7 @@ class _ChatScreenState extends State<ChatScreen> {
                         return ChatItemWidget(
                           data: chatItemData,
                           adId: inbox.adId,
+                          roomId: inbox.id,
                         );
                       },
                     );

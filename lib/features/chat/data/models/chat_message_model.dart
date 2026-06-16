@@ -18,9 +18,10 @@ class ChatMessageModel {
   });
 
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) {
-    final sId = json['senderId'] is Map<String, dynamic>
-        ? json['senderId']['_id'] ?? ''
-        : json['senderId']?.toString() ?? '';
+    final dynamic senderData = json['senderId'] ?? json['sender'];
+    final sId = senderData is Map<String, dynamic>
+        ? senderData['_id'] ?? senderData['id'] ?? ''
+        : senderData?.toString() ?? '';
 
     return ChatMessageModel(
       id: json['_id'] ?? '',

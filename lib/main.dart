@@ -3,6 +3,9 @@ import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/auth/presentation/pages/splash_page/splash_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'configs/routes/routes.dart';
 import 'core/di/injection_container.dart' as di;
 import 'package:firebase_core/firebase_core.dart';
@@ -31,17 +34,20 @@ class MyApp extends StatelessWidget {
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
-        return MaterialApp(
-          title: 'Sell it',
-          debugShowCheckedModeBanner: false,
-          theme: ThemeData(
-            colorScheme: ColorScheme.fromSeed(
-              seedColor: const Color(0xFF007BFF),
+        return BlocProvider(
+          create: (_) => FavoriteBloc()..add(const LoadFavorites()),
+          child: MaterialApp(
+            title: 'Sell it',
+            debugShowCheckedModeBanner: false,
+            theme: ThemeData(
+              colorScheme: ColorScheme.fromSeed(
+                seedColor: const Color(0xFF007BFF),
+              ),
+              useMaterial3: true,
             ),
-            useMaterial3: true,
+            home: const SplashScreen(),
+            onGenerateRoute: Routes.generateRoute,
           ),
-          home: const SplashScreen(),
-          onGenerateRoute: Routes.generateRoute,
         );
       },
     );

@@ -6,6 +6,7 @@ import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_
 import 'package:cell_it/features/create_ad/presentation/widgets/leave_ad_creation_dialog.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_image_carousel.dart';
+import 'package:cell_it/features/create_ad/presentation/pages/ad_preview_screen.dart';
 import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -68,10 +69,9 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
       final value = result['value'] ?? '';
       if (label.isNotEmpty && value.isNotEmpty) {
         setState(() {
-          _additionalFields.add(AnalyzeVideoAdditionalField(
-            label: label,
-            value: value,
-          ));
+          _additionalFields.add(
+            AnalyzeVideoAdditionalField(label: label, value: value),
+          );
         });
       }
     }
@@ -80,64 +80,67 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
   List<Widget> _buildDetailsList() {
     final List<Widget> list = [];
 
-    if (_brand.isNotEmpty) {
-      list.add(_ReviewDetailRow(
+    // Always show core fields so the user knows they exist
+    list.add(
+      _ReviewDetailRow(
         label: 'Brand',
-        value: _brand,
-        onDelete: () => setState(() => _brand = ''),
-      ));
-    }
-    if (_model.isNotEmpty) {
-      list.add(_ReviewDetailRow(
+        value: _brand.isNotEmpty ? _brand : 'Not Detected',
+        onDelete: _brand.isNotEmpty ? () => setState(() => _brand = '') : null,
+      ),
+    );
+    list.add(
+      _ReviewDetailRow(
         label: 'Model',
-        value: _model,
-        onDelete: () => setState(() => _model = ''),
-      ));
-    }
-    if (_year.isNotEmpty) {
-      list.add(_ReviewDetailRow(
+        value: _model.isNotEmpty ? _model : 'Not Detected',
+        onDelete: _model.isNotEmpty ? () => setState(() => _model = '') : null,
+      ),
+    );
+    list.add(
+      _ReviewDetailRow(
         label: 'Year',
-        value: _year,
-        onDelete: () => setState(() => _year = ''),
-      ));
-    }
-    if (_processor.isNotEmpty) {
-      list.add(_ReviewDetailRow(
+        value: _year.isNotEmpty ? _year : 'Not Detected',
+        onDelete: _year.isNotEmpty ? () => setState(() => _year = '') : null,
+      ),
+    );
+    list.add(
+      _ReviewDetailRow(
         label: 'Processor',
-        value: _processor,
-        onDelete: () => setState(() => _processor = ''),
-      ));
-    }
-    if (_memory.isNotEmpty) {
-      list.add(_ReviewDetailRow(
+        value: _processor.isNotEmpty ? _processor : 'Not Detected',
+        onDelete: _processor.isNotEmpty
+            ? () => setState(() => _processor = '')
+            : null,
+      ),
+    );
+    list.add(
+      _ReviewDetailRow(
         label: 'Memory',
-        value: _memory,
-        onDelete: () => setState(() => _memory = ''),
-      ));
-    }
-    if (_storage.isNotEmpty) {
-      list.add(_ReviewDetailRow(
+        value: _memory.isNotEmpty ? _memory : 'Not Detected',
+        onDelete: _memory.isNotEmpty
+            ? () => setState(() => _memory = '')
+            : null,
+      ),
+    );
+    list.add(
+      _ReviewDetailRow(
         label: 'Storage',
-        value: _storage,
-        onDelete: () => setState(() => _storage = ''),
-      ));
-    }
+        value: _storage.isNotEmpty ? _storage : 'Not Detected',
+        onDelete: _storage.isNotEmpty
+            ? () => setState(() => _storage = '')
+            : null,
+      ),
+    );
 
     for (int i = 0; i < _additionalFields.length; i++) {
       final field = _additionalFields[i];
       final index = i;
-      list.add(_ReviewDetailRow(
-        label: field.label,
-        value: field.value,
-        onDelete: () => setState(() => _additionalFields.removeAt(index)),
-      ));
+      list.add(
+        _ReviewDetailRow(
+          label: field.label,
+          value: field.value,
+          onDelete: () => setState(() => _additionalFields.removeAt(index)),
+        ),
+      );
     }
-
-    list.add(const _ReviewDetailRow(
-      label: 'Feature',
-      value: 'Detail',
-      isChecked: true,
-    ));
 
     return list;
   }
@@ -275,34 +278,6 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                   ),
                 ),
 
-                // LOCATION Card
-                _ReviewCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const _SectionLabel('LOCATION'),
-                      SizedBox(height: 4.h),
-                      Row(
-                        children: [
-                          Image.asset(
-                            AppImages.location1,
-                            height: 13.h,
-                            width: 11.w,
-                          ),
-                          SizedBox(width: 4.w),
-                          Text(
-                            'San Francisco, CA',
-                            style: AppTextStyles.description1.copyWith(
-                              color: AppColors.blackTextColor,
-                              fontSize: 13.sp,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-
                 // DETAILS Card
                 _ReviewCard(
                   child: Column(
@@ -310,7 +285,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                     children: [
                       const _SectionLabel('DETAILS'),
                       SizedBox(height: 12.h),
-                      
+
                       ..._buildDetailsList(),
 
                       SizedBox(height: 12.h),
@@ -343,10 +318,14 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
           ReviewBottomButton(
             label: 'Preview Listing',
             onPressed: () {
-              showDialog(
-                context: context,
-                builder: (context) =>
-                    LeaveAdCreationDialog(data: _updatedData, videoPath: widget.videoPath),
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => AdPreviewScreen(
+                    data: _updatedData,
+                    videoPath: widget.videoPath,
+                  ),
+                ),
               );
             },
           ),
@@ -554,7 +533,8 @@ class _AddDetailDialogState extends State<_AddDetailDialog> {
                       child: TextButton(
                         onPressed: () => Navigator.of(context).pop(),
                         style: TextButton.styleFrom(
-                          backgroundColor: AppColors.stepperTextColor.withValues(alpha: 0.1),
+                          backgroundColor: AppColors.stepperTextColor
+                              .withValues(alpha: 0.1),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10.r),
                           ),

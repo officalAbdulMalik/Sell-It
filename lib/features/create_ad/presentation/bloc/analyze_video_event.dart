@@ -17,6 +17,21 @@ class AnalyzeVideoRequested extends AnalyzeVideoEvent {
   List<Object?> get props => [videoPath];
 }
 
+class AnalyzeVideoProgressUpdated extends AnalyzeVideoEvent {
+  final int percent;
+  final String currentStep;
+  final Map<String, dynamic> statusMatrix;
+
+  const AnalyzeVideoProgressUpdated({
+    required this.percent,
+    required this.currentStep,
+    required this.statusMatrix,
+  });
+
+  @override
+  List<Object?> get props => [percent, currentStep, statusMatrix];
+}
+
 class UpdateAssessmentRequested extends AnalyzeVideoEvent {
   final AnalyzeVideoResponseModel data;
 

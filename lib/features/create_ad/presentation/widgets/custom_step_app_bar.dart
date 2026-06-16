@@ -9,12 +9,14 @@ class CustomStepAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final int currentStep;
   final int totalSteps;
+  final VoidCallback? onBackPressed;
 
   const CustomStepAppBar({
     super.key,
     required this.title,
     required this.currentStep,
     required this.totalSteps,
+    this.onBackPressed,
   });
 
   @override
@@ -25,7 +27,7 @@ class CustomStepAppBar extends StatelessWidget implements PreferredSizeWidget {
       centerTitle: true,
       leading: IconButton(
         icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
-        onPressed: () {
+        onPressed: onBackPressed ?? () {
           if (currentStep == 1) {
             showDialog(
               context: context,

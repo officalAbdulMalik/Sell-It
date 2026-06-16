@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 import 'package:cell_it/features/home/data/repositories/home_feed_repository.dart';
 import 'package:cell_it/features/home/presentation/bloc/home_feed_state.dart';
@@ -45,20 +46,47 @@ String? _resolveKnownCategory(String apiCategory) {
 
 class HomeFeedBloc extends Bloc<HomeFeedEvent, HomeFeedState> {
   final HomeFeedRepository _repository;
+  Timer? _debounce;
+  String _currentQuery = '';
+  int _fetchCounter = 0;
 
   HomeFeedBloc({HomeFeedRepository? repository})
       : _repository = repository ?? HomeFeedRepository(),
         super(const HomeFeedInitial()) {
     on<HomeFeedFetchRequested>(_onFetchRequested);
+    on<HomeFeedSearchChanged>(_onSearchChanged);
+  }
+
+  void _onSearchChanged(
+    HomeFeedSearchChanged event,
+    Emitter<HomeFeedState> emit,
+  ) {
+    _currentQuery = event.query;
+    _debounce?.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      add(HomeFeedFetchRequested(searchQuery: _currentQuery));
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _debounce?.cancel();
+    return super.close();
   }
 
   Future<void> _onFetchRequested(
     HomeFeedFetchRequested event,
     Emitter<HomeFeedState> emit,
   ) async {
+    final currentFetchId = ++_fetchCounter;
     emit(const HomeFeedLoading());
     try {
-      final feed = await _repository.getFeed();
+      final feed = await _repository.getFeed(searchQuery: event.searchQuery);
+
+      if (currentFetchId != _fetchCounter) {
+        // A newer fetch was requested; ignore this stale response.
+        return;
+      }
 
       // Deduplicate items by id across both lists.
       final allItems = <String, FeedItemModel>{};
@@ -91,6 +119,7 @@ class HomeFeedBloc extends Bloc<HomeFeedEvent, HomeFeedState> {
       }
 
       emit(HomeFeedLoaded(
+        searchQuery: event.searchQuery ?? '',
         recentlyViewed: feed.recentlyViewed,
         popularProducts: feed.popularProducts,
         knownCategories: orderedKnown,

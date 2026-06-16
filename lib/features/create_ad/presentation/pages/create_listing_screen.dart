@@ -4,77 +4,52 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_bloc.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_event.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state.dart';
-import 'package:cell_it/features/create_ad/presentation/pages/review_details_screen.dart';
+import 'package:cell_it/features/create_ad/presentation/pages/analyzing_video_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 
-class CreateListingScreen extends StatelessWidget {
+class CreateListingScreen extends StatefulWidget {
   const CreateListingScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => AnalyzeVideoBloc(),
-      child: const _CreateListingView(),
-    );
-  }
+  State<CreateListingScreen> createState() => _CreateListingScreenState();
 }
 
-class _CreateListingView extends StatefulWidget {
-  const _CreateListingView();
-
-  @override
-  State<_CreateListingView> createState() => _CreateListingViewState();
-}
-
-class _CreateListingViewState extends State<_CreateListingView> {
+class _CreateListingScreenState extends State<CreateListingScreen> {
   final ImagePicker _picker = ImagePicker();
+  bool _isLoading = false;
 
-  /// Trigger analysis via BLoC instead of navigating directly.
+  /// Navigate to AnalyzingVideoScreen to perform the analysis.
   void _startAnalysis(String videoPath) {
-    context.read<AnalyzeVideoBloc>().add(AnalyzeVideoRequested(videoPath: videoPath));
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => AnalyzingVideoScreen(videoPath: videoPath),
+      ),
+    );
   }
 
   /// Record a new video with the camera.
   Future<void> _recordVideo() async {
+    setState(() => _isLoading = true);
     final XFile? video = await _picker.pickVideo(source: ImageSource.camera);
+    setState(() => _isLoading = false);
     if (video != null) _startAnalysis(video.path);
   }
 
   /// Pick an existing video from the gallery.
   Future<void> _pickFromLibrary() async {
+    setState(() => _isLoading = true);
     final XFile? video = await _picker.pickVideo(source: ImageSource.gallery);
+    setState(() => _isLoading = false);
     if (video != null) _startAnalysis(video.path);
   }
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<AnalyzeVideoBloc, AnalyzeVideoState>(
-      listener: (context, state) {
-        if (state is AnalyzeVideoSuccess) {
-          // For now, navigate directly to ReviewDetailsScreen
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (context) => ReviewDetailsScreen(
-                data: state.data,
-                videoPath: state.videoPath,
-              ),
-            ),
-          );
-        } else if (state is AnalyzeVideoFailure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Failed to analyze video: ${state.message}')),
-          );
-        }
-      },
-      builder: (context, state) {
-        final isLoading = state is AnalyzeVideoLoading;
-
-        return Scaffold(
+    return Scaffold(
           backgroundColor: AppColors.whiteColor,
           appBar: const CustomStepAppBar(
             title: 'Create Listing',
@@ -130,7 +105,7 @@ class _CreateListingViewState extends State<_CreateListingView> {
                 SizedBox(height: 40.h),
 
                 // Record Button or Loading Indicator
-                isLoading
+                _isLoading
                     ? SizedBox(
                         height: 70.h,
                         child: Center(
@@ -154,9 +129,9 @@ class _CreateListingViewState extends State<_CreateListingView> {
 
                 // Choose from library
                 Opacity(
-                  opacity: isLoading ? 0.5 : 1.0,
+                  opacity: _isLoading ? 0.5 : 1.0,
                   child: TextButton.icon(
-                    onPressed: isLoading ? null : _pickFromLibrary,
+                    onPressed: _isLoading ? null : _pickFromLibrary,
                     icon: Image.asset(AppImages.upload, height: 15.h, width: 14.w),
                     label: Text(
                       'Choose from library',
@@ -170,8 +145,6 @@ class _CreateListingViewState extends State<_CreateListingView> {
             ),
           ),
         );
-      },
-    );
   }
 }
 

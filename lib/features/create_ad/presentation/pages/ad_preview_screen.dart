@@ -10,6 +10,7 @@ import 'package:cell_it/features/create_ad/presentation/widgets/app_video_player
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/video_player_placeholder.dart';
+import 'package:cell_it/features/create_ad/presentation/widgets/leave_ad_creation_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -54,7 +55,20 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
           final isLoading = state is UpdateAssessmentLoading;
           return Scaffold(
             backgroundColor: AppColors.bgColor,
-            appBar: const CustomStepAppBar(title: '', currentStep: 4, totalSteps: 4),
+            appBar: CustomStepAppBar(
+              title: '',
+              currentStep: 4,
+              totalSteps: 4,
+              onBackPressed: () {
+                showDialog(
+                  context: context,
+                  builder: (context) => LeaveAdCreationDialog(
+                    data: widget.data,
+                    videoPath: widget.videoPath,
+                  ),
+                );
+              },
+            ),
             body: Stack(
               children: [
                 SingleChildScrollView(

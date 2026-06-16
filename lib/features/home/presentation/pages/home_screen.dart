@@ -25,15 +25,20 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late final HomeFeedBloc _bloc;
+  final TextEditingController _searchController = TextEditingController();
 
   @override
   void initState() {
     super.initState();
     _bloc = HomeFeedBloc()..add(const HomeFeedFetchRequested());
+    _searchController.addListener(() {
+      _bloc.add(HomeFeedSearchChanged(_searchController.text));
+    });
   }
 
   @override
   void dispose() {
+    _searchController.dispose();
     _bloc.close();
     super.dispose();
   }
@@ -58,7 +63,7 @@ class _HomeScreenState extends State<HomeScreen> {
               children: [
                 CustomSearchTextField(
                   imagePath: AppImages.searchIcon,
-                  searchController: TextEditingController(),
+                  searchController: _searchController,
                 ),
                 SizedBox(height: 15.h),
                 const HomeLocationRow(),
@@ -115,6 +120,27 @@ class _FeedContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isEmpty = state.recentlyViewed.isEmpty &&
+                    state.popularProducts.isEmpty &&
+                    state.knownCategories.isEmpty &&
+                    state.otherCategories.isEmpty;
+
+    if (isEmpty) {
+      return Container(
+        height: 200.h,
+        alignment: Alignment.center,
+        child: Text(
+          state.searchQuery.isNotEmpty
+              ? 'No products found for "${state.searchQuery}"'
+              : 'No products available at the moment',
+          style: AppTextStyles.descriptions.copyWith(
+            fontSize: 14.sp,
+            color: AppColors.cardLightTextColor,
+          ),
+        ),
+      );
+    }
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -170,29 +196,11 @@ class _FeedContent extends StatelessWidget {
   }) {
     final widgets = <Widget>[];
     for (final entry in categories.entries) {
-      // Section label row (tappable → CategoryProductsScreen)
+      // Section label row (tappable → CategoryProductsScreen via See All)
       widgets.add(
-        GestureDetector(
-          onTap: () => _goToCategory(context, entry.key, entry.value),
-          behavior: HitTestBehavior.opaque,
-          child: Row(
-            children: [
-              Text(
-                entry.key,
-                style: AppTextStyles.title2.copyWith(
-                  fontSize: isOther ? 14.sp : 15.sp,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.titleTextColor,
-                ),
-              ),
-              SizedBox(width: 6.w),
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 12.sp,
-                color: AppColors.stepperTextColor,
-              ),
-            ],
-          ),
+        SectionHeader(
+          title: entry.key,
+          onSeeAll: () => _goToCategory(context, entry.key, entry.value),
         ),
       );
       widgets.add(SizedBox(height: 10.h));

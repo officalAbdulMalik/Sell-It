@@ -147,7 +147,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (context) => const ConversationScreen(adId: ""),
+                        builder: (context) => ConversationScreen(adId: "", sellerName: thread.userName),
                       ),
                     );
                   },

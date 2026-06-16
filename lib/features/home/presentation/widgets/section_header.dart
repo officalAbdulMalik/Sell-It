@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 
@@ -14,7 +15,12 @@ class SectionHeader extends StatelessWidget {
         Expanded(child: Text(title, style: AppTextStyles.title2)),
         GestureDetector(
           onTap: onSeeAll,
-          child: Text('See All', style: AppTextStyles.title3),
+          child: Text(
+            'See All',
+            style: AppTextStyles.title3.copyWith(
+              color: AppColors.stepperTextColor,
+            ),
+          ),
         ),
       ],
     );

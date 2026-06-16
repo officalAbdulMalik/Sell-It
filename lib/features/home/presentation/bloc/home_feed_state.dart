@@ -11,7 +11,19 @@ abstract class HomeFeedEvent extends Equatable {
 }
 
 class HomeFeedFetchRequested extends HomeFeedEvent {
-  const HomeFeedFetchRequested();
+  final String? searchQuery;
+  const HomeFeedFetchRequested({this.searchQuery});
+
+  @override
+  List<Object?> get props => [searchQuery];
+}
+
+class HomeFeedSearchChanged extends HomeFeedEvent {
+  final String query;
+  const HomeFeedSearchChanged(this.query);
+
+  @override
+  List<Object?> get props => [query];
 }
 
 // ── States ───────────────────────────────────────────────────────────────────
@@ -32,6 +44,7 @@ class HomeFeedLoading extends HomeFeedState {
 }
 
 class HomeFeedLoaded extends HomeFeedState {
+  final String searchQuery;
   final List<FeedItemModel> recentlyViewed;
   final List<FeedItemModel> popularProducts;
 
@@ -44,6 +57,7 @@ class HomeFeedLoaded extends HomeFeedState {
   final Map<String, List<FeedItemModel>> otherCategories;
 
   const HomeFeedLoaded({
+    this.searchQuery = '',
     required this.recentlyViewed,
     required this.popularProducts,
     required this.knownCategories,
@@ -52,7 +66,7 @@ class HomeFeedLoaded extends HomeFeedState {
 
   @override
   List<Object?> get props =>
-      [recentlyViewed, popularProducts, knownCategories, otherCategories];
+      [searchQuery, recentlyViewed, popularProducts, knownCategories, otherCategories];
 }
 
 

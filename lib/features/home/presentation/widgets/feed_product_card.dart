@@ -2,7 +2,11 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 /// A compact horizontal card used in "Recently Viewed" and "Popular Products"
@@ -16,16 +20,15 @@ class FeedProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap ??
+      onTap:
+          onTap ??
           () => Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => FeedAdDetailScreen(
-                    id: item.id,
-                    previewItem: item,
-                  ),
-                ),
-              ),
+            context,
+            MaterialPageRoute(
+              builder: (_) =>
+                  FeedAdDetailScreen(id: item.id, previewItem: item),
+            ),
+          ),
       child: Container(
         width: 160.w,
         decoration: BoxDecoration(
@@ -42,20 +45,79 @@ class FeedProductCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // ── Image ──────────────────────────────────────────────────
-            ClipRRect(
-              borderRadius: BorderRadius.vertical(top: Radius.circular(18.r)),
-              child: SizedBox(
-                height: 120.h,
-                width: double.infinity,
-                child: item.firstImage.isNotEmpty
-                    ? Image.network(
-                        item.firstImage,
-                        fit: BoxFit.cover,
-                        errorBuilder: (_, __, ___) => _placeholder(),
-                      )
-                    : _placeholder(),
-              ),
+            // ── Image with Badges ──────────────────────────────────────────
+            Stack(
+              children: [
+                ClipRRect(
+                  borderRadius: BorderRadius.vertical(
+                    top: Radius.circular(18.r),
+                  ),
+                  child: SizedBox(
+                    height: 120.h,
+                    width: double.infinity,
+                    child: item.firstImage.isNotEmpty
+                        ? Image.network(
+                            item.firstImage,
+                            fit: BoxFit.cover,
+                            errorBuilder: (_, __, ___) => _placeholder(),
+                          )
+                        : _placeholder(),
+                  ),
+                ),
+                // Favorite Icon
+                Positioned(
+                  top: 8.h,
+                  right: 8.w,
+                  child: BlocBuilder<FavoriteBloc, FavoriteState>(
+                    builder: (context, favState) {
+                      final isFav = favState.isFavorite(item.id);
+                      return GestureDetector(
+                        onTap: () {
+                          context.read<FavoriteBloc>().add(ToggleFavorite(item.id));
+                        },
+                        child: Container(
+                          padding: EdgeInsets.all(6.w),
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                            color: isFav ? AppColors.stepperTextColor : AppColors.blackColor,
+                            size: 14.sp,
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                // Condition Badge (NEW / USED)
+                Positioned(
+                  bottom: 8.h,
+                  left: 8.w,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.w,
+                      vertical: 4.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.stepperTextColor,
+                      borderRadius: BorderRadius.circular(12.r),
+                    ),
+                    child: Text(
+                      item.aiAnalysis.detectedCondition.isNotEmpty
+                          ? item.aiAnalysis.detectedCondition.toUpperCase()
+                          : 'USED',
+                      style: AppTextStyles.buttonText.copyWith(
+                        fontSize: 9.sp,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
 
             // ── Info ───────────────────────────────────────────────────
@@ -114,13 +176,13 @@ class FeedProductCard extends StatelessWidget {
   }
 
   Widget _placeholder() => Container(
-        color: AppColors.borderOutlineColor,
-        child: Center(
-          child: Icon(
-            Icons.image_outlined,
-            color: AppColors.cardLightTextColor,
-            size: 32.sp,
-          ),
-        ),
-      );
+    color: AppColors.borderOutlineColor,
+    child: Center(
+      child: Icon(
+        Icons.image_outlined,
+        color: AppColors.cardLightTextColor,
+        size: 32.sp,
+      ),
+    ),
+  );
 }

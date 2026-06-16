@@ -13,12 +13,14 @@ class ChatInputArea extends StatefulWidget {
   final Function(String, String, String)? onSendOffer;
   final Function(String duration, String path)? onSendAudio;
   final Function(String)? onSendMessage;
+  final bool isSending;
 
   const ChatInputArea({
     super.key,
     this.onSendOffer,
     this.onSendAudio,
     this.onSendMessage,
+    this.isSending = false,
   });
 
   @override
@@ -308,11 +310,12 @@ class _ChatInputAreaState extends State<ChatInputArea> {
         ),
         SizedBox(width: 9.w),
         GestureDetector(
-          onLongPressStart: !_isTyping ? (_) => _startRecording() : null,
-          onLongPressEnd: !_isTyping
+          onLongPressStart: (!widget.isSending && !_isTyping) ? (_) => _startRecording() : null,
+          onLongPressEnd: (!widget.isSending && !_isTyping)
               ? (_) {}
               : null, // we stop when they tap cancel or send
           onTap: () {
+            if (widget.isSending) return;
             if (_isTyping) {
               if (widget.onSendMessage != null &&
                   _controller.text.trim().isNotEmpty) {
@@ -330,11 +333,20 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               color: AppColors.stepperTextColor,
               shape: BoxShape.circle,
             ),
-            child: Image.asset(
-              _isTyping ? AppImages.chatsend : AppImages.mic,
-              height: _isTyping ? 26.h : 22.h,
-              width: 18.w,
-            ),
+            child: widget.isSending
+                ? SizedBox(
+                    height: 22.h,
+                    width: 22.h,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.whiteColor,
+                    ),
+                  )
+                : Image.asset(
+                    _isTyping ? AppImages.chatsend : AppImages.mic,
+                    height: _isTyping ? 26.h : 22.h,
+                    width: 18.w,
+                  ),
           ),
         ),
         SizedBox(width: 9.w),

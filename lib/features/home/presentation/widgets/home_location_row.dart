@@ -5,8 +5,32 @@ import 'package:cell_it/core/widgets/bottom_sheets/locations_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class HomeLocationRow extends StatelessWidget {
+import 'package:cell_it/core/services/location_service.dart';
+
+class HomeLocationRow extends StatefulWidget {
   const HomeLocationRow({super.key});
+
+  @override
+  State<HomeLocationRow> createState() => _HomeLocationRowState();
+}
+
+class _HomeLocationRowState extends State<HomeLocationRow> {
+  String _location = 'Fetching location...';
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchLocation();
+  }
+
+  Future<void> _fetchLocation() async {
+    final loc = await LocationService.getCurrentLocation();
+    if (mounted) {
+      setState(() {
+        _location = loc;
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +48,7 @@ class HomeLocationRow extends StatelessWidget {
           Image.asset(AppImages.locationIcon, width: 12.w, height: 12.h),
           SizedBox(width: 4.w),
           Text(
-            'Peshawar, Pakistan',
+            _location,
             style: AppTextStyles.buttonText.copyWith(
               fontSize: 12.sp,
               fontWeight: FontWeight.w700,

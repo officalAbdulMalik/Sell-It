@@ -39,7 +39,9 @@ class AdPreviewInfoCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Text(
-                  'USED',
+                  data.detectedCondition.isNotEmpty
+                      ? data.detectedCondition.toUpperCase()
+                      : 'UNKNOWN',
                   style: AppTextStyles.buttonText2.copyWith(
                     color: AppColors.whiteColor,
                     fontSize: 10.sp,
@@ -58,20 +60,6 @@ class AdPreviewInfoCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: 12.h),
-          Row(
-            children: [
-              Image.asset(AppImages.locationIcon, height: 15.h, width: 15.w),
-              SizedBox(width: 4.w),
-              Text('Peshawar, Pakistan', style: AppTextStyles.cardText3),
-              Icon(
-                Icons.chevron_right,
-                color: AppColors.stepperTextColor,
-                size: 20.sp,
-              ),
-              const Spacer(),
-              Text('25 days ago', style: AppTextStyles.cardText3),
-            ],
-          ),
         ],
       ),
     );

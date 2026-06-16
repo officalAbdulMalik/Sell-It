@@ -22,8 +22,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class FeedAdDetailScreen extends StatefulWidget {
-  /// Pass [id] to fetch from API. Optionally supply [previewItem] so the
-  /// basic info (image, title, price) renders instantly while loading.
   final String id;
   final FeedItemModel? previewItem;
 
@@ -471,7 +469,7 @@ class _SellerCard extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => ConversationScreen(adId: adId),
+                    builder: (_) => ConversationScreen(adId: adId, sellerName: seller.name),
                   ),
                 );
               } else if (state is CreateRoomFailure) {

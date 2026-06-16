@@ -4,7 +4,8 @@ abstract class RoomEvent {}
 
 class InitRoomRequested extends RoomEvent {
   final String adId;
-  InitRoomRequested({required this.adId});
+  final String? roomId;
+  InitRoomRequested({required this.adId, this.roomId});
 }
 
 class LoadRoomHistory extends RoomEvent {

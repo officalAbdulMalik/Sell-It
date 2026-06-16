@@ -34,8 +34,14 @@ class ChatItemData {
 class ChatItemWidget extends StatelessWidget {
   final ChatItemData data;
   final String adId;
+  final String? roomId;
 
-  const ChatItemWidget({super.key, required this.data, required this.adId});
+  const ChatItemWidget({
+    super.key,
+    required this.data,
+    required this.adId,
+    this.roomId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -43,161 +49,170 @@ class ChatItemWidget extends StatelessWidget {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (context) => ConversationScreen(adId: adId)),
+          MaterialPageRoute(
+            builder: (context) => ConversationScreen(
+              adId: adId,
+              sellerName: data.userName,
+              roomId: roomId,
+            ),
+          ),
         );
       },
       child: Container(
-      margin: EdgeInsets.only(bottom: 12.h),
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(16.r),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Product Image
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12.r),
-            child: Image.asset(
-              data.imageUrl,
-              width: 70.w,
-              height: 70.w,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) {
-                // Fallback for demo
-                return Container(
-                  width: 70.w,
-                  height: 70.w,
-                  color: AppColors.ScrollColor,
-                );
-              },
+        margin: EdgeInsets.only(bottom: 12.h),
+        padding: EdgeInsets.all(12.w),
+        decoration: BoxDecoration(
+          color: AppColors.whiteColor,
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // Product Image
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12.r),
+              child: Image.asset(
+                data.imageUrl,
+                width: 70.w,
+                height: 70.w,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) {
+                  // Fallback for demo
+                  return Container(
+                    width: 70.w,
+                    height: 70.w,
+                    color: AppColors.ScrollColor,
+                  );
+                },
+              ),
             ),
-          ),
-          SizedBox(width: 14.w),
-          // Content
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                // Title and Time
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        data.title,
-                        style: AppTextStyles.title2.copyWith(
-                          fontSize: 15.sp,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        maxLines: 1,
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Text(
-                      data.time,
-                      style: AppTextStyles.descriptions.copyWith(
-                        color: const Color(
-                          0xFFA1A1AA,
-                        ), // A slightly lighter grey for time
-                        fontSize: 11.sp,
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 6.h),
-                // Price and Category
-                Row(
-                  children: [
-                    Text(
-                      data.price,
-                      style: AppTextStyles.title3.copyWith(fontSize: 14.sp),
-                    ),
-                    SizedBox(width: 10.w),
-                    Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 2.h,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.colorWith10Opacity,
-                        borderRadius: BorderRadius.circular(12.r),
-                      ),
-                      child: Text(
-                        data.category,
-                        style: AppTextStyles.title3.copyWith(
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w600,
+            SizedBox(width: 14.w),
+            // Content
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Title and Time
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          data.title,
+                          style: AppTextStyles.title2.copyWith(
+                            fontSize: 15.sp,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          maxLines: 1,
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 10.h),
-                // User Info and Badge
-                Row(
-                  children: [
-                    // Avatar
-                    Container(
-                      width: 20.w,
-                      height: 20.w,
-                      decoration: BoxDecoration(
-                        color: data.avatarColor,
-                        shape: BoxShape.circle,
-                      ),
-                      alignment: Alignment.center,
-                      child: Text(
-                        data.userInitials,
-                        style: AppTextStyles.title1.copyWith(
-                          fontSize: 8.sp,
-                          fontWeight: FontWeight.w700,
+                      SizedBox(width: 8.w),
+                      Text(
+                        data.time,
+                        style: AppTextStyles.descriptions.copyWith(
+                          color: const Color(
+                            0xFFA1A1AA,
+                          ), // A slightly lighter grey for time
+                          fontSize: 11.sp,
                         ),
                       ),
-                    ),
-                    SizedBox(width: 6.w),
-                    // Name
-                    Text(
-                      data.userName,
-                      style: AppTextStyles.description.copyWith(
-                        fontSize: 12.sp,
-                        color: AppColors.titleTextColor,
+                    ],
+                  ),
+                  SizedBox(height: 6.h),
+                  // Price and Category
+                  Row(
+                    children: [
+                      Text(
+                        data.price,
+                        style: AppTextStyles.title3.copyWith(fontSize: 14.sp),
                       ),
-                    ),
-                    SizedBox(width: 4.w),
-                    // Online Dot
-                    if (data.isOnline)
+                      SizedBox(width: 10.w),
                       Container(
-                        width: 6.w,
-                        height: 6.w,
-                        decoration: const BoxDecoration(
-                          color: Color(0xFF10B981), // Green color
-                          shape: BoxShape.circle,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 8.w,
+                          vertical: 2.h,
                         ),
-                      ),
-                    const Spacer(),
-                    // Unread Badge
-                    if (data.unreadCount > 0)
-                      Container(
-                        padding: EdgeInsets.all(6.w),
                         decoration: BoxDecoration(
-                          color: AppColors.stepperTextColor,
+                          color: AppColors.colorWith10Opacity,
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                        child: Text(
+                          data.category,
+                          style: AppTextStyles.title3.copyWith(
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 10.h),
+                  // User Info and Badge
+                  Row(
+                    children: [
+                      // Avatar
+                      Container(
+                        width: 20.w,
+                        height: 20.w,
+                        decoration: BoxDecoration(
+                          color: data.avatarColor,
                           shape: BoxShape.circle,
                         ),
                         alignment: Alignment.center,
                         child: Text(
-                          data.unreadCount.toString(),
-                          style: AppTextStyles.title1.copyWith(fontSize: 10.sp),
+                          data.userInitials,
+                          style: AppTextStyles.title1.copyWith(
+                            fontSize: 8.sp,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                       ),
-                  ],
-                ),
-              ],
+                      SizedBox(width: 6.w),
+                      // Name
+                      Text(
+                        data.userName,
+                        style: AppTextStyles.description.copyWith(
+                          fontSize: 12.sp,
+                          color: AppColors.titleTextColor,
+                        ),
+                      ),
+                      SizedBox(width: 4.w),
+                      // Online Dot
+                      if (data.isOnline)
+                        Container(
+                          width: 6.w,
+                          height: 6.w,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF10B981), // Green color
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      const Spacer(),
+                      // Unread Badge
+                      if (data.unreadCount > 0)
+                        Container(
+                          padding: EdgeInsets.all(6.w),
+                          decoration: BoxDecoration(
+                            color: AppColors.stepperTextColor,
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            data.unreadCount.toString(),
+                            style: AppTextStyles.title1.copyWith(
+                              fontSize: 10.sp,
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ));
+    );
   }
 }

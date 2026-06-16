@@ -59,6 +59,12 @@ class AnalyzingVideoScreen extends StatelessWidget {
                     // Show loading extraction card while processing
                     if (state is AnalyzeVideoLoading || state is AnalyzeVideoInitial)
                       const AiExtractionCard(),
+                    if (state is AnalyzeVideoProgressState)
+                      AiExtractionCard(
+                        percent: state.percent,
+                        currentStep: state.currentStep,
+                        statusMatrix: state.statusMatrix,
+                      ),
                   ],
                 ),
               ),

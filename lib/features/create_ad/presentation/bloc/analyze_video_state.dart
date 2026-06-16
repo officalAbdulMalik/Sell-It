@@ -12,6 +12,21 @@ class AnalyzeVideoInitial extends AnalyzeVideoState {}
 
 class AnalyzeVideoLoading extends AnalyzeVideoState {}
 
+class AnalyzeVideoProgressState extends AnalyzeVideoState {
+  final int percent;
+  final String currentStep;
+  final Map<String, dynamic> statusMatrix;
+
+  const AnalyzeVideoProgressState({
+    required this.percent,
+    required this.currentStep,
+    required this.statusMatrix,
+  });
+
+  @override
+  List<Object> get props => [percent, currentStep, statusMatrix];
+}
+
 class AnalyzeVideoSuccess extends AnalyzeVideoState {
   final AnalyzeVideoResponseModel data;
   final String videoPath;

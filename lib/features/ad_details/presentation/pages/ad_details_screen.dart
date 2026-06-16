@@ -14,6 +14,11 @@ import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/features/ad_details/presentation/bloc/ad_details_bloc.dart';
 import 'package:cell_it/features/ad_details/presentation/bloc/ad_details_event.dart';
 import 'package:cell_it/features/ad_details/presentation/bloc/ad_details_state.dart';
+import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_bloc.dart';
+import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_event.dart';
+import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_state.dart';
+import 'package:cell_it/features/chat/presentation/pages/conversation_screen.dart';
+import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -33,13 +38,19 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
   @override
   Widget build(BuildContext context) {
     print("speicif ads------------------------");
-    return BlocProvider(
-      create: (context) {
-        final id = widget.product.id.isNotEmpty
-            ? widget.product.id
-            : '6a2109c098ab72505f75ba47'; // fallback to user's specified ID if empty for testing
-        return AdDetailsBloc()..add(GetAdDetailsRequested(assessmentId: id));
-      },
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) {
+            final id = widget.product.id.isNotEmpty
+                ? widget.product.id
+                : '6a2109c098ab72505f75ba47'; // fallback to user's specified ID if empty for testing
+            return AdDetailsBloc()
+              ..add(GetAdDetailsRequested(assessmentId: id));
+          },
+        ),
+        BlocProvider(create: (_) => CreateRoomBloc()),
+      ],
       child: Scaffold(
         backgroundColor: AppColors.bgColor,
         appBar: AdDetailsAppBar(product: widget.product),
@@ -91,7 +102,40 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
             return const SizedBox();
           },
         ),
-        bottomNavigationBar: const AdDetailsBottomBar(),
+        bottomNavigationBar: BlocConsumer<CreateRoomBloc, CreateRoomState>(
+          listener: (context, state) {
+            if (state is CreateRoomSuccess) {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => ConversationScreen(
+                    adId: widget.product.id.isNotEmpty
+                        ? widget.product.id
+                        : '6a2109c098ab72505f75ba47',
+                    sellerName: "James Mitchell", // Currently matching the static seller profile card
+                  ),
+                ),
+              );
+            } else if (state is CreateRoomFailure) {
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.message)));
+            }
+          },
+          builder: (context, state) {
+            return AdDetailsBottomBar(
+              isChatLoading: state is CreateRoomLoading,
+              onChatTapped: () {
+                final id = widget.product.id.isNotEmpty
+                    ? widget.product.id
+                    : '6a2109c098ab72505f75ba47';
+                context.read<CreateRoomBloc>().add(
+                  CreateRoomRequested(adId: id),
+                );
+              },
+            );
+          },
+        ),
       ),
     );
   }

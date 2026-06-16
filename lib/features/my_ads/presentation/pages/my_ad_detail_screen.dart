@@ -154,7 +154,9 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                   child: Icon(
                     Icons.arrow_back,
                     size: 24.sp,
-                    color: const Color(0xFF6B7280), // Match the subtle gray arrow from the image
+                    color: const Color(
+                      0xFF6B7280,
+                    ), // Match the subtle gray arrow from the image
                   ),
                 ),
                 actions: [
@@ -1881,7 +1883,9 @@ class _VideoPlayerWidgetState extends State<_VideoPlayerWidget> {
                     SizedBox(width: 10.w),
                     GestureDetector(
                       onTap: () {
-                        _controller.setVolume(_controller.value.volume > 0 ? 0 : 1);
+                        _controller.setVolume(
+                          _controller.value.volume > 0 ? 0 : 1,
+                        );
                       },
                       child: Icon(
                         _controller.value.volume > 0

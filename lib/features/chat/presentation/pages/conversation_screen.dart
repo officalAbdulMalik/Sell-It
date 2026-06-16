@@ -1,3 +1,5 @@
+import 'dart:convert';
+import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/core/utils/dismiss_keyboard.dart';
@@ -11,13 +13,24 @@ import 'package:cell_it/features/chat/presentation/bloc/room_bloc/room_state.dar
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_bloc.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_event.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_state.dart';
+import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
+import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
+import 'package:cell_it/features/navigation/presentation/widgets/app_bottom_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ConversationScreen extends StatefulWidget {
   final String adId;
-  const ConversationScreen({super.key, required this.adId});
+  final String sellerName;
+  final String? roomId;
+
+  const ConversationScreen({
+    super.key,
+    required this.adId,
+    this.sellerName = 'Seller',
+    this.roomId,
+  });
 
   @override
   State<ConversationScreen> createState() => _ConversationScreenState();
@@ -25,6 +38,30 @@ class ConversationScreen extends StatefulWidget {
 
 class _ConversationScreenState extends State<ConversationScreen> {
   final ScrollController _scrollController = ScrollController();
+  String _currentUserId = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUser();
+  }
+
+  void _loadUser() {
+    _currentUserId = _getCurrentUserId();
+    if (mounted) setState(() {});
+  }
+
+  String _getCurrentUserId() {
+    if (_currentUserId.isNotEmpty) return _currentUserId;
+    final userStr = SharedPref.instance.getUser();
+    if (userStr != null && userStr.isNotEmpty) {
+      try {
+        final map = jsonDecode(userStr);
+        return map['_id'] ?? map['id'] ?? '';
+      } catch (e) {}
+    }
+    return '';
+  }
 
   @override
   void dispose() {
@@ -50,8 +87,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
       child: MultiBlocProvider(
         providers: [
           BlocProvider(
-            create: (context) =>
-                RoomBloc()..add(InitRoomRequested(adId: widget.adId)),
+            create: (context) => RoomBloc()
+              ..add(
+                InitRoomRequested(adId: widget.adId, roomId: widget.roomId),
+              ),
           ),
           BlocProvider(
             create: (context) =>
@@ -61,6 +100,24 @@ class _ConversationScreenState extends State<ConversationScreen> {
         child: Scaffold(
           backgroundColor: AppColors.bgColor,
           appBar: _buildAppBar(context),
+          bottomNavigationBar: AppBottomBar(
+            currentIndex: 1, // Chat tab
+            onItemSelected: (index) {
+              Navigator.pushAndRemoveUntil(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => MainNavigationScreen(initialIndex: index),
+                ),
+                (route) => false,
+              );
+            },
+            onSellTap: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const CreateListingScreen()),
+              );
+            },
+          ),
           body: BlocConsumer<RoomBloc, RoomState>(
             listener: (context, state) {
               if (state is RoomLoaded) {
@@ -89,7 +146,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             height: 90.h,
                             margin: EdgeInsets.all(16.w),
                             decoration: BoxDecoration(
-                              color: AppColors.whiteColor.withValues(alpha: 0.5),
+                              color: AppColors.whiteColor.withValues(
+                                alpha: 0.5,
+                              ),
                               borderRadius: BorderRadius.circular(20.r),
                             ),
                             child: Center(
@@ -114,12 +173,17 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         itemCount: messages.length,
                         itemBuilder: (context, index) {
                           final msg = messages[index];
-                          final isMe = msg.senderId == 'me';
+                          final currentId = _getCurrentUserId();
+                          final isMe =
+                              msg.senderId == currentId && currentId.isNotEmpty;
                           final isAudio = msg.message.startsWith('[Audio:');
                           String? audioDuration;
                           String? audioPath;
                           if (isAudio) {
-                            final content = msg.message.substring(7, msg.message.length - 1);
+                            final content = msg.message.substring(
+                              7,
+                              msg.message.length - 1,
+                            );
                             final parts = content.split(':');
                             if (parts.length >= 2) {
                               audioDuration = '${parts[0]}:${parts[1]}';
@@ -141,12 +205,15 @@ class _ConversationScreenState extends State<ConversationScreen> {
                       ),
                     ),
                     ChatInputArea(
+                      isSending: state.isSending,
                       onSendOffer: (amount, original, percent) {
                         // Dummy
                       },
                       onSendAudio: (duration, path) {
                         context.read<RoomBloc>().add(
-                          SendMessageRequested(message: '[Audio:$duration:$path]'),
+                          SendMessageRequested(
+                            message: '[Audio:$duration:$path]',
+                          ),
                         );
                       },
                       onSendMessage: (text) {
@@ -177,6 +244,19 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
+    final initials = widget.sellerName.trim().isNotEmpty
+        ? widget.sellerName
+              .trim()
+              .split(' ')
+              .map((e) => e.isNotEmpty ? e[0] : '')
+              .take(2)
+              .join()
+              .toUpperCase()
+        : 'S';
+    if (initials.isEmpty) {
+      // Fallback
+    }
+
     return AppBar(
       backgroundColor: AppColors.whiteColor,
       elevation: 0,
@@ -191,7 +271,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
             backgroundColor: AppColors.intigoColor,
             radius: 20.r,
             child: Text(
-              'SK',
+              initials.isNotEmpty ? initials : 'S',
               style: AppTextStyles.title4.copyWith(color: AppColors.whiteColor),
             ),
           ),
@@ -199,7 +279,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Sarah K.', style: AppTextStyles.title8),
+              Text(widget.sellerName, style: AppTextStyles.title8),
               Row(
                 children: [
                   Container(

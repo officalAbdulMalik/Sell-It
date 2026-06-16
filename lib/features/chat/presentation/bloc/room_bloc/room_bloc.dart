@@ -1,9 +1,9 @@
-// import 'dart:convert';
+import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
-// import 'package:http/http.dart' as http;
+import 'package:http/http.dart' as http;
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:cell_it/core/constants/api_url.dart';
-// import 'package:cell_it/core/constants/local/token_manager.dart';
+import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/chat/data/models/chat_message_model.dart';
 import 'room_event.dart';
 import 'room_state.dart';
@@ -25,10 +25,12 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   ) async {
     emit(RoomLoading());
     try {
-      // API call commented out for local UI testing
-      /*
+      if (event.roomId != null && event.roomId!.isNotEmpty) {
+        add(LoadRoomHistory(roomId: event.roomId!));
+        return;
+      }
       final token = TokenManager.instance.getToken() ?? '';
-      
+
       final response = await http.post(
         Uri.parse(ApiUrl.createRoom),
         headers: {
@@ -43,18 +45,13 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       if (response.statusCode == 200 && jsonMap['success'] == true) {
         final data = jsonMap['data'] as Map<String, dynamic>;
         final roomId = data['_id'];
-        
+
         // Next step is to load the history for this room
         add(LoadRoomHistory(roomId: roomId));
       } else {
         final errorMsg = jsonMap['message'] ?? 'Failed to initialize room';
         emit(RoomFailure(message: errorMsg));
       }
-      */
-
-      // Mock Response for Local Testing
-      await Future.delayed(const Duration(milliseconds: 500));
-      add(LoadRoomHistory(roomId: event.adId.isNotEmpty ? event.adId : 'room-1'));
     } catch (e) {
       emit(RoomFailure(message: e.toString()));
     }
@@ -65,10 +62,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     Emitter<RoomState> emit,
   ) async {
     try {
-      // API call commented out for local UI testing
-      /*
       final token = TokenManager.instance.getToken() ?? '';
-      
+
       final response = await http.get(
         Uri.parse(ApiUrl.getRoomMessages(event.roomId)),
         headers: {
@@ -81,71 +76,29 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
 
       if (response.statusCode == 200 && jsonMap['success'] == true) {
         final dataList = jsonMap['data'] as List<dynamic>? ?? [];
-        final messages = dataList.map((e) => ChatMessageModel.fromJson(e)).toList();
-        
+        final messages = dataList
+            .map((e) => ChatMessageModel.fromJson(e))
+            .toList();
+
         // Reverse to show newest at bottom if list comes oldest first
         // If API returns newest first, depends on UI setup. Usually list views in chat are reversed.
         // We'll pass it exactly as is for now.
-        
+
         // Initialize socket
         _initSocket(event.roomId);
-        
-        emit(RoomLoaded(
-          messages: messages,
-          roomId: event.roomId,
-          adId: '', // Ad ID could be passed down, but not strictly needed for UI here
-        ));
+
+        emit(
+          RoomLoaded(
+            messages: messages,
+            roomId: event.roomId,
+            adId:
+                '', // Ad ID could be passed down, but not strictly needed for UI here
+          ),
+        );
       } else {
         final errorMsg = jsonMap['message'] ?? 'Failed to load messages';
         emit(RoomFailure(message: errorMsg));
       }
-      */
-
-      // Mock Response for Local Testing
-      await Future.delayed(const Duration(milliseconds: 800));
-      final List<ChatMessageModel> messages = [
-        ChatMessageModel(
-          id: 'msg-1',
-          roomId: event.roomId,
-          senderId: 'other',
-          message: 'Hello! Are you interested in this MacBook / Device?',
-          isRead: true,
-          createdAt: DateTime.now().subtract(const Duration(minutes: 10)).toIso8601String(),
-          updatedAt: DateTime.now().subtract(const Duration(minutes: 10)).toIso8601String(),
-        ),
-        ChatMessageModel(
-          id: 'msg-2',
-          roomId: event.roomId,
-          senderId: 'me',
-          message: 'Hi, yes! Is it still available?',
-          isRead: true,
-          createdAt: DateTime.now().subtract(const Duration(minutes: 8)).toIso8601String(),
-          updatedAt: DateTime.now().subtract(const Duration(minutes: 8)).toIso8601String(),
-        ),
-        ChatMessageModel(
-          id: 'msg-3',
-          roomId: event.roomId,
-          senderId: 'other',
-          message: 'Yes, it is! I can ship it today.',
-          isRead: true,
-          createdAt: DateTime.now().subtract(const Duration(minutes: 5)).toIso8601String(),
-          updatedAt: DateTime.now().subtract(const Duration(minutes: 5)).toIso8601String(),
-        ),
-        ChatMessageModel(
-          id: 'msg-audio',
-          roomId: event.roomId,
-          senderId: 'other',
-          message: '[Audio:0:12]',
-          isRead: true,
-          createdAt: DateTime.now().subtract(const Duration(minutes: 3)).toIso8601String(),
-          updatedAt: DateTime.now().subtract(const Duration(minutes: 3)).toIso8601String(),
-        ),
-      ];
-      emit(RoomLoaded(
-        messages: messages,
-        roomId: event.roomId,
-        adId: '',
-      ));
     } catch (e) {
       emit(RoomFailure(message: e.toString()));
     }
@@ -158,10 +111,9 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     if (state is RoomLoaded) {
       final currentState = state as RoomLoaded;
       try {
-        // API call commented out for local UI testing
-        /*
+        emit(currentState.copyWith(isSending: true));
         final token = TokenManager.instance.getToken() ?? '';
-        
+
         final response = await http.post(
           Uri.parse(ApiUrl.sendRoomMessage),
           headers: {
@@ -176,59 +128,27 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
 
         final jsonMap = jsonDecode(response.body);
         if (response.statusCode == 200 && jsonMap['success'] == true) {
-          final newMessage = ChatMessageModel.fromJson(jsonMap['data']);
-          
-          final updatedMessages = List<ChatMessageModel>.from(currentState.messages)..add(newMessage);
-          emit(currentState.copyWith(messages: updatedMessages));
-          
-          // Optionally emit via socket if server doesn't auto-broadcast to sender
+          add(LoadRoomHistory(roomId: currentState.roomId));
+          emit(currentState.copyWith(isSending: false));
+        } else {
+          emit(currentState.copyWith(isSending: false));
         }
-        */
-
-        // Mock Response for Local Testing
-        final myMsg = ChatMessageModel(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
-          roomId: currentState.roomId,
-          senderId: 'me',
-          message: event.message,
-          isRead: true,
-          createdAt: DateTime.now().toIso8601String(),
-          updatedAt: DateTime.now().toIso8601String(),
-        );
-        final updatedMessages = List<ChatMessageModel>.from(currentState.messages)..add(myMsg);
-        emit(currentState.copyWith(messages: updatedMessages));
-
-        // Simulate a reply after 1 second
-        Future.delayed(const Duration(seconds: 1), () {
-          if (!isClosed) {
-            final replyMsg = ChatMessageModel(
-              id: (DateTime.now().millisecondsSinceEpoch + 1).toString(),
-              roomId: currentState.roomId,
-              senderId: 'other',
-              message: 'Thanks for the message! I will get back to you shortly.',
-              isRead: false,
-              createdAt: DateTime.now().toIso8601String(),
-              updatedAt: DateTime.now().toIso8601String(),
-            );
-            add(MessageReceived(message: replyMsg));
-          }
-        });
       } catch (e) {
         // ignore: avoid_print
         print("Error sending message: $e");
+        emit(currentState.copyWith(isSending: false));
       }
     }
   }
 
-  void _onMessageReceived(
-    MessageReceived event,
-    Emitter<RoomState> emit,
-  ) {
+  void _onMessageReceived(MessageReceived event, Emitter<RoomState> emit) {
     if (state is RoomLoaded) {
       final currentState = state as RoomLoaded;
       // avoid duplicates
       if (!currentState.messages.any((m) => m.id == event.message.id)) {
-        final updatedMessages = List<ChatMessageModel>.from(currentState.messages)..add(event.message);
+        final updatedMessages = List<ChatMessageModel>.from(
+          currentState.messages,
+        )..add(event.message);
         emit(currentState.copyWith(messages: updatedMessages));
       }
     }
@@ -239,30 +159,36 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     if (_socket != null) {
       _socket?.disconnect();
     }
-    
+
+    final token = TokenManager.instance.getToken() ?? '';
     _socket = io.io(ApiUrl.chatSocketUrl, <String, dynamic>{
       'transports': ['websocket'],
       'autoConnect': false,
+      'extraHeaders': {'Authorization': 'Bearer $token'},
     });
-    
+
     _socket?.connect();
-    
+
     _socket?.onConnect((_) {
       print('Socket Connected');
       _socket?.emit('join_room', roomId);
+      _socket?.emit('joinRoom', roomId);
+      _socket?.emit('join', roomId);
     });
 
-    _socket?.on('receive_message', (data) {
-      print('Socket received message: $data');
-      if (data != null) {
-        try {
-          final message = ChatMessageModel.fromJson(data);
-          add(MessageReceived(message: message));
-        } catch(e) {
-          print('Error parsing socket message $e');
-        }
-      }
-    });
+    _socket?.onConnectError((err) => print('Socket connect error: $err'));
+    _socket?.onError((err) => print('Socket error: $err'));
+
+    void handleMessage(dynamic data) {
+      print('Socket received message data: $data');
+      add(LoadRoomHistory(roomId: roomId));
+    }
+
+    _socket?.on('receive_message', handleMessage);
+    _socket?.on('receiveMessage', handleMessage);
+    _socket?.on('new_message', handleMessage);
+    _socket?.on('newMessage', handleMessage);
+    _socket?.on('message', handleMessage);
   }
 
   void _onCloseRoom(CloseRoom event, Emitter<RoomState> emit) {
