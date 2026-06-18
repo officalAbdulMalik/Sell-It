@@ -1,41 +1,289 @@
-import 'package:cell_it/configs/app_images/app_images.dart';
+import 'dart:io';
+
+import 'package:cell_it/core/services/image_upload_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:image_picker/image_picker.dart';
 
-class ReviewImageCarousel extends StatelessWidget {
+class ReviewImageCarousel extends StatefulWidget {
+  /// Initial network URLs coming from the AI analysis.
   final List<String> images;
-  final int itemCount;
+
+  /// Called whenever the committed (uploaded) image list changes.
+  final ValueChanged<List<String>>? onImagesChanged;
 
   const ReviewImageCarousel({
     super.key,
     this.images = const [],
-    this.itemCount = 3,
+    this.onImagesChanged,
   });
 
   @override
+  State<ReviewImageCarousel> createState() => _ReviewImageCarouselState();
+}
+
+// Each slot in the carousel.
+class _ImageSlot {
+  /// Local file path shown immediately after picking.
+  final String localPath;
+
+  /// Cloudinary URL once upload finishes (null while uploading).
+  String? remoteUrl;
+
+  /// True if upload failed.
+  bool failed;
+
+  _ImageSlot({required this.localPath, this.remoteUrl, this.failed = false});
+
+  /// The URL to expose to the parent — remote if done, local while uploading.
+  String get effectiveUrl => remoteUrl ?? localPath;
+}
+
+class _ReviewImageCarouselState extends State<ReviewImageCarousel> {
+  late List<_ImageSlot> _slots;
+
+  @override
+  void initState() {
+    super.initState();
+    // Seed from initial network URLs — treat them as already uploaded.
+    _slots = widget.images
+        .map((url) => _ImageSlot(localPath: url, remoteUrl: url))
+        .toList();
+  }
+
+  // ─── Helpers ────────────────────────────────────────────────────────────────
+
+  Future<void> _pickAndUpload() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery);
+    if (picked == null || !mounted) return;
+
+    final ext = picked.path.split('.').last.toLowerCase();
+    if (!['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].contains(ext)) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Invalid file format. Only image files are supported.')),
+      );
+      return;
+    }
+
+    final slot = _ImageSlot(localPath: picked.path);
+    setState(() => _slots.add(slot));
+
+    // Upload silently in the background — no spinner shown.
+    try {
+      final url = await ImageUploadService.upload(File(picked.path));
+      if (!mounted) return;
+      setState(() => slot.remoteUrl = url);
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => slot.failed = true);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Upload failed: ${e.toString()}')),
+      );
+    }
+
+    _notifyParent();
+  }
+
+  void _deleteSlot(int index) {
+    setState(() => _slots.removeAt(index));
+    _notifyParent();
+  }
+
+  void _notifyParent() {
+    widget.onImagesChanged
+        ?.call(_slots.map((s) => s.effectiveUrl).toList());
+  }
+
+  // ─── Build ──────────────────────────────────────────────────────────────────
+
+  @override
   Widget build(BuildContext context) {
-    final count = images.isNotEmpty ? images.length : itemCount;
     return SizedBox(
       height: 120.h,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
-        itemCount: count,
+        itemCount: _slots.length + 1,
         itemBuilder: (context, index) {
-          return Container(
-            width: 120.w,
-            margin: EdgeInsets.only(right: 12.w),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12.r),
-              image: DecorationImage(
-                image: images.isNotEmpty
-                    ? NetworkImage(images[index]) as ImageProvider
-                    : const AssetImage(AppImages.gradientCar),
-                fit: BoxFit.cover,
-              ),
-            ),
+          if (index == _slots.length) {
+            return _AddImageTile(onTap: _pickAndUpload);
+          }
+          final slot = _slots[index];
+          return _ImageTile(
+            slot: slot,
+            onDelete: () => _deleteSlot(index),
           );
         },
       ),
     );
   }
+}
+
+// ─── Image tile ───────────────────────────────────────────────────────────────
+
+class _ImageTile extends StatelessWidget {
+  final _ImageSlot slot;
+  final VoidCallback onDelete;
+
+  const _ImageTile({required this.slot, required this.onDelete});
+
+  @override
+  Widget build(BuildContext context) {
+    final isNetworkUrl = slot.localPath.startsWith('http');
+
+    return Container(
+      width: 120.w,
+      height: 120.h,
+      margin: EdgeInsets.only(right: 12.w),
+      child: Stack(
+        children: [
+          // Image (local or network)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12.r),
+            child: SizedBox(
+              width: 120.w,
+              height: 120.h,
+              child: isNetworkUrl
+                  ? Image.network(
+                      slot.localPath,
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _brokenImage(),
+                    )
+                  : Image.file(
+                      File(slot.localPath),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => _brokenImage(),
+                    ),
+            ),
+          ),
+
+          // Subtle failed overlay
+          if (slot.failed)
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12.r),
+              child: Container(
+                width: 120.w,
+                height: 120.h,
+                color: Colors.black.withOpacity(0.35),
+                child: Icon(Icons.cloud_off_rounded,
+                    color: Colors.white, size: 22.sp),
+              ),
+            ),
+
+          // Delete button — top right
+          Positioned(
+            top: 6.h,
+            right: 6.w,
+            child: GestureDetector(
+              onTap: onDelete,
+              child: Container(
+                width: 22.w,
+                height: 22.w,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFC24E39),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(Icons.close_rounded,
+                    color: Colors.white, size: 13.sp),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _brokenImage() => Container(
+        color: const Color(0xFFE2E8F0),
+        child: const Icon(Icons.broken_image_outlined, color: Colors.grey),
+      );
+}
+
+// ─── "+" add tile with dashed border ─────────────────────────────────────────
+
+class _AddImageTile extends StatelessWidget {
+  final VoidCallback onTap;
+
+  const _AddImageTile({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        width: 120.w,
+        height: 120.h,
+        margin: EdgeInsets.only(right: 12.w),
+        child: CustomPaint(
+          painter: _DashedBorderPainter(
+            borderRadius: 12.r,
+            color: const Color(0xFF4C6FFF),
+            dashWidth: 6,
+            dashSpace: 4,
+            strokeWidth: 1.8,
+          ),
+          child: Center(
+            child: Container(
+              width: 42.w,
+              height: 42.w,
+              decoration: const BoxDecoration(
+                color: Color(0xFF4C6FFF),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(Icons.add_rounded, color: Colors.white, size: 24.sp),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// ─── Dashed border painter ────────────────────────────────────────────────────
+
+class _DashedBorderPainter extends CustomPainter {
+  final double borderRadius;
+  final Color color;
+  final double dashWidth;
+  final double dashSpace;
+  final double strokeWidth;
+
+  const _DashedBorderPainter({
+    required this.borderRadius,
+    required this.color,
+    required this.dashWidth,
+    required this.dashSpace,
+    required this.strokeWidth,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = strokeWidth
+      ..style = PaintingStyle.stroke;
+
+    final rrect = RRect.fromRectAndRadius(
+      Rect.fromLTWH(strokeWidth / 2, strokeWidth / 2,
+          size.width - strokeWidth, size.height - strokeWidth),
+      Radius.circular(borderRadius),
+    );
+
+    final path = Path()..addRRect(rrect);
+
+    for (final metric in path.computeMetrics()) {
+      double distance = 0;
+      while (distance < metric.length) {
+        canvas.drawPath(
+            metric.extractPath(distance, distance + dashWidth), paint);
+        distance += dashWidth + dashSpace;
+      }
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedBorderPainter old) =>
+      old.color != color ||
+      old.dashWidth != dashWidth ||
+      old.dashSpace != dashSpace;
 }

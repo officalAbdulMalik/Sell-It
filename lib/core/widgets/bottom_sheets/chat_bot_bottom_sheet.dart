@@ -1,11 +1,51 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/features/chat_bot/data/repository/chat_bot_repository.dart';
+import 'package:cell_it/features/chat_bot/presentation/bloc/chat_bot_bloc.dart';
+import 'package:cell_it/features/chat_bot/presentation/bloc/chat_bot_event.dart';
+import 'package:cell_it/features/chat_bot/presentation/bloc/chat_bot_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ChatBotBottomSheet extends StatelessWidget {
   const ChatBotBottomSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (context) =>
+          ChatBotBloc(repository: ChatBotRepository())
+            ..add(FetchChatBotHistory()),
+      child: const _ChatBotBottomSheetView(),
+    );
+  }
+}
+
+class _ChatBotBottomSheetView extends StatefulWidget {
+  const _ChatBotBottomSheetView();
+
+  @override
+  State<_ChatBotBottomSheetView> createState() =>
+      _ChatBotBottomSheetViewState();
+}
+
+class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
+  final TextEditingController _messageController = TextEditingController();
+
+  @override
+  void dispose() {
+    _messageController.dispose();
+    super.dispose();
+  }
+
+  void _sendMessage() {
+    final text = _messageController.text;
+    if (text.trim().isEmpty) return;
+    context.read<ChatBotBloc>().add(SendChatBotMessage(text));
+    _messageController.clear();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -23,17 +63,54 @@ class ChatBotBottomSheet extends StatelessWidget {
         children: [
           _buildHeader(context),
           Expanded(
-            child: ListView(
-              padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
-              children: [
-                _buildBotMessage('Welcome, how may i help you?'),
-                SizedBox(height: 16.h),
-                _buildUserMessage(
-                  "Hello, I'm facing a problem in iPhone 17 Pro, I was wondering how much time would it take to fix",
-                ),
-                SizedBox(height: 16.h),
-                _buildBotMessage('Can you share more info about it?'),
-              ],
+            child: BlocBuilder<ChatBotBloc, ChatBotState>(
+              builder: (context, state) {
+                if (state.status == ChatBotStatus.loading) {
+                  return const Center(child: CircularProgressIndicator());
+                } else if (state.status == ChatBotStatus.failure) {
+                  return Center(
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20.w),
+                      child: Text(
+                        state.errorMessage,
+                        style: AppTextStyles.bodyMedium17.copyWith(
+                          color: Colors.red,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  );
+                }
+
+                if (state.messages.isEmpty && !state.isSending) {
+                  return Center(
+                    child: Text(
+                      'No messages yet. Start chatting!',
+                      style: AppTextStyles.bodyMedium17.copyWith(
+                        color: AppColors.titleTextColor,
+                      ),
+                    ),
+                  );
+                }
+
+                return ListView.builder(
+                  reverse: true,
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 20.w,
+                    vertical: 24.h,
+                  ),
+                  itemCount: state.messages.length,
+                  itemBuilder: (context, index) {
+                    final message = state.messages[index];
+                    return Padding(
+                      padding: EdgeInsets.only(bottom: 16.h),
+                      child: message.role == 'assistant'
+                          ? _buildBotMessage(message.content)
+                          : _buildUserMessage(message.content),
+                    );
+                  },
+                );
+              },
             ),
           ),
           _buildBottomInput(),
@@ -150,6 +227,7 @@ class ChatBotBottomSheet extends StatelessWidget {
           children: [
             Expanded(
               child: TextFormField(
+                controller: _messageController,
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.symmetric(
@@ -159,33 +237,99 @@ class ChatBotBottomSheet extends StatelessWidget {
                   hintText: 'Write your message',
                   hintStyle: AppTextStyles.bodyMedium17,
                 ),
+                onFieldSubmitted: (_) => _sendMessage(),
               ),
             ),
             Padding(
               padding: EdgeInsets.only(right: 8.w),
-              child: GestureDetector(
-                onTap: () {},
-                child: Container(
-                  height: 40.w,
-                  width: 40.w,
-                  decoration: BoxDecoration(
-                    color: AppColors.stepperTextColor,
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8.0),
-                    child: Image.asset(
-                      AppImages.send,
-                      height: 16.h,
-                      width: 16.w,
+              child: BlocBuilder<ChatBotBloc, ChatBotState>(
+                builder: (context, state) {
+                  final isSending = state.isSending;
+                  return GestureDetector(
+                    onTap: isSending ? null : _sendMessage,
+                    child: Container(
+                      height: 40.w,
+                      width: 40.w,
+                      decoration: BoxDecoration(
+                        color: isSending
+                            ? AppColors.stepperTextColor.withOpacity(0.6)
+                            : AppColors.stepperTextColor,
+                        borderRadius: BorderRadius.circular(10.r),
+                      ),
+                      child: isSending
+                          ? const _ThreeDotsLoading()
+                          : Padding(
+                              padding: const EdgeInsets.all(8.0),
+                              child: Image.asset(
+                                AppImages.send,
+                                height: 16.h,
+                                width: 16.w,
+                              ),
+                            ),
                     ),
-                  ),
-                ),
+                  );
+                },
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+} // end _ChatBotBottomSheetViewState
+
+// ─── 3-dot loading for send button ───────────────────────────────────────────
+
+class _ThreeDotsLoading extends StatefulWidget {
+  const _ThreeDotsLoading();
+
+  @override
+  State<_ThreeDotsLoading> createState() => _ThreeDotsLoadingState();
+}
+
+class _ThreeDotsLoadingState extends State<_ThreeDotsLoading>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(3, (i) {
+        return AnimatedBuilder(
+          animation: _controller,
+          builder: (_, __) {
+            final offset = (_controller.value + i / 3) % 1.0;
+            final dy = offset < 0.5 ? -3 * offset : -3 * (1 - offset);
+            return Container(
+              margin: const EdgeInsets.symmetric(horizontal: 2),
+              transform: Matrix4.translationValues(0, dy * 4, 0),
+              width: 5,
+              height: 5,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+            );
+          },
+        );
+      }),
     );
   }
 }

@@ -33,6 +33,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
   late String _memory;
   late String _storage;
   late List<AnalyzeVideoAdditionalField> _additionalFields;
+  late List<String> _images; // tracks add/delete from carousel
 
   @override
   void initState() {
@@ -44,6 +45,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
     _memory = widget.data.memory;
     _storage = widget.data.storage;
     _additionalFields = List.from(widget.data.additionalFields);
+    _images = List<String>.from(widget.data.extractedImages);
   }
 
   AnalyzeVideoResponseModel get _updatedData {
@@ -55,6 +57,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
       memory: _memory,
       storage: _storage,
       additionalFields: _additionalFields,
+      extractedImages: _images,
     );
   }
 
@@ -162,7 +165,11 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ReviewImageCarousel(images: widget.data.extractedImages),
+                ReviewImageCarousel(
+                  images: _images,
+                  onImagesChanged: (updated) =>
+                      setState(() => _images = List.from(updated)),
+                ),
                 SizedBox(height: 16.h),
 
                 // TITLE Card

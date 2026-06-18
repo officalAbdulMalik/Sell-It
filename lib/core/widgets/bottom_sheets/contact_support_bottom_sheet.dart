@@ -1,22 +1,42 @@
-import 'dart:ui';
+import 'dart:io';
 
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/features/support/data/repository/contact_support_repository.dart';
+import 'package:cell_it/features/support/presentation/bloc/contact_support_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:image_picker/image_picker.dart';
 
-class ContactSupportBottomSheet extends StatefulWidget {
+class ContactSupportBottomSheet extends StatelessWidget {
   const ContactSupportBottomSheet({super.key});
 
   @override
-  State<ContactSupportBottomSheet> createState() =>
-      _ContactSupportBottomSheetState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => ContactSupportBloc(
+        repository: ContactSupportRepository(),
+      ),
+      child: const _ContactSupportView(),
+    );
+  }
 }
 
-class _ContactSupportBottomSheetState extends State<ContactSupportBottomSheet> {
-  final TextEditingController _subjectController = TextEditingController();
-  final TextEditingController _messageController = TextEditingController();
+// ─── View ─────────────────────────────────────────────────────────────────────
+
+class _ContactSupportView extends StatefulWidget {
+  const _ContactSupportView();
+
+  @override
+  State<_ContactSupportView> createState() => _ContactSupportViewState();
+}
+
+class _ContactSupportViewState extends State<_ContactSupportView> {
+  final _subjectController = TextEditingController();
+  final _messageController = TextEditingController();
+  XFile? _attachment;
 
   @override
   void dispose() {
@@ -25,69 +45,116 @@ class _ContactSupportBottomSheetState extends State<ContactSupportBottomSheet> {
     super.dispose();
   }
 
+  // ─── Helpers ────────────────────────────────────────────────────────────────
+
+  Future<void> _pickAttachment() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery);
+    if (picked != null) setState(() => _attachment = picked);
+  }
+
+  void _removeAttachment() => setState(() => _attachment = null);
+
+  void _submit(BuildContext context) {
+    final subject = _subjectController.text.trim();
+    final message = _messageController.text.trim();
+
+    if (subject.isEmpty || message.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please fill in subject and message.')),
+      );
+      return;
+    }
+
+    context.read<ContactSupportBloc>().add(
+          SubmitSupportRequest(
+            subject: subject,
+            message: message,
+            // In a real app the XFile would be uploaded first and the URL
+            // returned here. For now we pass the local path as placeholder.
+            attachmentUrl: _attachment?.path,
+          ),
+        );
+  }
+
+  // ─── Build ──────────────────────────────────────────────────────────────────
+
   @override
   Widget build(BuildContext context) {
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
-    final screenHeight = MediaQuery.of(context).size.height;
 
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 150),
-      curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: keyboardHeight),
-      child: Container(
-        constraints: BoxConstraints(maxHeight: screenHeight * 0.9),
-        decoration: BoxDecoration(
-          color: AppColors.whiteColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(context),
-            Flexible(
-              child: ListView(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 20.h),
-                children: [
-                  Text(
-                    'Subject',
-                    style: AppTextStyles.title2.copyWith(
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.color1E1E1E,
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  _buildTextField(
-                    controller: _subjectController,
-                    hint: 'Describe your issue',
-                  ),
-                  SizedBox(height: 20.h),
-                  Text(
-                    'Message',
-                    style: AppTextStyles.title2.copyWith(
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.color1E1E1E,
-                    ),
-                  ),
-                  SizedBox(height: 8.h),
-                  _buildTextField(
-                    controller: _messageController,
-                    hint: 'Please describe your issue in detail...',
-                    maxLines: 6,
-                  ),
-                  SizedBox(height: 20.h),
-                  _buildAddAttachmentBox(),
-                  SizedBox(height: 32.h),
-                ],
-              ),
+    return BlocListener<ContactSupportBloc, ContactSupportState>(
+      listener: (context, state) {
+        if (state.status == ContactSupportStatus.success) {
+          Navigator.pop(context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Request sent successfully!')),
+          );
+        } else if (state.status == ContactSupportStatus.failure) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage ?? 'Something went wrong.'),
             ),
-            Divider(color: AppColors.borderOutlineColor, thickness: 1.w),
-            _buildBottomButton(),
-          ],
+          );
+          context
+              .read<ContactSupportBloc>()
+              .add(const ResetSupportState());
+        }
+      },
+      child: AnimatedPadding(
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeOut,
+        padding: EdgeInsets.only(bottom: keyboardHeight),
+        child: Container(
+          constraints: BoxConstraints(
+            maxHeight: MediaQuery.of(context).size.height * 0.9,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.whiteColor,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildHeader(context),
+              Flexible(
+                child: ListView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 20.w,
+                    vertical: 20.h,
+                  ),
+                  children: [
+                    _buildLabel('Subject'),
+                    SizedBox(height: 8.h),
+                    _buildTextField(
+                      controller: _subjectController,
+                      hint: 'Describe your issue',
+                    ),
+                    SizedBox(height: 20.h),
+                    _buildLabel('Message'),
+                    SizedBox(height: 8.h),
+                    _buildTextField(
+                      controller: _messageController,
+                      hint: 'Please describe your issue in detail...',
+                      maxLines: 6,
+                    ),
+                    SizedBox(height: 20.h),
+                    _buildAttachmentSection(),
+                    SizedBox(height: 32.h),
+                  ],
+                ),
+              ),
+              Divider(color: AppColors.borderOutlineColor, thickness: 1.w),
+              _buildBottomButton(context),
+            ],
+          ),
         ),
       ),
     );
   }
+
+  // ─── Widgets ────────────────────────────────────────────────────────────────
 
   Widget _buildHeader(BuildContext context) {
     return Padding(
@@ -107,7 +174,7 @@ class _ContactSupportBottomSheetState extends State<ContactSupportBottomSheet> {
               ),
             ),
           ),
-          // Back + Title row
+          // Back + Title
           Row(
             children: [
               GestureDetector(
@@ -123,6 +190,16 @@ class _ContactSupportBottomSheetState extends State<ContactSupportBottomSheet> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildLabel(String text) {
+    return Text(
+      text,
+      style: AppTextStyles.title2.copyWith(
+        fontWeight: FontWeight.w400,
+        color: AppColors.color1E1E1E,
       ),
     );
   }
@@ -160,13 +237,48 @@ class _ContactSupportBottomSheetState extends State<ContactSupportBottomSheet> {
     );
   }
 
-  Widget _buildAddAttachmentBox() {
+  Widget _buildAttachmentSection() {
+    if (_attachment != null) {
+      // Preview the selected image with a remove button
+      return Stack(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12.r),
+            child: Image.file(
+              File(_attachment!.path),
+              width: 80.w,
+              height: 80.w,
+              fit: BoxFit.cover,
+            ),
+          ),
+          Positioned(
+            top: 0,
+            right: 0,
+            child: GestureDetector(
+              onTap: _removeAttachment,
+              child: Container(
+                decoration: const BoxDecoration(
+                  color: Colors.black54,
+                  shape: BoxShape.circle,
+                ),
+                padding: EdgeInsets.all(4.w),
+                child: Icon(
+                  Icons.close,
+                  color: Colors.white,
+                  size: 14.sp,
+                ),
+              ),
+            ),
+          ),
+        ],
+      );
+    }
+
+    // Empty state — dashed "Add" box
     return Align(
       alignment: Alignment.centerLeft,
       child: GestureDetector(
-        onTap: () {
-          // TODO: open file picker
-        },
+        onTap: _pickAttachment,
         child: CustomPaint(
           painter: _DashedBorderPainter(
             borderRadius: 12.r,
@@ -197,38 +309,55 @@ class _ContactSupportBottomSheetState extends State<ContactSupportBottomSheet> {
     );
   }
 
-  Widget _buildBottomButton() {
-    return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 28.h),
-      color: AppColors.whiteColor,
-      child: SizedBox(
-        width: double.infinity,
-        height: 54.h,
-        child: ElevatedButton(
-          onPressed: () {},
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.stepperTextColor,
-            foregroundColor: AppColors.whiteColor,
-            elevation: 0,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8.r),
-            ),
-          ),
-          child: Text(
-            'Send Request',
-            style: AppTextStyles.description1.copyWith(
-              color: AppColors.whiteColor,
+  Widget _buildBottomButton(BuildContext context) {
+    return BlocBuilder<ContactSupportBloc, ContactSupportState>(
+      builder: (context, state) {
+        final isLoading = state.status == ContactSupportStatus.loading;
 
-              fontSize: 15.sp,
+        return Container(
+          padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 28.h),
+          color: AppColors.whiteColor,
+          child: SizedBox(
+            width: double.infinity,
+            height: 54.h,
+            child: ElevatedButton(
+              onPressed: isLoading ? null : () => _submit(context),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.stepperTextColor,
+                foregroundColor: AppColors.whiteColor,
+                disabledBackgroundColor:
+                    AppColors.stepperTextColor.withOpacity(0.6),
+                elevation: 0,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+              ),
+              child: isLoading
+                  ? SizedBox(
+                      width: 22.w,
+                      height: 22.w,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        color: AppColors.whiteColor,
+                      ),
+                    )
+                  : Text(
+                      'Send Request',
+                      style: AppTextStyles.description1.copyWith(
+                        color: AppColors.whiteColor,
+                        fontSize: 15.sp,
+                      ),
+                    ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
 
-/// Custom painter to draw a dashed border around a rounded rectangle.
+// ─── Dashed border painter ────────────────────────────────────────────────────
+
 class _DashedBorderPainter extends CustomPainter {
   final double borderRadius;
   final Color color;
@@ -262,21 +391,22 @@ class _DashedBorderPainter extends CustomPainter {
     );
 
     final path = Path()..addRRect(rrect);
-    final PathMetrics metrics = path.computeMetrics();
 
-    for (final PathMetric metric in metrics) {
+    for (final metric in path.computeMetrics()) {
       double distance = 0;
       while (distance < metric.length) {
-        final extracted = metric.extractPath(distance, distance + dashWidth);
-        canvas.drawPath(extracted, paint);
+        canvas.drawPath(
+          metric.extractPath(distance, distance + dashWidth),
+          paint,
+        );
         distance += dashWidth + dashSpace;
       }
     }
   }
 
   @override
-  bool shouldRepaint(_DashedBorderPainter oldDelegate) =>
-      oldDelegate.color != color ||
-      oldDelegate.dashWidth != dashWidth ||
-      oldDelegate.dashSpace != dashSpace;
+  bool shouldRepaint(_DashedBorderPainter old) =>
+      old.color != color ||
+      old.dashWidth != dashWidth ||
+      old.dashSpace != dashSpace;
 }

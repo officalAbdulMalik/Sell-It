@@ -89,7 +89,9 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                       SizedBox(height: 10.h),
                       const SellerProfileCard(),
                       SizedBox(height: 10.h),
-                      const SafetyTipsCard(),
+                      SafetyTipsCard(
+                        reportedUserId: widget.product.sellerId,
+                      ),
                     ],
                     SizedBox(height: 10.h),
                     const AdRecommendedSection(),

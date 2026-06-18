@@ -201,7 +201,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
             SizedBox(height: 10.h),
             _SellerCard(seller: state.seller, adId: ad.id),
             SizedBox(height: 10.h),
-            const SafetyTipsCard(),
+            SafetyTipsCard(reportedUserId: state.seller.sellerId),
           ],
           SizedBox(height: 100.h),
         ],

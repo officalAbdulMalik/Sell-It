@@ -81,12 +81,17 @@ class ApiUrl {
   // CHATS
   static const String sendMessage = "$baseUrl/user/techbot/chat";
   static const String getChats = "$baseUrl/user/techbot/history";
+  // CHAT BOT (Ads)
+  static const String chatBotAsk = "$baseUrl/chatbot/ask";
+  static const String chatBotHistory = "$baseUrl/chatbot/history";
   // BOOKING CHAT
   static const String socketBaseUrl = 'https://techwow-backend.onrender.com';
-  static const String chatSocketUrl = 'https://sell-it-backend-c9lb.onrender.com';
+  static const String chatSocketUrl =
+      'https://sell-it-backend-c9lb.onrender.com';
   static const String createRoom = '$baseUrl/chat/room';
   static const String sendRoomMessage = '$baseUrl/chat/message';
-  static String getRoomMessages(String roomId) => '$baseUrl/chat/messages/$roomId';
+  static String getRoomMessages(String roomId) =>
+      '$baseUrl/chat/messages/$roomId';
   static const String getInbox = '$baseUrl/chat/inbox';
 
   // ads
@@ -97,5 +102,13 @@ class ApiUrl {
 
   // marketplace feed
   static const String getMarketplaceFeed = "$baseUrl/marketplace/feed";
-}
 
+  // support
+  static const String contactSupport = '$baseUrl/support/contact';
+
+  // report
+  static const String reportUser = '$baseUrl/actions/report';
+
+  // media
+  static const String uploadImages = '$baseUrl/media/upload-image';
+}

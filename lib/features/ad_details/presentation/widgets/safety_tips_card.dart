@@ -6,7 +6,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SafetyTipsCard extends StatelessWidget {
-  const SafetyTipsCard({super.key});
+  final String reportedUserId;
+
+  const SafetyTipsCard({super.key, required this.reportedUserId});
 
   @override
   Widget build(BuildContext context) {
@@ -45,7 +47,9 @@ class SafetyTipsCard extends StatelessWidget {
                 context: context,
                 isScrollControlled: true,
                 backgroundColor: Colors.transparent,
-                builder: (context) => const ReportAdBottomSheet(),
+                builder: (context) => ReportAdBottomSheet(
+                  reportedUserId: reportedUserId,
+                ),
               );
             },
             child: Container(

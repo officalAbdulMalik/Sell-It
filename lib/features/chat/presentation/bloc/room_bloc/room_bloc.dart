@@ -84,8 +84,10 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         // If API returns newest first, depends on UI setup. Usually list views in chat are reversed.
         // We'll pass it exactly as is for now.
 
-        // Initialize socket
-        _initSocket(event.roomId);
+        // Initialize socket only if not already connected to this room
+        if (_socket == null || !_socket!.connected) {
+          _initSocket(event.roomId);
+        }
 
         emit(
           RoomLoaded(
@@ -157,6 +159,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   // ignore: unused_element
   void _initSocket(String roomId) {
     if (_socket != null) {
+      if (_socket!.connected) return; // already connected
       _socket?.disconnect();
     }
 
@@ -181,7 +184,26 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
 
     void handleMessage(dynamic data) {
       print('Socket received message data: $data');
-      add(LoadRoomHistory(roomId: roomId));
+      
+      try {
+        if (data is Map<String, dynamic>) {
+          // If the payload contains the message object directly
+          final messageData = data.containsKey('message') && data['message'] is Map 
+              ? data['message'] 
+              : data;
+              
+          final message = ChatMessageModel.fromJson(messageData);
+          add(MessageReceived(message: message));
+          return;
+        }
+      } catch (e) {
+        print('Error parsing socket message: $e');
+      }
+      
+      // Fallback: wait a bit for DB to save, then reload history
+      Future.delayed(const Duration(milliseconds: 1000), () {
+        add(LoadRoomHistory(roomId: roomId));
+      });
     }
 
     _socket?.on('receive_message', handleMessage);

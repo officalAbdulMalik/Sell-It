@@ -6,9 +6,11 @@ class HomeProductData {
   final String timeAgo;
   final String tag;
   final String imageUrl;
+  final String sellerId;
 
   const HomeProductData({
     this.id = '',
+    this.sellerId = '',
     required this.title,
     required this.price,
     required this.location,
