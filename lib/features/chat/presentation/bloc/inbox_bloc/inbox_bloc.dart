@@ -20,8 +20,9 @@ class InboxBloc extends Bloc<InboxEvent, InboxState> {
     try {
       final token = TokenManager.instance.getToken() ?? '';
       
+      final url = '${ApiUrl.getInbox}?filter=${event.filter}';
       final response = await http.get(
-        Uri.parse(ApiUrl.getInbox),
+        Uri.parse(url),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',

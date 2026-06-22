@@ -50,19 +50,18 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyA5gmNbMaZw4dD9sODjVaBE19GS8nvEB-4',
-    appId: '1:1023530107728:android:1b8f442bf37c86168ee255',
-    messagingSenderId: '1023530107728',
-    projectId: 'cellit-9bf80',
-    storageBucket: 'cellit-9bf80.firebasestorage.app',
+    apiKey: 'AIzaSyDVGVmFb0EFoikAI-wOLNjtX8OX6NxJePU',
+    appId: '1:388719023807:android:a5fa9c846c4c3c2e04d80a',
+    messagingSenderId: '388719023807',
+    projectId: 'sell-it-81798',
+    storageBucket: 'sell-it-81798.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyDWQX2OwaUl4M-x6u-G5du2TVoeQmFsSK4',
-    appId: '1:1023530107728:ios:1ac03b937d84e6038ee255',
-    messagingSenderId: '1023530107728',
-    projectId: 'cellit-9bf80',
-    storageBucket: 'cellit-9bf80.firebasestorage.app',
+    apiKey: 'AIzaSyCie09wBKshvDmAUZZNcfnLATZlLusb_fk',
+    appId: '1:388719023807:ios:71f1f5d77d61274404d80a',
+    messagingSenderId: '388719023807',
+    projectId: 'sell-it-81798',
+    storageBucket: 'sell-it-81798.firebasestorage.app',
     iosBundleId: 'com.example.cellIt',
   );
 }

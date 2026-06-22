@@ -105,7 +105,9 @@ class IncreaseAdLimitScreen extends StatelessWidget {
                         width: 80.w,
                         height: 80.w,
                         decoration: BoxDecoration(
-                          color: const Color(0xFF22C55E).withValues(alpha: 0.15),
+                          color: const Color(
+                            0xFF22C55E,
+                          ).withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -223,7 +225,9 @@ class IncreaseAdLimitScreen extends StatelessWidget {
                         width: 80.w,
                         height: 80.w,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+                          color: const Color(
+                            0xFFEF4444,
+                          ).withValues(alpha: 0.15),
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -265,7 +269,10 @@ class IncreaseAdLimitScreen extends StatelessWidget {
                 ),
                 SizedBox(height: 16.h),
                 Container(
-                  padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 12.h,
+                  ),
                   decoration: BoxDecoration(
                     color: const Color(0xFFF3F4F6),
                     borderRadius: BorderRadius.circular(12.r),
@@ -325,10 +332,7 @@ class IncreaseAdLimitScreen extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: color,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: color, shape: BoxShape.circle),
     );
   }
 }
@@ -448,7 +452,10 @@ class _ExtraAdPackCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.stepperTextColor.withValues(alpha: 0.5), width: 1.5),
+        border: Border.all(
+          color: AppColors.stepperTextColor.withValues(alpha: 0.5),
+          width: 1.5,
+        ),
         boxShadow: [
           BoxShadow(
             color: AppColors.stepperTextColor.withValues(alpha: 0.05),
@@ -470,11 +477,7 @@ class _ExtraAdPackCard extends StatelessWidget {
                 ),
               ),
               SizedBox(width: 4.w),
-              Icon(
-                Icons.bolt,
-                color: AppColors.stepperTextColor,
-                size: 18.sp,
-              ),
+              Icon(Icons.bolt, color: AppColors.stepperTextColor, size: 18.sp),
             ],
           ),
           SizedBox(height: 4.h),
@@ -558,11 +561,7 @@ class _ExtraAdPackCard extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(
-          Icons.check,
-          color: AppColors.liveColor,
-          size: 14.sp,
-        ),
+        Icon(Icons.check, color: AppColors.liveColor, size: 14.sp),
         SizedBox(width: 6.w),
         Expanded(
           child: Text(
@@ -705,15 +704,8 @@ class _WhyUpgradeSection extends StatelessWidget {
         children: [
           Container(
             padding: EdgeInsets.all(6.w),
-            decoration: BoxDecoration(
-              color: bgColor,
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              color: iconColor,
-              size: 16.sp,
-            ),
+            decoration: BoxDecoration(color: bgColor, shape: BoxShape.circle),
+            child: Icon(icon, color: iconColor, size: 16.sp),
           ),
           const Spacer(),
           Text(
@@ -810,11 +802,7 @@ class _ChecklistSection extends StatelessWidget {
   Widget _buildListItem(IconData icon, String title) {
     return Row(
       children: [
-        Icon(
-          icon,
-          color: AppColors.stepperTextColor,
-          size: 18.sp,
-        ),
+        Icon(icon, color: AppColors.stepperTextColor, size: 18.sp),
         SizedBox(width: 12.w),
         Expanded(
           child: Text(
@@ -825,11 +813,7 @@ class _ChecklistSection extends StatelessWidget {
             ),
           ),
         ),
-        Icon(
-          Icons.check,
-          color: AppColors.stepperTextColor,
-          size: 16.sp,
-        ),
+        Icon(Icons.check, color: AppColors.stepperTextColor, size: 16.sp),
       ],
     );
   }

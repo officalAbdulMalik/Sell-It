@@ -23,13 +23,27 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   int _selectedTabIndex = 1; // Default to Buying based on image
   final TextEditingController _searchController = TextEditingController();
+  late InboxBloc _inboxBloc;
 
-
+  @override
+  void initState() {
+    super.initState();
+    _inboxBloc = InboxBloc()..add(GetInboxRequested(filter: 'buying'));
+  }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _inboxBloc.close();
     super.dispose();
+  }
+
+  void _onTabChanged(int index) {
+    setState(() => _selectedTabIndex = index);
+    String filter = 'all';
+    if (index == 1) filter = 'buying';
+    if (index == 2) filter = 'selling';
+    _inboxBloc.add(GetInboxRequested(filter: filter));
   }
 
   @override
@@ -43,9 +57,7 @@ class _ChatScreenState extends State<ChatScreen> {
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: ChatTabBar(
               selectedIndex: _selectedTabIndex,
-              onTabChanged: (index) {
-                setState(() => _selectedTabIndex = index);
-              },
+              onTabChanged: _onTabChanged,
             ),
           ),
           SizedBox(height: 16.h),
@@ -59,8 +71,8 @@ class _ChatScreenState extends State<ChatScreen> {
           ),
           SizedBox(height: 16.h),
           Expanded(
-            child: BlocProvider(
-              create: (context) => InboxBloc()..add(GetInboxRequested()),
+            child: BlocProvider.value(
+              value: _inboxBloc,
               child: BlocBuilder<InboxBloc, InboxState>(
                 builder: (context, state) {
                   if (state is InboxLoading || state is InboxInitial) {

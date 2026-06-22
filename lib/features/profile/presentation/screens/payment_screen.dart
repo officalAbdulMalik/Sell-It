@@ -47,7 +47,9 @@ class PaymentScreen extends StatelessWidget {
                     Container(
                       padding: EdgeInsets.all(12.w),
                       decoration: BoxDecoration(
-                        color: AppColors.stepperTextColor.withValues(alpha: 0.1),
+                        color: AppColors.stepperTextColor.withValues(
+                          alpha: 0.1,
+                        ),
                         borderRadius: BorderRadius.circular(12.r),
                       ),
                       child: Icon(
@@ -108,7 +110,9 @@ class PaymentScreen extends StatelessWidget {
               // OR Divider
               Row(
                 children: [
-                  const Expanded(child: Divider(color: AppColors.borderOutlineColor)),
+                  const Expanded(
+                    child: Divider(color: AppColors.borderOutlineColor),
+                  ),
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12.w),
                     child: Text(
@@ -119,7 +123,9 @@ class PaymentScreen extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Expanded(child: Divider(color: AppColors.borderOutlineColor)),
+                  const Expanded(
+                    child: Divider(color: AppColors.borderOutlineColor),
+                  ),
                 ],
               ),
               SizedBox(height: 24.h),
@@ -246,13 +252,19 @@ class _WebPaymentCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: AppColors.whiteColor,
                           borderRadius: BorderRadius.circular(8.r),
-                          border: Border.all(color: AppColors.borderOutlineColor),
+                          border: Border.all(
+                            color: AppColors.borderOutlineColor,
+                          ),
                         ),
                         alignment: Alignment.center,
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            Icon(Icons.credit_card, size: 16.sp, color: AppColors.subtitleTextColor),
+                            Icon(
+                              Icons.credit_card,
+                              size: 16.sp,
+                              color: AppColors.subtitleTextColor,
+                            ),
                             SizedBox(width: 4.w),
                             Text(
                               'CARD',
@@ -280,7 +292,10 @@ class _WebPaymentCard extends StatelessWidget {
                     ),
                     const Spacer(),
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 10.w,
+                        vertical: 4.h,
+                      ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFDCFCE7),
                         borderRadius: BorderRadius.circular(100.r),
@@ -321,7 +336,11 @@ class _WebPaymentCard extends StatelessWidget {
                           ),
                         ),
                         SizedBox(width: 8.w),
-                        Icon(Icons.open_in_new, color: Colors.white, size: 18.sp),
+                        Icon(
+                          Icons.open_in_new,
+                          color: Colors.white,
+                          size: 18.sp,
+                        ),
                       ],
                     ),
                   ),
@@ -330,7 +349,11 @@ class _WebPaymentCard extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Icon(Icons.lock_outline, size: 12.sp, color: AppColors.subtitleTextColor),
+                    Icon(
+                      Icons.lock_outline,
+                      size: 12.sp,
+                      color: AppColors.subtitleTextColor,
+                    ),
                     SizedBox(width: 4.w),
                     Text(
                       'Opens in your browser · SSL encrypted',
@@ -504,7 +527,11 @@ class _InAppPaymentCard extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(Icons.lock_outline, size: 12.sp, color: AppColors.subtitleTextColor),
+              Icon(
+                Icons.lock_outline,
+                size: 12.sp,
+                color: AppColors.subtitleTextColor,
+              ),
               SizedBox(width: 4.w),
               Text(
                 'Processed securely by Apple',

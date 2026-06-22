@@ -9,12 +9,38 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'configs/routes/routes.dart';
 import 'core/di/injection_container.dart' as di;
 import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await di.init();
+
+  try {
+    final messaging = FirebaseMessaging.instance;
+    await messaging.requestPermission();
+    final fcmToken = await messaging.getToken();
+    print('====================================');
+    print('FCM Token: $fcmToken');
+    print('====================================');
+
+    final authUser = FirebaseAuth.instance.currentUser;
+
+    if (authUser != null) {
+      final idToken = await authUser.getIdToken();
+      print('====================================');
+      print('Firebase Auth Token: $idToken');
+      print('====================================');
+    } else {
+      print('====================================');
+      print('Firebase Auth: User is not logged in');
+      print('====================================');
+    }
+  } catch (e) {
+    print('Error getting tokens: $e');
+  }
 
   await SharedPref.instance.init();
   await TokenManager.instance.init();

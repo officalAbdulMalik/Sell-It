@@ -391,11 +391,7 @@ class _PerformanceCard extends StatelessWidget {
               color: AppColors.whiteColor,
               shape: BoxShape.circle,
             ),
-            child: Icon(
-              icon,
-              color: iconColor,
-              size: 20.sp,
-            ),
+            child: Icon(icon, color: iconColor, size: 20.sp),
           ),
           SizedBox(width: 12.w),
           Column(
@@ -483,7 +479,9 @@ class _AboutCardState extends State<_AboutCard> {
                 ),
                 SizedBox(width: 4.w),
                 Icon(
-                  _isExpanded ? Icons.keyboard_arrow_up : Icons.arrow_forward_ios,
+                  _isExpanded
+                      ? Icons.keyboard_arrow_up
+                      : Icons.arrow_forward_ios,
                   color: AppColors.stepperTextColor,
                   size: 14.sp,
                 ),

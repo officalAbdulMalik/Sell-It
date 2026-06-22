@@ -1,51 +1,26 @@
 {
   "project_info": {
-    "project_number": "1023530107728",
-    "project_id": "cellit-9bf80",
-    "storage_bucket": "cellit-9bf80.firebasestorage.app"
+    "project_number": "388719023807",
+    "project_id": "sell-it-81798",
+    "storage_bucket": "sell-it-81798.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1023530107728:android:1b8f442bf37c86168ee255",
+        "mobilesdk_app_id": "1:388719023807:android:a5fa9c846c4c3c2e04d80a",
         "android_client_info": {
           "package_name": "com.example.cell_it"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "1023530107728-rsm2bjb8k5vu6s8i9194oso7rh96m5sm.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.example.cell_it",
-            "certificate_hash": "9e8f2b00182228415fbd3be4455f334ba1a4eeb1"
-          }
-        },
-        {
-          "client_id": "1023530107728-n7aan2l6b1qrip0nvlrg1ul4obpipea5.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyA5gmNbMaZw4dD9sODjVaBE19GS8nvEB-4"
+          "current_key": "AIzaSyDVGVmFb0EFoikAI-wOLNjtX8OX6NxJePU"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "1023530107728-n7aan2l6b1qrip0nvlrg1ul4obpipea5.apps.googleusercontent.com",
-              "client_type": 3
-            },
-            {
-              "client_id": "1023530107728-rc710le11eq5ugcp3ivgp171ttcgm8fq.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.example.cellIt"
-              }
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }
