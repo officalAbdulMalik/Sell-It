@@ -54,14 +54,14 @@ class _ReportAdViewState extends State<_ReportAdView> {
 
   void _submit(BuildContext context) {
     context.read<ReportBloc>().add(
-          SubmitReport(
-            reportedUserId: widget.reportedUserId,
-            reason: _reasons[_selectedIndex],
-            comment: _commentController.text.trim().isEmpty
-                ? null
-                : _commentController.text.trim(),
-          ),
-        );
+      SubmitReport(
+        reportedUserId: widget.reportedUserId,
+        reason: _reasons[_selectedIndex],
+        comment: _commentController.text.trim().isEmpty
+            ? null
+            : _commentController.text.trim(),
+      ),
+    );
   }
 
   @override
@@ -106,8 +106,8 @@ class _ReportAdViewState extends State<_ReportAdView> {
                   _buildTextField(),
                   SizedBox(height: 10.h),
                   ..._reasons.asMap().entries.map(
-                        (e) => _buildRadioOption(title: e.value, index: e.key),
-                      ),
+                    (e) => _buildRadioOption(title: e.value, index: e.key),
+                  ),
                   SizedBox(height: 40.h),
                 ],
               ),
@@ -247,8 +247,9 @@ class _ReportAdViewState extends State<_ReportAdView> {
               onPressed: isLoading ? null : () => _submit(context),
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFFC24E39),
-                disabledBackgroundColor:
-                    const Color(0xFFC24E39).withOpacity(0.6),
+                disabledBackgroundColor: const Color(
+                  0xFFC24E39,
+                ).withOpacity(0.6),
                 foregroundColor: AppColors.whiteColor,
                 elevation: 0,
                 shape: RoundedRectangleBorder(

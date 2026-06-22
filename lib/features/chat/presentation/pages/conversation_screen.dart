@@ -177,8 +177,14 @@ class _ConversationScreenState extends State<ConversationScreen> {
                           final isMe =
                               msg.senderId == currentId && currentId.isNotEmpty;
                           final isAudio = msg.message.startsWith('[Audio:');
+                          final isOffer = msg.message.startsWith('[Offer:');
+
                           String? audioDuration;
                           String? audioPath;
+                          String? offerAmount;
+                          String? originalPrice;
+                          String? percentage;
+
                           if (isAudio) {
                             final content = msg.message.substring(
                               7,
@@ -191,23 +197,68 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                 audioPath = parts.sublist(2).join(':');
                               }
                             }
+                          } else if (isOffer) {
+                            final content = msg.message.substring(
+                              7,
+                              msg.message.length - 1,
+                            );
+                            final parts = content.split(':');
+                            if (parts.isNotEmpty) offerAmount = parts[0];
+                            if (parts.length > 1) originalPrice = parts[1];
+                            if (parts.length > 2) percentage = parts[2];
                           }
+
                           final chatMsgData = ChatMessageData(
-                            text: isAudio ? '' : msg.message,
+                            text: (isAudio || isOffer) ? '' : msg.message,
                             time: _formatTime(msg.createdAt),
                             isMe: isMe,
                             isAudio: isAudio,
+                            isOffer: isOffer,
                             audioDuration: audioDuration,
                             audioPath: audioPath,
+                            offerAmount: offerAmount,
+                            originalPrice: originalPrice,
+                            percentage: percentage,
                           );
-                          return ChatMessageWidget(message: chatMsgData);
+                          return ChatMessageWidget(
+                            message: chatMsgData,
+                            onDeleteChat: () {
+                              context.read<RoomBloc>().add(
+                                DeleteRoomRequested(
+                                  roomId: state.roomId,
+                                  onComplete: (success) {
+                                    if (success) {
+                                      // Do nothing, the bloc will reload the room history automatically.
+                                    } else {
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        const SnackBar(
+                                          content: Text(
+                                            'Failed to delete chat.',
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  },
+                                ),
+                              );
+                            },
+                          );
                         },
                       ),
                     ),
                     ChatInputArea(
                       isSending: state.isSending,
-                      onSendOffer: (amount, original, percent) {
-                        // Dummy
+                      onSendOffer: (amount, original, percent, onComplete) {
+                        context.read<RoomBloc>().add(
+                          SendOfferRequested(
+                            amount: amount,
+                            originalPrice: original,
+                            percentage: percent,
+                            onComplete: onComplete,
+                          ),
+                        );
                       },
                       onSendAudio: (duration, path) {
                         context.read<RoomBloc>().add(

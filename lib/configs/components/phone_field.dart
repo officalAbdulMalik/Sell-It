@@ -10,12 +10,14 @@ class PhoneField extends StatefulWidget {
   final TextEditingController phoneController;
   final ValueChanged<Country>? onCountryChanged;
   final String? initialCountryCode;
+  final FormFieldValidator<String>? validator;
 
   const PhoneField({
     super.key,
     required this.phoneController,
     this.onCountryChanged,
     this.initialCountryCode,
+    this.validator,
   });
 
   @override
@@ -155,6 +157,7 @@ class _PhoneFieldState extends State<PhoneField> {
                 controller: widget.phoneController,
                 focusNode: _focusNode,
                 keyboardType: TextInputType.phone,
+                validator: widget.validator,
                 style: AppTextStyles.labelText.copyWith(
                   color: AppColors.titleTextColor,
                   fontWeight: FontWeight.w500,

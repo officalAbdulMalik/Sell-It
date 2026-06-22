@@ -236,4 +236,20 @@ class AppTextStyles {
     fontWeight: FontWeight.w400,
     color: AppColors.TabColor,
   );
+
+  // Profile Title: Plus Jakarta Sans, 500, 14px, #030712
+  static TextStyle get profileTitle => TextStyle(
+    fontFamily: 'PlusJakartaSans',
+    fontSize: 14.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.titleTextColor,
+  );
+
+  // Profile Subtitle: DM Sans, 400, 10px, #7C8186
+  static TextStyle get profileSubtitle => TextStyle(
+    fontFamily: 'DM Sans',
+    fontSize: 10.sp,
+    fontWeight: FontWeight.w400,
+    color: AppColors.profileSubtitleColor,
+  );
 }

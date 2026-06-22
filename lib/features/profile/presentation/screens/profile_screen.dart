@@ -1,0 +1,228 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/routes/routes_name.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/constants/local/shared_pref.dart';
+import 'package:cell_it/core/constants/local/token_manager.dart';
+import 'package:cell_it/features/profile/presentation/screens/user_profile_screen.dart';
+import 'package:cell_it/features/profile/presentation/screens/increase_ad_limit_screen.dart';
+import 'package:cell_it/features/profile/presentation/screens/payment_screen.dart';
+import 'package:cell_it/features/profile/presentation/widgets/profile_item_widget.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class ProfileScreen extends StatelessWidget {
+  const ProfileScreen({super.key});
+
+  Future<void> _logout(BuildContext context) async {
+    await TokenManager.instance.clearToken();
+    await SharedPref.instance.clearAuth();
+    if (context.mounted) {
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        RoutesName.login,
+        (route) => false,
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.bgColor,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // User Header Card
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const UserProfileScreen(),
+                    ),
+                  );
+                },
+                child: Container(
+                  padding: EdgeInsets.all(16.w),
+                  decoration: BoxDecoration(
+                    color: AppColors.whiteColor,
+                    borderRadius: BorderRadius.circular(16.r),
+                  ),
+                  child: Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 30.r,
+                        backgroundColor: AppColors.ScrollColor,
+                        backgroundImage: const AssetImage(AppImages.Avatar),
+                      ),
+                      SizedBox(width: 16.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Mark Villiams',
+                              style: AppTextStyles.profileTitle.copyWith(
+                                fontSize: 16.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            SizedBox(height: 6.h),
+                            Text(
+                              'mark@site.com',
+                              style: AppTextStyles.profileSubtitle.copyWith(
+                                fontSize: 16.sp,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(height: 10.h),
+
+              // Menu List Card
+              Container(
+                decoration: BoxDecoration(
+                  color: AppColors.whiteColor,
+                  borderRadius: BorderRadius.circular(12.r),
+                  border: Border.all(color: AppColors.borderOutlineColor),
+                ),
+                child: Column(
+                  children: [
+                    ProfileItemWidget(
+                      iconPath:
+                          AppImages.usercircle, // Placeholder from line 71
+                      title: 'Profile',
+                      subtitle: 'See how others view your profile',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const UserProfileScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    ProfileItemWidget(
+                      iconPath: AppImages.adsIcon, // Placeholder from line 72
+                      title: 'Ads Left',
+                      subtitle: ' ', // Empty or remove
+                      trailing: Text(
+                        '5',
+                        style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 14.sp,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.stepperTextColor, // Blue color
+                        ),
+                      ),
+                      onTap: () {},
+                    ),
+                    ProfileItemWidget(
+                      iconPath: AppImages.adslimit, // Placeholder from line 73
+                      title: 'Increase Ad Limit',
+                      subtitle: 'Increase your ad limit to post more',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const IncreaseAdLimitScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    ProfileItemWidget(
+                      iconPath: AppImages.favourite, // Placeholder from line 74
+                      title: 'Favourite',
+                      subtitle: 'Manage your favourite items',
+                      onTap: () {},
+                    ),
+                    ProfileItemWidget(
+                      iconPath: AppImages.mappin, // Placeholder from line 75
+                      title: 'Payment Options',
+                      subtitle: 'Manage payment methods and transactions',
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const PaymentScreen(),
+                          ),
+                        );
+                      },
+                    ),
+                    ProfileItemWidget(
+                      iconPath: AppImages.mappin, // Placeholder from line 76
+                      title: 'Addresses',
+                      subtitle: 'Address and billing info',
+                      onTap: () {},
+                    ),
+                    ProfileItemWidget(
+                      iconPath: AppImages.setting, // Placeholder from line 77
+                      title: 'Settings',
+                      subtitle: 'Privacy and manage account',
+                      onTap: () {},
+                    ),
+                    ProfileItemWidget(
+                      iconPath: AppImages.userheart, // Extra placeholder
+                      title: 'Feedback',
+                      subtitle: 'Take a moment to let us know how we\'re doing',
+                      onTap: () {},
+                    ),
+                    ProfileItemWidget(
+                      iconPath: AppImages.helpsupport, // Extra placeholder
+                      title: 'Help & Support',
+                      subtitle: 'Help center and legal terms',
+                      onTap: () {},
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(height: 16.h),
+
+              // Logout Card
+              InkWell(
+                onTap: () => _logout(context),
+                child: Container(
+                  padding: EdgeInsets.symmetric(
+                    vertical: 16.h,
+                    horizontal: 24.w,
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.whiteColor,
+                    borderRadius: BorderRadius.circular(16.r),
+                    border: Border.all(color: AppColors.borderOutlineColor),
+                  ),
+                  child: Row(
+                    children: [
+                      Image.asset(
+                        AppImages.logout,
+                        width: 24.w,
+                        height: 24.w,
+                        // color: AppColors.redColor1,
+                      ),
+                      SizedBox(width: 16.w),
+                      Text(
+                        'Logout',
+                        style: AppTextStyles.profileTitle.copyWith(
+                          color: AppColors.redColor1,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

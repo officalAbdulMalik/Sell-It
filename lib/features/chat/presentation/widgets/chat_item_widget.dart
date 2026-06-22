@@ -2,7 +2,10 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/chat/presentation/pages/conversation_screen.dart';
+import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_bloc.dart';
+import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_event.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ChatItemData {
@@ -56,7 +59,11 @@ class ChatItemWidget extends StatelessWidget {
               roomId: roomId,
             ),
           ),
-        );
+        ).then((_) {
+          if (context.mounted) {
+            context.read<InboxBloc>().add(GetInboxRequested());
+          }
+        });
       },
       child: Container(
         margin: EdgeInsets.only(bottom: 12.h),

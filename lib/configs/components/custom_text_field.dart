@@ -15,6 +15,7 @@ class CustomTextField extends StatefulWidget {
   final bool readOnly;
   final VoidCallback? onTap;
   final Color? fillColor;
+  final int? maxLines;
 
   const CustomTextField({
     super.key,
@@ -29,6 +30,7 @@ class CustomTextField extends StatefulWidget {
     this.readOnly = false,
     this.onTap,
     this.fillColor = AppColors.whiteColor,
+    this.maxLines = 1,
   });
 
   @override
@@ -67,7 +69,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
     }
 
     return Container(
-      height: 47.h,
+      height: widget.maxLines == 1 ? 47.h : null,
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white, // Bg/Card background
@@ -93,6 +95,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
         keyboardType: widget.keyboardType,
         validator: widget.validator,
         onChanged: widget.onChanged,
+        maxLines: widget.maxLines,
 
         readOnly: widget.readOnly,
         onTap: widget.onTap,

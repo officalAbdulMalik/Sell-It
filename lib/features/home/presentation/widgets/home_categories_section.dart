@@ -118,19 +118,19 @@ class _CategoryData {
   const _CategoryData({required this.label, required this.imagePath});
 }
 
-const List<_CategoryData> _categories = [
-  _CategoryData(label: 'Phones', imagePath: AppImages.carIcon),
+List<_CategoryData> _categories = [
+  _CategoryData(label: 'Phones', imagePath: AppImages.phoneicon),
   _CategoryData(label: 'Cars', imagePath: AppImages.carIcon),
-  _CategoryData(label: 'Buy\nProperty', imagePath: AppImages.carIcon),
-  _CategoryData(label: 'For\nRent', imagePath: AppImages.carIcon),
-  _CategoryData(label: 'Electronics', imagePath: AppImages.carIcon),
-  _CategoryData(label: 'Bikes', imagePath: AppImages.carIcon),
-  _CategoryData(label: 'Business', imagePath: AppImages.carIcon),
-  _CategoryData(label: 'Services', imagePath: AppImages.carIcon),
-  _CategoryData(label: 'Pets', imagePath: AppImages.carIcon),
-  _CategoryData(label: 'Furniture', imagePath: AppImages.carIcon),
-  _CategoryData(label: 'Fashion', imagePath: AppImages.carIcon),
-  _CategoryData(label: 'Sports', imagePath: AppImages.carIcon),
-  _CategoryData(label: 'Kids', imagePath: AppImages.carIcon),
-  _CategoryData(label: 'Other', imagePath: AppImages.carIcon),
+  _CategoryData(label: 'Buy\nProperty', imagePath: AppImages.buyproperty),
+  _CategoryData(label: 'For\nRent', imagePath: AppImages.forrent),
+  _CategoryData(label: 'Electronics', imagePath: AppImages.electronics),
+  _CategoryData(label: 'Bikes', imagePath: AppImages.bikes),
+  _CategoryData(label: 'Business', imagePath: AppImages.business),
+  _CategoryData(label: 'Services', imagePath: AppImages.services),
+  _CategoryData(label: 'Pets', imagePath: AppImages.pets),
+  _CategoryData(label: 'Furniture', imagePath: AppImages.furniture),
+  _CategoryData(label: 'Fashion', imagePath: AppImages.fashion),
+  _CategoryData(label: 'Sports', imagePath: AppImages.sports),
+  _CategoryData(label: 'Kids', imagePath: AppImages.kids),
+  _CategoryData(label: 'Other', imagePath: AppImages.others),
 ];

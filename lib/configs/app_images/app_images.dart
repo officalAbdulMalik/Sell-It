@@ -53,6 +53,31 @@ class AppImages {
   static const String chats = 'assets/home_images/chats.png';
   static const String mic = 'assets/home_images/mic.png';
   static const String chatsend = 'assets/home_images/chatsend.png';
+  static const String kids = 'assets/home_images/kids.png';
+  static const String sports = 'assets/home_images/sports.png';
+  static const String fashion = 'assets/home_images/fashion.png';
+  static const String furniture = 'assets/home_images/furniture.png';
+  static const String pets = 'assets/home_images/pets.png';
+  static const String services = 'assets/home_images/services.png';
+  static const String bikes = 'assets/home_images/bikes.png';
+  static const String electronics = 'assets/home_images/electronics.png';
+  static const String forrent = 'assets/home_images/forrent.png';
+  static const String buyproperty = 'assets/home_images/buyproperty.png';
+  static const String phoneicon = 'assets/home_images/phoneicon.png';
+  static const String others = 'assets/home_images/others.png';
+  static const String business = 'assets/home_images/business.png';
+  static const String uploadprofile = 'assets/home_images/uploadprofile.png';
+  static const String Avatar = 'assets/home_images/Avatar.png';
+  static const String logout = 'assets/home_images/logout.png';
+  static const String userheart = 'assets/home_images/userheart.png';
+  static const String mappin = 'assets/home_images/map-pin.png';
+  static const String favourite = 'assets/home_images/favourite.png';
+  static const String adslimit = 'assets/home_images/adslimit.png';
+  static const String usercircle = 'assets/home_images/user-circle.png';
+  static const String setting = 'assets/home_images/setting.png';
+  static const String helpsupport = 'assets/home_images/helpsupport.png';
+  static const String editprofile = 'assets/home_images/editprofile.png';
+  static const String publicprofile = 'assets/home_images/publicprofile.png';
 
   ///// my ads images path
   static const String boster = 'assets/myads_images/booster.png';

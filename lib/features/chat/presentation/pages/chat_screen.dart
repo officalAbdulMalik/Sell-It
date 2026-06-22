@@ -24,56 +24,7 @@ class _ChatScreenState extends State<ChatScreen> {
   int _selectedTabIndex = 1; // Default to Buying based on image
   final TextEditingController _searchController = TextEditingController();
 
-  final List<ChatItemData> _chatItems = [
-    const ChatItemData(
-      imageUrl: AppImages.gradientCar,
-      title: 'iPhone 14 Pro 256GB',
-      price: 'Rs 850',
-      category: 'Electronics',
-      userName: 'Sarah K.',
-      userInitials: 'SK',
-      avatarColor: Color(0xFF8B5CF6), // Purple
-      isOnline: true,
-      time: '2m',
-      unreadCount: 2,
-    ),
-    const ChatItemData(
-      imageUrl: AppImages.gradientCar,
-      title: 'Nike Air Jordan 1 Retro',
-      price: 'Rs 180',
-      category: 'Fashion',
-      userName: 'Mike R.',
-      userInitials: 'MR',
-      avatarColor: Color(0xFF3B82F6), // Blue
-      isOnline: false,
-      time: '1h',
-      unreadCount: 0,
-    ),
-    const ChatItemData(
-      imageUrl: AppImages.gradientCar,
-      title: 'IKEA Sofa 3-seat',
-      price: 'Rs 320',
-      category: 'Furniture',
-      userName: 'Emma T.',
-      userInitials: 'ET',
-      avatarColor: Color(0xFF10B981), // Green
-      isOnline: true,
-      time: '3h',
-      unreadCount: 0,
-    ),
-    const ChatItemData(
-      imageUrl: AppImages.gradientCar,
-      title: 'MacBook Air M2 2023',
-      price: 'Rs 1,100',
-      category: 'Electronics',
-      userName: 'James L.',
-      userInitials: 'JL',
-      avatarColor: Color(0xFFF97316), // Orange
-      isOnline: false,
-      time: 'Yesterday',
-      unreadCount: 0,
-    ),
-  ];
+
 
   @override
   void dispose() {

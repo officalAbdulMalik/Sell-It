@@ -10,7 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 
 class ChatInputArea extends StatefulWidget {
-  final Function(String, String, String)? onSendOffer;
+  final void Function(String amount, String original, String percent, void Function(bool success) onComplete)? onSendOffer;
   final Function(String duration, String path)? onSendAudio;
   final Function(String)? onSendMessage;
   final bool isSending;
@@ -499,7 +499,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
 }
 
 class _OfferBottomSheet extends StatefulWidget {
-  final Function(String, String, String)? onSendOffer;
+  final void Function(String amount, String original, String percent, void Function(bool success) onComplete)? onSendOffer;
 
   const _OfferBottomSheet({super.key, this.onSendOffer});
 
@@ -509,6 +509,7 @@ class _OfferBottomSheet extends StatefulWidget {
 
 class _OfferBottomSheetState extends State<_OfferBottomSheet> {
   int _selectedOfferIndex = 0;
+  bool _isLoading = false;
   final List<Map<String, dynamic>> _offers = [
     {'amount': '765', 'percentage': '90%', 'label': 'Best Chance'},
     {'amount': '723', 'percentage': '85%', 'label': 'Fair Offer'},
@@ -643,13 +644,29 @@ class _OfferBottomSheetState extends State<_OfferBottomSheet> {
           SizedBox(height: 23.h),
           GestureDetector(
             onTap: () {
-              Navigator.pop(context);
+              if (_isLoading) return;
               if (widget.onSendOffer != null) {
+                setState(() {
+                  _isLoading = true;
+                });
                 widget.onSendOffer!(
                   _offers[_selectedOfferIndex]['amount'],
                   '\$450',
                   _offers[_selectedOfferIndex]['percentage'],
+                  (success) {
+                    if (mounted) {
+                      setState(() {
+                        _isLoading = false;
+                      });
+                      Navigator.pop(context);
+                      if (!success) {
+                        debugPrint('Offer failed or encountered an issue.');
+                      }
+                    }
+                  },
                 );
+              } else {
+                Navigator.pop(context);
               }
             },
             child: Container(
@@ -660,13 +677,22 @@ class _OfferBottomSheetState extends State<_OfferBottomSheet> {
                 borderRadius: BorderRadius.circular(8.r),
               ),
               alignment: Alignment.center,
-              child: Text(
-                'Send Offer . Rs ${_offers[_selectedOfferIndex]['amount']}',
-                style: AppTextStyles.buttonText.copyWith(
-                  color: AppColors.whiteColor,
-                  fontSize: 15.sp,
-                ),
-              ),
+              child: _isLoading 
+                ? SizedBox(
+                    height: 20.h,
+                    width: 20.h,
+                    child: CircularProgressIndicator(
+                      color: AppColors.whiteColor,
+                      strokeWidth: 2,
+                    ),
+                  )
+                : Text(
+                    'Send Offer . Rs ${_offers[_selectedOfferIndex]['amount']}',
+                    style: AppTextStyles.buttonText.copyWith(
+                      color: AppColors.whiteColor,
+                      fontSize: 15.sp,
+                    ),
+                  ),
             ),
           ),
         ],

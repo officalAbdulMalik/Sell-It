@@ -120,10 +120,11 @@ class _FeedContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isEmpty = state.recentlyViewed.isEmpty &&
-                    state.popularProducts.isEmpty &&
-                    state.knownCategories.isEmpty &&
-                    state.otherCategories.isEmpty;
+    final isEmpty =
+        state.recentlyViewed.isEmpty &&
+        state.popularProducts.isEmpty &&
+        state.knownCategories.isEmpty &&
+        state.otherCategories.isEmpty;
 
     if (isEmpty) {
       return Container(

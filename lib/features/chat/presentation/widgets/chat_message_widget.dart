@@ -37,8 +37,13 @@ class ChatMessageData {
 
 class ChatMessageWidget extends StatelessWidget {
   final ChatMessageData message;
+  final VoidCallback? onDeleteChat;
 
-  const ChatMessageWidget({super.key, required this.message});
+  const ChatMessageWidget({
+    super.key,
+    required this.message,
+    this.onDeleteChat,
+  });
 
   void _showOptionsBottomSheet(BuildContext context) {
     showModalBottomSheet(
@@ -46,7 +51,7 @@ class ChatMessageWidget extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) {
-        return const _MessageOptionsBottomSheet();
+        return _MessageOptionsBottomSheet(onDeleteChat: onDeleteChat);
       },
     );
   }
@@ -216,7 +221,9 @@ class ChatMessageWidget extends StatelessWidget {
 }
 
 class _MessageOptionsBottomSheet extends StatelessWidget {
-  const _MessageOptionsBottomSheet({super.key});
+  final VoidCallback? onDeleteChat;
+
+  const _MessageOptionsBottomSheet({super.key, this.onDeleteChat});
 
   @override
   Widget build(BuildContext context) {
@@ -276,7 +283,7 @@ class _MessageOptionsBottomSheet extends StatelessWidget {
                   title: 'Delete Chat',
                   subtitle: 'Are you sure you want to delete this\nChat?',
                   onYes: () {
-                    // Handle deletion here
+                    onDeleteChat?.call();
                   },
                 ),
               );

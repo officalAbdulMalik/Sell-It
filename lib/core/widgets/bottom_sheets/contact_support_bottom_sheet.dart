@@ -16,9 +16,7 @@ class ContactSupportBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => ContactSupportBloc(
-        repository: ContactSupportRepository(),
-      ),
+      create: (_) => ContactSupportBloc(repository: ContactSupportRepository()),
       child: const _ContactSupportView(),
     );
   }
@@ -67,14 +65,14 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
     }
 
     context.read<ContactSupportBloc>().add(
-          SubmitSupportRequest(
-            subject: subject,
-            message: message,
-            // In a real app the XFile would be uploaded first and the URL
-            // returned here. For now we pass the local path as placeholder.
-            attachmentUrl: _attachment?.path,
-          ),
-        );
+      SubmitSupportRequest(
+        subject: subject,
+        message: message,
+        // In a real app the XFile would be uploaded first and the URL
+        // returned here. For now we pass the local path as placeholder.
+        attachmentUrl: _attachment?.path,
+      ),
+    );
   }
 
   // ─── Build ──────────────────────────────────────────────────────────────────
@@ -96,9 +94,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
               content: Text(state.errorMessage ?? 'Something went wrong.'),
             ),
           );
-          context
-              .read<ContactSupportBloc>()
-              .add(const ResetSupportState());
+          context.read<ContactSupportBloc>().add(const ResetSupportState());
         }
       },
       child: AnimatedPadding(
@@ -262,11 +258,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                   shape: BoxShape.circle,
                 ),
                 padding: EdgeInsets.all(4.w),
-                child: Icon(
-                  Icons.close,
-                  color: Colors.white,
-                  size: 14.sp,
-                ),
+                child: Icon(Icons.close, color: Colors.white, size: 14.sp),
               ),
             ),
           ),
@@ -325,8 +317,9 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.stepperTextColor,
                 foregroundColor: AppColors.whiteColor,
-                disabledBackgroundColor:
-                    AppColors.stepperTextColor.withOpacity(0.6),
+                disabledBackgroundColor: AppColors.stepperTextColor.withOpacity(
+                  0.6,
+                ),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.r),

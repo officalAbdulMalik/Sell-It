@@ -111,4 +111,10 @@ class ApiUrl {
 
   // media
   static const String uploadImages = '$baseUrl/media/upload-image';
+
+  // offer
+  static const String makeOffer = '$baseUrl/actions/offer';
+
+  // chat actions
+  static String deleteRoom(String roomId) => '$baseUrl/actions/room/$roomId';
 }

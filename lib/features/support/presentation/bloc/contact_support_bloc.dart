@@ -9,8 +9,8 @@ class ContactSupportBloc
   final ContactSupportRepository _repository;
 
   ContactSupportBloc({required ContactSupportRepository repository})
-      : _repository = repository,
-        super(const ContactSupportState()) {
+    : _repository = repository,
+      super(const ContactSupportState()) {
     on<SubmitSupportRequest>(_onSubmit);
     on<ResetSupportState>(_onReset);
   }
@@ -28,10 +28,12 @@ class ContactSupportBloc
       );
       emit(state.copyWith(status: ContactSupportStatus.success));
     } catch (e) {
-      emit(state.copyWith(
-        status: ContactSupportStatus.failure,
-        errorMessage: e.toString(),
-      ));
+      emit(
+        state.copyWith(
+          status: ContactSupportStatus.failure,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 

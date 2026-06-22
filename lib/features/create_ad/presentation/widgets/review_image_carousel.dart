@@ -61,7 +61,9 @@ class _ReviewImageCarouselState extends State<ReviewImageCarousel> {
     final ext = picked.path.split('.').last.toLowerCase();
     if (!['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].contains(ext)) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Invalid file format. Only image files are supported.')),
+        const SnackBar(
+          content: Text('Invalid file format. Only image files are supported.'),
+        ),
       );
       return;
     }
@@ -77,9 +79,9 @@ class _ReviewImageCarouselState extends State<ReviewImageCarousel> {
     } catch (e) {
       if (!mounted) return;
       setState(() => slot.failed = true);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Upload failed: ${e.toString()}')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Upload failed: ${e.toString()}')));
     }
 
     _notifyParent();
@@ -91,8 +93,7 @@ class _ReviewImageCarouselState extends State<ReviewImageCarousel> {
   }
 
   void _notifyParent() {
-    widget.onImagesChanged
-        ?.call(_slots.map((s) => s.effectiveUrl).toList());
+    widget.onImagesChanged?.call(_slots.map((s) => s.effectiveUrl).toList());
   }
 
   // ─── Build ──────────────────────────────────────────────────────────────────
@@ -109,10 +110,7 @@ class _ReviewImageCarouselState extends State<ReviewImageCarousel> {
             return _AddImageTile(onTap: _pickAndUpload);
           }
           final slot = _slots[index];
-          return _ImageTile(
-            slot: slot,
-            onDelete: () => _deleteSlot(index),
-          );
+          return _ImageTile(slot: slot, onDelete: () => _deleteSlot(index));
         },
       ),
     );
@@ -165,8 +163,11 @@ class _ImageTile extends StatelessWidget {
                 width: 120.w,
                 height: 120.h,
                 color: Colors.black.withOpacity(0.35),
-                child: Icon(Icons.cloud_off_rounded,
-                    color: Colors.white, size: 22.sp),
+                child: Icon(
+                  Icons.cloud_off_rounded,
+                  color: Colors.white,
+                  size: 22.sp,
+                ),
               ),
             ),
 
@@ -183,8 +184,11 @@ class _ImageTile extends StatelessWidget {
                   color: Color(0xFFC24E39),
                   shape: BoxShape.circle,
                 ),
-                child: Icon(Icons.close_rounded,
-                    color: Colors.white, size: 13.sp),
+                child: Icon(
+                  Icons.close_rounded,
+                  color: Colors.white,
+                  size: 13.sp,
+                ),
               ),
             ),
           ),
@@ -194,9 +198,9 @@ class _ImageTile extends StatelessWidget {
   }
 
   Widget _brokenImage() => Container(
-        color: const Color(0xFFE2E8F0),
-        child: const Icon(Icons.broken_image_outlined, color: Colors.grey),
-      );
+    color: const Color(0xFFE2E8F0),
+    child: const Icon(Icons.broken_image_outlined, color: Colors.grey),
+  );
 }
 
 // ─── "+" add tile with dashed border ─────────────────────────────────────────
@@ -264,8 +268,12 @@ class _DashedBorderPainter extends CustomPainter {
       ..style = PaintingStyle.stroke;
 
     final rrect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(strokeWidth / 2, strokeWidth / 2,
-          size.width - strokeWidth, size.height - strokeWidth),
+      Rect.fromLTWH(
+        strokeWidth / 2,
+        strokeWidth / 2,
+        size.width - strokeWidth,
+        size.height - strokeWidth,
+      ),
       Radius.circular(borderRadius),
     );
 
@@ -275,7 +283,9 @@ class _DashedBorderPainter extends CustomPainter {
       double distance = 0;
       while (distance < metric.length) {
         canvas.drawPath(
-            metric.extractPath(distance, distance + dashWidth), paint);
+          metric.extractPath(distance, distance + dashWidth),
+          paint,
+        );
         distance += dashWidth + dashSpace;
       }
     }

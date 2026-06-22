@@ -5,7 +5,7 @@ import 'package:cell_it/features/home/presentation/pages/home_screen.dart';
 import 'package:cell_it/features/chat/presentation/pages/chat_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/my_ads_screen.dart';
-import 'package:cell_it/features/navigation/presentation/widgets/account_screen.dart';
+import 'package:cell_it/features/profile/presentation/screens/profile_screen.dart';
 import 'package:cell_it/features/navigation/presentation/widgets/app_bottom_bar.dart';
 import 'package:cell_it/features/navigation/presentation/widgets/navigation_placeholder.dart';
 import 'package:flutter/material.dart';
@@ -74,7 +74,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       0 => const HomeScreen(),
       1 => const ChatScreen(),
       3 => const MyAdsScreen(),
-      4 => const AccountScreen(),
+      4 => const ProfileScreen(),
       _ => NavigationPlaceholder(
         title: currentPage.title,
         subtitle: currentPage.subtitle,

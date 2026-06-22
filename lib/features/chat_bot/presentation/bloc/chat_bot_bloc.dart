@@ -8,8 +8,8 @@ class ChatBotBloc extends Bloc<ChatBotEvent, ChatBotState> {
   final ChatBotRepository _repository;
 
   ChatBotBloc({required ChatBotRepository repository})
-      : _repository = repository,
-        super(const ChatBotState()) {
+    : _repository = repository,
+      super(const ChatBotState()) {
     on<FetchChatBotHistory>(_onFetchHistory);
     on<SendChatBotMessage>(_onSendMessage);
   }
@@ -21,15 +21,14 @@ class ChatBotBloc extends Bloc<ChatBotEvent, ChatBotState> {
     emit(state.copyWith(status: ChatBotStatus.loading));
     try {
       final messages = await _repository.fetchChatHistory();
-      emit(state.copyWith(
-        status: ChatBotStatus.success,
-        messages: messages,
-      ));
+      emit(state.copyWith(status: ChatBotStatus.success, messages: messages));
     } catch (e) {
-      emit(state.copyWith(
-        status: ChatBotStatus.failure,
-        errorMessage: e.toString(),
-      ));
+      emit(
+        state.copyWith(
+          status: ChatBotStatus.failure,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 
@@ -50,15 +49,12 @@ class ChatBotBloc extends Bloc<ChatBotEvent, ChatBotState> {
     // Create a new list and insert at index 0 (newest first)
     final List<ChatBotMessageModel> currentMessages = List.from(state.messages);
     currentMessages.insert(0, userMessage);
-    
-    emit(state.copyWith(
-      messages: currentMessages,
-      isSending: true,
-    ));
+
+    emit(state.copyWith(messages: currentMessages, isSending: true));
 
     try {
       final reply = await _repository.askQuestion(event.message);
-      
+
       if (reply.isNotEmpty) {
         final botMessage = ChatBotMessageModel(
           id: DateTime.now().toString(),
@@ -66,21 +62,17 @@ class ChatBotBloc extends Bloc<ChatBotEvent, ChatBotState> {
           content: reply,
           createdAt: DateTime.now(),
         );
-        final List<ChatBotMessageModel> updatedMessages = List.from(state.messages);
+        final List<ChatBotMessageModel> updatedMessages = List.from(
+          state.messages,
+        );
         updatedMessages.insert(0, botMessage);
 
-        emit(state.copyWith(
-          messages: updatedMessages,
-          isSending: false,
-        ));
+        emit(state.copyWith(messages: updatedMessages, isSending: false));
       } else {
         emit(state.copyWith(isSending: false));
       }
     } catch (e) {
-      emit(state.copyWith(
-        isSending: false,
-        errorMessage: e.toString(),
-      ));
+      emit(state.copyWith(isSending: false, errorMessage: e.toString()));
     }
   }
 }

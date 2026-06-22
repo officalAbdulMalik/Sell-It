@@ -469,7 +469,8 @@ class _SellerCard extends StatelessWidget {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => ConversationScreen(adId: adId, sellerName: seller.name),
+                    builder: (_) =>
+                        ConversationScreen(adId: adId, sellerName: seller.name),
                   ),
                 );
               } else if (state is CreateRoomFailure) {

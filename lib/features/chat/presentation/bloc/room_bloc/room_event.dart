@@ -24,3 +24,22 @@ class MessageReceived extends RoomEvent {
 }
 
 class CloseRoom extends RoomEvent {}
+
+class SendOfferRequested extends RoomEvent {
+  final String amount;
+  final String originalPrice;
+  final String percentage;
+  final Function(bool success)? onComplete;
+  SendOfferRequested({
+    required this.amount,
+    required this.originalPrice,
+    required this.percentage,
+    this.onComplete,
+  });
+}
+
+class DeleteRoomRequested extends RoomEvent {
+  final String roomId;
+  final Function(bool success)? onComplete;
+  DeleteRoomRequested({required this.roomId, this.onComplete});
+}

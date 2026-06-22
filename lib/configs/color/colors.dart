@@ -21,6 +21,7 @@ class AppColors {
   static const Color borderOutlineColor = Color(0xffF3F4F6);
   static const Color borderDashedOutlineColor = Color(0xffD9D9D9);
   static const Color color1E1E1E = Color(0xff1E1E1E);
+  static const Color profileSubtitleColor = Color(0xFF7C8186);
 
   static const Color TextFieldHintColor = Color(0xffD1D5DB);
   static const Color descriptiontextColor = Color(0xff9899B0);

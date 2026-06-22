@@ -8,15 +8,12 @@ class ReportBloc extends Bloc<ReportEvent, ReportState> {
   final ReportRepository _repository;
 
   ReportBloc({required ReportRepository repository})
-      : _repository = repository,
-        super(const ReportState()) {
+    : _repository = repository,
+      super(const ReportState()) {
     on<SubmitReport>(_onSubmit);
   }
 
-  Future<void> _onSubmit(
-    SubmitReport event,
-    Emitter<ReportState> emit,
-  ) async {
+  Future<void> _onSubmit(SubmitReport event, Emitter<ReportState> emit) async {
     emit(state.copyWith(status: ReportStatus.loading));
     try {
       await _repository.reportUser(
@@ -26,10 +23,12 @@ class ReportBloc extends Bloc<ReportEvent, ReportState> {
       );
       emit(state.copyWith(status: ReportStatus.success));
     } catch (e) {
-      emit(state.copyWith(
-        status: ReportStatus.failure,
-        errorMessage: e.toString(),
-      ));
+      emit(
+        state.copyWith(
+          status: ReportStatus.failure,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 }

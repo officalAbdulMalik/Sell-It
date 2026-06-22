@@ -47,9 +47,8 @@ class SafetyTipsCard extends StatelessWidget {
                 context: context,
                 isScrollControlled: true,
                 backgroundColor: Colors.transparent,
-                builder: (context) => ReportAdBottomSheet(
-                  reportedUserId: reportedUserId,
-                ),
+                builder: (context) =>
+                    ReportAdBottomSheet(reportedUserId: reportedUserId),
               );
             },
             child: Container(

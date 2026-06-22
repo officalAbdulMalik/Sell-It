@@ -15,6 +15,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     on<InitRoomRequested>(_onInitRoom);
     on<LoadRoomHistory>(_onLoadRoomHistory);
     on<SendMessageRequested>(_onSendMessage);
+    on<SendOfferRequested>(_onSendOffer);
+    on<DeleteRoomRequested>(_onDeleteRoom);
     on<MessageReceived>(_onMessageReceived);
     on<CloseRoom>(_onCloseRoom);
   }
@@ -41,8 +43,11 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       );
 
       final jsonMap = jsonDecode(response.body);
+      print('API RESPONSE [createRoom]: ${response.body}');
 
-      if (response.statusCode == 200 && jsonMap['success'] == true) {
+      if (response.statusCode >= 200 &&
+          response.statusCode < 300 &&
+          jsonMap['success'] == true) {
         final data = jsonMap['data'] as Map<String, dynamic>;
         final roomId = data['_id'];
 
@@ -73,8 +78,11 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       );
 
       final jsonMap = jsonDecode(response.body);
+      print('API RESPONSE [getRoomMessages]: ${response.body}');
 
-      if (response.statusCode == 200 && jsonMap['success'] == true) {
+      if (response.statusCode >= 200 &&
+          response.statusCode < 300 &&
+          jsonMap['success'] == true) {
         final dataList = jsonMap['data'] as List<dynamic>? ?? [];
         final messages = dataList
             .map((e) => ChatMessageModel.fromJson(e))
@@ -129,7 +137,10 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         );
 
         final jsonMap = jsonDecode(response.body);
-        if (response.statusCode == 200 && jsonMap['success'] == true) {
+        print('API RESPONSE [sendRoomMessage]: ${response.body}');
+        if (response.statusCode >= 200 &&
+            response.statusCode < 300 &&
+            jsonMap['success'] == true) {
           add(LoadRoomHistory(roomId: currentState.roomId));
           emit(currentState.copyWith(isSending: false));
         } else {
@@ -140,6 +151,92 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         print("Error sending message: $e");
         emit(currentState.copyWith(isSending: false));
       }
+    }
+  }
+
+  Future<void> _onSendOffer(
+    SendOfferRequested event,
+    Emitter<RoomState> emit,
+  ) async {
+    if (state is RoomLoaded) {
+      final currentState = state as RoomLoaded;
+      try {
+        emit(currentState.copyWith(isSending: true));
+        final token = TokenManager.instance.getToken() ?? '';
+
+        final response = await http.post(
+          Uri.parse(ApiUrl.makeOffer),
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+          body: jsonEncode({
+            'roomId': currentState.roomId,
+            'offerPrice': event.amount,
+          }),
+        );
+
+        final jsonMap = jsonDecode(response.body);
+        print('havemessage offer api ------------ ${response.body}');
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          // Send manual offer message to render the white container
+          await http.post(
+            Uri.parse(ApiUrl.sendRoomMessage),
+            headers: {
+              'Authorization': 'Bearer $token',
+              'Content-Type': 'application/json',
+            },
+            body: jsonEncode({
+              'roomId': currentState.roomId,
+              'message':
+                  '[Offer:${event.amount}:${event.originalPrice}:${event.percentage}]',
+            }),
+          );
+
+          add(LoadRoomHistory(roomId: currentState.roomId));
+          emit(currentState.copyWith(isSending: false));
+          event.onComplete?.call(true);
+        } else {
+          emit(currentState.copyWith(isSending: false));
+          event.onComplete?.call(false);
+        }
+      } catch (e) {
+        // ignore: avoid_print
+        print("Error sending offer: $e");
+        emit(currentState.copyWith(isSending: false));
+        event.onComplete?.call(false);
+      }
+    }
+  }
+
+  Future<void> _onDeleteRoom(
+    DeleteRoomRequested event,
+    Emitter<RoomState> emit,
+  ) async {
+    try {
+      final token = TokenManager.instance.getToken() ?? '';
+      final response = await http.delete(
+        Uri.parse(ApiUrl.deleteRoom(event.roomId)),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      print(
+        'API RESPONSE [deleteRoom]: Status Code: ${response.statusCode}, Body: ${response.body}',
+      );
+
+      final jsonMap = jsonDecode(response.body);
+      if (response.statusCode >= 200 && response.statusCode < 300) {
+        add(LoadRoomHistory(roomId: event.roomId));
+        event.onComplete?.call(true);
+      } else {
+        event.onComplete?.call(false);
+      }
+    } catch (e) {
+      print("Error deleting room: $e");
+      event.onComplete?.call(false);
     }
   }
 
@@ -184,14 +281,15 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
 
     void handleMessage(dynamic data) {
       print('Socket received message data: $data');
-      
+
       try {
         if (data is Map<String, dynamic>) {
           // If the payload contains the message object directly
-          final messageData = data.containsKey('message') && data['message'] is Map 
-              ? data['message'] 
+          final messageData =
+              data.containsKey('message') && data['message'] is Map
+              ? data['message']
               : data;
-              
+
           final message = ChatMessageModel.fromJson(messageData);
           add(MessageReceived(message: message));
           return;
@@ -199,7 +297,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       } catch (e) {
         print('Error parsing socket message: $e');
       }
-      
+
       // Fallback: wait a bit for DB to save, then reload history
       Future.delayed(const Duration(milliseconds: 1000), () {
         add(LoadRoomHistory(roomId: roomId));

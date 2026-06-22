@@ -89,9 +89,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                       SizedBox(height: 10.h),
                       const SellerProfileCard(),
                       SizedBox(height: 10.h),
-                      SafetyTipsCard(
-                        reportedUserId: widget.product.sellerId,
-                      ),
+                      SafetyTipsCard(reportedUserId: widget.product.sellerId),
                     ],
                     SizedBox(height: 10.h),
                     const AdRecommendedSection(),
@@ -114,7 +112,8 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                     adId: widget.product.id.isNotEmpty
                         ? widget.product.id
                         : '6a2109c098ab72505f75ba47',
-                    sellerName: "James Mitchell", // Currently matching the static seller profile card
+                    sellerName:
+                        "James Mitchell", // Currently matching the static seller profile card
                   ),
                 ),
               );
