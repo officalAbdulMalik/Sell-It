@@ -58,7 +58,7 @@ class _ReviewImageCarouselState extends State<ReviewImageCarousel> {
     final picked = await picker.pickImage(source: ImageSource.gallery);
     if (picked == null || !mounted) return;
 
-    final ext = picked.path.split('.').last.toLowerCase();
+    final ext = picked.name.split('.').last.toLowerCase();
     if (!['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].contains(ext)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -73,7 +73,7 @@ class _ReviewImageCarouselState extends State<ReviewImageCarousel> {
 
     // Upload silently in the background — no spinner shown.
     try {
-      final url = await ImageUploadService.upload(File(picked.path));
+      final url = await ImageUploadService.upload(File(picked.path), filename: picked.name);
       if (!mounted) return;
       setState(() => slot.remoteUrl = url);
     } catch (e) {

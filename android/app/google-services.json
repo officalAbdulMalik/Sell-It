@@ -7,12 +7,25 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:388719023807:android:a5fa9c846c4c3c2e04d80a",
+        "mobilesdk_app_id": "1:388719023807:android:f9d07efd9498153404d80a",
         "android_client_info": {
-          "package_name": "com.example.cell_it"
+          "package_name": "com.marketplace.cellit"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "388719023807-h431i12mifp3qtp7gn2h2iicg0pal6cj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.marketplace.cellit",
+            "certificate_hash": "9e8f2b00182228415fbd3be4455f334ba1a4eeb1"
+          }
+        },
+        {
+          "client_id": "388719023807-feaq5jml4em8oo8r42r7k5m5o1n1uvcu.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyDVGVmFb0EFoikAI-wOLNjtX8OX6NxJePU"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "388719023807-feaq5jml4em8oo8r42r7k5m5o1n1uvcu.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "388719023807-1hboioh8rf918d0dmgvjfsot6ta2tlb5.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.cellIt"
+              }
+            }
+          ]
         }
       }
     }

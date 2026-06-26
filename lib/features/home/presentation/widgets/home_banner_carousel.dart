@@ -69,19 +69,28 @@ class HomeBannerCarousel extends StatelessWidget {
           ),
         ),
         SizedBox(height: 12.h),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(
-            6,
-            (index) => Container(
-              width: index == 0 ? 14.w : 8.w,
-              height: 8.h,
-              margin: EdgeInsets.symmetric(horizontal: 3.w),
-              decoration: BoxDecoration(
-                color: index == 0
-                    ? AppColors.stepperTextColor
-                    : const Color(0xFFD3D8E5),
-                borderRadius: BorderRadius.circular(20.r),
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
+          decoration: BoxDecoration(
+            color: AppColors.whiteColor,
+            border: Border.all(color: AppColors.borderOutlineColor),
+            borderRadius: BorderRadius.circular(20.r),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(
+              6,
+              (index) => Container(
+                width: index == 0 ? 14.w : 8.w,
+                height: 8.h,
+                margin: EdgeInsets.symmetric(horizontal: 3.w),
+                decoration: BoxDecoration(
+                  color: index == 0
+                      ? AppColors.stepperTextColor
+                      : const Color(0xFFD3D8E5),
+                  borderRadius: BorderRadius.circular(20.r),
+                ),
               ),
             ),
           ),

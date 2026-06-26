@@ -1,6 +1,11 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
+import 'package:cell_it/features/create_ad/presentation/widgets/app_video_player.dart';
+import 'package:cell_it/features/profile/presentation/screens/public_profile_screen.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_description.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_bottom_bar.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_section.dart';
@@ -110,22 +115,45 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
         style: AppTextStyles.title2.copyWith(fontSize: 16.sp),
       ),
       actions: [
-        IconButton(
-          icon: Icon(
-            Icons.favorite_border_rounded,
-            color: AppColors.stepperTextColor,
-            size: 22.sp,
+        GestureDetector(
+          onTap: () {
+            final title =
+                widget.previewItem?.displayTitle ?? 'this awesome product';
+            Share.share(
+              'Check out $title! \n\nFind more great deals on the Cell It app!',
+            );
+          },
+          child: Container(
+            height: 34.h,
+            width: 34.w,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(17.r),
+              color: AppColors.containerColor,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: Image.asset(AppImages.share, height: 13.h, width: 13.w),
+            ),
           ),
-          onPressed: () {},
         ),
-        IconButton(
-          icon: Icon(
-            Icons.share_outlined,
-            color: AppColors.titleTextColor,
-            size: 22.sp,
+        SizedBox(width: 7.w),
+        Container(
+          height: 34.h,
+          width: 34.w,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(17.r),
+            color: AppColors.stepperTextColor.withValues(alpha: 0.5),
           ),
-          onPressed: () {},
+          child: Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Icon(
+              Icons.favorite,
+              color: AppColors.stepperTextColor.withValues(alpha: 0.18),
+              size: 22.sp,
+            ),
+          ),
         ),
+        SizedBox(width: 12.w),
       ],
     );
   }
@@ -178,8 +206,11 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Media carousel
-          AdMediaCarousel(imageUrl: ad.firstImage),
+          // Media carousel or Video Player
+          if (ad.videoUrl != null && ad.videoUrl!.isNotEmpty)
+            AppVideoPlayer(videoUrl: ad.videoUrl, height: 240.h)
+          else
+            AdMediaCarousel(imageUrl: ad.firstImage),
           SizedBox(height: 16.h),
 
           // Price + title + seller info
@@ -317,6 +348,13 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    DateTime createdAtDate = DateTime.tryParse(ad.createdAt) ?? DateTime.now();
+    int daysAgo = DateTime.now().difference(createdAtDate).inDays;
+    int hoursAgo = DateTime.now().difference(createdAtDate).inHours;
+    String timeAgoText = daysAgo > 0
+        ? '$daysAgo days ago'
+        : (hoursAgo > 0 ? '$hoursAgo hours ago' : 'Just now');
+
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
@@ -370,13 +408,26 @@ class _InfoCard extends StatelessWidget {
           Row(
             children: [
               Icon(
-                Icons.category_outlined,
-                size: 13.sp,
-                color: AppColors.cardLightTextColor,
+                Icons.location_on_outlined,
+                size: 14.sp,
+                color: AppColors.stepperTextColor,
               ),
               SizedBox(width: 4.w),
+              FutureBuilder<String>(
+                future: LocationService.getCurrentLocation(),
+                builder: (context, snapshot) {
+                  return Text(
+                    (snapshot.data ?? 'Fetching...') + ' >',
+                    style: AppTextStyles.descriptions.copyWith(
+                      fontSize: 12.sp,
+                      color: AppColors.cardLightTextColor,
+                    ),
+                  );
+                },
+              ),
+              const Spacer(),
               Text(
-                ad.aiAnalysis.category,
+                timeAgoText,
                 style: AppTextStyles.descriptions.copyWith(
                   fontSize: 12.sp,
                   color: AppColors.cardLightTextColor,
@@ -407,119 +458,132 @@ class _SellerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(16.r),
-      ),
-      child: Row(
-        children: [
-          Stack(
-            children: [
-              Container(
-                width: 48.w,
-                height: 48.w,
-                decoration: BoxDecoration(
-                  color: AppColors.stepperTextColor,
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  _initials,
-                  style: AppTextStyles.title2.copyWith(
-                    color: AppColors.whiteColor,
-                    fontSize: 16.sp,
-                  ),
-                ),
-              ),
-              Positioned(
-                right: -2.w,
-                bottom: -2.h,
-                child: Container(
-                  width: 14.w,
-                  height: 14.w,
-                  decoration: BoxDecoration(
-                    color: AppColors.activeStatusColor,
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.whiteColor, width: 2.w),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(width: 14.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(builder: (_) => const PublicProfileScreen()),
+        );
+      },
+      child: Container(
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: AppColors.whiteColor,
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        child: Row(
+          children: [
+            Stack(
               children: [
-                Text(seller.name, style: AppTextStyles.title3),
-                SizedBox(height: 3.h),
-                Text(
-                  seller.email,
-                  style: AppTextStyles.cardText.copyWith(fontSize: 11.sp),
+                Container(
+                  width: 48.w,
+                  height: 48.w,
+                  decoration: BoxDecoration(
+                    color: AppColors.stepperTextColor,
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    _initials,
+                    style: AppTextStyles.title2.copyWith(
+                      color: AppColors.whiteColor,
+                      fontSize: 16.sp,
+                    ),
+                  ),
+                ),
+                Positioned(
+                  right: -2.w,
+                  bottom: -2.h,
+                  child: Container(
+                    width: 14.w,
+                    height: 14.w,
+                    decoration: BoxDecoration(
+                      color: AppColors.activeStatusColor,
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.whiteColor,
+                        width: 2.w,
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
-          ),
-          BlocConsumer<CreateRoomBloc, CreateRoomState>(
-            listener: (context, state) {
-              if (state is CreateRoomSuccess) {
-                // Navigate to Chat Screen (ConversationScreen expects adId currently)
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) =>
-                        ConversationScreen(adId: adId, sellerName: seller.name),
+            SizedBox(width: 14.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(seller.name, style: AppTextStyles.title3),
+                  SizedBox(height: 3.h),
+                  Text(
+                    seller.email,
+                    style: AppTextStyles.cardText.copyWith(fontSize: 11.sp),
+                  ),
+                ],
+              ),
+            ),
+            BlocConsumer<CreateRoomBloc, CreateRoomState>(
+              listener: (context, state) {
+                if (state is CreateRoomSuccess) {
+                  // Navigate to Chat Screen (ConversationScreen expects adId currently)
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ConversationScreen(
+                        adId: adId,
+                        sellerName: seller.name,
+                      ),
+                    ),
+                  );
+                } else if (state is CreateRoomFailure) {
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(state.message)));
+                }
+              },
+              builder: (context, state) {
+                final isLoading = state is CreateRoomLoading;
+                return GestureDetector(
+                  onTap: isLoading
+                      ? null
+                      : () {
+                          context.read<CreateRoomBloc>().add(
+                            CreateRoomRequested(adId: adId),
+                          );
+                        },
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 16.w,
+                      vertical: 8.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.containercolor,
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    child: isLoading
+                        ? SizedBox(
+                            width: 14.w,
+                            height: 14.w,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: AppColors.stepperTextColor,
+                            ),
+                          )
+                        : Text(
+                            'Chat',
+                            style: AppTextStyles.descriptions.copyWith(
+                              color: AppColors.stepperTextColor,
+                              fontWeight: FontWeight.w700,
+                              fontSize: 12.sp,
+                            ),
+                          ),
                   ),
                 );
-              } else if (state is CreateRoomFailure) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(state.message)));
-              }
-            },
-            builder: (context, state) {
-              final isLoading = state is CreateRoomLoading;
-              return GestureDetector(
-                onTap: isLoading
-                    ? null
-                    : () {
-                        context.read<CreateRoomBloc>().add(
-                          CreateRoomRequested(adId: adId),
-                        );
-                      },
-                child: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 8.h,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.containercolor,
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                  child: isLoading
-                      ? SizedBox(
-                          width: 14.w,
-                          height: 14.w,
-                          child: CircularProgressIndicator(
-                            strokeWidth: 2,
-                            color: AppColors.stepperTextColor,
-                          ),
-                        )
-                      : Text(
-                          'Chat',
-                          style: AppTextStyles.descriptions.copyWith(
-                            color: AppColors.stepperTextColor,
-                            fontWeight: FontWeight.w700,
-                            fontSize: 12.sp,
-                          ),
-                        ),
-                ),
-              );
-            },
-          ),
-        ],
+              },
+            ),
+          ],
+        ),
       ),
     );
   }

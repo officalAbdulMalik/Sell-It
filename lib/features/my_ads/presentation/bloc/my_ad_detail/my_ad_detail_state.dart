@@ -3,7 +3,7 @@ import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.
 
 abstract class MyAdDetailState extends Equatable {
   const MyAdDetailState();
-  
+
   @override
   List<Object?> get props => [];
 }
@@ -25,6 +25,26 @@ class MyAdDetailError extends MyAdDetailState {
   final String message;
 
   const MyAdDetailError({required this.message});
+
+  @override
+  List<Object?> get props => [message];
+}
+
+class MyAdDetailActionLoading extends MyAdDetailState {}
+
+class MyAdDetailActionSuccess extends MyAdDetailState {
+  final String message;
+
+  const MyAdDetailActionSuccess(this.message);
+
+  @override
+  List<Object?> get props => [message];
+}
+
+class MyAdDetailActionError extends MyAdDetailState {
+  final String message;
+
+  const MyAdDetailActionError(this.message);
 
   @override
   List<Object?> get props => [message];

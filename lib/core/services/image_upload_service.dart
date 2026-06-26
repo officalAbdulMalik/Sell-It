@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'dart:convert';
 
 /// Reusable service to upload a single image file to the backend.
@@ -18,8 +19,16 @@ class ImageUploadService {
   ///
   /// Returns the public URL string on success.
   /// Throws an [Exception] with a human-readable message on failure.
-  static Future<String> upload(File imageFile) async {
+  static Future<String> upload(File imageFile, {String? filename}) async {
     final token = TokenManager.instance.getToken() ?? '';
+
+    String mimeType = 'image/jpeg';
+    if (filename != null) {
+      final ext = filename.split('.').last.toLowerCase();
+      if (ext == 'png') mimeType = 'image/png';
+      else if (ext == 'gif') mimeType = 'image/gif';
+      else if (ext == 'webp') mimeType = 'image/webp';
+    }
 
     final request =
         http.MultipartRequest('POST', Uri.parse(ApiUrl.uploadImages))
@@ -28,6 +37,8 @@ class ImageUploadService {
             await http.MultipartFile.fromPath(
               'image', // form field name expected by the server
               imageFile.path,
+              filename: filename,
+              contentType: MediaType.parse(mimeType),
             ),
           );
 

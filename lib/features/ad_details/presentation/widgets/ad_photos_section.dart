@@ -2,6 +2,7 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
+import 'package:cell_it/features/ad_details/presentation/screens/image_gallery_screen.dart';
 
 class AdPhotosSection extends StatelessWidget {
   final AdDetailsModel? data;
@@ -18,13 +19,24 @@ class AdPhotosSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Main large image
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16.r),
-          child: Image.network(
-            images[0],
-            width: double.infinity,
-            height: 200.h,
-            fit: BoxFit.cover,
+        GestureDetector(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    ImageGalleryScreen(images: images, initialIndex: 0),
+              ),
+            );
+          },
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16.r),
+            child: Image.network(
+              images[0],
+              width: double.infinity,
+              height: 200.h,
+              fit: BoxFit.cover,
+            ),
           ),
         ),
         SizedBox(height: 12.h),
@@ -42,9 +54,22 @@ class AdPhotosSection extends StatelessWidget {
             ),
             itemCount: images.length - 1,
             itemBuilder: (context, index) {
-              return ClipRRect(
-                borderRadius: BorderRadius.circular(16.r),
-                child: Image.network(images[index + 1], fit: BoxFit.cover),
+              return GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => ImageGalleryScreen(
+                        images: images,
+                        initialIndex: index + 1,
+                      ),
+                    ),
+                  );
+                },
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(16.r),
+                  child: Image.network(images[index + 1], fit: BoxFit.cover),
+                ),
               );
             },
           ),

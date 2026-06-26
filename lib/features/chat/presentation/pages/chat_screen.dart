@@ -12,6 +12,8 @@ import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_state.d
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/constants/local/shared_pref.dart';
+import 'dart:convert';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({super.key});
@@ -21,14 +23,24 @@ class ChatScreen extends StatefulWidget {
 }
 
 class _ChatScreenState extends State<ChatScreen> {
-  int _selectedTabIndex = 1; // Default to Buying based on image
+  int _selectedTabIndex = 0; // Default to All
   final TextEditingController _searchController = TextEditingController();
   late InboxBloc _inboxBloc;
 
   @override
   void initState() {
     super.initState();
-    _inboxBloc = InboxBloc()..add(GetInboxRequested(filter: 'buying'));
+    _inboxBloc = InboxBloc()..add(GetInboxRequested(filter: 'all'));
+    _searchController.addListener(() {
+      final filter = _getFilterString();
+      _inboxBloc.add(GetInboxRequested(filter: filter, searchQuery: _searchController.text));
+    });
+  }
+
+  String _getFilterString() {
+    if (_selectedTabIndex == 1) return 'buying';
+    if (_selectedTabIndex == 2) return 'selling';
+    return 'all';
   }
 
   @override
@@ -40,10 +52,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
   void _onTabChanged(int index) {
     setState(() => _selectedTabIndex = index);
-    String filter = 'all';
-    if (index == 1) filter = 'buying';
-    if (index == 2) filter = 'selling';
-    _inboxBloc.add(GetInboxRequested(filter: filter));
+    final filter = _getFilterString();
+    _inboxBloc.add(GetInboxRequested(filter: filter, searchQuery: _searchController.text));
   }
 
   @override
@@ -76,11 +86,7 @@ class _ChatScreenState extends State<ChatScreen> {
               child: BlocBuilder<InboxBloc, InboxState>(
                 builder: (context, state) {
                   if (state is InboxLoading || state is InboxInitial) {
-                    return Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.stepperTextColor,
-                      ),
-                    );
+                    return const _ChatSkeleton();
                   } else if (state is InboxFailure) {
                     return Center(child: Text(state.message));
                   } else if (state is InboxLoaded) {
@@ -103,15 +109,27 @@ class _ChatScreenState extends State<ChatScreen> {
                       itemBuilder: (context, index) {
                         final inbox = inboxes[index];
 
+                        final userStr = SharedPref.instance.getUser();
+                        String myUserId = '';
+                        if (userStr != null && userStr.isNotEmpty) {
+                          try {
+                            myUserId = jsonDecode(userStr)['_id'] ?? '';
+                          } catch (e) {}
+                        }
+
+                        final isSelling = inbox.sellerId == myUserId;
+                        final otherName = isSelling ? inbox.buyerName : inbox.sellerName;
+                        final initial = otherName.isNotEmpty ? otherName[0].toUpperCase() : 'U';
+
                         final chatItemData = ChatItemData(
-                          imageUrl: '',
+                          imageUrl: inbox.adImage,
                           title: inbox.suggestedTitle,
-                          price: '',
-                          category: '',
-                          userName: '',
-                          userInitials: '',
-                          avatarColor: Color(0xFF8B5CF6),
-                          isOnline: false,
+                          price: inbox.price,
+                          category: inbox.category,
+                          userName: otherName.isEmpty ? 'User' : otherName,
+                          userInitials: initial,
+                          avatarColor: const Color(0xFF8B5CF6),
+                          isOnline: false, // For now
                           time: _formatDate(inbox.lastMessageTime),
                           unreadCount: 0,
                         );
@@ -142,5 +160,87 @@ class _ChatScreenState extends State<ChatScreen> {
     } catch (e) {
       return '';
     }
+  }
+}
+
+class _ChatSkeleton extends StatelessWidget {
+  const _ChatSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView.builder(
+      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 120.h),
+      itemCount: 6, // show 6 skeleton items
+      itemBuilder: (context, index) {
+        return Container(
+          margin: EdgeInsets.only(bottom: 12.h),
+          padding: EdgeInsets.all(12.w),
+          decoration: BoxDecoration(
+            color: AppColors.whiteColor,
+            borderRadius: BorderRadius.circular(16.r),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Image Skeleton
+              _Shimmer(width: 70.w, height: 70.w, radius: 12.r),
+              SizedBox(width: 14.w),
+              // Content Skeleton
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        _Shimmer(width: 120.w, height: 16.h),
+                        _Shimmer(width: 40.w, height: 12.h),
+                      ],
+                    ),
+                    SizedBox(height: 10.h),
+                    Row(
+                      children: [
+                        _Shimmer(width: 60.w, height: 14.h),
+                        SizedBox(width: 10.w),
+                        _Shimmer(width: 50.w, height: 14.h, radius: 12.r),
+                      ],
+                    ),
+                    SizedBox(height: 14.h),
+                    Row(
+                      children: [
+                        _Shimmer(width: 20.w, height: 20.w, radius: 10.w),
+                        SizedBox(width: 6.w),
+                        _Shimmer(width: 80.w, height: 12.h),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Shimmer extends StatelessWidget {
+  final double width;
+  final double height;
+  final double radius;
+
+  const _Shimmer({required this.width, required this.height, this.radius = 8});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: AppColors.borderOutlineColor,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
   }
 }

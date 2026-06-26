@@ -20,7 +20,10 @@ class InboxBloc extends Bloc<InboxEvent, InboxState> {
     try {
       final token = TokenManager.instance.getToken() ?? '';
       
-      final url = '${ApiUrl.getInbox}?filter=${event.filter}';
+      String url = '${ApiUrl.getInbox}?filter=${event.filter}';
+      if (event.searchQuery.isNotEmpty) {
+        url += '&search=${Uri.encodeQueryComponent(event.searchQuery)}';
+      }
       final response = await http.get(
         Uri.parse(url),
         headers: {

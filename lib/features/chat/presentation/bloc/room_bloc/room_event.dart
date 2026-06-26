@@ -18,6 +18,12 @@ class SendMessageRequested extends RoomEvent {
   SendMessageRequested({required this.message});
 }
 
+class SendMediaMessageRequested extends RoomEvent {
+  final String filePath;
+  final String messageType;
+  SendMediaMessageRequested({required this.filePath, required this.messageType});
+}
+
 class MessageReceived extends RoomEvent {
   final ChatMessageModel message;
   MessageReceived({required this.message});

@@ -3,6 +3,8 @@ class ChatMessageModel {
   final String roomId;
   final String senderId;
   final String message;
+  final String? messageType;
+  final String? mediaUrl;
   final bool isRead;
   final String createdAt;
   final String updatedAt;
@@ -12,6 +14,8 @@ class ChatMessageModel {
     required this.roomId,
     required this.senderId,
     required this.message,
+    this.messageType,
+    this.mediaUrl,
     required this.isRead,
     required this.createdAt,
     required this.updatedAt,
@@ -28,6 +32,8 @@ class ChatMessageModel {
       roomId: json['roomId'] ?? '',
       senderId: sId,
       message: json['message'] ?? '',
+      messageType: json['messageType'],
+      mediaUrl: json['mediaUrl'],
       isRead: json['isRead'] ?? false,
       createdAt: json['createdAt'] ?? '',
       updatedAt: json['updatedAt'] ?? '',
@@ -41,6 +47,8 @@ class ChatMessageModel {
       'roomId': roomId,
       'senderId': senderId,
       'message': message,
+      'messageType': messageType,
+      'mediaUrl': mediaUrl,
       'isRead': isRead,
       'createdAt': createdAt,
       'updatedAt': updatedAt,

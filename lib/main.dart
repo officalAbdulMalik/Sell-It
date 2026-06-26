@@ -8,6 +8,8 @@ import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'configs/routes/routes.dart';
 import 'core/di/injection_container.dart' as di;
+import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -18,29 +20,29 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await di.init();
 
-  try {
-    final messaging = FirebaseMessaging.instance;
-    await messaging.requestPermission();
-    final fcmToken = await messaging.getToken();
-    print('====================================');
-    print('FCM Token: $fcmToken');
-    print('====================================');
+  // try {
+  //   final messaging = FirebaseMessaging.instance;
+  //   await messaging.requestPermission();
+  //   final fcmToken = await messaging.getToken();
+  //   print('====================================');
+  //   print('FCM Token: $fcmToken');
+  //   print('====================================');
 
-    final authUser = FirebaseAuth.instance.currentUser;
+  //   final authUser = FirebaseAuth.instance.currentUser;
 
-    if (authUser != null) {
-      final idToken = await authUser.getIdToken();
-      print('====================================');
-      print('Firebase Auth Token: $idToken');
-      print('====================================');
-    } else {
-      print('====================================');
-      print('Firebase Auth: User is not logged in');
-      print('====================================');
-    }
-  } catch (e) {
-    print('Error getting tokens: $e');
-  }
+  //   if (authUser != null) {
+  //     final idToken = await authUser.getIdToken();
+  //     print('====================================');
+  //     print('Firebase Auth Token: $idToken');
+  //     print('====================================');
+  //   } else {
+  //     print('====================================');
+  //     print('Firebase Auth: User is not logged in');
+  //     print('====================================');
+  //   }
+  // } catch (e) {
+  //   print('Error getting tokens: $e');
+  // }
 
   await SharedPref.instance.init();
   await TokenManager.instance.init();
@@ -60,8 +62,15 @@ class MyApp extends StatelessWidget {
       minTextAdapt: true,
       splitScreenMode: true,
       builder: (context, child) {
-        return BlocProvider(
-          create: (_) => FavoriteBloc()..add(const LoadFavorites()),
+        return MultiBlocProvider(
+          providers: [
+            BlocProvider(
+              create: (_) => FavoriteBloc()..add(const LoadFavorites()),
+            ),
+            BlocProvider(
+              create: (_) => di.sl<ProfileBloc>()..add(FetchUserProfileEvent()),
+            ),
+          ],
           child: MaterialApp(
             title: 'Sell it',
             debugShowCheckedModeBanner: false,

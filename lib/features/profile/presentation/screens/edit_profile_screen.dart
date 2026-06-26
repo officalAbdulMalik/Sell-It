@@ -4,9 +4,18 @@ import 'package:cell_it/configs/components/button_component.dart';
 import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:cell_it/configs/components/phone_field.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
+import 'dart:io';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cell_it/core/constants/api_url.dart';
+import 'package:cell_it/core/services/image_upload_service.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -17,18 +26,186 @@ class EditProfileScreen extends StatefulWidget {
 
 class _EditProfileScreenState extends State<EditProfileScreen> {
   final _formKey = GlobalKey<FormState>();
-  final TextEditingController _fullNameController = TextEditingController(
-    text: 'Huzaifa Shah',
-  );
-  final TextEditingController _aboutController = TextEditingController();
-  final TextEditingController _genderController = TextEditingController();
-  final TextEditingController _dobController = TextEditingController();
-  final TextEditingController _phoneController = TextEditingController(
-    text: '',
-  );
-  final TextEditingController _emailController = TextEditingController(
-    text: 'huzaifashah5001@gmail.com',
-  );
+  late final TextEditingController _fullNameController;
+  late final TextEditingController _aboutController;
+  late final TextEditingController _genderController;
+  late final TextEditingController _dobController;
+  late final TextEditingController _phoneController;
+  late final TextEditingController _emailController;
+
+  File? _pickedImage;
+  String? _existingImageUrl;
+  bool _isUploading = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    String initialName = '';
+    String initialEmail = '';
+    String initialPhone = '';
+    String initialAbout = '';
+    String initialGender = 'Male';
+    String initialDob = '';
+
+    final profileState = context.read<ProfileBloc>().state;
+    if (profileState is ProfileLoaded) {
+      final data = profileState.profileData;
+      initialName = data.name ?? '';
+      initialEmail = data.email ?? '';
+      initialPhone = data.phone ?? '';
+      initialAbout = data.bio ?? '';
+      initialGender = data.gender ?? 'Male';
+
+      String dob = data.dateOfBirth ?? '';
+      if (dob.contains('T')) {
+        dob = dob.split('T').first;
+      }
+      initialDob = dob;
+
+      _existingImageUrl = data.profileImage;
+    }
+
+    _fullNameController = TextEditingController(text: initialName);
+    _aboutController = TextEditingController(text: initialAbout);
+    _genderController = TextEditingController(text: initialGender);
+    _dobController = TextEditingController(text: initialDob);
+    _phoneController = TextEditingController(text: initialPhone);
+    _emailController = TextEditingController(text: initialEmail);
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    final picker = ImagePicker();
+    final pickedFile = await picker.pickImage(source: source);
+    if (pickedFile != null) {
+      setState(() {
+        _pickedImage = File(pickedFile.path);
+      });
+    }
+  }
+
+  void _showImageSourceDialog() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (BuildContext ctx) {
+        return Container(
+          decoration: BoxDecoration(
+            color: AppColors.whiteColor,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(24.r),
+              topRight: Radius.circular(24.r),
+            ),
+          ),
+          padding: EdgeInsets.symmetric(vertical: 24.h, horizontal: 16.w),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Select Image Source',
+                style: AppTextStyles.title2.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              SizedBox(height: 20.h),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                children: [
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _pickImage(ImageSource.camera);
+                    },
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(16.w),
+                          decoration: BoxDecoration(
+                            color: AppColors.stepperTextColor.withValues(
+                              alpha: 0.1,
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.camera_alt,
+                            color: AppColors.stepperTextColor,
+                            size: 32.sp,
+                          ),
+                        ),
+                        SizedBox(height: 8.h),
+                        Text('Camera', style: AppTextStyles.profileTitle),
+                      ],
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Navigator.pop(ctx);
+                      _pickImage(ImageSource.gallery);
+                    },
+                    child: Column(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(16.w),
+                          decoration: BoxDecoration(
+                            color: AppColors.stepperTextColor.withValues(
+                              alpha: 0.1,
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.photo_library,
+                            color: AppColors.stepperTextColor,
+                            size: 32.sp,
+                          ),
+                        ),
+                        SizedBox(height: 8.h),
+                        Text('Gallery', style: AppTextStyles.profileTitle),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 20.h),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _handleSave() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    setState(() => _isUploading = true);
+
+    String imageUrl = _existingImageUrl ?? '';
+
+    try {
+      if (_pickedImage != null) {
+        // Upload the image
+        imageUrl = await ImageUploadService.upload(_pickedImage!);
+      }
+
+      final updateData = {
+        "name": _fullNameController.text,
+        "about": _aboutController.text,
+        "gender": _genderController.text,
+        "dateOfBirth": _dobController.text,
+        "phone": _phoneController.text,
+        "email": _emailController.text,
+        "profileImage": imageUrl,
+      };
+
+      if (!mounted) return;
+      context.read<ProfileBloc>().add(UpdateUserProfileEvent(updateData));
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _isUploading = false);
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
+    }
+  }
 
   @override
   void dispose() {
@@ -263,7 +440,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   onTap: () {
                     setState(() {
                       _dobController.text =
-                          '${tempPickedDate.day.toString().padLeft(2, '0')}/${tempPickedDate.month.toString().padLeft(2, '0')}/${tempPickedDate.year}';
+                          '${tempPickedDate.year}-${tempPickedDate.month.toString().padLeft(2, '0')}-${tempPickedDate.day.toString().padLeft(2, '0')}';
                     });
                     Navigator.pop(context);
                   },
@@ -314,212 +491,245 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         backgroundColor: AppColors.bgColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.titleTextColor),
+          icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'Edit Profile',
-          style: AppTextStyles.profileTitle.copyWith(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.w600,
+          style: AppTextStyles.labelText1.copyWith(
+            color: AppColors.blackTextColor,
+            fontWeight: FontWeight.w500,
           ),
         ),
         centerTitle: false,
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Avatar Section
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            CircleAvatar(
-                              radius: 40.r,
-                              backgroundColor: AppColors.ScrollColor,
-                              backgroundImage: const AssetImage(
-                                AppImages.Avatar,
-                              ),
-                            ),
-                            Positioned(
-                              bottom: -4,
-                              right: -4,
-                              child: Container(
-                                padding: EdgeInsets.all(6.w),
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFF4C6FFF),
-                                  shape: BoxShape.circle,
+      body: BlocListener<ProfileBloc, ProfileState>(
+        listener: (context, state) {
+          if (state is ProfileUpdateSuccess) {
+            setState(() => _isUploading = false);
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Profile updated successfully')),
+            );
+            Navigator.pop(context);
+          } else if (state is ProfileError) {
+            setState(() => _isUploading = false);
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.message)));
+          } else if (state is ProfileUpdating) {
+            setState(() => _isUploading = true);
+          }
+        },
+        child: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 16.h,
+                  ),
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Avatar Section
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              GestureDetector(
+                                onTap: _showImageSourceDialog,
+                                child: CircleAvatar(
+                                  radius: 40.r,
+                                  backgroundColor: AppColors.ScrollColor,
+                                  backgroundImage: _pickedImage != null
+                                      ? FileImage(_pickedImage!)
+                                            as ImageProvider
+                                      : (_existingImageUrl != null &&
+                                                _existingImageUrl!.isNotEmpty
+                                            ? CachedNetworkImageProvider(
+                                                ApiUrl.resolveUrl(
+                                                  _existingImageUrl!,
+                                                ),
+                                              )
+                                            : const AssetImage(AppImages.Avatar)
+                                                  as ImageProvider),
                                 ),
-                                child: Image.asset(
-                                  AppImages.uploadprofile,
-                                  height: 16.h,
+                              ),
+                              Positioned(
+                                bottom: -4,
+                                right: -4,
+                                child: GestureDetector(
+                                  onTap: _showImageSourceDialog,
+                                  child: Container(
+                                    padding: EdgeInsets.all(6.w),
+                                    decoration: const BoxDecoration(
+                                      color: Color(0xFF4C6FFF),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Image.asset(
+                                      AppImages.uploadprofile,
+                                      height: 16.h,
+                                    ),
+                                  ),
                                 ),
                               ),
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      SizedBox(height: 8.h),
-
-                      // Full Name
-                      _buildFieldLabel('Full Name'),
-                      CustomTextField(
-                        controller: _fullNameController,
-                        hintText: 'Enter full name',
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Full name is required';
-                          }
-                          return null;
-                        },
-                      ),
-
-                      // About
-                      _buildFieldLabel('About'),
-                      CustomTextField(
-                        controller: _aboutController,
-                        hintText: 'Tell something about yourself',
-                        maxLines: 4,
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'About section cannot be empty';
-                          }
-                          return null;
-                        },
-                      ),
-
-                      // Gender
-                      _buildFieldLabel('Gender'),
-                      CustomTextField(
-                        controller: _genderController,
-                        hintText: 'Select gender',
-                        readOnly: true,
-                        suffixIcon: const Icon(
-                          Icons.keyboard_arrow_down,
-                          color: Color(0xFF4C6FFF),
-                        ),
-                        onTap: () {
-                          _showGenderBottomSheet();
-                        },
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Please select a gender';
-                          }
-                          return null;
-                        },
-                      ),
-
-                      // Date of birth
-                      _buildFieldLabel('Date of birth'),
-                      CustomTextField(
-                        controller: _dobController,
-                        hintText: 'DD/MM/YYYY',
-                        readOnly: true,
-                        onTap: () {
-                          _showDatePickerBottomSheet();
-                        },
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Date of birth is required';
-                          }
-                          return null;
-                        },
-                      ),
-
-                      // Phone No.
-                      _buildFieldLabel('Phone No.'),
-                      PhoneField(
-                        phoneController: _phoneController,
-                        initialCountryCode: 'PK',
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Phone number is required';
-                          }
-                          return null;
-                        },
-                      ),
-
-                      // Email
-                      _buildFieldLabel('Email'),
-                      CustomTextField(
-                        controller: _emailController,
-                        hintText: 'Enter email address',
-                        validator: (value) {
-                          if (value == null || value.trim().isEmpty) {
-                            return 'Email is required';
-                          }
-                          final emailRegex = RegExp(
-                            r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
-                          );
-                          if (!emailRegex.hasMatch(value)) {
-                            return 'Please enter a valid email';
-                          }
-                          return null;
-                        },
-                      ),
-
-                      // Linked Accounts
-                      _buildFieldLabel('Linked Accounts'),
-                      Container(
-                        padding: EdgeInsets.all(16.w),
-                        decoration: BoxDecoration(
-                          color: AppColors.whiteColor,
-                          borderRadius: BorderRadius.circular(12.r),
-                          border: Border.all(
-                            color: AppColors.borderOutlineColor,
+                            ],
                           ),
                         ),
-                        child: Column(
-                          children: [
-                            _buildLinkedAccountCard(
-                              iconPath: AppImages.googleIcon,
-                              title: 'Google',
-                              subtitle: 'huzaifashah5001@gmail.com',
-                              buttonText: 'Disconnect',
-                              onButtonTap: () {},
-                            ),
-                            _buildLinkedAccountCard(
-                              iconPath: AppImages.appleIcon,
-                              title: 'Apple',
-                              subtitle:
-                                  'Connect your account to your apple account for simplicity and ease',
-                              buttonText: 'Connect',
-                              onButtonTap: () {},
-                            ),
-                          ],
+
+                        SizedBox(height: 8.h),
+
+                        // Full Name
+                        _buildFieldLabel('Full Name'),
+                        CustomTextField(
+                          controller: _fullNameController,
+                          hintText: 'Enter full name',
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Full name is required';
+                            }
+                            return null;
+                          },
                         ),
-                      ),
-                      SizedBox(height: 24.h),
-                    ],
+
+                        // About
+                        _buildFieldLabel('About'),
+                        CustomTextField(
+                          controller: _aboutController,
+                          hintText: 'Tell something about yourself',
+                          maxLines: 4,
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'About section cannot be empty';
+                            }
+                            return null;
+                          },
+                        ),
+
+                        // Gender
+                        _buildFieldLabel('Gender'),
+                        CustomTextField(
+                          controller: _genderController,
+                          hintText: 'Select gender',
+                          readOnly: true,
+                          suffixIcon: const Icon(
+                            Icons.keyboard_arrow_down,
+                            color: Color(0xFF4C6FFF),
+                          ),
+                          onTap: () {
+                            _showGenderBottomSheet();
+                          },
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Please select a gender';
+                            }
+                            return null;
+                          },
+                        ),
+
+                        // Date of birth
+                        _buildFieldLabel('Date of birth'),
+                        CustomTextField(
+                          controller: _dobController,
+                          hintText: 'DD/MM/YYYY',
+                          readOnly: true,
+                          onTap: () {
+                            _showDatePickerBottomSheet();
+                          },
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Date of birth is required';
+                            }
+                            return null;
+                          },
+                        ),
+
+                        // Phone No.
+                        _buildFieldLabel('Phone No.'),
+                        PhoneField(
+                          phoneController: _phoneController,
+                          initialCountryCode: 'PK',
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Phone number is required';
+                            }
+                            return null;
+                          },
+                        ),
+
+                        // Email
+                        _buildFieldLabel('Email'),
+                        CustomTextField(
+                          controller: _emailController,
+                          hintText: 'Enter email address',
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Email is required';
+                            }
+                            final emailRegex = RegExp(
+                              r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
+                            );
+                            if (!emailRegex.hasMatch(value)) {
+                              return 'Please enter a valid email';
+                            }
+                            return null;
+                          },
+                        ),
+
+                        // Linked Accounts
+                        _buildFieldLabel('Linked Accounts'),
+                        Container(
+                          padding: EdgeInsets.all(16.w),
+                          decoration: BoxDecoration(
+                            color: AppColors.whiteColor,
+                            borderRadius: BorderRadius.circular(12.r),
+                            border: Border.all(
+                              color: AppColors.borderOutlineColor,
+                            ),
+                          ),
+                          child: Column(
+                            children: [
+                              _buildLinkedAccountCard(
+                                iconPath: AppImages.googleIcon,
+                                title: 'Google',
+                                subtitle: 'huzaifashah5001@gmail.com',
+                                buttonText: 'Disconnect',
+                                onButtonTap: () {},
+                              ),
+                              _buildLinkedAccountCard(
+                                iconPath: AppImages.appleIcon,
+                                title: 'Apple',
+                                subtitle:
+                                    'Connect your account to your apple account for simplicity and ease',
+                                buttonText: 'Connect',
+                                onButtonTap: () {},
+                              ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 24.h),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            // Save Button
-            Padding(
-              padding: EdgeInsets.all(16.w),
-              child: ButtonComponent(
-                text: 'Save',
-                showIconLeft: false,
-                showIcon: false,
-                onPressed: () {
-                  if (_formKey.currentState!.validate()) {
-                    Navigator.pop(context);
-                  }
-                },
+              // Save Button
+              Padding(
+                padding: EdgeInsets.all(16.w),
+                child: ButtonComponent(
+                  text: 'Save',
+                  showIconLeft: false,
+                  showIcon: false,
+                  isLoading: _isUploading,
+                  onPressed: _handleSave,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

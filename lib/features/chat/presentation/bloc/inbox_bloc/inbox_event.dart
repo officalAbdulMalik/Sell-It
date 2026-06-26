@@ -2,5 +2,6 @@ abstract class InboxEvent {}
 
 class GetInboxRequested extends InboxEvent {
   final String filter;
-  GetInboxRequested({this.filter = 'all'});
+  final String searchQuery;
+  GetInboxRequested({this.filter = 'all', this.searchQuery = ''});
 }

@@ -8,6 +8,10 @@ class MyAdDetailBloc extends Bloc<MyAdDetailEvent, MyAdDetailState> {
 
   MyAdDetailBloc({required this.repository}) : super(MyAdDetailInitial()) {
     on<FetchMyAdDetail>(_onFetchMyAdDetail);
+    on<MarkAdSoldEvent>(_onMarkAdSold);
+    on<PauseAdEvent>(_onPauseAd);
+    on<ReactivateAdEvent>(_onReactivateAd);
+    on<DeleteAdEvent>(_onDeleteAd);
   }
 
   Future<void> _onFetchMyAdDetail(
@@ -24,6 +28,91 @@ class MyAdDetailBloc extends Bloc<MyAdDetailEvent, MyAdDetailState> {
       }
     } catch (e) {
       emit(MyAdDetailError(message: e.toString()));
+    }
+  }
+
+  Future<void> _onMarkAdSold(
+    MarkAdSoldEvent event,
+    Emitter<MyAdDetailState> emit,
+  ) async {
+    emit(MyAdDetailActionLoading());
+    try {
+      final response = await repository.markAdSold(event.adId);
+      if (response['success'] == true) {
+        emit(
+          MyAdDetailActionSuccess(response['message'] ?? 'Ad marked as sold'),
+        );
+        add(FetchMyAdDetail(event.adId)); // refresh data
+      } else {
+        emit(
+          MyAdDetailActionError(
+            response['message'] ?? 'Failed to mark ad as sold',
+          ),
+        );
+      }
+    } catch (e) {
+      emit(MyAdDetailActionError(e.toString()));
+    }
+  }
+
+  Future<void> _onPauseAd(
+    PauseAdEvent event,
+    Emitter<MyAdDetailState> emit,
+  ) async {
+    emit(MyAdDetailActionLoading());
+    try {
+      final response = await repository.pauseAd(event.adId);
+      if (response['success'] == true) {
+        emit(MyAdDetailActionSuccess(response['message'] ?? 'Ad paused'));
+        add(FetchMyAdDetail(event.adId));
+      } else {
+        emit(
+          MyAdDetailActionError(response['message'] ?? 'Failed to pause ad'),
+        );
+      }
+    } catch (e) {
+      emit(MyAdDetailActionError(e.toString()));
+    }
+  }
+
+  Future<void> _onReactivateAd(
+    ReactivateAdEvent event,
+    Emitter<MyAdDetailState> emit,
+  ) async {
+    emit(MyAdDetailActionLoading());
+    try {
+      final response = await repository.reactivateAd(event.adId);
+      if (response['success'] == true) {
+        emit(MyAdDetailActionSuccess(response['message'] ?? 'Ad reactivated'));
+        add(FetchMyAdDetail(event.adId));
+      } else {
+        emit(
+          MyAdDetailActionError(
+            response['message'] ?? 'Failed to reactivate ad',
+          ),
+        );
+      }
+    } catch (e) {
+      emit(MyAdDetailActionError(e.toString()));
+    }
+  }
+
+  Future<void> _onDeleteAd(
+    DeleteAdEvent event,
+    Emitter<MyAdDetailState> emit,
+  ) async {
+    emit(MyAdDetailActionLoading());
+    try {
+      final response = await repository.deleteAd(event.adId);
+      if (response['success'] == true) {
+        emit(MyAdDetailActionSuccess(response['message'] ?? 'Ad deleted'));
+      } else {
+        emit(
+          MyAdDetailActionError(response['message'] ?? 'Failed to delete ad'),
+        );
+      }
+    } catch (e) {
+      emit(MyAdDetailActionError(e.toString()));
     }
   }
 }

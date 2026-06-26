@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -21,7 +22,15 @@ class AdMediaCarousel extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
-          Image.asset(imageUrl, fit: BoxFit.cover),
+          if (imageUrl.isNotEmpty)
+            CachedNetworkImage(
+              imageUrl: imageUrl, 
+              fit: BoxFit.cover,
+              placeholder: (context, url) => Container(color: AppColors.bgColor),
+              errorWidget: (context, url, error) => Container(color: AppColors.bgColor, child: const Icon(Icons.error)),
+            )
+          else
+            Container(color: AppColors.bgColor),
           // Play button overlay
           Center(
             child: Container(

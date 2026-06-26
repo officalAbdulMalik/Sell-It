@@ -83,8 +83,10 @@ class _MyAdsScreenState extends State<MyAdsScreen>
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => MyAdsBloc(repository: MyAdsRepository())..add(GetMyAdsRequested()),
+      create: (context) =>
+          MyAdsBloc(repository: MyAdsRepository())..add(GetMyAdsRequested()),
       child: Scaffold(
+        resizeToAvoidBottomInset: false,
         backgroundColor: AppColors.bgColor,
         body: SafeArea(
           child: BlocBuilder<MyAdsBloc, MyAdsState>(
@@ -291,6 +293,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                   // ── Ad list ──────────────────────────────────────────────
                   if (state is MyAdsLoading || state is MyAdsInitial)
                     SliverFillRemaining(
+                      hasScrollBody: false,
                       child: Center(
                         child: CircularProgressIndicator(
                           color: AppColors.stepperTextColor,
@@ -300,6 +303,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                     )
                   else if (state is MyAdsFailure)
                     SliverFillRemaining(
+                      hasScrollBody: false,
                       child: MyAdsErrorView(
                         message: state.message,
                         onRetry: () =>
@@ -312,6 +316,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                         final filtered = _filterAds(state.ads);
                         if (filtered.isEmpty) {
                           return SliverFillRemaining(
+                            hasScrollBody: false,
                             child: MyAdsEmptyView(
                               tab: _tabs[_tabController.index],
                             ),

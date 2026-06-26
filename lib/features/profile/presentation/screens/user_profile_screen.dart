@@ -7,6 +7,13 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:cell_it/features/profile/presentation/screens/public_profile_screen.dart';
 
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cell_it/core/di/injection_container.dart' as di;
+import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
+import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_event.dart';
+
 class UserProfileScreen extends StatelessWidget {
   const UserProfileScreen({super.key});
 
@@ -18,14 +25,14 @@ class UserProfileScreen extends StatelessWidget {
         backgroundColor: AppColors.bgColor,
         elevation: 0,
         leading: IconButton(
-          icon: const Icon(Icons.arrow_back, color: AppColors.titleTextColor),
+          icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
           'Profile',
-          style: AppTextStyles.profileTitle.copyWith(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.w600,
+          style: AppTextStyles.labelText1.copyWith(
+            color: AppColors.blackTextColor,
+            fontWeight: FontWeight.w500,
           ),
         ),
         centerTitle: false,
@@ -61,12 +68,23 @@ class UserProfileScreen extends StatelessWidget {
                   subtitle: 'See how others view your profile',
                   showBottomBorder: false,
                   onTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => const PublicProfileScreen(),
-                      ),
-                    );
+                    final profileState = context.read<ProfileBloc>().state;
+                    if (profileState is ProfileLoaded) {
+                      final userId = profileState.profileData.id;
+                      if (userId != null) {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => BlocProvider(
+                              create: (context) =>
+                                  di.sl<PublicProfileBloc>()
+                                    ..add(FetchPublicProfileEvent(userId)),
+                              child: const PublicProfileScreen(),
+                            ),
+                          ),
+                        );
+                      }
+                    }
                   },
                 ),
               ],

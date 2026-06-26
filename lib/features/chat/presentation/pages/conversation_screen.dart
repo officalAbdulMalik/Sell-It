@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
@@ -97,8 +98,20 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 FeedAdBloc()..add(FeedAdFetchRequested(widget.adId)),
           ),
         ],
-        child: Scaffold(
-          backgroundColor: AppColors.bgColor,
+        child: PopScope(
+          canPop: false,
+          onPopInvokedWithResult: (didPop, result) {
+            if (didPop) return;
+            Navigator.pushAndRemoveUntil(
+              context,
+              MaterialPageRoute(
+                builder: (_) => const MainNavigationScreen(initialIndex: 1),
+              ),
+              (route) => false,
+            );
+          },
+          child: Scaffold(
+            backgroundColor: AppColors.bgColor,
           appBar: _buildAppBar(context),
           bottomNavigationBar: AppBottomBar(
             currentIndex: 1, // Chat tab
@@ -126,11 +139,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
             },
             builder: (context, state) {
               if (state is RoomInitial || state is RoomLoading) {
-                return Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.stepperTextColor,
-                  ),
-                );
+                return const _ConversationSkeleton();
               } else if (state is RoomFailure) {
                 return Center(child: Text(state.message));
               } else if (state is RoomLoaded) {
@@ -142,26 +151,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         if (feedState is FeedAdLoaded) {
                           return ProductInfoCard(ad: feedState.ad);
                         } else if (feedState is FeedAdLoading) {
-                          return Container(
-                            height: 90.h,
-                            margin: EdgeInsets.all(16.w),
-                            decoration: BoxDecoration(
-                              color: AppColors.whiteColor.withValues(
-                                alpha: 0.5,
-                              ),
-                              borderRadius: BorderRadius.circular(20.r),
-                            ),
-                            child: Center(
-                              child: SizedBox(
-                                width: 24.w,
-                                height: 24.w,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.stepperTextColor,
-                                ),
-                              ),
-                            ),
-                          );
+                          return const _AdSkeleton();
                         }
                         return const SizedBox.shrink();
                       },
@@ -176,16 +166,22 @@ class _ConversationScreenState extends State<ConversationScreen> {
                           final currentId = _getCurrentUserId();
                           final isMe =
                               msg.senderId == currentId && currentId.isNotEmpty;
-                          final isAudio = msg.message.startsWith('[Audio:');
+                          final isAudio =
+                              msg.messageType == 'audio' ||
+                              msg.message.startsWith('[Audio:');
+                          final isImage = msg.messageType == 'image';
                           final isOffer = msg.message.startsWith('[Offer:');
 
                           String? audioDuration;
                           String? audioPath;
+                          String? imageUrl;
                           String? offerAmount;
                           String? originalPrice;
                           String? percentage;
 
-                          if (isAudio) {
+                          if (msg.messageType == 'audio') {
+                            audioPath = ApiUrl.resolveUrl(msg.mediaUrl);
+                          } else if (msg.message.startsWith('[Audio:')) {
                             final content = msg.message.substring(
                               7,
                               msg.message.length - 1,
@@ -197,6 +193,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                 audioPath = parts.sublist(2).join(':');
                               }
                             }
+                          } else if (isImage) {
+                            imageUrl = ApiUrl.resolveUrl(msg.mediaUrl);
                           } else if (isOffer) {
                             final content = msg.message.substring(
                               7,
@@ -209,13 +207,17 @@ class _ConversationScreenState extends State<ConversationScreen> {
                           }
 
                           final chatMsgData = ChatMessageData(
-                            text: (isAudio || isOffer) ? '' : msg.message,
+                            text: (isAudio || isOffer || isImage)
+                                ? ''
+                                : msg.message,
                             time: _formatTime(msg.createdAt),
                             isMe: isMe,
                             isAudio: isAudio,
+                            isImage: isImage,
                             isOffer: isOffer,
                             audioDuration: audioDuration,
                             audioPath: audioPath,
+                            imageUrl: imageUrl,
                             offerAmount: offerAmount,
                             originalPrice: originalPrice,
                             percentage: percentage,
@@ -267,6 +269,14 @@ class _ConversationScreenState extends State<ConversationScreen> {
                           ),
                         );
                       },
+                      onSendMedia: (filePath, messageType) {
+                        context.read<RoomBloc>().add(
+                          SendMediaMessageRequested(
+                            filePath: filePath,
+                            messageType: messageType,
+                          ),
+                        );
+                      },
                       onSendMessage: (text) {
                         context.read<RoomBloc>().add(
                           SendMessageRequested(message: text),
@@ -279,6 +289,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
               return const SizedBox();
             },
           ),
+        ),
         ),
       ),
     );
@@ -313,7 +324,15 @@ class _ConversationScreenState extends State<ConversationScreen> {
       elevation: 0,
       leading: IconButton(
         icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24),
-        onPressed: () => Navigator.pop(context),
+        onPressed: () {
+          Navigator.pushAndRemoveUntil(
+            context,
+            MaterialPageRoute(
+              builder: (_) => const MainNavigationScreen(initialIndex: 1),
+            ),
+            (route) => false,
+          );
+        },
       ),
       titleSpacing: 0,
       title: Row(
@@ -360,6 +379,98 @@ class _ConversationScreenState extends State<ConversationScreen> {
           onPressed: () {},
         ),
       ],
+    );
+  }
+}
+
+class _ConversationSkeleton extends StatelessWidget {
+  const _ConversationSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        // Fake product info card skeleton
+        const _AdSkeleton(),
+        // Fake chat messages
+        Expanded(
+          child: ListView(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+            children: [
+              _buildShimmerBubble(isMe: false, width: 200.w),
+              SizedBox(height: 16.h),
+              _buildShimmerBubble(isMe: true, width: 150.w),
+              SizedBox(height: 16.h),
+              _buildShimmerBubble(isMe: false, width: 220.w),
+              SizedBox(height: 16.h),
+              _buildShimmerBubble(isMe: true, width: 100.w),
+              SizedBox(height: 16.h),
+              _buildShimmerBubble(isMe: false, width: 180.w),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildShimmerBubble({required bool isMe, required double width}) {
+    return Align(
+      alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
+      child: _Shimmer(width: width, height: 40.h, radius: 20.r),
+    );
+  }
+}
+
+class _Shimmer extends StatelessWidget {
+  final double width;
+  final double height;
+  final double radius;
+
+  const _Shimmer({required this.width, required this.height, this.radius = 8});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        color: AppColors.borderOutlineColor,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
+  }
+}
+
+class _AdSkeleton extends StatelessWidget {
+  const _AdSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 90.h,
+      margin: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor.withValues(alpha: 0.5),
+        borderRadius: BorderRadius.circular(20.r),
+      ),
+      child: Row(
+        children: [
+          SizedBox(width: 16.w),
+          _Shimmer(width: 60.r, height: 60.r, radius: 12.r),
+          SizedBox(width: 16.w),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _Shimmer(width: 120.w, height: 16.h),
+                SizedBox(height: 8.h),
+                _Shimmer(width: 80.w, height: 14.h),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

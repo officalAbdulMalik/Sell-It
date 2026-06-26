@@ -15,6 +15,7 @@ class AppColors {
   static const Color dotsColor = Color(0xff57534E);
   static const Color bannerColor = Color(0xffFFE9BB);
   static const Color bannerColor1 = Color(0xffFFDFDB);
+  static const Color locationBorderColor = Color(0xffECEDF0);
 
   static const Color orangeColor = Color(0xffD58011);
 

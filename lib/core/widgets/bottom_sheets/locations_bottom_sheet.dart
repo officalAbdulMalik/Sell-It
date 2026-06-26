@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -22,14 +23,17 @@ class LocationsBottomSheet extends StatelessWidget {
               padding: EdgeInsets.zero,
               children: [
                 _buildCurrentLocationTile(),
+                SizedBox(height: 13.h),
                 _buildSectionHeader('RECENT'),
                 _buildRecentLocationTile('Brooklyn, New York', 'New York, USA'),
-                _buildDivider(),
+                // _buildDivider(),
                 _buildRecentLocationTile('Downtown Dubai', 'Dubai, UAE'),
-                _buildDivider(),
+                // _buildDivider(),
                 _buildRecentLocationTile('Austin, Texas', 'Texas, USA'),
-                _buildDivider(),
+                // _buildDivider(),
+                SizedBox(height: 13.h),
                 _buildSectionHeader('POPULAR CITIES'),
+
                 _buildPopularCitiesGrid(),
                 SizedBox(height: 30.h),
               ],
@@ -58,17 +62,14 @@ class LocationsBottomSheet extends StatelessWidget {
             children: [
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: Icon(
-                  Icons.arrow_back_rounded,
-                  color: AppColors.titleTextColor,
-                  size: 24.sp,
+                child: Image.asset(
+                  AppImages.arrowleft,
+                  height: 24.h,
+                  width: 24.w,
                 ),
               ),
               SizedBox(width: 16.w),
-              Text(
-                'Locations',
-                style: AppTextStyles.title2.copyWith(fontSize: 18.sp),
-              ),
+              Text('Locations', style: AppTextStyles.labelText1),
             ],
           ),
           SizedBox(height: 20.h),
@@ -76,7 +77,7 @@ class LocationsBottomSheet extends StatelessWidget {
             height: 48.h,
             decoration: BoxDecoration(
               color: const Color(0xFFF8FAFC),
-              borderRadius: BorderRadius.circular(12.r),
+              borderRadius: BorderRadius.circular(8.r),
             ),
             child: TextFormField(
               textAlignVertical: TextAlignVertical.center,
@@ -87,15 +88,13 @@ class LocationsBottomSheet extends StatelessWidget {
                   vertical: 14.h,
                 ),
                 hintText: 'Search City',
-                hintStyle: AppTextStyles.description1.copyWith(
-                  color: const Color(0xFF94A3B8),
-                ),
+                hintStyle: AppTextStyles.bodyMedium17,
                 prefixIcon: Padding(
                   padding: EdgeInsets.symmetric(horizontal: 14.w),
-                  child: Icon(
-                    Icons.search_rounded,
-                    color: const Color(0xFF94A3B8),
-                    size: 20.sp,
+                  child: Image.asset(
+                    AppImages.searchIcon,
+                    width: 16.w,
+                    height: 16.h,
                   ),
                 ),
                 prefixIconConstraints: BoxConstraints(
@@ -111,124 +110,138 @@ class LocationsBottomSheet extends StatelessWidget {
   }
 
   Widget _buildCurrentLocationTile() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-      child: Row(
-        children: [
-          Container(
-            width: 48.w,
-            height: 48.w,
-            decoration: const BoxDecoration(
-              color: Color(0xFFEFF6FF),
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Icon(
-              Icons.my_location_rounded,
-              color: AppColors.stepperTextColor,
-              size: 22.sp,
-            ),
-          ),
-          SizedBox(width: 16.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Use my current location',
-                  style: AppTextStyles.title2.copyWith(fontSize: 15.sp),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  'Detected: Brooklyn, New York',
-                  style: AppTextStyles.description.copyWith(
-                    fontSize: 13.sp,
-                    color: const Color(0xFF94A3B8),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          Icon(
-            Icons.chevron_right_rounded,
-            color: AppColors.stepperTextColor,
-            size: 24.sp,
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSectionHeader(String title) {
     return Container(
-      width: double.infinity,
-      color: const Color(0xFFF8FAFC),
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-      child: Text(
-        title,
-        style: TextStyle(
-          fontFamily: 'PlusJakartaSans',
-          fontSize: 12.sp,
-          fontWeight: FontWeight.w700,
-          color: const Color(0xFF94A3B8),
-          letterSpacing: 1.2,
+      decoration: BoxDecoration(
+        border: Border.symmetric(
+          horizontal: BorderSide(
+            color: AppColors.locationBorderColor,
+            width: 1.w,
+          ),
+        ),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+        child: Row(
+          children: [
+            Container(
+              width: 48.w,
+              height: 48.w,
+              decoration: const BoxDecoration(
+                color: Color(0xFFE8F0FF),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Image.asset(
+                AppImages.location1,
+                width: 20.w,
+                height: 20.h,
+              ),
+            ),
+            SizedBox(width: 16.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Use my current location',
+                    style: AppTextStyles.buttonText3.copyWith(
+                      color: AppColors.blackTextColor,
+                    ),
+                  ),
+                  SizedBox(height: 4.h),
+                  Text(
+                    'Detected: Brooklyn, New York',
+                    style: AppTextStyles.bodyMedium20.copyWith(
+                      fontSize: 11.sp,
+                      color: AppColors.cardLightTextColor,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.stepperTextColor,
+              size: 28.sp,
+            ),
+          ],
         ),
       ),
     );
   }
 
-  Widget _buildDivider() {
+  Widget _buildSectionHeader(String title) {
     return Padding(
-      padding: EdgeInsets.only(left: 84.w),
-      child: Divider(height: 1, thickness: 1, color: const Color(0xFFF1F5F9)),
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      child: Text(
+        title,
+        style: TextStyle(
+          fontFamily: 'PlusJakartaSans',
+          fontSize: 11.sp,
+          fontWeight: FontWeight.w700,
+          color: AppColors.cardLightTextColor,
+        ),
+      ),
     );
   }
 
   Widget _buildRecentLocationTile(String city, String country) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-      child: Row(
-        children: [
-          Container(
-            width: 48.w,
-            height: 48.w,
-            decoration: const BoxDecoration(
-              color: Color(0xFFF8FAFC),
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: Icon(
-              Icons.access_time_rounded,
-              color: const Color(0xFF94A3B8),
-              size: 22.sp,
-            ),
+    return Container(
+      decoration: BoxDecoration(
+        border: Border.symmetric(
+          horizontal: BorderSide(
+            color: AppColors.locationBorderColor,
+            width: 1.w,
           ),
-          SizedBox(width: 16.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  city,
-                  style: AppTextStyles.title2.copyWith(fontSize: 15.sp),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  country,
-                  style: AppTextStyles.description.copyWith(
-                    fontSize: 13.sp,
-                    color: const Color(0xFF94A3B8),
+        ),
+      ),
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+        child: Row(
+          children: [
+            Container(
+              width: 48.w,
+              height: 48.w,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF5F6F8),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                Icons.access_time_rounded,
+                color: AppColors.cardLightTextColor,
+                size: 22.sp,
+              ),
+            ),
+            SizedBox(width: 12.w),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    city,
+                    style: AppTextStyles.buttonText2.copyWith(
+                      color: AppColors.blackTextColor,
+                    ),
                   ),
-                ),
-              ],
+                  SizedBox(height: 5.h),
+                  Text(
+                    country,
+                    style: AppTextStyles.bodyMedium20.copyWith(
+                      fontSize: 11.sp,
+                      color: AppColors.cardLightTextColor,
+                    ),
+                  ),
+                ],
+              ),
             ),
-          ),
-          Icon(
-            Icons.chevron_right_rounded,
-            color: AppColors.stepperTextColor,
-            size: 24.sp,
-          ),
-        ],
+            Icon(
+              Icons.chevron_right_rounded,
+              color: AppColors.stepperTextColor,
+              size: 28.sp,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -262,43 +275,42 @@ class LocationsBottomSheet extends StatelessWidget {
           return Container(
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
-              borderRadius: BorderRadius.circular(16.r),
-              border: Border.all(color: const Color(0xFFF1F5F9)),
+              borderRadius: BorderRadius.circular(14.r),
+              border: Border.all(color: AppColors.locationBorderColor),
             ),
-            padding: EdgeInsets.all(12.w),
+            padding: EdgeInsets.all(11.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 32.w,
-                  height: 32.w,
+                  width: 28.w,
+                  height: 28.w,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFF8FAFC),
+                    color: Color(0xFFF5F6F8),
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
-                  child: Icon(
-                    Icons.location_on_outlined,
-                    color: const Color(0xFF94A3B8),
-                    size: 16.sp,
+                  child: Image.asset(
+                    AppImages.location1,
+                    width: 13.w,
+                    height: 13.h,
+                    color: AppColors.cardLightTextColor,
                   ),
                 ),
                 const Spacer(),
                 Text(
                   city,
-                  style: AppTextStyles.title2.copyWith(fontSize: 14.sp),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.buttonText3.copyWith(
+                    fontSize: 13.sp,
+                    color: AppColors.blackTextColor,
+                  ),
                 ),
                 SizedBox(height: 2.h),
                 Text(
                   country,
-                  style: AppTextStyles.description.copyWith(
-                    fontSize: 12.sp,
-                    color: const Color(0xFF94A3B8),
+                  style: AppTextStyles.bodyMedium20.copyWith(
+                    color: AppColors.cardLightTextColor,
                   ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),

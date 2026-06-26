@@ -10,23 +10,26 @@ class MyAdsEmptyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            Icons.inbox_outlined,
-            size: 52.sp,
-            color: AppColors.TextFieldHintColor,
-          ),
-          SizedBox(height: 12.h),
-          Text(
-            'No ${tab == 'All' ? '' : tab.toLowerCase()} ads yet',
-            style: AppTextStyles.buttonText1.copyWith(
-              color: AppColors.cardLightTextColor,
-              fontSize: 14.sp,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.inbox_outlined,
+              size: 52.sp,
+              color: AppColors.TextFieldHintColor,
             ),
-          ),
-        ],
+            SizedBox(height: 12.h),
+            Text(
+              'No ${tab == 'All' ? '' : tab.toLowerCase()} ads yet',
+              style: AppTextStyles.buttonText1.copyWith(
+                color: AppColors.cardLightTextColor,
+                fontSize: 14.sp,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

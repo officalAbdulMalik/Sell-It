@@ -10,6 +10,11 @@ import 'package:cell_it/features/profile/presentation/screens/payment_screen.dar
 import 'package:cell_it/features/profile/presentation/widgets/profile_item_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cell_it/core/constants/api_url.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -54,31 +59,51 @@ class ProfileScreen extends StatelessWidget {
                   ),
                   child: Row(
                     children: [
-                      CircleAvatar(
-                        radius: 30.r,
-                        backgroundColor: AppColors.ScrollColor,
-                        backgroundImage: const AssetImage(AppImages.Avatar),
+                      BlocBuilder<ProfileBloc, ProfileState>(
+                        builder: (context, state) {
+                          String? imageUrl;
+                          if (state is ProfileLoaded) {
+                            imageUrl = state.profileData.profileImage;
+                          }
+                          return CircleAvatar(
+                            radius: 30.r,
+                            backgroundColor: AppColors.ScrollColor,
+                            backgroundImage: imageUrl != null && imageUrl.isNotEmpty
+                                ? CachedNetworkImageProvider(ApiUrl.resolveUrl(imageUrl))
+                                : const AssetImage(AppImages.Avatar) as ImageProvider,
+                          );
+                        },
                       ),
                       SizedBox(width: 16.w),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Mark Villiams',
-                              style: AppTextStyles.profileTitle.copyWith(
-                                fontSize: 16.sp,
-                                fontWeight: FontWeight.w600,
-                              ),
-                            ),
-                            SizedBox(height: 6.h),
-                            Text(
-                              'mark@site.com',
-                              style: AppTextStyles.profileSubtitle.copyWith(
-                                fontSize: 16.sp,
-                              ),
-                            ),
-                          ],
+                        child: BlocBuilder<ProfileBloc, ProfileState>(
+                          builder: (context, state) {
+                            String name = 'User';
+                            String email = 'user@example.com';
+                            if (state is ProfileLoaded) {
+                              name = state.profileData.name ?? name;
+                              email = state.profileData.email ?? email;
+                            }
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  name,
+                                  style: AppTextStyles.profileTitle.copyWith(
+                                    fontSize: 16.sp,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                SizedBox(height: 6.h),
+                                Text(
+                                  email,
+                                  style: AppTextStyles.profileSubtitle.copyWith(
+                                    fontSize: 16.sp,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
                         ),
                       ),
                     ],

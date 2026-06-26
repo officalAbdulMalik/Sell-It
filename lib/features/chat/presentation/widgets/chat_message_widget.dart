@@ -14,8 +14,10 @@ class ChatMessageData {
   final bool isOffer;
   final bool isLocation;
   final bool isAudio;
+  final bool isImage;
   final String? audioDuration;
   final String? audioPath;
+  final String? imageUrl;
   final String? offerAmount;
   final String? originalPrice;
   final String? percentage;
@@ -27,8 +29,10 @@ class ChatMessageData {
     this.isOffer = false,
     this.isLocation = false,
     this.isAudio = false,
+    this.isImage = false,
     this.audioDuration,
     this.audioPath,
+    this.imageUrl,
     this.offerAmount,
     this.originalPrice,
     this.percentage,
@@ -97,6 +101,8 @@ class ChatMessageWidget extends StatelessWidget {
           ),
           child: message.isAudio
               ? _AudioBubbleWidget(message: message)
+              : message.isImage
+              ? _buildImageContent(context)
               : message.isOffer
               ? _buildOfferContent()
               : Column(
@@ -126,6 +132,69 @@ class ChatMessageWidget extends StatelessWidget {
                 ),
         ),
       ),
+    );
+  }
+
+  Widget _buildImageContent(BuildContext context) {
+    return Column(
+      crossAxisAlignment: message.isMe
+          ? CrossAxisAlignment.end
+          : CrossAxisAlignment.start,
+      children: [
+        if (message.imageUrl != null && message.imageUrl!.isNotEmpty)
+          ClipRRect(
+            borderRadius: BorderRadius.circular(12.r),
+            child: Image.network(
+              message.imageUrl!,
+              width: 200.w,
+              height: 200.w,
+              fit: BoxFit.cover,
+              errorBuilder: (context, error, stackTrace) => Container(
+                width: 200.w,
+                height: 200.w,
+                color: AppColors.stepperTextColor.withValues(alpha: 0.2),
+                child: Icon(
+                  Icons.broken_image,
+                  color: AppColors.stepperTextColor,
+                ),
+              ),
+              loadingBuilder: (context, child, loadingProgress) {
+                if (loadingProgress == null) return child;
+                return Container(
+                  width: 200.w,
+                  height: 200.w,
+                  color: AppColors.stepperTextColor.withValues(alpha: 0.1),
+                  child: Center(
+                    child: CircularProgressIndicator(
+                      value: loadingProgress.expectedTotalBytes != null
+                          ? loadingProgress.cumulativeBytesLoaded /
+                                loadingProgress.expectedTotalBytes!
+                          : null,
+                      color: AppColors.stepperTextColor,
+                    ),
+                  ),
+                );
+              },
+            ),
+          )
+        else
+          Container(
+            width: 200.w,
+            height: 200.w,
+            color: AppColors.stepperTextColor.withValues(alpha: 0.1),
+            child: Icon(Icons.image, color: AppColors.stepperTextColor),
+          ),
+        SizedBox(height: 6.h),
+        Text(
+          message.time,
+          style: AppTextStyles.descriptions.copyWith(
+            fontSize: 11.sp,
+            color: message.isMe
+                ? AppColors.whiteColor.withValues(alpha: 0.7)
+                : AppColors.timeTextColor,
+          ),
+        ),
+      ],
     );
   }
 
@@ -300,7 +369,7 @@ class _MessageOptionsBottomSheet extends StatelessWidget {
                 context: context,
                 isScrollControlled: true,
                 backgroundColor: Colors.transparent,
-                builder: (context) => const _ReportUserBottomSheet(),
+                builder: (context) => const ReportUserBottomSheet(),
               );
             },
           ),
@@ -356,12 +425,14 @@ class ActionConfirmationDialog extends StatelessWidget {
   final String title;
   final String subtitle;
   final VoidCallback onYes;
+  final bool isDestructive;
 
   const ActionConfirmationDialog({
     super.key,
     required this.title,
     required this.subtitle,
     required this.onYes,
+    this.isDestructive = false,
   });
 
   @override
@@ -403,7 +474,9 @@ class ActionConfirmationDialog extends StatelessWidget {
                 width: double.infinity,
                 padding: EdgeInsets.symmetric(vertical: 16.h),
                 decoration: BoxDecoration(
-                  color: AppColors.stepperTextColor,
+                  color: isDestructive
+                      ? AppColors.redColor1
+                      : AppColors.stepperTextColor,
                   borderRadius: BorderRadius.circular(16.r),
                 ),
                 alignment: Alignment.center,
@@ -423,14 +496,18 @@ class ActionConfirmationDialog extends StatelessWidget {
                 width: double.infinity,
                 padding: EdgeInsets.symmetric(vertical: 16.h),
                 decoration: BoxDecoration(
-                  color: AppColors.colorWith10Opacity,
+                  color: isDestructive
+                      ? AppColors.redColor1.withValues(alpha: 0.1)
+                      : AppColors.colorWith10Opacity,
                   borderRadius: BorderRadius.circular(16.r),
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   'No',
                   style: AppTextStyles.buttonText.copyWith(
-                    color: AppColors.stepperTextColor,
+                    color: isDestructive
+                        ? AppColors.redColor1
+                        : AppColors.stepperTextColor,
                     fontSize: 16.sp,
                   ),
                 ),
@@ -443,14 +520,14 @@ class ActionConfirmationDialog extends StatelessWidget {
   }
 }
 
-class _ReportUserBottomSheet extends StatefulWidget {
-  const _ReportUserBottomSheet({super.key});
+class ReportUserBottomSheet extends StatefulWidget {
+  const ReportUserBottomSheet({super.key});
 
   @override
-  State<_ReportUserBottomSheet> createState() => _ReportUserBottomSheetState();
+  State<ReportUserBottomSheet> createState() => ReportUserBottomSheetState();
 }
 
-class _ReportUserBottomSheetState extends State<_ReportUserBottomSheet> {
+class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
   int _selectedOptionIndex = 0;
   final List<String> _options = [
     'Inappropriate profile picture',
@@ -894,17 +971,21 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
     });
 
     final durationParts =
-        widget.message.audioDuration?.split(':') ?? ['0', '10'];
+        widget.message.audioDuration?.split(':') ?? ['0', '0'];
     final maxSeconds =
-        int.tryParse(durationParts[0])! * 60 + int.tryParse(durationParts[1])!;
+        (int.tryParse(durationParts[0]) ?? 0) * 60 +
+        (int.tryParse(durationParts.length > 1 ? durationParts[1] : '0') ?? 0);
 
-    _audioPlayer.play(DeviceFileSource(path)).catchError((e) {
+    final source = path.startsWith('http')
+        ? UrlSource(path)
+        : DeviceFileSource(path);
+    _audioPlayer.play(source).catchError((e) {
       debugPrint('Error playing audio: $e');
       _stopPlay();
     });
 
     _playTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_playSeconds >= maxSeconds) {
+      if (maxSeconds > 0 && _playSeconds >= maxSeconds) {
         _stopPlay();
       } else {
         setState(() {
@@ -986,9 +1067,9 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
               children: _currentHeights
                   .map(
                     (h) => Container(
-                      width: 3.w,
+                      width: 4.w,
                       height: h.h,
-                      margin: EdgeInsets.symmetric(horizontal: 1.w),
+                      margin: EdgeInsets.symmetric(horizontal: 2.w),
                       decoration: BoxDecoration(
                         color: color,
                         borderRadius: BorderRadius.circular(2.r),

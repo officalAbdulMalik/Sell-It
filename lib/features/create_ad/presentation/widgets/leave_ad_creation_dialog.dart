@@ -70,10 +70,8 @@ class LeaveAdCreationDialog extends StatelessWidget {
                   final safeData = data ?? AnalyzeVideoResponseModel.empty();
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => AdPreviewScreen(
-                        data: safeData,
-                        videoPath: videoPath,
-                      ),
+                      builder: (context) =>
+                          AdPreviewScreen(data: safeData, videoPath: videoPath),
                     ),
                   );
                 },

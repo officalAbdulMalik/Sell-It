@@ -27,16 +27,18 @@ class CustomStepAppBar extends StatelessWidget implements PreferredSizeWidget {
       centerTitle: true,
       leading: IconButton(
         icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
-        onPressed: onBackPressed ?? () {
-          if (currentStep == 1) {
-            showDialog(
-              context: context,
-              builder: (context) => const LeaveAdCreationDialog(),
-            );
-          } else {
-            Navigator.of(context).pop();
-          }
-        },
+        onPressed:
+            onBackPressed ??
+            () {
+              if (currentStep == 1) {
+                showDialog(
+                  context: context,
+                  builder: (context) => const LeaveAdCreationDialog(),
+                );
+              } else {
+                Navigator.of(context).pop();
+              }
+            },
       ),
       title: Text(
         title,

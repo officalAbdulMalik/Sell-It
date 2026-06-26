@@ -74,6 +74,7 @@ class _ReportAdViewState extends State<_ReportAdView> {
             const SnackBar(content: Text('Report submitted successfully.')),
           );
         } else if (state.status == ReportStatus.failure) {
+          Navigator.of(context).pop(); // closes the sheet so the snackbar is visible!
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(state.errorMessage ?? 'Something went wrong.'),

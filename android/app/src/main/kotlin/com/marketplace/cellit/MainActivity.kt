@@ -1,4 +1,4 @@
-package com.example.cell_it
+package com.marketplace.cellit
 
 import io.flutter.embedding.android.FlutterActivity
 

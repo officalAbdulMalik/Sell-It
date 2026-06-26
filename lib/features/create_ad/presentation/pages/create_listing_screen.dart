@@ -50,101 +50,101 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-          backgroundColor: AppColors.whiteColor,
-          appBar: const CustomStepAppBar(
-            title: 'Create Listing',
-            currentStep: 1,
-            totalSteps: 4,
-          ),
-          body: SafeArea(
-            child: Column(
-              children: [
-                SizedBox(height: 16.h),
+      backgroundColor: AppColors.whiteColor,
+      appBar: const CustomStepAppBar(
+        title: 'Create Listing',
+        currentStep: 1,
+        totalSteps: 4,
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            SizedBox(height: 16.h),
 
-                // Camera Viewfinder area (static preview / placeholder)
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
-                    child: Container(
-                      width: double.infinity,
-                      decoration: const BoxDecoration(
-                        color: AppColors.ScrollColor,
-                        image: DecorationImage(
-                          image: AssetImage(AppImages.gradientCar),
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                      child: Stack(
-                        children: [
-                          const Positioned(
-                            top: 16,
-                            left: 16,
-                            child: _Corner(isTopLeft: true),
-                          ),
-                          const Positioned(
-                            top: 16,
-                            right: 16,
-                            child: _Corner(isTopRight: true),
-                          ),
-                          const Positioned(
-                            bottom: 16,
-                            left: 16,
-                            child: _Corner(isBottomLeft: true),
-                          ),
-                          const Positioned(
-                            bottom: 16,
-                            right: 16,
-                            child: _Corner(isBottomRight: true),
-                          ),
-                        ],
-                      ),
+            // Camera Viewfinder area (static preview / placeholder)
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                child: Container(
+                  width: double.infinity,
+                  decoration: const BoxDecoration(
+                    color: AppColors.ScrollColor,
+                    image: DecorationImage(
+                      image: AssetImage(AppImages.gradientCar),
+                      fit: BoxFit.cover,
                     ),
                   ),
-                ),
-
-                SizedBox(height: 40.h),
-
-                // Record Button or Loading Indicator
-                _isLoading
-                    ? SizedBox(
-                        height: 70.h,
-                        child: Center(
-                          child: CircularProgressIndicator(
-                            color: AppColors.stepperTextColor,
-                          ),
-                        ),
-                      )
-                    : GestureDetector(
-                        onTap: _recordVideo,
-                        child: Center(
-                          child: Image.asset(
-                            AppImages.capture,
-                            fit: BoxFit.contain,
-                            height: 70.h,
-                          ),
-                        ),
+                  child: Stack(
+                    children: [
+                      const Positioned(
+                        top: 16,
+                        left: 16,
+                        child: _Corner(isTopLeft: true),
                       ),
-
-                SizedBox(height: 30.h),
-
-                // Choose from library
-                Opacity(
-                  opacity: _isLoading ? 0.5 : 1.0,
-                  child: TextButton.icon(
-                    onPressed: _isLoading ? null : _pickFromLibrary,
-                    icon: Image.asset(AppImages.upload, height: 15.h, width: 14.w),
-                    label: Text(
-                      'Choose from library',
-                      style: AppTextStyles.buttonText5,
-                    ),
+                      const Positioned(
+                        top: 16,
+                        right: 16,
+                        child: _Corner(isTopRight: true),
+                      ),
+                      const Positioned(
+                        bottom: 16,
+                        left: 16,
+                        child: _Corner(isBottomLeft: true),
+                      ),
+                      const Positioned(
+                        bottom: 16,
+                        right: 16,
+                        child: _Corner(isBottomRight: true),
+                      ),
+                    ],
                   ),
                 ),
-
-                SizedBox(height: 30.h),
-              ],
+              ),
             ),
-          ),
-        );
+
+            SizedBox(height: 40.h),
+
+            // Record Button or Loading Indicator
+            _isLoading
+                ? SizedBox(
+                    height: 70.h,
+                    child: Center(
+                      child: CircularProgressIndicator(
+                        color: AppColors.stepperTextColor,
+                      ),
+                    ),
+                  )
+                : GestureDetector(
+                    onTap: _recordVideo,
+                    child: Center(
+                      child: Image.asset(
+                        AppImages.capture,
+                        fit: BoxFit.contain,
+                        height: 70.h,
+                      ),
+                    ),
+                  ),
+
+            SizedBox(height: 30.h),
+
+            // Choose from library
+            Opacity(
+              opacity: _isLoading ? 0.5 : 1.0,
+              child: TextButton.icon(
+                onPressed: _isLoading ? null : _pickFromLibrary,
+                icon: Image.asset(AppImages.upload, height: 15.h, width: 14.w),
+                label: Text(
+                  'Choose from library',
+                  style: AppTextStyles.buttonText5,
+                ),
+              ),
+            ),
+
+            SizedBox(height: 30.h),
+          ],
+        ),
+      ),
+    );
   }
 }
 

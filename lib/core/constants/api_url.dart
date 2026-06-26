@@ -21,7 +21,9 @@ class ApiUrl {
       '$baseUrl/store/nearby?lat=$lat&lng=$lng';
   //user info
   static const String getUserInfo = '$baseUrl/user/info';
-  static const String updateUserInfo = '$baseUrl/user/update-user-info';
+  static const String getUserProfile = '$baseUrl/user/profile';
+  static String getPublicProfile(String id) => '$baseUrl/user/profile/$id';
+  static const String updateUserInfo = '$baseUrl/user/update-info';
   static const String postReview = '$baseUrl/review/post';
   static String resolveUrl(String? url) {
     if (url == null || url.isEmpty) return '';
@@ -90,12 +92,14 @@ class ApiUrl {
       'https://sell-it-backend-c9lb.onrender.com';
   static const String createRoom = '$baseUrl/chat/room';
   static const String sendRoomMessage = '$baseUrl/chat/message';
+  static const String sendRoomMediaMessage = '$baseUrl/chat/message/media';
   static String getRoomMessages(String roomId) =>
       '$baseUrl/chat/messages/$roomId';
   static const String getInbox = '$baseUrl/chat/inbox';
 
   // ads
   static const String getAds = "$baseUrl/advertisement";
+  static String editAd(String adId) => "$baseUrl/marketplace/edit-ad/$adId";
 
   // home section latest updates
   static const String getLatestUpdates = "$baseUrl/user/recent-updates";

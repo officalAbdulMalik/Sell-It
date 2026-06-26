@@ -4,6 +4,8 @@ import 'package:cell_it/features/ad_details/presentation/pages/ad_details_screen
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cell_it/configs/app_images/app_images.dart';
 
 class HomeProductCard extends StatelessWidget {
   final HomeProductData product;
@@ -52,7 +54,18 @@ class HomeProductCard extends StatelessWidget {
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(22.r),
                       ),
-                      child: Image.asset(product.imageUrl, fit: BoxFit.cover),
+                      child: product.imageUrl.startsWith('http')
+                          ? CachedNetworkImage(
+                              imageUrl: product.imageUrl,
+                              fit: BoxFit.cover,
+                              placeholder: (context, url) =>
+                                  Container(color: AppColors.bgColor),
+                              errorWidget: (context, url, error) => Image.asset(
+                                AppImages.appIcon,
+                                fit: BoxFit.cover,
+                              ),
+                            )
+                          : Image.asset(product.imageUrl, fit: BoxFit.cover),
                     ),
                     Align(
                       alignment: Alignment.topRight,
@@ -120,11 +133,15 @@ class HomeProductCard extends StatelessWidget {
                         color: const Color(0xFFA1A8B7),
                       ),
                       SizedBox(width: 2.w),
-                      Text(
-                        product.location,
-                        style: AppTextStyles.bodyMedium20.copyWith(
-                          fontSize: 11.sp,
-                          color: AppColors.cardLightTextColor,
+                      Expanded(
+                        child: Text(
+                          product.location,
+                          style: AppTextStyles.bodyMedium20.copyWith(
+                            fontSize: 11.sp,
+                            color: AppColors.cardLightTextColor,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],

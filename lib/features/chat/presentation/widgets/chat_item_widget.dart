@@ -7,6 +7,7 @@ import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_event.d
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class ChatItemData {
   final String imageUrl;
@@ -78,20 +79,37 @@ class ChatItemWidget extends StatelessWidget {
             // Product Image
             ClipRRect(
               borderRadius: BorderRadius.circular(12.r),
-              child: Image.asset(
-                data.imageUrl,
-                width: 70.w,
-                height: 70.w,
-                fit: BoxFit.cover,
-                errorBuilder: (context, error, stackTrace) {
-                  // Fallback for demo
-                  return Container(
-                    width: 70.w,
-                    height: 70.w,
-                    color: AppColors.ScrollColor,
-                  );
-                },
-              ),
+              child: data.imageUrl.startsWith('http')
+                  ? CachedNetworkImage(
+                      imageUrl: data.imageUrl,
+                      width: 70.w,
+                      height: 70.w,
+                      fit: BoxFit.cover,
+                      placeholder: (context, url) => Container(
+                        width: 70.w,
+                        height: 70.w,
+                        color: AppColors.ScrollColor,
+                      ),
+                      errorWidget: (context, url, error) => Image.asset(
+                        AppImages.appIcon,
+                        width: 70.w,
+                        height: 70.w,
+                        fit: BoxFit.cover,
+                      ),
+                    )
+                  : Image.asset(
+                      data.imageUrl.isEmpty ? AppImages.appIcon : data.imageUrl,
+                      width: 70.w,
+                      height: 70.w,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          width: 70.w,
+                          height: 70.w,
+                          color: AppColors.ScrollColor,
+                        );
+                      },
+                    ),
             ),
             SizedBox(width: 14.w),
             // Content

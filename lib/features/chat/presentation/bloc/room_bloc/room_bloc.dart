@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
@@ -15,10 +16,70 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     on<InitRoomRequested>(_onInitRoom);
     on<LoadRoomHistory>(_onLoadRoomHistory);
     on<SendMessageRequested>(_onSendMessage);
+    on<SendMediaMessageRequested>(_onSendMediaMessage);
     on<SendOfferRequested>(_onSendOffer);
     on<DeleteRoomRequested>(_onDeleteRoom);
     on<MessageReceived>(_onMessageReceived);
     on<CloseRoom>(_onCloseRoom);
+  }
+
+  Future<void> _onSendMediaMessage(
+    SendMediaMessageRequested event,
+    Emitter<RoomState> emit,
+  ) async {
+    if (state is RoomLoaded) {
+      final currentState = state as RoomLoaded;
+      try {
+        emit(currentState.copyWith(isSending: true));
+        final token = TokenManager.instance.getToken() ?? '';
+
+        final request = http.MultipartRequest(
+          'POST',
+          Uri.parse(ApiUrl.sendRoomMediaMessage),
+        );
+        request.headers['Authorization'] = 'Bearer $token';
+        request.fields['roomId'] = currentState.roomId;
+        request.fields['messageType'] = event.messageType;
+
+        String mimeType = 'application/octet-stream';
+        String? uploadFilename;
+        if (event.messageType == 'audio') {
+          mimeType = 'audio/mpeg'; // Trick the backend into accepting it as mp3
+          uploadFilename = 'voice_note.mp3'; // Force the extension to .mp3
+        } else if (event.messageType == 'image') {
+          final ext = event.filePath.split('.').last.toLowerCase();
+          if (ext == 'png') mimeType = 'image/png';
+          else if (ext == 'gif') mimeType = 'image/gif';
+          else if (ext == 'webp') mimeType = 'image/webp';
+          else mimeType = 'image/jpeg';
+        }
+
+        request.files.add(
+          await http.MultipartFile.fromPath(
+            'file', 
+            event.filePath,
+            filename: uploadFilename,
+            contentType: MediaType.parse(mimeType),
+          ),
+        );
+
+        final streamedResponse = await request.send();
+        final response = await http.Response.fromStream(streamedResponse);
+        
+        print('API RESPONSE [sendRoomMediaMessage]: ${response.body}');
+        
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          final jsonMap = jsonDecode(response.body);
+          if (jsonMap['success'] == true) {
+            add(LoadRoomHistory(roomId: currentState.roomId));
+          }
+        }
+        emit(currentState.copyWith(isSending: false));
+      } catch (e) {
+        print("Error sending media message: $e");
+        emit(currentState.copyWith(isSending: false));
+      }
+    }
   }
 
   Future<void> _onInitRoom(
@@ -133,6 +194,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
           body: jsonEncode({
             'roomId': currentState.roomId,
             'message': event.message,
+            'messageType': 'text',
           }),
         );
 
@@ -190,6 +252,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
               'roomId': currentState.roomId,
               'message':
                   '[Offer:${event.amount}:${event.originalPrice}:${event.percentage}]',
+              'messageType': 'text',
             }),
           );
 

@@ -12,6 +12,7 @@ import 'package:record/record.dart';
 class ChatInputArea extends StatefulWidget {
   final void Function(String amount, String original, String percent, void Function(bool success) onComplete)? onSendOffer;
   final Function(String duration, String path)? onSendAudio;
+  final Function(String filePath, String messageType)? onSendMedia;
   final Function(String)? onSendMessage;
   final bool isSending;
 
@@ -19,6 +20,7 @@ class ChatInputArea extends StatefulWidget {
     super.key,
     this.onSendOffer,
     this.onSendAudio,
+    this.onSendMedia,
     this.onSendMessage,
     this.isSending = false,
   });
@@ -228,7 +230,9 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             onTap: () async {
               final durationString = _formatDuration(_recordingDuration);
               final path = await _stopRecording();
-              if (widget.onSendAudio != null && path != null) {
+              if (widget.onSendMedia != null && path != null) {
+                widget.onSendMedia!(path, 'audio');
+              } else if (widget.onSendAudio != null && path != null) {
                 widget.onSendAudio!(durationString, path);
               }
             },
@@ -328,24 +332,19 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             }
           },
           child: Container(
-            padding: EdgeInsets.all(8.w),
+            height: 44.h,
+            width: 44.h,
             decoration: BoxDecoration(
               color: AppColors.stepperTextColor,
               shape: BoxShape.circle,
             ),
-            child: widget.isSending
-                ? SizedBox(
-                    height: 22.h,
-                    width: 22.h,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.whiteColor,
-                    ),
-                  )
+            alignment: Alignment.center,
+            child: widget.isSending 
+                ? const _ThreeDotsLoading()
                 : Image.asset(
                     _isTyping ? AppImages.chatsend : AppImages.mic,
-                    height: _isTyping ? 26.h : 22.h,
-                    width: 18.w,
+                    height: _isTyping ? 20.h : 20.h,
+                    width: 20.w,
                   ),
           ),
         ),
@@ -455,6 +454,9 @@ class _ChatInputAreaState extends State<ChatInputArea> {
       final XFile? image = await picker.pickImage(source: source);
       if (image != null) {
         debugPrint('Image picked: ${image.path}');
+        if (widget.onSendMedia != null) {
+          widget.onSendMedia!(image.path, 'image');
+        }
       }
     } catch (e) {
       debugPrint('Error picking image: $e');
@@ -678,14 +680,7 @@ class _OfferBottomSheetState extends State<_OfferBottomSheet> {
               ),
               alignment: Alignment.center,
               child: _isLoading 
-                ? SizedBox(
-                    height: 20.h,
-                    width: 20.h,
-                    child: CircularProgressIndicator(
-                      color: AppColors.whiteColor,
-                      strokeWidth: 2,
-                    ),
-                  )
+                ? const _ThreeDotsLoading()
                 : Text(
                     'Send Offer . Rs ${_offers[_selectedOfferIndex]['amount']}',
                     style: AppTextStyles.buttonText.copyWith(
@@ -700,3 +695,60 @@ class _OfferBottomSheetState extends State<_OfferBottomSheet> {
     );
   }
 }
+
+// ─── Animated 3-dot loading ───────────────────────────────────────────────────
+
+class _ThreeDotsLoading extends StatefulWidget {
+  const _ThreeDotsLoading();
+
+  @override
+  State<_ThreeDotsLoading> createState() => _ThreeDotsLoadingState();
+}
+
+class _ThreeDotsLoadingState extends State<_ThreeDotsLoading>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(3, (i) {
+        return AnimatedBuilder(
+          animation: _controller,
+          builder: (_, __) {
+            final offset = (_controller.value + i / 3) % 1.0;
+            final dy = math.sin(offset * 2 * math.pi) * 3;
+            return Container(
+              margin: EdgeInsets.symmetric(horizontal: 1.5.w),
+              transform: Matrix4.translationValues(0, dy * 2, 0),
+              width: 6.w,
+              height: 6.w,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+            );
+          },
+        );
+      }),
+    );
+  }
+}
+

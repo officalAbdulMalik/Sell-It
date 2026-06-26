@@ -1,0 +1,43 @@
+import 'package:cell_it/core/constants/api_url.dart';
+import 'package:cell_it/core/constants/local/token_manager.dart';
+import 'package:cell_it/data/network/network_api_services.dart';
+import 'package:cell_it/features/profile/data/models/profile_model.dart';
+import 'package:cell_it/features/profile/data/models/public_profile_model.dart';
+
+class ProfileRepository {
+  final NetworkApiServices _apiServices = NetworkApiServices();
+
+  Future<ProfileResponseModel> fetchUserProfile() async {
+    final token = TokenManager.instance.getToken() ?? '';
+
+    final response = await _apiServices.getApiAuthorized(
+      ApiUrl.getUserProfile,
+      token,
+    );
+
+    return ProfileResponseModel.fromJson(response);
+  }
+
+  Future<PublicProfileResponseModel> fetchPublicProfile(String id) async {
+    final token = TokenManager.instance.getToken() ?? '';
+
+    final response = await _apiServices.getApiAuthorized(
+      ApiUrl.getPublicProfile(id),
+      token,
+    );
+
+    return PublicProfileResponseModel.fromJson(response);
+  }
+
+  Future<dynamic> updateUserProfile(Map<String, dynamic> data) async {
+    final token = TokenManager.instance.getToken() ?? '';
+
+    final response = await _apiServices.putApiAuthorizedWithBody(
+      ApiUrl.updateUserInfo,
+      token,
+      data,
+    );
+
+    return response;
+  }
+}

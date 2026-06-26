@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.cell_it"
+    namespace = "com.marketplace.cellit"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "30.0.14904198"
     compileOptions {
@@ -23,7 +23,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.cell_it"
+        applicationId = "com.marketplace.cellit"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

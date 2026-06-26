@@ -5,7 +5,10 @@ import 'package:cell_it/core/widgets/bottom_sheets/help_center_bottom_sheet.dart
 import 'package:cell_it/core/widgets/bottom_sheets/notifications_bottom_sheet.dart';
 import 'package:cell_it/core/widgets/custom_searchable_bottom_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
 
 class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeTopBar({super.key});
@@ -36,11 +39,22 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                         style: AppTextStyles.title.copyWith(fontSize: 20.sp),
                       ),
                       SizedBox(height: 2.h),
-                      Text(
-                        'Welcome back, Saamy',
-                        style: AppTextStyles.bodyMedium16.copyWith(
-                          fontSize: 12.sp,
-                        ),
+                      BlocBuilder<ProfileBloc, ProfileState>(
+                        builder: (context, state) {
+                          String name = 'User';
+                          if (state is ProfileLoaded &&
+                              state.profileData.name != null) {
+                            name = state.profileData.name!
+                                .split(' ')
+                                .first; // Use first name
+                          }
+                          return Text(
+                            'Welcome back, $name',
+                            style: AppTextStyles.bodyMedium16.copyWith(
+                              fontSize: 12.sp,
+                            ),
+                          );
+                        },
                       ),
                     ],
                   ),

@@ -101,7 +101,7 @@ class LoginRepository {
   }) async {
     try {
       final Map<String, dynamic> data = {
-        'idToken': socialData['uid'],
+        'idToken': socialData['idToken'],
         'firebaseUID': socialData['uid'],
         'authProvider': authProvider,
         'email': socialData['email'],

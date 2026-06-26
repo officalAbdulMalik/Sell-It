@@ -5,7 +5,10 @@ import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_event.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/my_ad_detail_screen.dart';
+import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -31,9 +34,9 @@ class MyAdCard extends StatelessWidget {
         context,
         MaterialPageRoute(
           builder: (_) => BlocProvider(
-            create: (context) => MyAdDetailBloc(
-              repository: MyAdsRepository(),
-            )..add(FetchMyAdDetail(ad.id)),
+            create: (context) =>
+                MyAdDetailBloc(repository: MyAdsRepository())
+                  ..add(FetchMyAdDetail(ad.id)),
             child: MyAdDetailScreen(ad: ad),
           ),
         ),
@@ -109,11 +112,7 @@ class MyAdCard extends StatelessWidget {
                               ),
                             ),
                             // Status chip (shows condition if available, otherwise status)
-                            _StatusBadge(
-                              status: (ad.condition != null && ad.condition!.isNotEmpty)
-                                  ? ad.condition!
-                                  : ad.status,
-                            ),
+                            _StatusBadge(status: ad.status),
                           ],
                         ),
                         SizedBox(height: 4.h),
@@ -186,24 +185,46 @@ class MyAdCard extends StatelessWidget {
                   reason: ad.rejectionReason!,
                 ),
                 SizedBox(height: 10.h),
-                _ResubmitButton(onTap: () {}),
+                _ResubmitButton(
+                  onTap: () async {
+                    final result = await Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => EditAdScreenProvider(adId: ad.id),
+                      ),
+                    );
+                    if (result == true) {
+                      context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                    }
+                  },
+                ),
 
                 // ── Pending: Edit Submission + Withdraw ───────────────────────
               ] else if (_isPending) ...[
                 SizedBox(height: 12.h),
                 Row(
                   children: [
-                    Expanded(
-                      child: _ActionButton(
-                        imagePath: AppImages.resubmit,
-                        label: 'Edit Submission',
-                        onTap: () {},
-                        containerColor: AppColors.containercolor,
-                        isOutlined: true,
-                      ),
+                    _ActionButton(
+                      width: 120.w,
+                      imagePath: AppImages.resubmit,
+                      label: 'Edit Submission',
+                      onTap: () async {
+                        final result = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                EditAdScreenProvider(adId: ad.id),
+                          ),
+                        );
+                        if (result == true) {
+                          context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                        }
+                      },
+                      containerColor: AppColors.containercolor,
+                      isOutlined: true,
                     ),
                     SizedBox(width: 10.w),
-                    Expanded(child: _WithdrawButton(onTap: () {})),
+                    _WithdrawButton(onTap: () {}),
                   ],
                 ),
                 // ── Inactive: Reactivate + Duplicate + Delete ──────────────────
@@ -211,36 +232,32 @@ class MyAdCard extends StatelessWidget {
                 SizedBox(height: 12.h),
                 Row(
                   children: [
-                    Expanded(
-                      child: _InactiveButton(
-                        imagePath: AppImages.reactive,
-                        label: 'Reactivate',
-                        containercolor: AppColors.reactoveColor,
-                        color: AppColors.liveColor,
-
-                        onTap: () {},
-                      ),
+                    _InactiveButton(
+                      width: 95.w,
+                      imagePath: AppImages.reactive,
+                      label: 'Reactivate',
+                      containercolor: AppColors.reactoveColor,
+                      color: AppColors.liveColor,
+                      onTap: () {},
                     ),
                     SizedBox(width: 8.w),
-                    Expanded(
-                      child: _InactiveButton(
-                        imagePath: AppImages.dublicate,
-                        label: 'Duplicate',
-                        color: AppColors.titleTextColor,
-                        containercolor: AppColors.containercolor,
-                        isOutlined: true,
-                        onTap: () {},
-                      ),
+                    _InactiveButton(
+                      width: 95.w,
+                      imagePath: AppImages.dublicate,
+                      label: 'Duplicate',
+                      color: AppColors.titleTextColor,
+                      containercolor: AppColors.containercolor,
+                      isOutlined: true,
+                      onTap: () {},
                     ),
                     SizedBox(width: 8.w),
-                    Expanded(
-                      child: _InactiveButton(
-                        imagePath: AppImages.deleteAd,
-                        label: 'Delete',
-                        color: AppColors.redColor,
-                        containercolor: AppColors.bannerColor1,
-                        onTap: () {},
-                      ),
+                    _InactiveButton(
+                      width: 95.w,
+                      imagePath: AppImages.deleteAd,
+                      label: 'Delete',
+                      color: AppColors.redColor,
+                      containercolor: AppColors.bannerColor1,
+                      onTap: () {},
                     ),
                   ],
                 ),
@@ -274,25 +291,33 @@ class MyAdCard extends StatelessWidget {
                 SizedBox(height: 12.h),
                 Row(
                   children: [
-                    Expanded(
-                      child: _ActionButton(
-                        imagePath: AppImages.resubmit,
-                        label: 'Edit',
-                        containerColor: AppColors.containercolor,
-                        onTap: () {},
-                        isOutlined: true,
-                      ),
+                    _ActionButton(
+                      width: 80.w,
+                      imagePath: AppImages.resubmit,
+                      label: 'Edit',
+                      containerColor: AppColors.containercolor,
+                      onTap: () async {
+                        final result = await Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                EditAdScreenProvider(adId: ad.id),
+                          ),
+                        );
+                        if (result == true) {
+                          context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                        }
+                      },
+                      isOutlined: true,
                     ),
                     SizedBox(width: 10.w),
-                    Expanded(
-                      child: _ActionButton(
-                        imagePath: AppImages.boster,
-                        containerColor: AppColors.boosterColor,
-                        label: 'Promote',
-                        onTap: () {},
-
-                        isOutlined: false,
-                      ),
+                    _ActionButton(
+                      width: 80.w,
+                      imagePath: AppImages.boster,
+                      containerColor: AppColors.boosterColor,
+                      label: 'Promote',
+                      onTap: () {},
+                      isOutlined: false,
                     ),
                   ],
                 ),
@@ -525,6 +550,7 @@ class _ActionButton extends StatelessWidget {
   final VoidCallback onTap;
   final bool isOutlined;
   final Color containerColor;
+  final double? width;
 
   const _ActionButton({
     required this.imagePath,
@@ -532,6 +558,7 @@ class _ActionButton extends StatelessWidget {
     required this.onTap,
     required this.isOutlined,
     required this.containerColor,
+    this.width,
   });
 
   @override
@@ -540,6 +567,7 @@ class _ActionButton extends StatelessWidget {
       onTap: onTap,
       child: Container(
         height: 25.h,
+        width: width,
         decoration: BoxDecoration(
           color: containerColor,
           //isOutlined ? AppColors.containercolor : AppColors.boosterColor,
@@ -579,7 +607,8 @@ class _WithdrawButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 36.h,
+        height: 25.h,
+        width: 100.w,
         decoration: BoxDecoration(
           color: AppColors.redColor.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(10.r),
@@ -609,6 +638,7 @@ class _InactiveButton extends StatelessWidget {
   final String label;
   final Color color;
   final Color containercolor;
+  final double? width;
 
   final bool isOutlined;
   final VoidCallback onTap;
@@ -618,7 +648,7 @@ class _InactiveButton extends StatelessWidget {
     required this.containercolor,
     required this.label,
     required this.color,
-
+    this.width,
     required this.onTap,
     this.isOutlined = false,
   });
@@ -629,6 +659,7 @@ class _InactiveButton extends StatelessWidget {
       onTap: onTap,
       child: Container(
         height: 25.h,
+        width: width,
         decoration: BoxDecoration(
           color: containercolor,
 

@@ -8,7 +8,7 @@ class SocialAuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
   static const String webClientId =
-      "1023530107728-n7aan2l6b1qrip0nvlrg1ul4obpipea5.apps.googleusercontent.com";
+      "388719023807-feaq5jml4em8oo8r42r7k5m5o1n1uvcu.apps.googleusercontent.com";
 
   Future<void> signInWithGoogle() async {
     try {

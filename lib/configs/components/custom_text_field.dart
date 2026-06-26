@@ -69,7 +69,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
     }
 
     return Container(
-      height: widget.maxLines == 1 ? 47.h : null,
+      height: widget.maxLines == 1 ? 46.h : null,
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white, // Bg/Card background
@@ -101,7 +101,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
         onTap: widget.onTap,
 
         cursorColor: colorScheme.onSurface,
-        style: AppTextStyles.labelText,
+        style: AppTextStyles.buttonText1.copyWith(color: AppColors.blackColor),
 
         decoration: InputDecoration(
           hintText: widget.hintText,
@@ -110,7 +110,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
             fontSize: 12,
             fontWeight: FontWeight.w500,
           ),
-          hintStyle: AppTextStyles.description1,
+          hintStyle: AppTextStyles.buttonText1.copyWith(
+            color: AppColors.TextFieldHintColor,
+          ),
           filled: true,
           fillColor: widget.fillColor,
           contentPadding: EdgeInsets.symmetric(
@@ -137,27 +139,26 @@ class _CustomTextFieldState extends State<CustomTextField> {
             minWidth: 20.w,
             minHeight: 20.h,
           ),
-          border: InputBorder.none,
-          // border: OutlineInputBorder(
-          //   borderRadius: BorderRadius.circular(12.r),
-          //   borderSide: BorderSide(color: colorScheme.onSecondary, width: 1),
-          // ),
-          // enabledBorder: OutlineInputBorder(
-          //   borderRadius: BorderRadius.circular(12.r),
-          //   borderSide: BorderSide(color: colorScheme.onSecondary, width: 1),
-          // ),
-          // focusedBorder: OutlineInputBorder(
-          //   borderRadius: BorderRadius.circular(12.r),
-          //   borderSide: BorderSide(color: colorScheme.onSecondary, width: 1),
-          // ),
-          // errorBorder: OutlineInputBorder(
-          //   borderRadius: BorderRadius.circular(12.r),
-          //   borderSide: BorderSide(color: Colors.red, width: 1),
-          // ),
-          // focusedErrorBorder: OutlineInputBorder(
-          //   borderRadius: BorderRadius.circular(12.r),
-          //   borderSide: BorderSide(color: colorScheme.error, width: 1),
-          // ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8.r),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8.r),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8.r),
+            borderSide: BorderSide.none,
+          ),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8.r),
+            borderSide: BorderSide.none,
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8.r),
+            borderSide: BorderSide.none,
+          ),
         ),
       ),
     );
