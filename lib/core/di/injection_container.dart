@@ -11,6 +11,10 @@ import '../../features/auth/presentation/bloc/signup_bloc.dart';
 import '../../features/profile/data/repository/profile_repository.dart';
 import '../../features/profile/presentation/bloc/profile_bloc.dart';
 import '../../features/profile/presentation/bloc/public_profile_bloc/public_profile_bloc.dart';
+import '../../features/favorites/data/repository/favorite_repository.dart';
+import '../../features/favorites/presentation/bloc/favorite_bloc.dart';
+import '../../features/profile/data/repository/address_repository.dart';
+import '../../features/profile/presentation/bloc/address/address_bloc.dart';
 
 final sl = GetIt.instance;
 
@@ -43,7 +47,13 @@ Future<void> init() async {
   // ==================== Features - Profile Account ====================
   sl.registerFactory(() => ProfileBloc(sl()));
   sl.registerFactory(() => PublicProfileBloc(sl()));
+  sl.registerFactory(() => AddressBloc(addressRepository: sl()));
   sl.registerLazySingleton<ProfileRepository>(() => ProfileRepository());
+  sl.registerLazySingleton<AddressRepository>(() => AddressRepository());
+
+  // ==================== Features - Favorites ====================
+  sl.registerFactory(() => FavoriteBloc(favoriteRepository: sl()));
+  sl.registerLazySingleton<FavoriteRepository>(() => FavoriteRepository());
 
   // ==================== Core / Network ====================
   sl.registerLazySingleton<BaseApiService>(() => NetworkApiServices());

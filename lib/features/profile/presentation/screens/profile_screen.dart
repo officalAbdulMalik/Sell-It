@@ -5,8 +5,11 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/profile/presentation/screens/user_profile_screen.dart';
+import 'package:cell_it/features/favorites/presentation/screens/favorite_screen.dart';
 import 'package:cell_it/features/profile/presentation/screens/increase_ad_limit_screen.dart';
+import 'package:cell_it/features/profile/presentation/screens/my_addresses_screen.dart';
 import 'package:cell_it/features/profile/presentation/screens/payment_screen.dart';
+import 'package:cell_it/features/profile/presentation/screens/settings_screen.dart';
 import 'package:cell_it/features/profile/presentation/widgets/profile_item_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -60,6 +63,8 @@ class ProfileScreen extends StatelessWidget {
                   child: Row(
                     children: [
                       BlocBuilder<ProfileBloc, ProfileState>(
+                        buildWhen: (previous, current) =>
+                            current is ProfileLoaded || current is ProfileInitial,
                         builder: (context, state) {
                           String? imageUrl;
                           if (state is ProfileLoaded) {
@@ -68,15 +73,21 @@ class ProfileScreen extends StatelessWidget {
                           return CircleAvatar(
                             radius: 30.r,
                             backgroundColor: AppColors.ScrollColor,
-                            backgroundImage: imageUrl != null && imageUrl.isNotEmpty
-                                ? CachedNetworkImageProvider(ApiUrl.resolveUrl(imageUrl))
-                                : const AssetImage(AppImages.Avatar) as ImageProvider,
+                            backgroundImage:
+                                imageUrl != null && imageUrl.isNotEmpty
+                                ? CachedNetworkImageProvider(
+                                    ApiUrl.resolveUrl(imageUrl),
+                                  )
+                                : const AssetImage(AppImages.Avatar)
+                                      as ImageProvider,
                           );
                         },
                       ),
                       SizedBox(width: 16.w),
                       Expanded(
                         child: BlocBuilder<ProfileBloc, ProfileState>(
+                          buildWhen: (previous, current) =>
+                              current is ProfileLoaded || current is ProfileInitial,
                           builder: (context, state) {
                             String name = 'User';
                             String email = 'user@example.com';
@@ -167,7 +178,14 @@ class ProfileScreen extends StatelessWidget {
                       iconPath: AppImages.favourite, // Placeholder from line 74
                       title: 'Favourite',
                       subtitle: 'Manage your favourite items',
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => FavoriteScreen(),
+                          ),
+                        );
+                      },
                     ),
                     ProfileItemWidget(
                       iconPath: AppImages.mappin, // Placeholder from line 75
@@ -186,13 +204,27 @@ class ProfileScreen extends StatelessWidget {
                       iconPath: AppImages.mappin, // Placeholder from line 76
                       title: 'Addresses',
                       subtitle: 'Address and billing info',
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => MyAddressesScreen(),
+                          ),
+                        );
+                      },
                     ),
                     ProfileItemWidget(
                       iconPath: AppImages.setting, // Placeholder from line 77
                       title: 'Settings',
                       subtitle: 'Privacy and manage account',
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const SettingsScreen(),
+                          ),
+                        );
+                      },
                     ),
                     ProfileItemWidget(
                       iconPath: AppImages.userheart, // Extra placeholder

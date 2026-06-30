@@ -94,12 +94,6 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                 BlocConsumer<LoginBloc, LoginState>(
                   listener: (context, state) {
                     if (state is ResetPasswordLoaded) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(
-                          content: Text('Password updated successfully'),
-                          backgroundColor: Colors.green,
-                        ),
-                      );
                       Navigator.pushNamedAndRemoveUntil(
                         context,
                         RoutesName.login,
@@ -114,7 +108,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                       text: 'Reset Password',
                       width: double.infinity,
                       showIconLeft: false,
-                      // isLoading: state is LoginLoading,
+                      isLoading: state is LoginLoading,
                       onPressed: () {
                         if (_passwordController.text.isEmpty) {
                           setState(
@@ -144,9 +138,9 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                           ResetPasswordRequestEvent(
                             data: {
                               'email': widget.email.trim(),
-                              'otp': widget.otp,
-                              'password': _passwordController.text,
-                              'confirmPassword':
+                              'code': widget.otp,
+                              'newPassword': _passwordController.text,
+                              'confirmNewPassword':
                                   _confirmPasswordController.text.isEmpty
                                   ? _passwordController.text
                                   : _confirmPasswordController.text,

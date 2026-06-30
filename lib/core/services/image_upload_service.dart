@@ -25,9 +25,12 @@ class ImageUploadService {
     String mimeType = 'image/jpeg';
     if (filename != null) {
       final ext = filename.split('.').last.toLowerCase();
-      if (ext == 'png') mimeType = 'image/png';
-      else if (ext == 'gif') mimeType = 'image/gif';
-      else if (ext == 'webp') mimeType = 'image/webp';
+      if (ext == 'png')
+        mimeType = 'image/png';
+      else if (ext == 'gif')
+        mimeType = 'image/gif';
+      else if (ext == 'webp')
+        mimeType = 'image/webp';
     }
 
     final request =
@@ -44,6 +47,7 @@ class ImageUploadService {
 
     final streamedResponse = await request.send();
     final responseBody = await streamedResponse.stream.bytesToString();
+    print('Image Upload API Response: $responseBody');
     final json = jsonDecode(responseBody) as Map<String, dynamic>;
 
     if (streamedResponse.statusCode >= 200 &&

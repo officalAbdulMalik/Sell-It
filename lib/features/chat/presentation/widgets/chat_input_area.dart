@@ -8,9 +8,17 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ChatInputArea extends StatefulWidget {
-  final void Function(String amount, String original, String percent, void Function(bool success) onComplete)? onSendOffer;
+  final void Function(
+    String amount,
+    String original,
+    String percent,
+    void Function(bool success) onComplete,
+  )?
+  onSendOffer;
   final Function(String duration, String path)? onSendAudio;
   final Function(String filePath, String messageType)? onSendMedia;
   final Function(String)? onSendMessage;
@@ -314,7 +322,9 @@ class _ChatInputAreaState extends State<ChatInputArea> {
         ),
         SizedBox(width: 9.w),
         GestureDetector(
-          onLongPressStart: (!widget.isSending && !_isTyping) ? (_) => _startRecording() : null,
+          onLongPressStart: (!widget.isSending && !_isTyping)
+              ? (_) => _startRecording()
+              : null,
           onLongPressEnd: (!widget.isSending && !_isTyping)
               ? (_) {}
               : null, // we stop when they tap cancel or send
@@ -339,7 +349,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: widget.isSending 
+            child: widget.isSending
                 ? const _ThreeDotsLoading()
                 : Image.asset(
                     _isTyping ? AppImages.chatsend : AppImages.mic,
@@ -437,7 +447,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               _buildAttachmentOption(
                 Icons.location_on_outlined,
                 'Location',
-                () {},
+                () => _openLocation(context),
               ),
               SizedBox(height: 16.h),
             ],
@@ -445,6 +455,63 @@ class _ChatInputAreaState extends State<ChatInputArea> {
         );
       },
     );
+  }
+
+  Future<void> _openLocation(BuildContext sheetContext) async {
+    Navigator.pop(sheetContext); // Close the bottom sheet
+    try {
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) {
+        if (mounted)
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Location services are disabled.')),
+          );
+        return;
+      }
+
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) {
+          if (mounted)
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Location permissions are denied.')),
+            );
+          return;
+        }
+      }
+
+      if (permission == LocationPermission.deniedForever) {
+        if (mounted)
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Location permissions are permanently denied.'),
+            ),
+          );
+        return;
+      }
+
+      final position = await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.high,
+      );
+      final url = Uri.parse(
+        'https://www.google.com/maps/search/?api=1&query=${position.latitude},${position.longitude}',
+      );
+
+      if (await canLaunchUrl(url)) {
+        await launchUrl(url, mode: LaunchMode.externalApplication);
+      } else {
+        if (mounted)
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Could not launch Google Maps.')),
+          );
+      }
+    } catch (e) {
+      if (mounted)
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text('Error getting location: $e')));
+    }
   }
 
   Future<void> _pickImage(ImageSource source, BuildContext context) async {
@@ -501,7 +568,13 @@ class _ChatInputAreaState extends State<ChatInputArea> {
 }
 
 class _OfferBottomSheet extends StatefulWidget {
-  final void Function(String amount, String original, String percent, void Function(bool success) onComplete)? onSendOffer;
+  final void Function(
+    String amount,
+    String original,
+    String percent,
+    void Function(bool success) onComplete,
+  )?
+  onSendOffer;
 
   const _OfferBottomSheet({super.key, this.onSendOffer});
 
@@ -679,15 +752,15 @@ class _OfferBottomSheetState extends State<_OfferBottomSheet> {
                 borderRadius: BorderRadius.circular(8.r),
               ),
               alignment: Alignment.center,
-              child: _isLoading 
-                ? const _ThreeDotsLoading()
-                : Text(
-                    'Send Offer . Rs ${_offers[_selectedOfferIndex]['amount']}',
-                    style: AppTextStyles.buttonText.copyWith(
-                      color: AppColors.whiteColor,
-                      fontSize: 15.sp,
+              child: _isLoading
+                  ? const _ThreeDotsLoading()
+                  : Text(
+                      'Send Offer . Rs ${_offers[_selectedOfferIndex]['amount']}',
+                      style: AppTextStyles.buttonText.copyWith(
+                        color: AppColors.whiteColor,
+                        fontSize: 15.sp,
+                      ),
                     ),
-                  ),
             ),
           ),
         ],
@@ -751,4 +824,3 @@ class _ThreeDotsLoadingState extends State<_ThreeDotsLoading>
     );
   }
 }
-

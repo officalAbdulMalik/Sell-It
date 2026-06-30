@@ -18,15 +18,15 @@ class AiAnalysis {
   });
 
   factory AiAnalysis.fromJson(Map<String, dynamic> json) => AiAnalysis(
-        suggestedTitle: json['suggestedTitle'] as String? ?? '',
-        brand: json['brand'] as String? ?? '',
-        model: json['model'] as String? ?? '',
-        detectedCondition: json['detectedCondition'] as String? ?? '',
-        estimatedMarketPrice:
-            (json['estimatedMarketPrice'] as num?)?.toDouble() ?? 0,
-        category: json['category'] as String? ?? '',
-        description: json['description'] as String? ?? '',
-      );
+    suggestedTitle: json['suggestedTitle'] as String? ?? '',
+    brand: json['brand'] as String? ?? '',
+    model: json['model'] as String? ?? '',
+    detectedCondition: json['detectedCondition'] as String? ?? '',
+    estimatedMarketPrice:
+        (json['estimatedMarketPrice'] as num?)?.toDouble() ?? 0,
+    category: json['category'] as String? ?? '',
+    description: json['description'] as String? ?? '',
+  );
 }
 
 class FeedItemUser {
@@ -41,10 +41,10 @@ class FeedItemUser {
   });
 
   factory FeedItemUser.fromJson(Map<String, dynamic> json) => FeedItemUser(
-        id: json['_id'] as String? ?? '',
-        name: json['name'] as String? ?? '',
-        email: json['email'] as String? ?? '',
-      );
+    id: json['_id'] as String? ?? '',
+    name: json['name'] as String? ?? '',
+    email: json['email'] as String? ?? '',
+  );
 }
 
 class FeedItemModel {
@@ -74,15 +74,15 @@ class FeedItemModel {
     required this.createdAt,
   });
 
-  String get firstImage => extractedImages.isNotEmpty ? extractedImages.first : '';
+  String get firstImage =>
+      extractedImages.isNotEmpty ? extractedImages.first : '';
 
   String get displayTitle =>
       aiAnalysis.suggestedTitle.isNotEmpty ? aiAnalysis.suggestedTitle : 'Item';
 
-  String get displayPrice =>
-      aiAnalysis.estimatedMarketPrice > 0
-          ? 'Rs ${aiAnalysis.estimatedMarketPrice.toStringAsFixed(0)}'
-          : 'Price on Request';
+  String get displayPrice => aiAnalysis.estimatedMarketPrice > 0
+      ? 'Rs ${aiAnalysis.estimatedMarketPrice.toStringAsFixed(0)}'
+      : 'Price on Request';
 
   String get category => aiAnalysis.category;
 
@@ -95,10 +95,12 @@ class FeedItemModel {
     return FeedItemModel(
       id: json['_id'] as String? ?? '',
       aiAnalysis: AiAnalysis.fromJson(
-          json['aiAnalysis'] as Map<String, dynamic>? ?? {}),
+        json['aiAnalysis'] as Map<String, dynamic>? ?? {},
+      ),
       user: user,
       videoUrl: json['videoUrl'] as String?,
-      extractedImages: (json['extractedImages'] as List<dynamic>?)
+      extractedImages:
+          (json['extractedImages'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           [],
@@ -108,6 +110,34 @@ class FeedItemModel {
       chatCount: (json['chatCount'] as num?)?.toInt() ?? 0,
       engagementScore: (json['engagementScore'] as num?)?.toInt() ?? 0,
       createdAt: json['createdAt'] as String? ?? '',
+    );
+  }
+
+  FeedItemModel copyWith({
+    String? id,
+    AiAnalysis? aiAnalysis,
+    FeedItemUser? user,
+    String? videoUrl,
+    List<String>? extractedImages,
+    String? status,
+    int? clickCount,
+    int? shareCount,
+    int? chatCount,
+    int? engagementScore,
+    String? createdAt,
+  }) {
+    return FeedItemModel(
+      id: id ?? this.id,
+      aiAnalysis: aiAnalysis ?? this.aiAnalysis,
+      user: user ?? this.user,
+      videoUrl: videoUrl ?? this.videoUrl,
+      extractedImages: extractedImages ?? this.extractedImages,
+      status: status ?? this.status,
+      clickCount: clickCount ?? this.clickCount,
+      shareCount: shareCount ?? this.shareCount,
+      chatCount: chatCount ?? this.chatCount,
+      engagementScore: engagementScore ?? this.engagementScore,
+      createdAt: createdAt ?? this.createdAt,
     );
   }
 }
@@ -126,11 +156,13 @@ class HomeFeedResponse {
   factory HomeFeedResponse.fromJson(Map<String, dynamic> json) =>
       HomeFeedResponse(
         success: json['success'] as bool? ?? false,
-        recentlyViewed: (json['recentlyViewed'] as List<dynamic>?)
+        recentlyViewed:
+            (json['recentlyViewed'] as List<dynamic>?)
                 ?.map((e) => FeedItemModel.fromJson(e as Map<String, dynamic>))
                 .toList() ??
             [],
-        popularProducts: (json['popularProducts'] as List<dynamic>?)
+        popularProducts:
+            (json['popularProducts'] as List<dynamic>?)
                 ?.map((e) => FeedItemModel.fromJson(e as Map<String, dynamic>))
                 .toList() ??
             [],

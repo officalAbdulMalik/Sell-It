@@ -26,6 +26,16 @@ class HomeFeedSearchChanged extends HomeFeedEvent {
   List<Object?> get props => [query];
 }
 
+class HomeFeedAdMetricsUpdated extends HomeFeedEvent {
+  final String adId;
+  final Map<String, dynamic> metrics;
+
+  const HomeFeedAdMetricsUpdated(this.adId, this.metrics);
+
+  @override
+  List<Object?> get props => [adId, metrics];
+}
+
 // ── States ───────────────────────────────────────────────────────────────────
 
 abstract class HomeFeedState extends Equatable {
@@ -64,11 +74,31 @@ class HomeFeedLoaded extends HomeFeedState {
     required this.otherCategories,
   });
 
-  @override
-  List<Object?> get props =>
-      [searchQuery, recentlyViewed, popularProducts, knownCategories, otherCategories];
-}
+  HomeFeedLoaded copyWith({
+    String? searchQuery,
+    List<FeedItemModel>? recentlyViewed,
+    List<FeedItemModel>? popularProducts,
+    Map<String, List<FeedItemModel>>? knownCategories,
+    Map<String, List<FeedItemModel>>? otherCategories,
+  }) {
+    return HomeFeedLoaded(
+      searchQuery: searchQuery ?? this.searchQuery,
+      recentlyViewed: recentlyViewed ?? this.recentlyViewed,
+      popularProducts: popularProducts ?? this.popularProducts,
+      knownCategories: knownCategories ?? this.knownCategories,
+      otherCategories: otherCategories ?? this.otherCategories,
+    );
+  }
 
+  @override
+  List<Object?> get props => [
+    searchQuery,
+    recentlyViewed,
+    popularProducts,
+    knownCategories,
+    otherCategories,
+  ];
+}
 
 class HomeFeedError extends HomeFeedState {
   final String message;

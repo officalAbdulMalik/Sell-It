@@ -10,6 +10,8 @@ import 'configs/routes/routes.dart';
 import 'core/di/injection_container.dart' as di;
 import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
+import 'package:cell_it/features/profile/presentation/bloc/address/address_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/address/address_event.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -65,10 +67,13 @@ class MyApp extends StatelessWidget {
         return MultiBlocProvider(
           providers: [
             BlocProvider(
-              create: (_) => FavoriteBloc()..add(const LoadFavorites()),
+              create: (_) => di.sl<FavoriteBloc>()..add(const LoadFavorites()),
             ),
             BlocProvider(
               create: (_) => di.sl<ProfileBloc>()..add(FetchUserProfileEvent()),
+            ),
+            BlocProvider(
+              create: (_) => di.sl<AddressBloc>()..add(LoadAddresses()),
             ),
           ],
           child: MaterialApp(

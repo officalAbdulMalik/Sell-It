@@ -54,6 +54,7 @@ feature/
 * NEVER create new colors manually (e.g. Colors.blue, #FFFFFF).
 * NEVER create new TextStyle manually unless not defined.
 * NEVER hardcode image paths.
+* if not have in existing then you can create but you should tell me
 * ALWAYS use:
 
   * AppColors.*

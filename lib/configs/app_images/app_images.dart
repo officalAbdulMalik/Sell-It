@@ -36,6 +36,11 @@ class AppImages {
   static const String ai = 'assets/home_images/ai.png';
   static const String delete = 'assets/home_images/delete.png';
   static const String reportuser = 'assets/home_images/reportuser.png';
+  static const String manageaccount = 'assets/home_images/manage_account.png';
+  static const String managednotification =
+      'assets/home_images/manage_notification.png';
+  static const String currentlocation =
+      'assets/home_images/current_location.png';
 
   static const String blockuser = 'assets/home_images/blockuser.png';
 
@@ -87,6 +92,7 @@ class AppImages {
   static const String violation = 'assets/myads_images/violation.png';
   static const String resubmit = 'assets/myads_images/resubmit.png';
   static const String withdraw = 'assets/myads_images/withdraw.png';
+  static const String greylocation = 'assets/myads_images/grey_location.png';
 
   static const String dublicate = 'assets/myads_images/dublicate.png';
   static const String view = 'assets/myads_images/view.png';

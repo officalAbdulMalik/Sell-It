@@ -33,3 +33,36 @@ class ProfileError extends ProfileState {
 class ProfileUpdating extends ProfileState {}
 
 class ProfileUpdateSuccess extends ProfileState {}
+
+class ProfileChangePasswordLoading extends ProfileState {}
+
+class ProfileChangePasswordSuccess extends ProfileState {
+  final String message;
+
+  const ProfileChangePasswordSuccess(this.message);
+
+  @override
+  List<Object?> get props => [message];
+}
+
+class ProfileChangePasswordError extends ProfileState {
+  final String message;
+
+  const ProfileChangePasswordError(this.message);
+
+  @override
+  List<Object?> get props => [message];
+}
+
+class ProfileDeleteAccountLoading extends ProfileState {}
+
+class ProfileDeleteAccountSuccess extends ProfileState {}
+
+class ProfileDeleteAccountError extends ProfileState {
+  final String message;
+
+  const ProfileDeleteAccountError(this.message);
+
+  @override
+  List<Object?> get props => [message];
+}

@@ -5,17 +5,17 @@ class MyAdDetailResponseModel {
   final MyAdDetailDataModel? data;
   final AdAnalyticsModel? analytics;
 
-  MyAdDetailResponseModel({
-    required this.success,
-    this.data,
-    this.analytics,
-  });
+  MyAdDetailResponseModel({required this.success, this.data, this.analytics});
 
   factory MyAdDetailResponseModel.fromJson(Map<String, dynamic> json) {
     return MyAdDetailResponseModel(
       success: json['success'] ?? false,
-      data: json['data'] != null ? MyAdDetailDataModel.fromJson(json['data']) : null,
-      analytics: json['analytics'] != null ? AdAnalyticsModel.fromJson(json['analytics']) : null,
+      data: json['data'] != null
+          ? MyAdDetailDataModel.fromJson(json['data'])
+          : null,
+      analytics: json['analytics'] != null
+          ? AdAnalyticsModel.fromJson(json['analytics'])
+          : null,
     );
   }
 }
@@ -55,10 +55,17 @@ class MyAdDetailDataModel {
     return MyAdDetailDataModel(
       id: json['_id'] ?? '',
       aiAnalysis: AiAnalysisModel.fromJson(json['aiAnalysis'] ?? {}),
-      user: json['userId'] != null ? AdUserModel.fromJson(json['userId']) : null,
+      user: json['userId'] != null
+          ? AdUserModel.fromJson(json['userId'])
+          : null,
       videoUrl: json['videoUrl'],
       extractedImages: List<String>.from(json['extractedImages'] ?? []),
-      additionalFields: json['additionalFields'] ?? [],
+      additionalFields:
+          json['additionalFields'] ??
+          (json['aiAnalysis'] != null
+              ? json['aiAnalysis']['additionalFields']
+              : null) ??
+          [],
       status: json['status'] ?? 'active',
       clickCount: json['clickCount'] ?? 0,
       shareCount: json['shareCount'] ?? 0,
@@ -75,11 +82,7 @@ class AdUserModel {
   final String name;
   final String email;
 
-  AdUserModel({
-    required this.id,
-    required this.name,
-    required this.email,
-  });
+  AdUserModel({required this.id, required this.name, required this.email});
 
   factory AdUserModel.fromJson(Map<String, dynamic> json) {
     return AdUserModel(

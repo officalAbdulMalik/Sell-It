@@ -39,12 +39,14 @@ class ChatItemWidget extends StatelessWidget {
   final ChatItemData data;
   final String adId;
   final String? roomId;
+  final String? otherUserId;
 
   const ChatItemWidget({
     super.key,
     required this.data,
     required this.adId,
     this.roomId,
+    this.otherUserId,
   });
 
   @override
@@ -58,6 +60,7 @@ class ChatItemWidget extends StatelessWidget {
               adId: adId,
               sellerName: data.userName,
               roomId: roomId,
+              otherUserId: otherUserId,
             ),
           ),
         ).then((_) {

@@ -85,7 +85,7 @@ class LoginRepository {
     required Map<String, String> data,
   }) async {
     try {
-      final dynamic response = await apiService.putApi(
+      final dynamic response = await apiService.postApiWithBody(
         ApiUrl.resetPassword,
         data,
       );

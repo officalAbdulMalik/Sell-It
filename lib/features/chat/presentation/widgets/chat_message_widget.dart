@@ -4,7 +4,9 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/features/report/presentation/bloc/report_bloc.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ChatMessageData {
@@ -42,26 +44,63 @@ class ChatMessageData {
 class ChatMessageWidget extends StatelessWidget {
   final ChatMessageData message;
   final VoidCallback? onDeleteChat;
+  final VoidCallback? onDelete;
+  final void Function(String userId)? onBlockUser;
+  final String otherUserId;
+  final bool isDeleting;
 
   const ChatMessageWidget({
     super.key,
     required this.message,
     this.onDeleteChat,
+    this.onDelete,
+    this.onBlockUser,
+    this.otherUserId = '',
+    this.isDeleting = false,
   });
 
   void _showOptionsBottomSheet(BuildContext context) {
+    final reportBloc = context.read<ReportBloc>();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) {
-        return _MessageOptionsBottomSheet(onDeleteChat: onDeleteChat);
+        return BlocProvider.value(
+          value: reportBloc,
+          child: MessageOptionsBottomSheet(
+            onDeleteChat: onDeleteChat,
+            onDeleteMessage: onDelete, // Pass the single message delete callback
+            onBlockUser: onBlockUser,
+            otherUserId: otherUserId,
+          ),
+        );
       },
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    if (isDeleting) {
+      return Align(
+        alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
+        child: Container(
+          margin: EdgeInsets.only(bottom: 12.h, left: 16.w, right: 16.w),
+          width: 150.w,
+          height: 60.h,
+          decoration: BoxDecoration(
+            color: AppColors.borderOutlineColor,
+            borderRadius: BorderRadius.only(
+              topLeft: Radius.circular(18.r),
+              topRight: Radius.circular(18.r),
+              bottomLeft: Radius.circular(message.isMe ? 16.r : 4.r),
+              bottomRight: Radius.circular(message.isMe ? 4.r : 16.r),
+            ),
+          ),
+        ),
+      );
+    }
+
     if (message.isLocation) {
       return Align(
         alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
@@ -289,10 +328,19 @@ class ChatMessageWidget extends StatelessWidget {
   }
 }
 
-class _MessageOptionsBottomSheet extends StatelessWidget {
+class MessageOptionsBottomSheet extends StatelessWidget {
   final VoidCallback? onDeleteChat;
+  final VoidCallback? onDeleteMessage;
+  final void Function(String userId)? onBlockUser;
+  final String otherUserId;
 
-  const _MessageOptionsBottomSheet({super.key, this.onDeleteChat});
+  const MessageOptionsBottomSheet({
+    super.key,
+    this.onDeleteChat,
+    this.onDeleteMessage,
+    this.onBlockUser,
+    this.otherUserId = '',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -339,6 +387,27 @@ class _MessageOptionsBottomSheet extends StatelessWidget {
             ),
           ),
           SizedBox(height: 16.h),
+          if (onDeleteMessage != null)
+            _buildOptionItem(
+              context: context,
+              imagePath: AppImages.delete, // Use the same delete icon
+              label: 'Delete Message',
+              color: AppColors.redColor,
+              onTap: () {
+                Navigator.pop(context);
+                showDialog(
+                  context: context,
+                  builder: (context) => ActionConfirmationDialog(
+                    title: 'Delete Message',
+                    subtitle: 'Are you sure you want to delete this\nMessage?',
+                    isDestructive: true,
+                    onYes: () {
+                      onDeleteMessage?.call();
+                    },
+                  ),
+                );
+              },
+            ),
           _buildOptionItem(
             context: context,
             imagePath: AppImages.delete,
@@ -351,6 +420,7 @@ class _MessageOptionsBottomSheet extends StatelessWidget {
                 builder: (context) => ActionConfirmationDialog(
                   title: 'Delete Chat',
                   subtitle: 'Are you sure you want to delete this\nChat?',
+                  isDestructive: true,
                   onYes: () {
                     onDeleteChat?.call();
                   },
@@ -364,12 +434,18 @@ class _MessageOptionsBottomSheet extends StatelessWidget {
             label: 'Report User',
             color: AppColors.blackTextColor,
             onTap: () {
+              final reportBloc = context.read<ReportBloc>();
               Navigator.pop(context);
               showModalBottomSheet(
                 context: context,
                 isScrollControlled: true,
                 backgroundColor: Colors.transparent,
-                builder: (context) => const ReportUserBottomSheet(),
+                builder: (context) => BlocProvider.value(
+                  value: reportBloc,
+                  child: ReportUserBottomSheet(
+                    otherUserId: otherUserId,
+                  ),
+                ),
               );
             },
           ),
@@ -385,8 +461,11 @@ class _MessageOptionsBottomSheet extends StatelessWidget {
                 builder: (context) => ActionConfirmationDialog(
                   title: 'Block User',
                   subtitle: 'Are you sure you want to block this\nUser?',
+                  isDestructive: true,
                   onYes: () {
-                    // Handle block user
+                    if (otherUserId.isNotEmpty) {
+                      onBlockUser?.call(otherUserId);
+                    }
                   },
                 ),
               );
@@ -521,7 +600,8 @@ class ActionConfirmationDialog extends StatelessWidget {
 }
 
 class ReportUserBottomSheet extends StatefulWidget {
-  const ReportUserBottomSheet({super.key});
+  final String otherUserId;
+  const ReportUserBottomSheet({super.key, this.otherUserId = ''});
 
   @override
   State<ReportUserBottomSheet> createState() => ReportUserBottomSheetState();
@@ -529,6 +609,7 @@ class ReportUserBottomSheet extends StatefulWidget {
 
 class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
   int _selectedOptionIndex = 0;
+  final TextEditingController _commentController = TextEditingController();
   final List<String> _options = [
     'Inappropriate profile picture',
     'This user is threatening me',
@@ -539,182 +620,234 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
   ];
 
   @override
+  void dispose() {
+    _commentController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.only(
-        top: 12.h,
-        bottom:
-            MediaQuery.of(context).viewInsets.bottom +
-            MediaQuery.of(context).padding.bottom +
-            16.h,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 40.w,
-              height: 4.h,
-              decoration: BoxDecoration(
-                color: AppColors.ScrollColor,
-                borderRadius: BorderRadius.circular(4.r),
+    return BlocConsumer<ReportBloc, ReportState>(
+      listener: (context, reportState) {
+        if (reportState.status == ReportStatus.success) {
+          Navigator.pop(context);
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Report submitted successfully.')),
+          );
+        } else if (reportState.status == ReportStatus.failure) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(
+                reportState.errorMessage ?? 'Failed to submit report.',
               ),
             ),
+          );
+        }
+      },
+      builder: (context, reportState) {
+        final isLoading = reportState.status == ReportStatus.loading;
+        return Container(
+          padding: EdgeInsets.only(
+            top: 12.h,
+            bottom:
+                MediaQuery.of(context).viewInsets.bottom +
+                MediaQuery.of(context).padding.bottom +
+                16.h,
           ),
-          SizedBox(height: 24.h),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w),
-            child: Row(
-              children: [
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  behavior: HitTestBehavior.opaque,
-                  child: Image.asset(
-                    AppImages.arrowleft,
-                    height: 24.h,
-                    width: 24.w,
+          decoration: BoxDecoration(
+            color: AppColors.whiteColor,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40.w,
+                  height: 4.h,
+                  decoration: BoxDecoration(
+                    color: AppColors.ScrollColor,
+                    borderRadius: BorderRadius.circular(4.r),
                   ),
                 ),
-                SizedBox(width: 12.w),
-                Text('Report User', style: AppTextStyles.headerText),
-              ],
-            ),
-          ),
-          SizedBox(height: 16.h),
-          Flexible(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 24.w),
-              child: Column(
-                children: [
-                  ...List.generate(_options.length, (index) {
-                    final isSelected = _selectedOptionIndex == index;
-                    return GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          _selectedOptionIndex = index;
-                        });
-                      },
-                      child: Container(
-                        margin: EdgeInsets.only(bottom: 8.h),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 16.w,
-                          vertical: 14.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppColors.colorWith10Opacity
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        child: Row(
-                          children: [
-                            isSelected
-                                ? Container(
-                                    height: 22.sp,
-                                    width: 22.sp,
-                                    decoration: BoxDecoration(
-                                      color: AppColors.stepperTextColor,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    alignment: Alignment.center,
-                                    child: Container(
-                                      height: 8.sp,
-                                      width: 8.sp,
-                                      decoration: BoxDecoration(
-                                        color: AppColors.whiteColor,
-                                        shape: BoxShape.circle,
+              ),
+              SizedBox(height: 24.h),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 24.w),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      behavior: HitTestBehavior.opaque,
+                      child: Image.asset(
+                        AppImages.arrowleft,
+                        height: 24.h,
+                        width: 24.w,
+                      ),
+                    ),
+                    SizedBox(width: 12.w),
+                    Text('Report User', style: AppTextStyles.headerText),
+                  ],
+                ),
+              ),
+              SizedBox(height: 16.h),
+              Flexible(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.symmetric(horizontal: 24.w),
+                  child: Column(
+                    children: [
+                      ...List.generate(_options.length, (index) {
+                        final isSelected = _selectedOptionIndex == index;
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              _selectedOptionIndex = index;
+                            });
+                          },
+                          child: Container(
+                            margin: EdgeInsets.only(bottom: 8.h),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 16.w,
+                              vertical: 14.h,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isSelected
+                                  ? AppColors.colorWith10Opacity
+                                  : Colors.transparent,
+                              borderRadius: BorderRadius.circular(12.r),
+                            ),
+                            child: Row(
+                              children: [
+                                isSelected
+                                    ? Container(
+                                        height: 22.sp,
+                                        width: 22.sp,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.stepperTextColor,
+                                          shape: BoxShape.circle,
+                                        ),
+                                        alignment: Alignment.center,
+                                        child: Container(
+                                          height: 8.sp,
+                                          width: 8.sp,
+                                          decoration: BoxDecoration(
+                                            color: AppColors.whiteColor,
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                      )
+                                    : Container(
+                                        height: 22.sp,
+                                        width: 22.sp,
+                                        decoration: BoxDecoration(
+                                          color: Colors.transparent,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: const Color(0xFFD1D5DB),
+                                            width: 2,
+                                          ),
+                                        ),
                                       ),
-                                    ),
-                                  )
-                                : Container(
-                                    height: 22.sp,
-                                    width: 22.sp,
-                                    decoration: BoxDecoration(
-                                      color: Colors.transparent,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                        color: const Color(0xFFD1D5DB),
-                                        width: 2,
-                                      ),
+                                SizedBox(width: 16.w),
+                                Expanded(
+                                  child: Text(
+                                    _options[index],
+                                    style:
+                                        AppTextStyles.bodyMedium19.copyWith(
+                                      color: AppColors.blackTextColor,
                                     ),
                                   ),
-                            SizedBox(width: 16.w),
-                            Expanded(
-                              child: Text(
-                                _options[index],
-                                style: AppTextStyles.bodyMedium19.copyWith(
-                                  color: AppColors.blackTextColor,
                                 ),
-                              ),
+                              ],
                             ),
-                          ],
+                          ),
+                        );
+                      }),
+                      SizedBox(height: 16.h),
+                      Container(
+                        height: 120.h,
+                        padding: EdgeInsets.all(16.w),
+                        decoration: BoxDecoration(
+                          border:
+                              Border.all(color: const Color(0xFFE5E7EB)),
+                          borderRadius: BorderRadius.circular(12.r),
+                        ),
+                        child: TextField(
+                          controller: _commentController,
+                          maxLines: null,
+                          style: AppTextStyles.bodyMedium17.copyWith(
+                            color: AppColors.titleTextColor,
+                            fontSize: 14.sp,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Comment',
+                            hintStyle: AppTextStyles.bodyMedium17.copyWith(
+                              color: AppColors.titleTextColor,
+                              fontSize: 14.sp,
+                            ),
+                            border: InputBorder.none,
+                            isDense: true,
+                            contentPadding: EdgeInsets.zero,
+                          ),
                         ),
                       ),
-                    );
-                  }),
-                  SizedBox(height: 16.h),
-                  Container(
-                    height: 120.h,
-                    padding: EdgeInsets.all(16.w),
+                    ],
+                  ),
+                ),
+              ),
+              SizedBox(height: 16.h),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 20.w),
+                child: GestureDetector(
+                  onTap: isLoading
+                      ? null
+                      : () {
+                          if (widget.otherUserId.isEmpty) {
+                            Navigator.pop(context);
+                            return;
+                          }
+                          context.read<ReportBloc>().add(
+                            SubmitReport(
+                              reportedUserId: widget.otherUserId,
+                              reason: _options[_selectedOptionIndex],
+                              comment: _commentController.text.trim().isEmpty
+                                  ? null
+                                  : _commentController.text.trim(),
+                            ),
+                          );
+                        },
+                  child: Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(vertical: 16.h),
                     decoration: BoxDecoration(
-                      border: Border.all(color: const Color(0xFFE5E7EB)),
+                      color: AppColors.reportTextColor,
                       borderRadius: BorderRadius.circular(12.r),
                     ),
-                    child: TextField(
-                      maxLines: null,
-                      style: AppTextStyles.bodyMedium17.copyWith(
-                        color: AppColors.titleTextColor,
-                        fontSize: 14.sp,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'Comment',
-                        hintStyle: AppTextStyles.bodyMedium17.copyWith(
-                          color: AppColors.titleTextColor,
-                          fontSize: 14.sp,
-                        ),
-                        border: InputBorder.none,
-                        isDense: true,
-                        contentPadding: EdgeInsets.zero,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          SizedBox(height: 16.h),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
-            child: GestureDetector(
-              onTap: () {
-                Navigator.pop(context);
-                // Handle submit report
-              },
-              child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 16.h),
-                decoration: BoxDecoration(
-                  color: AppColors.reportTextColor,
-                  borderRadius: BorderRadius.circular(12.r),
-                ),
-                alignment: Alignment.center,
-                child: Text(
-                  'Submit Report',
-                  style: AppTextStyles.buttonText.copyWith(
-                    color: AppColors.whiteColor,
-                    fontSize: 16.sp,
+                    alignment: Alignment.center,
+                    child: isLoading
+                        ? SizedBox(
+                            height: 22.h,
+                            width: 22.h,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: AppColors.whiteColor,
+                            ),
+                          )
+                        : Text(
+                            'Submit Report',
+                            style: AppTextStyles.buttonText.copyWith(
+                              color: AppColors.whiteColor,
+                              fontSize: 16.sp,
+                            ),
+                          ),
                   ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

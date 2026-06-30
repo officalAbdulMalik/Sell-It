@@ -12,6 +12,8 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   ProfileBloc(this._profileRepository) : super(ProfileInitial()) {
     on<FetchUserProfileEvent>(_onFetchUserProfile);
     on<UpdateUserProfileEvent>(_onUpdateUserProfile);
+    on<ChangePasswordEvent>(_onChangePassword);
+    on<DeleteAccountEvent>(_onDeleteAccount);
   }
 
   Future<void> _onFetchUserProfile(
@@ -63,6 +65,49 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       }
     } catch (e) {
       emit(ProfileError(e.toString()));
+    }
+  }
+
+  Future<void> _onChangePassword(
+    ChangePasswordEvent event,
+    Emitter<ProfileState> emit,
+  ) async {
+    emit(ProfileChangePasswordLoading());
+    try {
+      final response = await _profileRepository.changePassword(
+        event.oldPassword,
+        event.newPassword,
+      );
+      if (response['success'] == true) {
+        emit(ProfileChangePasswordSuccess(
+          response['message'] ?? 'Password changed successfully',
+        ));
+      } else {
+        emit(ProfileChangePasswordError(
+          response['message'] ?? 'Failed to change password',
+        ));
+      }
+    } catch (e) {
+      emit(ProfileChangePasswordError(e.toString()));
+    }
+  }
+
+  Future<void> _onDeleteAccount(
+    DeleteAccountEvent event,
+    Emitter<ProfileState> emit,
+  ) async {
+    emit(ProfileDeleteAccountLoading());
+    try {
+      final response = await _profileRepository.deleteAccount();
+      if (response['success'] == true) {
+        emit(ProfileDeleteAccountSuccess());
+      } else {
+        emit(ProfileDeleteAccountError(
+          response['message'] ?? 'Failed to delete account',
+        ));
+      }
+    } catch (e) {
+      emit(ProfileDeleteAccountError(e.toString()));
     }
   }
 }

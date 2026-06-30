@@ -54,16 +54,19 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
             final percent = data['percent'] is int
                 ? data['percent']
                 : int.tryParse(data['percent'].toString()) ?? 0;
-            final currentStep = data['currentStep']?.toString() ?? 'Analyzing...';
+            final currentStep =
+                data['currentStep']?.toString() ?? 'Analyzing...';
             final statusMatrix = data['statusMatrix'] is Map
                 ? Map<String, dynamic>.from(data['statusMatrix'])
                 : <String, dynamic>{};
 
-            add(AnalyzeVideoProgressUpdated(
-              percent: percent,
-              currentStep: currentStep,
-              statusMatrix: statusMatrix,
-            ));
+            add(
+              AnalyzeVideoProgressUpdated(
+                percent: percent,
+                currentStep: currentStep,
+                statusMatrix: statusMatrix,
+              ),
+            );
           }
         });
       }
@@ -88,7 +91,9 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
       final jsonMap = jsonDecode(responseData);
 
       if (jsonMap['success'] == true && jsonMap['data'] != null) {
-        print('=== AI_API_RESPONSE_SUCCESS === Data Received: ${jsonMap['data']}');
+        print(
+          '=== AI_API_RESPONSE_SUCCESS === Data Received: ${jsonMap['data']}',
+        );
         final model = AnalyzeVideoResponseModel.fromJson(jsonMap['data']);
         emit(AnalyzeVideoSuccess(data: model, videoPath: event.videoPath));
       } else {
@@ -109,11 +114,13 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
     AnalyzeVideoProgressUpdated event,
     Emitter<AnalyzeVideoState> emit,
   ) {
-    emit(AnalyzeVideoProgressState(
-      percent: event.percent,
-      currentStep: event.currentStep,
-      statusMatrix: event.statusMatrix,
-    ));
+    emit(
+      AnalyzeVideoProgressState(
+        percent: event.percent,
+        currentStep: event.currentStep,
+        statusMatrix: event.statusMatrix,
+      ),
+    );
   }
 
   Future<void> _onUpdateAssessmentRequested(
@@ -151,6 +158,7 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         body: jsonEncode(body),
       );
 
+      print('Update Assessment API Response: ${response.body}');
       final jsonMap = jsonDecode(response.body);
 
       if (response.statusCode == 200 && jsonMap['success'] == true) {

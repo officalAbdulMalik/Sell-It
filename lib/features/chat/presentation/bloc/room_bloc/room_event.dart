@@ -49,3 +49,15 @@ class DeleteRoomRequested extends RoomEvent {
   final Function(bool success)? onComplete;
   DeleteRoomRequested({required this.roomId, this.onComplete});
 }
+
+class BlockUserRequested extends RoomEvent {
+  final String userIdToBlock;
+  final Function(bool success)? onComplete;
+  BlockUserRequested({required this.userIdToBlock, this.onComplete});
+}
+
+class DeleteSingleMessageRequested extends RoomEvent {
+  final String messageId;
+  final Function(bool success)? onComplete;
+  DeleteSingleMessageRequested({required this.messageId, this.onComplete});
+}

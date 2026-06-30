@@ -7,7 +7,8 @@ class ApiUrl {
   static const String forgotPassword = '$baseUrl/auth/forgot-password';
   static const String verifyEmail = '$baseUrl/auth/verify-email';
   static const String socialLogin = '$baseUrl/user/social-login';
-  static const String resetPassword = '$baseUrl/user/reset-password';
+  static const String resetPassword = '$baseUrl/auth/reset-password';
+  static const String changePassword = '$baseUrl/user/change-password';
   static const String deleteAccount = '$baseUrl/user/delete-account';
   // repair section
   static const String myBookings = '$baseUrl/user/booking/my-bookings?status=';
@@ -93,6 +94,8 @@ class ApiUrl {
   static const String createRoom = '$baseUrl/chat/room';
   static const String sendRoomMessage = '$baseUrl/chat/message';
   static const String sendRoomMediaMessage = '$baseUrl/chat/message/media';
+  static String deleteMessage(String messageId) =>
+      '$baseUrl/chat/message/$messageId';
   static String getRoomMessages(String roomId) =>
       '$baseUrl/chat/messages/$roomId';
   static const String getInbox = '$baseUrl/chat/inbox';
@@ -113,6 +116,9 @@ class ApiUrl {
   // report
   static const String reportUser = '$baseUrl/actions/report';
 
+  // block
+  static const String blockUser = '$baseUrl/actions/block';
+
   // media
   static const String uploadImages = '$baseUrl/media/upload-image';
 
@@ -120,5 +126,15 @@ class ApiUrl {
   static const String makeOffer = '$baseUrl/actions/offer';
 
   // chat actions
-  static String deleteRoom(String roomId) => '$baseUrl/actions/room/$roomId';
+  static String deleteRoom(String roomId) => '$baseUrl/chat/$roomId';
+
+  // favorites
+  static const String getFavorites = '$baseUrl/favorites';
+  static String toggleFavorite(String adId) => '$baseUrl/favorites/$adId';
+
+  // address
+  static const String getAddresses = '$baseUrl/address';
+  static const String createAddress = '$baseUrl/address/create';
+  static String updateAddress(String id) => '$baseUrl/address/update/$id';
+  static String deleteAddress(String id) => '$baseUrl/address/delete/$id';
 }

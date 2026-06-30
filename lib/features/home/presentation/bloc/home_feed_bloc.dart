@@ -3,6 +3,9 @@ import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 import 'package:cell_it/features/home/data/repositories/home_feed_repository.dart';
 import 'package:cell_it/features/home/presentation/bloc/home_feed_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:socket_io_client/socket_io_client.dart' as io;
+import 'package:cell_it/core/constants/api_url.dart';
+import 'package:cell_it/core/constants/local/token_manager.dart';
 
 // ── Known categories in display order ────────────────────────────────────────
 // Key   = display label shown on screen
@@ -49,12 +52,95 @@ class HomeFeedBloc extends Bloc<HomeFeedEvent, HomeFeedState> {
   Timer? _debounce;
   String _currentQuery = '';
   int _fetchCounter = 0;
+  io.Socket? _socket;
 
   HomeFeedBloc({HomeFeedRepository? repository})
-      : _repository = repository ?? HomeFeedRepository(),
-        super(const HomeFeedInitial()) {
+    : _repository = repository ?? HomeFeedRepository(),
+      super(const HomeFeedInitial()) {
     on<HomeFeedFetchRequested>(_onFetchRequested);
     on<HomeFeedSearchChanged>(_onSearchChanged);
+    on<HomeFeedAdMetricsUpdated>(_onAdMetricsUpdated);
+    _initSocket();
+  }
+
+  void _initSocket() {
+    final token = TokenManager.instance.getToken() ?? '';
+    _socket = io.io(ApiUrl.chatSocketUrl, <String, dynamic>{
+      'transports': ['websocket'],
+      'autoConnect': false,
+      'extraHeaders': {'Authorization': 'Bearer $token'},
+    });
+
+    _socket?.connect();
+
+    _socket?.onConnect((_) {
+      print('HOME SOCKET: Connected successfully');
+    });
+
+    _socket?.on('ad_metrics_updated', (data) {
+      if (data is Map<String, dynamic> && data.containsKey('adId')) {
+        final adId = data['adId'] as String;
+        // Check if there is a nested metrics object, or if fields are flat
+        final metrics = data.containsKey('metrics')
+            ? data['metrics'] as Map<String, dynamic>
+            : data;
+        add(HomeFeedAdMetricsUpdated(adId, metrics));
+      }
+    });
+  }
+
+  void _onAdMetricsUpdated(
+    HomeFeedAdMetricsUpdated event,
+    Emitter<HomeFeedState> emit,
+  ) {
+    if (state is HomeFeedLoaded) {
+      final currentState = state as HomeFeedLoaded;
+
+      FeedItemModel updateItem(FeedItemModel item) {
+        if (item.id == event.adId) {
+          return item.copyWith(
+            engagementScore:
+                (event.metrics['engagementScore'] as num?)?.toInt() ??
+                item.engagementScore,
+            clickCount:
+                (event.metrics['clickCount'] as num?)?.toInt() ??
+                item.clickCount,
+            shareCount:
+                (event.metrics['shareCount'] as num?)?.toInt() ??
+                item.shareCount,
+            chatCount:
+                (event.metrics['chatCount'] as num?)?.toInt() ?? item.chatCount,
+          );
+        }
+        return item;
+      }
+
+      final recentlyViewed = currentState.recentlyViewed
+          .map(updateItem)
+          .toList();
+      final popularProducts = currentState.popularProducts
+          .map(updateItem)
+          .toList();
+
+      final knownCategories = <String, List<FeedItemModel>>{};
+      currentState.knownCategories.forEach((key, list) {
+        knownCategories[key] = list.map(updateItem).toList();
+      });
+
+      final otherCategories = <String, List<FeedItemModel>>{};
+      currentState.otherCategories.forEach((key, list) {
+        otherCategories[key] = list.map(updateItem).toList();
+      });
+
+      emit(
+        currentState.copyWith(
+          recentlyViewed: recentlyViewed,
+          popularProducts: popularProducts,
+          knownCategories: knownCategories,
+          otherCategories: otherCategories,
+        ),
+      );
+    }
   }
 
   void _onSearchChanged(
@@ -71,6 +157,8 @@ class HomeFeedBloc extends Bloc<HomeFeedEvent, HomeFeedState> {
   @override
   Future<void> close() {
     _debounce?.cancel();
+    _socket?.disconnect();
+    _socket?.dispose();
     return super.close();
   }
 
@@ -118,16 +206,17 @@ class HomeFeedBloc extends Bloc<HomeFeedEvent, HomeFeedState> {
         }
       }
 
-      emit(HomeFeedLoaded(
-        searchQuery: event.searchQuery ?? '',
-        recentlyViewed: feed.recentlyViewed,
-        popularProducts: feed.popularProducts,
-        knownCategories: orderedKnown,
-        otherCategories: otherCategories,
-      ));
+      emit(
+        HomeFeedLoaded(
+          searchQuery: event.searchQuery ?? '',
+          recentlyViewed: feed.recentlyViewed,
+          popularProducts: feed.popularProducts,
+          knownCategories: orderedKnown,
+          otherCategories: otherCategories,
+        ),
+      );
     } catch (e) {
       emit(HomeFeedError(e.toString()));
     }
   }
 }
-

@@ -17,3 +17,18 @@ class UpdateUserProfileEvent extends ProfileEvent {
   @override
   List<Object?> get props => [data];
 }
+
+class ChangePasswordEvent extends ProfileEvent {
+  final String oldPassword;
+  final String newPassword;
+
+  const ChangePasswordEvent({
+    required this.oldPassword,
+    required this.newPassword,
+  });
+
+  @override
+  List<Object?> get props => [oldPassword, newPassword];
+}
+
+class DeleteAccountEvent extends ProfileEvent {}

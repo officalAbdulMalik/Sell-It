@@ -33,7 +33,9 @@ class _ChatScreenState extends State<ChatScreen> {
     _inboxBloc = InboxBloc()..add(GetInboxRequested(filter: 'all'));
     _searchController.addListener(() {
       final filter = _getFilterString();
-      _inboxBloc.add(GetInboxRequested(filter: filter, searchQuery: _searchController.text));
+      _inboxBloc.add(
+        GetInboxRequested(filter: filter, searchQuery: _searchController.text),
+      );
     });
   }
 
@@ -53,7 +55,9 @@ class _ChatScreenState extends State<ChatScreen> {
   void _onTabChanged(int index) {
     setState(() => _selectedTabIndex = index);
     final filter = _getFilterString();
-    _inboxBloc.add(GetInboxRequested(filter: filter, searchQuery: _searchController.text));
+    _inboxBloc.add(
+      GetInboxRequested(filter: filter, searchQuery: _searchController.text),
+    );
   }
 
   @override
@@ -118,8 +122,12 @@ class _ChatScreenState extends State<ChatScreen> {
                         }
 
                         final isSelling = inbox.sellerId == myUserId;
-                        final otherName = isSelling ? inbox.buyerName : inbox.sellerName;
-                        final initial = otherName.isNotEmpty ? otherName[0].toUpperCase() : 'U';
+                        final otherName = isSelling
+                            ? inbox.buyerName
+                            : inbox.sellerName;
+                        final initial = otherName.isNotEmpty
+                            ? otherName[0].toUpperCase()
+                            : 'U';
 
                         final chatItemData = ChatItemData(
                           imageUrl: inbox.adImage,
@@ -138,6 +146,9 @@ class _ChatScreenState extends State<ChatScreen> {
                           data: chatItemData,
                           adId: inbox.adId,
                           roomId: inbox.id,
+                          otherUserId: isSelling
+                              ? inbox.buyerId
+                              : inbox.sellerId,
                         );
                       },
                     );

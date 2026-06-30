@@ -19,6 +19,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     on<SendMediaMessageRequested>(_onSendMediaMessage);
     on<SendOfferRequested>(_onSendOffer);
     on<DeleteRoomRequested>(_onDeleteRoom);
+    on<DeleteSingleMessageRequested>(_onDeleteSingleMessage);
+    on<BlockUserRequested>(_onBlockUser);
     on<MessageReceived>(_onMessageReceived);
     on<CloseRoom>(_onCloseRoom);
   }
@@ -276,6 +278,10 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     DeleteRoomRequested event,
     Emitter<RoomState> emit,
   ) async {
+    if (state is RoomLoaded) {
+      final currentState = state as RoomLoaded;
+      emit(currentState.copyWith(isActionLoading: true));
+    }
     try {
       final token = TokenManager.instance.getToken() ?? '';
       final response = await http.delete(
@@ -290,6 +296,10 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         'API RESPONSE [deleteRoom]: Status Code: ${response.statusCode}, Body: ${response.body}',
       );
 
+      if (state is RoomLoaded) {
+        emit((state as RoomLoaded).copyWith(isActionLoading: false));
+      }
+
       final jsonMap = jsonDecode(response.body);
       if (response.statusCode >= 200 && response.statusCode < 300) {
         add(LoadRoomHistory(roomId: event.roomId));
@@ -299,6 +309,100 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       }
     } catch (e) {
       print("Error deleting room: $e");
+      if (state is RoomLoaded) {
+        emit((state as RoomLoaded).copyWith(isActionLoading: false));
+      }
+      event.onComplete?.call(false);
+    }
+  }
+
+  Future<void> _onDeleteSingleMessage(
+    DeleteSingleMessageRequested event,
+    Emitter<RoomState> emit,
+  ) async {
+    if (state is RoomLoaded) {
+      final currentState = state as RoomLoaded;
+      
+      // 1. Add messageId to deletingMessageIds to trigger shimmer
+      final newDeletingIds = Set<String>.from(currentState.deletingMessageIds)..add(event.messageId);
+      emit(currentState.copyWith(deletingMessageIds: newDeletingIds));
+
+      try {
+        final token = TokenManager.instance.getToken() ?? '';
+        final response = await http.delete(
+          Uri.parse(ApiUrl.deleteMessage(event.messageId)),
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        );
+
+        print('API RESPONSE [deleteMessage]: Status Code: ${response.statusCode}, Body: ${response.body}');
+
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          // 2. Instantly remove message from the list without fetching history again
+          final updatedMessages = currentState.messages.where((m) => m.id != event.messageId).toList();
+          final updatedDeletingIds = Set<String>.from(currentState.deletingMessageIds)..remove(event.messageId);
+          
+          emit(currentState.copyWith(
+            messages: updatedMessages,
+            deletingMessageIds: updatedDeletingIds,
+          ));
+          event.onComplete?.call(true);
+        } else {
+          // If fail, remove from deleting set but keep message
+          final updatedDeletingIds = Set<String>.from(currentState.deletingMessageIds)..remove(event.messageId);
+          emit(currentState.copyWith(deletingMessageIds: updatedDeletingIds));
+          event.onComplete?.call(false);
+        }
+      } catch (e) {
+        print("Error deleting message: $e");
+        final updatedDeletingIds = Set<String>.from(currentState.deletingMessageIds)..remove(event.messageId);
+        emit(currentState.copyWith(deletingMessageIds: updatedDeletingIds));
+        event.onComplete?.call(false);
+      }
+    }
+  }
+
+  Future<void> _onBlockUser(
+    BlockUserRequested event,
+    Emitter<RoomState> emit,
+  ) async {
+    if (state is RoomLoaded) {
+      emit((state as RoomLoaded).copyWith(isActionLoading: true));
+    }
+    try {
+      final token = TokenManager.instance.getToken() ?? '';
+      final response = await http.post(
+        Uri.parse(ApiUrl.blockUser),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'userIdToBlock': event.userIdToBlock}),
+      );
+
+      print(
+        'API RESPONSE [blockUser]: Status Code: ${response.statusCode}, Body: ${response.body}',
+      );
+
+      if (state is RoomLoaded) {
+        emit((state as RoomLoaded).copyWith(isActionLoading: false));
+      }
+
+      final jsonMap = jsonDecode(response.body);
+      if (response.statusCode >= 200 &&
+          response.statusCode < 300 &&
+          jsonMap['success'] == true) {
+        event.onComplete?.call(true);
+      } else {
+        event.onComplete?.call(false);
+      }
+    } catch (e) {
+      print("Error blocking user: $e");
+      if (state is RoomLoaded) {
+        emit((state as RoomLoaded).copyWith(isActionLoading: false));
+      }
       event.onComplete?.call(false);
     }
   }

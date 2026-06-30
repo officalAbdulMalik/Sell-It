@@ -40,4 +40,30 @@ class ProfileRepository {
 
     return response;
   }
+
+  Future<dynamic> changePassword(String oldPassword, String newPassword) async {
+    final token = TokenManager.instance.getToken() ?? '';
+
+    final response = await _apiServices.patchApiAuthorizedWithBody(
+      ApiUrl.changePassword,
+      token,
+      {
+        'oldPassword': oldPassword,
+        'newPassword': newPassword,
+      },
+    );
+
+    return response;
+  }
+
+  Future<dynamic> deleteAccount() async {
+    final token = TokenManager.instance.getToken() ?? '';
+
+    final response = await _apiServices.deleteApiAuthorized(
+      ApiUrl.deleteAccount,
+      token,
+    );
+
+    return response;
+  }
 }
