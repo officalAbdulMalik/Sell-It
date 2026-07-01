@@ -6,10 +6,13 @@ import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 class FavoriteRepository {
   final NetworkApiServices _apiServices = NetworkApiServices();
 
-  Future<List<FeedItemModel>> getFavorites() async {
+  Future<List<FeedItemModel>> getFavorites({String? query}) async {
     final token = TokenManager.instance.getToken() ?? '';
+    final url = query != null && query.isNotEmpty
+        ? '${ApiUrl.getFavorites}?search=$query'
+        : ApiUrl.getFavorites;
     final response = await _apiServices.getApiAuthorized(
-      ApiUrl.getFavorites,
+      url,
       token,
     );
 

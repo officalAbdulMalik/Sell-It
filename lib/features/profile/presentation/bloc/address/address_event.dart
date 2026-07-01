@@ -2,7 +2,10 @@ import 'package:cell_it/features/profile/data/models/address_model.dart';
 
 abstract class AddressEvent {}
 
-class LoadAddresses extends AddressEvent {}
+class LoadAddresses extends AddressEvent {
+  final String? query;
+  LoadAddresses({this.query});
+}
 
 class CreateAddress extends AddressEvent {
   final AddressModel address;

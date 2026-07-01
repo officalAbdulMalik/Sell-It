@@ -8,6 +8,7 @@ import 'package:cell_it/features/chat_bot/presentation/bloc/chat_bot_state.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shimmer/shimmer.dart';
 
 class ChatBotBottomSheet extends StatelessWidget {
   const ChatBotBottomSheet({super.key});
@@ -66,7 +67,33 @@ class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
             child: BlocBuilder<ChatBotBloc, ChatBotState>(
               builder: (context, state) {
                 if (state.status == ChatBotStatus.loading) {
-                  return const Center(child: CircularProgressIndicator());
+                  return ListView.builder(
+                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+                    itemCount: 5,
+                    itemBuilder: (context, index) {
+                      final isBot = index % 2 == 0;
+                      return Align(
+                        alignment: isBot ? Alignment.centerLeft : Alignment.centerRight,
+                        child: Shimmer.fromColors(
+                          baseColor: Colors.grey[300]!,
+                          highlightColor: Colors.grey[100]!,
+                          child: Container(
+                            margin: EdgeInsets.only(
+                              bottom: 16.h,
+                              right: isBot ? 40.w : 0,
+                              left: isBot ? 0 : 40.w,
+                            ),
+                            width: isBot ? 220.w : 160.w,
+                            height: 60.h,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16.r),
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
                 } else if (state.status == ChatBotStatus.failure) {
                   return Center(
                     child: Padding(

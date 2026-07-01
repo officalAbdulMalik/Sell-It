@@ -1,4 +1,5 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/configs/components/button_component.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/routes/routes_name.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
@@ -11,6 +12,8 @@ import 'package:cell_it/features/profile/presentation/screens/my_addresses_scree
 import 'package:cell_it/features/profile/presentation/screens/payment_screen.dart';
 import 'package:cell_it/features/profile/presentation/screens/settings_screen.dart';
 import 'package:cell_it/features/profile/presentation/widgets/profile_item_widget.dart';
+import 'package:cell_it/features/profile/presentation/widgets/feedback_bottom_sheet.dart';
+import 'package:cell_it/features/profile/presentation/screens/help_and_support_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -32,6 +35,77 @@ class ProfileScreen extends StatelessWidget {
         (route) => false,
       );
     }
+  }
+
+  void _showLogoutBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.whiteColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+      ),
+      builder: (BuildContext bottomSheetContext) {
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Drag handle
+              Container(
+                width: 40.w,
+                height: 4.h,
+                decoration: BoxDecoration(
+                  color: AppColors.borderOutlineColor,
+                  borderRadius: BorderRadius.circular(4.r),
+                ),
+              ),
+              SizedBox(height: 24.h),
+              Text(
+                'Confirm Logout',
+                style: AppTextStyles.title2.copyWith(
+                  fontSize: 20.sp,
+                ),
+              ),
+              SizedBox(height: 12.h),
+              Text(
+                'You\'re about to log out of your\naccount',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.description,
+              ),
+              SizedBox(height: 32.h),
+              Row(
+                children: [
+                  Expanded(
+                    child: ButtonComponent(
+                      text: 'Cancel',
+                      backgroundColor: Colors.transparent,
+                      textColor: AppColors.blackTextColor,
+                      showIconLeft: false,
+                      showIcon: false,
+                      onPressed: () => Navigator.pop(bottomSheetContext),
+                    ),
+                  ),
+                  SizedBox(width: 16.w),
+                  Expanded(
+                    child: ButtonComponent(
+                      text: 'Confirm',
+                      showIconLeft: false,
+                      showIcon: false,
+                      backgroundColor: AppColors.stepperTextColor,
+                      onPressed: () {
+                        Navigator.pop(bottomSheetContext);
+                        _logout(context);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 10.h),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -230,13 +304,27 @@ class ProfileScreen extends StatelessWidget {
                       iconPath: AppImages.userheart, // Extra placeholder
                       title: 'Feedback',
                       subtitle: 'Take a moment to let us know how we\'re doing',
-                      onTap: () {},
+                      onTap: () {
+                        showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          builder: (context) => const FeedbackBottomSheet(),
+                        );
+                      },
                     ),
                     ProfileItemWidget(
                       iconPath: AppImages.helpsupport, // Extra placeholder
                       title: 'Help & Support',
                       subtitle: 'Help center and legal terms',
-                      onTap: () {},
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (context) => const HelpAndSupportScreen(),
+                          ),
+                        );
+                      },
                     ),
                   ],
                 ),
@@ -245,7 +333,7 @@ class ProfileScreen extends StatelessWidget {
 
               // Logout Card
               InkWell(
-                onTap: () => _logout(context),
+                onTap: () => _showLogoutBottomSheet(context),
                 child: Container(
                   padding: EdgeInsets.symmetric(
                     vertical: 16.h,

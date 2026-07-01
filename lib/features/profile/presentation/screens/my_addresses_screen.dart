@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/components/button_component.dart';
@@ -15,10 +16,36 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-class MyAddressesScreen extends StatelessWidget {
-  final searchController = TextEditingController();
+class MyAddressesScreen extends StatefulWidget {
+  const MyAddressesScreen({super.key});
 
-  MyAddressesScreen({super.key});
+  @override
+  State<MyAddressesScreen> createState() => _MyAddressesScreenState();
+}
+
+class _MyAddressesScreenState extends State<MyAddressesScreen> {
+  final searchController = TextEditingController();
+  Timer? _debounce;
+
+  @override
+  void initState() {
+    super.initState();
+    searchController.addListener(_onSearchChanged);
+  }
+
+  void _onSearchChanged() {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      context.read<AddressBloc>().add(LoadAddresses(query: searchController.text));
+    });
+  }
+
+  @override
+  void dispose() {
+    _debounce?.cancel();
+    searchController.dispose();
+    super.dispose();
+  }
 
   void _showDeleteDialog(BuildContext context, String addressId) {
     showDialog(

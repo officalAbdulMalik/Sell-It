@@ -19,7 +19,7 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
   ) async {
     emit(state.copyWith(status: AddressStatus.loading, isActionSuccess: false));
     try {
-      final addresses = await addressRepository.getAddresses();
+      final addresses = await addressRepository.getAddresses(query: event.query);
       emit(state.copyWith(status: AddressStatus.success, addresses: addresses));
     } catch (e) {
       emit(

@@ -17,11 +17,11 @@ class FavoriteBloc extends Bloc<FavoriteEvent, FavoriteState> {
     Emitter<FavoriteState> emit,
   ) async {
     print('====================================');
-    print('FAVORITE API: Calling GET /favorites');
+    print('FAVORITE API: Calling GET /favorites${event.query != null && event.query!.isNotEmpty ? '?search=${event.query}' : ''}');
     print('====================================');
     emit(state.copyWith(status: FavoriteStatus.loading));
     try {
-      final favoritesList = await favoriteRepository.getFavorites();
+      final favoritesList = await favoriteRepository.getFavorites(query: event.query);
       final savedIds = favoritesList.map((e) => e.id).toSet();
       emit(
         state.copyWith(

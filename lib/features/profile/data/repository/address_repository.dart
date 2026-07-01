@@ -8,10 +8,13 @@ import 'package:http/http.dart' as http;
 class AddressRepository {
   final NetworkApiServices _apiServices = NetworkApiServices();
 
-  Future<List<AddressModel>> getAddresses() async {
+  Future<List<AddressModel>> getAddresses({String? query}) async {
     final token = TokenManager.instance.getToken() ?? '';
+    final url = query != null && query.isNotEmpty
+        ? '${ApiUrl.getAddresses}?search=$query'
+        : ApiUrl.getAddresses;
     final response = await _apiServices.getApiAuthorized(
-      ApiUrl.getAddresses,
+      url,
       token,
     );
 

@@ -8,7 +8,12 @@ abstract class FavoriteEvent extends Equatable {
 }
 
 class LoadFavorites extends FavoriteEvent {
-  const LoadFavorites();
+  final String? query;
+  
+  const LoadFavorites({this.query});
+
+  @override
+  List<Object?> get props => [query];
 }
 
 class ToggleFavorite extends FavoriteEvent {
