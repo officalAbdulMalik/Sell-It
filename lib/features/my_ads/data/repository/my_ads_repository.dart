@@ -3,6 +3,7 @@ import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/data/network/network_api_services.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ads_response_model.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
+import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 
 class MyAdsRepository {
   final NetworkApiServices _apiServices = NetworkApiServices();
@@ -75,5 +76,63 @@ class MyAdsRepository {
       token,
     );
     return response;
+  }
+
+  Future<dynamic> withdrawAd(String adId) async {
+    final token = TokenManager.instance.getToken() ?? '';
+    final response = await _apiServices.patchApiAuthorized(
+      '${ApiUrl.baseUrl}/marketplace/my-ads/$adId/withdraw',
+      token,
+    );
+    return response;
+  }
+
+  Future<dynamic> resubmitAd(String adId) async {
+    final token = TokenManager.instance.getToken() ?? '';
+    final response = await _apiServices.patchApiAuthorized(
+      '${ApiUrl.baseUrl}/marketplace/my-ads/$adId/resubmit',
+      token,
+    );
+    return response;
+  }
+
+  /// Fetches an existing ad and maps it to [AnalyzeVideoResponseModel]
+  /// so it can be opened in ReviewDetailsScreen as a duplicate (new ad).
+  Future<AnalyzeVideoResponseModel> fetchAdForDuplicate(String adId) async {
+    final detail = await fetchAdDetail(adId);
+    final d = detail.data;
+
+    if (d == null) throw Exception('Ad not found');
+
+    final ai = d.aiAnalysis;
+
+    return AnalyzeVideoResponseModel(
+      // Passing the existing adId so the backend can duplicate it via the update-assessment endpoint
+      assessmentId: adId,
+      suggestedTitle: ai.suggestedTitle,
+      brand: ai.brand,
+      model: ai.model,
+      detectedCondition: ai.detectedCondition,
+      estimatedMarketPrice: ai.estimatedMarketPrice,
+      category: ai.category,
+      description: ai.description,
+      year: ai.year,
+      processor: ai.processor,
+      memory: ai.memory,
+      storage: ai.storage,
+      additionalFields: (d.additionalFields)
+          .map((e) {
+            final map = e as Map<String, dynamic>? ?? {};
+            return AnalyzeVideoAdditionalField(
+              label: map['label']?.toString() ?? '',
+              value: map['value']?.toString() ?? '',
+            );
+          })
+          .toList(),
+      extractedImages: d.extractedImages,
+      status: 'draft',
+      createdAt: '',
+      updatedAt: '',
+    );
   }
 }

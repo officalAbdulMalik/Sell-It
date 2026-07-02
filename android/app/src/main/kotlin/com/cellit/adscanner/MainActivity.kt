@@ -1,4 +1,4 @@
-package com.marketplace.cellit
+package com.cellit.adscanner
 
 import io.flutter.embedding.android.FlutterActivity
 

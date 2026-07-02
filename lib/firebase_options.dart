@@ -25,8 +25,7 @@ class DefaultFirebaseOptions {
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return android;
-      case TargetPlatform.iOS:
-        return ios;
+
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
@@ -50,18 +49,10 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyDVGVmFb0EFoikAI-wOLNjtX8OX6NxJePU',
-    appId: '1:388719023807:android:f9d07efd9498153404d80a',
-    messagingSenderId: '388719023807',
-    projectId: 'sell-it-81798',
-    storageBucket: 'sell-it-81798.firebasestorage.app',
-  );
-  static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyCie09wBKshvDmAUZZNcfnLATZlLusb_fk',
-    appId: '1:388719023807:ios:71f1f5d77d61274404d80a',
-    messagingSenderId: '388719023807',
-    projectId: 'sell-it-81798',
-    storageBucket: 'sell-it-81798.firebasestorage.app',
-    iosBundleId: 'com.example.cellIt',
+    apiKey: 'AIzaSyCTZ505Ix3x7M5aXy9vdxQZ2zINFAXL_p8',
+    appId: '1:283848642540:android:a1738cfb4494d115ab7ac9',
+    messagingSenderId: '283848642540',
+    projectId: 'cell-it-7ba63',
+    storageBucket: 'cell-it-7ba63.firebasestorage.app',
   );
 }

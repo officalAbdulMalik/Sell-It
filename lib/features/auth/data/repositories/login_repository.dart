@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/data/network/base_api_services.dart';
@@ -7,6 +8,7 @@ import 'package:cell_it/features/auth/data/models/forgot_password_model.dart';
 import 'package:cell_it/features/auth/data/models/verify_email_model.dart';
 import 'package:cell_it/features/auth/data/models/signup_response_model.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 
 class LoginRepository {
   final BaseApiService apiService;
@@ -27,10 +29,11 @@ class LoginRepository {
         if (model.user != null) {
           await SharedPref.instance.saveUser(jsonEncode(model.user!.toJson()));
         }
+        await _sendFcmToken();
       }
       return model;
     } catch (e) {
-      print("LoginRepository: ${e.toString()}");
+      log("LoginRepository: ${e.toString()}");
       return LoginResponseModel(message: e.toString());
     }
   }
@@ -74,6 +77,7 @@ class LoginRepository {
         await TokenManager.instance.saveToken(model.token!);
         await SharedPref.instance.saveIsLogin(true);
         await SharedPref.instance.saveHasSeenOnboarding(true);
+        await _sendFcmToken();
       }
       return model;
     } catch (e) {
@@ -111,23 +115,24 @@ class LoginRepository {
         'profileImage': socialData['profileImage'],
         'image': socialData['profileImage'], // Added for compatibility
       };
-      print("social login payload: $data");
+      log("social login payload: $data");
 
       final dynamic response = await apiService.postApiWithBody(
         ApiUrl.socialLogin,
         data,
       );
-      print("response of social login: $response");
+      log("response of social login: $response");
       final LoginResponseModel model = LoginResponseModel.fromJson(response);
       if (model.success == true) {
         await TokenManager.instance.saveToken(model.token!);
         await SharedPref.instance.saveToken(model.token!);
         await SharedPref.instance.saveIsLogin(true);
         await SharedPref.instance.saveHasSeenOnboarding(true);
+        await _sendFcmToken();
       }
       return model;
     } catch (e) {
-      print("LoginRepository SocialLogin Error: ${e.toString()}");
+      log("LoginRepository SocialLogin Error: ${e.toString()}");
       return LoginResponseModel(success: false, message: e.toString());
     }
   }
@@ -142,6 +147,24 @@ class LoginRepository {
       return LoginResponseModel.fromJson(response);
     } catch (e) {
       return LoginResponseModel(success: false, message: e.toString());
+    }
+  }
+
+  Future<void> _sendFcmToken() async {
+    try {
+      final String? token = await FirebaseMessaging.instance.getToken();
+      if (token != null) {
+        log("FCM Token: $token");
+        final data = {"token": token};
+        final dynamic response = await apiService.postApiAuthorizedWithBody(
+          ApiUrl.userFcmToken,
+          SharedPref.instance.getToken() ?? '',
+          data,
+        );
+        log("FCM token saved successfully response: $response");
+      }
+    } catch (e) {
+      log("Error sending FCM token: $e");
     }
   }
 }

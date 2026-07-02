@@ -73,6 +73,7 @@ class ApiUrl {
   // notification
   static const String createNotification = '$baseUrl/user/test-notification';
   static const String updateFcm = '$baseUrl/notifications/update-fcm';
+  static const String userFcmToken = '$baseUrl/user/fcm-token';
   static const String getNotifications = '$baseUrl/notifications';
   // stripe
   static const String StripePublishedKey =

@@ -9,6 +9,7 @@ class MyAdsBloc extends Bloc<MyAdsEvent, MyAdsState> {
 
   MyAdsBloc({required this.repository}) : super(MyAdsInitial()) {
     on<GetMyAdsRequested>(_onGetMyAdsRequested);
+    on<DuplicateAdRequested>(_onDuplicateAdRequested);
   }
 
   Future<void> _onGetMyAdsRequested(
@@ -27,6 +28,19 @@ class MyAdsBloc extends Bloc<MyAdsEvent, MyAdsState> {
       }
     } catch (e) {
       emit(MyAdsFailure(message: e.toString()));
+    }
+  }
+
+  Future<void> _onDuplicateAdRequested(
+    DuplicateAdRequested event,
+    Emitter<MyAdsState> emit,
+  ) async {
+    emit(DuplicateAdLoading());
+    try {
+      final adTemplate = await repository.fetchAdForDuplicate(event.adId);
+      emit(DuplicateAdSuccess(data: adTemplate));
+    } catch (e) {
+      emit(DuplicateAdFailure(message: e.toString()));
     }
   }
 }

@@ -1,49 +1,42 @@
 {
   "project_info": {
-    "project_number": "388719023807",
-    "project_id": "sell-it-81798",
-    "storage_bucket": "sell-it-81798.firebasestorage.app"
+    "project_number": "283848642540",
+    "project_id": "cell-it-7ba63",
+    "storage_bucket": "cell-it-7ba63.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:388719023807:android:f9d07efd9498153404d80a",
+        "mobilesdk_app_id": "1:283848642540:android:a1738cfb4494d115ab7ac9",
         "android_client_info": {
-          "package_name": "com.marketplace.cellit"
+          "package_name": "com.cellit.adscanner"
         }
       },
       "oauth_client": [
         {
-          "client_id": "388719023807-h431i12mifp3qtp7gn2h2iicg0pal6cj.apps.googleusercontent.com",
+          "client_id": "283848642540-9n7ablkmesqk2k8s738l3u1itd1giufs.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
-            "package_name": "com.marketplace.cellit",
+            "package_name": "com.cellit.adscanner",
             "certificate_hash": "9e8f2b00182228415fbd3be4455f334ba1a4eeb1"
           }
         },
         {
-          "client_id": "388719023807-feaq5jml4em8oo8r42r7k5m5o1n1uvcu.apps.googleusercontent.com",
+          "client_id": "283848642540-0bm79mhp8clsr990203nnmvinsgqdpij.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyDVGVmFb0EFoikAI-wOLNjtX8OX6NxJePU"
+          "current_key": "AIzaSyCTZ505Ix3x7M5aXy9vdxQZ2zINFAXL_p8"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "388719023807-feaq5jml4em8oo8r42r7k5m5o1n1uvcu.apps.googleusercontent.com",
+              "client_id": "283848642540-0bm79mhp8clsr990203nnmvinsgqdpij.apps.googleusercontent.com",
               "client_type": 3
-            },
-            {
-              "client_id": "388719023807-1hboioh8rf918d0dmgvjfsot6ta2tlb5.apps.googleusercontent.com",
-              "client_type": 2,
-              "ios_info": {
-                "bundle_id": "com.example.cellIt"
-              }
             }
           ]
         }

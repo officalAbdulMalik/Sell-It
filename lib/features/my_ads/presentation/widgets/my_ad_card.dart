@@ -9,27 +9,38 @@ import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/my_ad_detail_screen.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_screen.dart';
+import 'package:cell_it/features/create_ad/presentation/pages/review_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shimmer/shimmer.dart';
 
-class MyAdCard extends StatelessWidget {
+class MyAdCard extends StatefulWidget {
   final MyAdModel ad;
 
   const MyAdCard({super.key, required this.ad});
 
-  bool get _isRejected => ad.status.toLowerCase() == 'rejected';
-  bool get _isPending => ad.status.toLowerCase() == 'pending';
+  @override
+  State<MyAdCard> createState() => _MyAdCardState();
+}
+
+class _MyAdCardState extends State<MyAdCard> {
+  bool _isDeleting = false;
+
+  bool get _isRejected => widget.ad.status.toLowerCase() == 'rejected';
+  bool get _isPending => widget.ad.status.toLowerCase() == 'pending';
   bool get _isInactive => const {
     'inactive',
     'sold',
     'expired',
     'paused',
-  }.contains(ad.status.toLowerCase());
+  }.contains(widget.ad.status.toLowerCase());
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    final ad = widget.ad;
+
+    Widget cardContent = GestureDetector(
       onTap: () => Navigator.push(
         context,
         MaterialPageRoute(
@@ -187,14 +198,21 @@ class MyAdCard extends StatelessWidget {
                 SizedBox(height: 10.h),
                 _ResubmitButton(
                   onTap: () async {
-                    final result = await Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (context) => EditAdScreenProvider(adId: ad.id),
-                      ),
-                    );
-                    if (result == true) {
-                      context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                    if (_isDeleting) return;
+                    setState(() { _isDeleting = true; });
+
+                    try {
+                      await MyAdsRepository().resubmitAd(ad.id);
+                      if (mounted) {
+                        context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                      }
+                    } catch (e) {
+                      if (mounted) {
+                        setState(() { _isDeleting = false; });
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Failed to resubmit ad: $e')),
+                        );
+                      }
                     }
                   },
                 ),
@@ -224,7 +242,24 @@ class MyAdCard extends StatelessWidget {
                       isOutlined: true,
                     ),
                     SizedBox(width: 10.w),
-                    _WithdrawButton(onTap: () {}),
+                    _WithdrawButton(onTap: () async {
+                      if (_isDeleting) return;
+                      setState(() { _isDeleting = true; });
+
+                      try {
+                        await MyAdsRepository().withdrawAd(ad.id);
+                        if (mounted) {
+                          context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                        }
+                      } catch (e) {
+                        if (mounted) {
+                          setState(() { _isDeleting = false; });
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Failed to withdraw ad: $e')),
+                          );
+                        }
+                      }
+                    }),
                   ],
                 ),
                 // ── Inactive: Reactivate + Duplicate + Delete ──────────────────
@@ -238,7 +273,24 @@ class MyAdCard extends StatelessWidget {
                       label: 'Reactivate',
                       containercolor: AppColors.reactoveColor,
                       color: AppColors.liveColor,
-                      onTap: () {},
+                      onTap: () async {
+                        if (_isDeleting) return;
+                        setState(() { _isDeleting = true; });
+
+                        try {
+                          await MyAdsRepository().reactivateAd(ad.id);
+                          if (mounted) {
+                            context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                          }
+                        } catch (e) {
+                          if (mounted) {
+                            setState(() { _isDeleting = false; });
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Failed to reactivate ad: $e')),
+                            );
+                          }
+                        }
+                      },
                     ),
                     SizedBox(width: 8.w),
                     _InactiveButton(
@@ -248,7 +300,39 @@ class MyAdCard extends StatelessWidget {
                       color: AppColors.titleTextColor,
                       containercolor: AppColors.containercolor,
                       isOutlined: true,
-                      onTap: () {},
+                      onTap: () async {
+                        // 1-Click Duplicate logic
+                        // Since we don't want to navigate to another screen, this requires 
+                        // a direct backend API call to duplicate the ad in the background.
+                        
+                        showDialog(
+                          context: context,
+                          barrierDismissible: false,
+                          builder: (context) => const Center(
+                            child: CircularProgressIndicator(),
+                          ),
+                        );
+                        
+                        try {
+                          // TODO: Replace this with the actual duplicate API endpoint once the backend dev creates it.
+                          // Example: await MyAdsRepository().duplicateAdInBackground(ad.id);
+                          await Future.delayed(const Duration(seconds: 1)); 
+                          
+                          Navigator.pop(context); // Close dialog
+                          
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text('Ad duplicated successfully (Backend API needed)')),
+                          );
+                          
+                          // Refresh the ads list
+                          context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                        } catch (e) {
+                          Navigator.pop(context); // Close dialog
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text('Error duplicating ad: $e')),
+                          );
+                        }
+                      },
                     ),
                     SizedBox(width: 8.w),
                     _InactiveButton(
@@ -257,7 +341,24 @@ class MyAdCard extends StatelessWidget {
                       label: 'Delete',
                       color: AppColors.redColor,
                       containercolor: AppColors.bannerColor1,
-                      onTap: () {},
+                      onTap: () async {
+                        if (_isDeleting) return;
+                        setState(() { _isDeleting = true; });
+
+                        try {
+                          await MyAdsRepository().deleteAd(ad.id);
+                          if (mounted) {
+                            context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                          }
+                        } catch (e) {
+                          if (mounted) {
+                            setState(() { _isDeleting = false; });
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Failed to delete ad: $e')),
+                            );
+                          }
+                        }
+                      },
                     ),
                   ],
                 ),
@@ -289,37 +390,92 @@ class MyAdCard extends StatelessWidget {
                   ],
                 ),
                 SizedBox(height: 12.h),
-                Row(
-                  children: [
-                    _ActionButton(
-                      width: 80.w,
-                      imagePath: AppImages.resubmit,
-                      label: 'Edit',
-                      containerColor: AppColors.containercolor,
-                      onTap: () async {
-                        final result = await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                EditAdScreenProvider(adId: ad.id),
-                          ),
-                        );
-                        if (result == true) {
-                          context.read<MyAdsBloc>().add(GetMyAdsRequested());
-                        }
-                      },
-                      isOutlined: true,
-                    ),
-                    SizedBox(width: 10.w),
-                    _ActionButton(
-                      width: 80.w,
-                      imagePath: AppImages.boster,
-                      containerColor: AppColors.boosterColor,
-                      label: 'Promote',
-                      onTap: () {},
-                      isOutlined: false,
-                    ),
-                  ],
+                SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  child: Row(
+                    children: [
+                      _ActionButton(
+                        width: 80.w,
+                        imagePath: AppImages.resubmit,
+                        label: 'Edit',
+                        containerColor: AppColors.containercolor,
+                        onTap: () async {
+                          final result = await Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  EditAdScreenProvider(adId: ad.id),
+                            ),
+                          );
+                          if (result == true) {
+                            context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                          }
+                        },
+                        isOutlined: true,
+                      ),
+                      SizedBox(width: 10.w),
+                      _ActionButton(
+                        width: 80.w,
+                        imagePath: AppImages.boster,
+                        containerColor: AppColors.boosterColor,
+                        label: 'Promote',
+                        onTap: () {},
+                        isOutlined: false,
+                      ),
+                      SizedBox(width: 10.w),
+                      _ActionButton(
+                        width: 80.w,
+                        iconData: Icons.pause,
+                        label: 'Pause',
+                        containerColor: AppColors.containercolor,
+                        onTap: () async {
+                          if (_isDeleting) return;
+                          setState(() { _isDeleting = true; });
+
+                          try {
+                            await MyAdsRepository().pauseAd(ad.id);
+                            if (mounted) {
+                              context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                            }
+                          } catch (e) {
+                            if (mounted) {
+                              setState(() { _isDeleting = false; });
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Failed to pause ad: $e')),
+                              );
+                            }
+                          }
+                        },
+                        isOutlined: true,
+                      ),
+                      SizedBox(width: 10.w),
+                      _ActionButton(
+                        width: 90.w,
+                        iconData: Icons.check_circle_outline,
+                        label: 'Mark Sold',
+                        containerColor: AppColors.containercolor,
+                        onTap: () async {
+                          if (_isDeleting) return;
+                          setState(() { _isDeleting = true; });
+
+                          try {
+                            await MyAdsRepository().markAdSold(ad.id);
+                            if (mounted) {
+                              context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                            }
+                          } catch (e) {
+                            if (mounted) {
+                              setState(() { _isDeleting = false; });
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Failed to mark ad as sold: $e')),
+                              );
+                            }
+                          }
+                        },
+                        isOutlined: true,
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ],
@@ -327,6 +483,15 @@ class MyAdCard extends StatelessWidget {
         ),
       ),
     );
+
+    if (_isDeleting) {
+      return Shimmer.fromColors(
+        baseColor: Colors.grey[300]!,
+        highlightColor: Colors.grey[100]!,
+        child: AbsorbPointer(child: cardContent),
+      );
+    }
+    return cardContent;
   }
 
   String _formatCount(int count) {
@@ -545,7 +710,8 @@ class _StatItem extends StatelessWidget {
 
 // ── Action button ──────────────────────────────────────────────────────────
 class _ActionButton extends StatelessWidget {
-  final String imagePath;
+  final String? imagePath;
+  final IconData? iconData;
   final String label;
   final VoidCallback onTap;
   final bool isOutlined;
@@ -553,7 +719,8 @@ class _ActionButton extends StatelessWidget {
   final double? width;
 
   const _ActionButton({
-    required this.imagePath,
+    this.imagePath,
+    this.iconData,
     required this.label,
     required this.onTap,
     required this.isOutlined,
@@ -579,7 +746,10 @@ class _ActionButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(imagePath, height: 13.h, width: 13.w),
+            if (imagePath != null)
+              Image.asset(imagePath!, height: 13.h, width: 13.w)
+            else if (iconData != null)
+              Icon(iconData, size: 13.sp, color: isOutlined ? AppColors.titleTextColor : AppColors.stepperTextColor),
             SizedBox(width: 5.w),
             Text(
               label,

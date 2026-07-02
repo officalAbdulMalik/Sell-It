@@ -1,3 +1,6 @@
+import 'dart:developer';
+import 'dart:math' as developer;
+
 import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/auth/presentation/pages/splash_page/splash_screen.dart';
@@ -15,6 +18,7 @@ import 'package:cell_it/features/profile/presentation/bloc/address/address_event
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cell_it/core/services/notification_service.dart';
 import 'firebase_options.dart';
 
 void main() async {
@@ -22,29 +26,7 @@ void main() async {
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await di.init();
 
-  // try {
-  //   final messaging = FirebaseMessaging.instance;
-  //   await messaging.requestPermission();
-  //   final fcmToken = await messaging.getToken();
-  //   print('====================================');
-  //   print('FCM Token: $fcmToken');
-  //   print('====================================');
-
-  //   final authUser = FirebaseAuth.instance.currentUser;
-
-  //   if (authUser != null) {
-  //     final idToken = await authUser.getIdToken();
-  //     print('====================================');
-  //     print('Firebase Auth Token: $idToken');
-  //     print('====================================');
-  //   } else {
-  //     print('====================================');
-  //     print('Firebase Auth: User is not logged in');
-  //     print('====================================');
-  //   }
-  // } catch (e) {
-  //   print('Error getting tokens: $e');
-  // }
+  await NotificationService().init();
 
   await SharedPref.instance.init();
   await TokenManager.instance.init();

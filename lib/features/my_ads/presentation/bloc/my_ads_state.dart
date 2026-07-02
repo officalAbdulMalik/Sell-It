@@ -1,6 +1,6 @@
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
-
 import 'package:cell_it/features/my_ads/data/models/my_ads_response_model.dart';
+import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 
 abstract class MyAdsState {}
 
@@ -19,4 +19,16 @@ class MyAdsFailure extends MyAdsState {
   final String message;
 
   MyAdsFailure({required this.message});
+}
+
+class DuplicateAdLoading extends MyAdsState {}
+
+class DuplicateAdSuccess extends MyAdsState {
+  final AnalyzeVideoResponseModel data;
+  DuplicateAdSuccess({required this.data});
+}
+
+class DuplicateAdFailure extends MyAdsState {
+  final String message;
+  DuplicateAdFailure({required this.message});
 }
