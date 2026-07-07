@@ -5,7 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class HomeCategoriesSection extends StatelessWidget {
-  const HomeCategoriesSection({super.key});
+  final Function(String) onCategoryTapped;
+
+  const HomeCategoriesSection({super.key, required this.onCategoryTapped});
 
   @override
   Widget build(BuildContext context) {
@@ -42,7 +44,10 @@ class HomeCategoriesSection extends StatelessWidget {
                     7,
                     (index) => Padding(
                       padding: EdgeInsets.only(right: 12.w),
-                      child: _CategoryItem(category: _categories[index]),
+                      child: _CategoryItem(
+                        category: _categories[index],
+                        onTap: onCategoryTapped,
+                      ),
                     ),
                   ),
                 ),
@@ -52,7 +57,10 @@ class HomeCategoriesSection extends StatelessWidget {
                     7,
                     (index) => Padding(
                       padding: EdgeInsets.only(right: 12.w),
-                      child: _CategoryItem(category: _categories[index + 7]),
+                      child: _CategoryItem(
+                        category: _categories[index + 7],
+                        onTap: onCategoryTapped,
+                      ),
                     ),
                   ),
                 ),
@@ -68,14 +76,16 @@ class HomeCategoriesSection extends StatelessWidget {
 
 class _CategoryItem extends StatelessWidget {
   final _CategoryData category;
+  final Function(String) onTap;
 
-  const _CategoryItem({required this.category});
+  const _CategoryItem({required this.category, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        // Handle category tap here
+        // Strip out \n to match feed section names like 'Buy Property'
+        onTap(category.label.replaceAll('\n', ' '));
       },
       behavior: HitTestBehavior.opaque,
       child: SizedBox(

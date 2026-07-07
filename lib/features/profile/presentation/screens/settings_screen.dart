@@ -90,12 +90,7 @@ class SettingsScreen extends StatelessWidget {
   }) {
     return ListTile(
       contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-      leading: Image.asset(
-        iconPath,
-        width: 20.w,
-        height: 20.w,
-        color: AppColors.stepperTextColor,
-      ),
+      leading: Image.asset(iconPath, width: 20.w, height: 20.w),
       title: Text(
         title,
         style: AppTextStyles.buttonText1.copyWith(

@@ -1,5 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
+import 'dart:developer';
 import 'package:cell_it/features/auth/data/models/login_model.dart';
 import 'package:cell_it/features/auth/data/models/forgot_password_model.dart';
 import 'package:cell_it/features/auth/data/models/verify_email_model.dart';
@@ -126,9 +127,14 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         await socialAuthService.signInWithGoogle();
         final user = socialAuthService.currentUser;
         if (user != null) {
+          final idToken = await user.getIdToken(true) ?? '';
+          log(
+            "🚀 FIREBASE ID TOKEN (LoginBloc): \n$idToken",
+            name: 'LoginBloc',
+          );
           socialData = {
             'provider': 'google',
-            'idToken': await user.getIdToken(true) ?? '',
+            'idToken': idToken,
             'uid': user.uid,
             'email': user.email ?? '',
             'fullname': user.displayName ?? '',

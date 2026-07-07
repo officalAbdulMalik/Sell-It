@@ -16,8 +16,7 @@ import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
 import 'package:cell_it/features/profile/presentation/bloc/address/address_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/address/address_event.dart';
 import 'package:firebase_core/firebase_core.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:firebase_auth/firebase_auth.dart';
+
 import 'package:cell_it/core/services/notification_service.dart';
 import 'firebase_options.dart';
 
@@ -30,6 +29,18 @@ void main() async {
 
   await SharedPref.instance.init();
   await TokenManager.instance.init();
+
+  // // Log Firebase ID Token for Postman testing
+  // final user = FirebaseAuth.instance.currentUser;
+  // if (user != null) {
+  //   try {
+  //     final token = await user.getIdToken(true);
+  //     //log("🔥 Firebase ID Token for Postman: \n$token", name: "Main");
+  //   } catch (e) {
+  //     log("Error fetching Firebase Token: $e", name: "Main");
+  //   }
+  // }
+
   runApp(const MyApp());
 }
 

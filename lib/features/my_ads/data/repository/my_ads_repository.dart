@@ -120,15 +120,13 @@ class MyAdsRepository {
       processor: ai.processor,
       memory: ai.memory,
       storage: ai.storage,
-      additionalFields: (d.additionalFields)
-          .map((e) {
-            final map = e as Map<String, dynamic>? ?? {};
-            return AnalyzeVideoAdditionalField(
-              label: map['label']?.toString() ?? '',
-              value: map['value']?.toString() ?? '',
-            );
-          })
-          .toList(),
+      additionalFields: (d.additionalFields).map((e) {
+        final map = e as Map<String, dynamic>? ?? {};
+        return AnalyzeVideoAdditionalField(
+          label: map['label']?.toString() ?? '',
+          value: map['value']?.toString() ?? '',
+        );
+      }).toList(),
       extractedImages: d.extractedImages,
       status: 'draft',
       createdAt: '',

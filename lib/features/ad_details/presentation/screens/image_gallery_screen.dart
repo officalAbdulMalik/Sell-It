@@ -8,12 +8,14 @@ class ImageGalleryScreen extends StatefulWidget {
   final List<String> images;
   final int initialIndex;
   final VoidCallback? onChatTapped;
+  final VoidCallback? onCallTapped;
 
   const ImageGalleryScreen({
     super.key,
     required this.images,
     this.initialIndex = 0,
     this.onChatTapped,
+    this.onCallTapped,
   });
 
   @override
@@ -74,7 +76,7 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
                 ],
               ),
             ),
-            
+
             // Image Pager
             Expanded(
               child: PageView.builder(
@@ -91,15 +93,18 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
                       child: Image.network(
                         widget.images[index],
                         fit: BoxFit.contain,
-                        errorBuilder: (context, error, stackTrace) =>
-                            Icon(Icons.broken_image, color: Colors.white, size: 50.sp),
+                        errorBuilder: (context, error, stackTrace) => Icon(
+                          Icons.broken_image,
+                          color: Colors.white,
+                          size: 50.sp,
+                        ),
                       ),
                     ),
                   );
                 },
               ),
             ),
-            
+
             // Bottom Bar
             Container(
               decoration: BoxDecoration(
@@ -110,6 +115,7 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
                 borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
                 child: AdDetailsBottomBar(
                   onChatTapped: widget.onChatTapped ?? () {},
+                  onCallTapped: widget.onCallTapped,
                 ),
               ),
             ),

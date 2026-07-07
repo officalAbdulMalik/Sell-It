@@ -6,7 +6,14 @@ import 'package:cell_it/features/ad_details/presentation/screens/image_gallery_s
 
 class AdPhotosSection extends StatelessWidget {
   final AdDetailsModel? data;
-  const AdPhotosSection({super.key, this.data});
+  final VoidCallback? onChatTapped;
+  final VoidCallback? onCallTapped;
+  const AdPhotosSection({
+    super.key,
+    this.data,
+    this.onChatTapped,
+    this.onCallTapped,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -24,8 +31,12 @@ class AdPhotosSection extends StatelessWidget {
             Navigator.push(
               context,
               MaterialPageRoute(
-                builder: (_) =>
-                    ImageGalleryScreen(images: images, initialIndex: 0),
+                builder: (_) => ImageGalleryScreen(
+                  images: images,
+                  initialIndex: 0,
+                  onChatTapped: onChatTapped,
+                  onCallTapped: onCallTapped,
+                ),
               ),
             );
           },
@@ -62,6 +73,8 @@ class AdPhotosSection extends StatelessWidget {
                       builder: (_) => ImageGalleryScreen(
                         images: images,
                         initialIndex: index + 1,
+                        onChatTapped: onChatTapped,
+                        onCallTapped: onCallTapped,
                       ),
                     ),
                   );

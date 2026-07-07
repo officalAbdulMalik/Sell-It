@@ -16,12 +16,18 @@ class MyAdsBloc extends Bloc<MyAdsEvent, MyAdsState> {
     GetMyAdsRequested event,
     Emitter<MyAdsState> emit,
   ) async {
-    emit(MyAdsLoading());
+    final currentState = state;
+    if (currentState is MyAdsInitial ||
+        (currentState is MyAdsLoaded && currentState.ads.isEmpty)) {
+      emit(MyAdsLoading());
+    }
 
     try {
       final response = await repository.fetchMyAds();
       if (response.success) {
-        final List<MyAdModel> ads = response.ads.map((e) => e.toMyAdModel()).toList();
+        final List<MyAdModel> ads = response.ads
+            .map((e) => e.toMyAdModel())
+            .toList();
         emit(MyAdsLoaded(ads: ads, overview: response.overview));
       } else {
         emit(MyAdsFailure(message: 'Failed to fetch ads'));

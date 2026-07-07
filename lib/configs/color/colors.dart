@@ -7,6 +7,9 @@ class AppColors {
   static const Color secondaryColor = Color(0xFF6C757D);
   static const Color backgroundColor = Color(0xFFF8F9FA);
   static const Color titleTextColor = Color(0xFF030712);
+  static const Color limitColor = Color(0xff111827);
+  static const Color adsTextColor = Color(0xff9CA3AF);
+
   static const Color subtitleTextColor = Color(0xFF6B7280);
   static const Color attachColor = Color(0xff333333);
   static const Color labelTextColor = Color(0xff1F2937);
@@ -18,11 +21,16 @@ class AppColors {
   static const Color locationBorderColor = Color(0xffECEDF0);
 
   static const Color orangeColor = Color(0xffD58011);
+  static const Color yellowColor = Color(0xffFEF9C3);
 
   static const Color borderOutlineColor = Color(0xffF3F4F6);
+  static const Color paymentBorderColor = Color(0xffF1F4F7);
+
   static const Color borderDashedOutlineColor = Color(0xffD9D9D9);
   static const Color color1E1E1E = Color(0xff1E1E1E);
   static const Color profileSubtitleColor = Color(0xFF7C8186);
+  static const Color greenColor = Color(0xff008B35);
+  static const Color greenCheckColor = Color(0xff17B26A);
 
   static const Color TextFieldHintColor = Color(0xffD1D5DB);
   static const Color descriptiontextColor = Color(0xff9899B0);

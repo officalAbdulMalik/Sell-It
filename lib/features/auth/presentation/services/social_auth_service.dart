@@ -1,6 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+import 'dart:developer';
 
 class SocialAuthService {
   SocialAuthService();
@@ -46,8 +47,7 @@ class SocialAuthService {
       // Firebase ID token (THIS is for backend)
       final idToken = await userCredential.user?.getIdToken(true);
 
-      print("🚀 FIREBASE ID TOKEN:");
-      print(idToken);
+      log("🚀 FIREBASE ID TOKEN: \n$idToken", name: 'SocialAuthService');
     } catch (e) {
       print("❌ Google Sign-In Error: $e");
     }
@@ -80,6 +80,11 @@ class SocialAuthService {
 
       final String? firebaseIdToken = await user?.getIdToken(true);
 
+      log(
+        "🚀 FIREBASE ID TOKEN (Apple): \n$firebaseIdToken",
+        name: 'SocialAuthService',
+      );
+
       return {
         'provider': 'apple',
         'idToken': firebaseIdToken ?? '',
@@ -102,7 +107,12 @@ class SocialAuthService {
 
   /// GET FRESH FIREBASE TOKEN
   Future<String?> getFirebaseIdToken() async {
-    return await _auth.currentUser?.getIdToken(true);
+    final token = await _auth.currentUser?.getIdToken(true);
+    log(
+      "🚀 FIREBASE ID TOKEN (getFirebaseIdToken): \n$token",
+      name: 'SocialAuthService',
+    );
+    return token;
   }
 
   /// SIGN OUT

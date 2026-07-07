@@ -122,27 +122,6 @@ class _ConversationScreenState extends State<ConversationScreen> {
               return Scaffold(
                 backgroundColor: AppColors.bgColor,
                 appBar: _buildAppBar(context),
-                bottomNavigationBar: AppBottomBar(
-                  currentIndex: 1, // Chat tab
-                  onItemSelected: (index) {
-                    Navigator.pushAndRemoveUntil(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) =>
-                            MainNavigationScreen(initialIndex: index),
-                      ),
-                      (route) => false,
-                    );
-                  },
-                  onSellTap: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => const CreateListingScreen(),
-                      ),
-                    );
-                  },
-                ),
                 body: BlocConsumer<RoomBloc, RoomState>(
                   listener: (context, state) {
                     if (state is RoomLoaded) {
@@ -257,15 +236,22 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                     return ChatMessageWidget(
                                       message: chatMsgData,
                                       otherUserId: widget.otherUserId ?? '',
-                                      isDeleting: state.deletingMessageIds.contains(msg.id),
+                                      isDeleting: state.deletingMessageIds
+                                          .contains(msg.id),
                                       onDelete: () {
                                         context.read<RoomBloc>().add(
                                           DeleteSingleMessageRequested(
                                             messageId: msg.id,
                                             onComplete: (success) {
                                               if (!success && context.mounted) {
-                                                ScaffoldMessenger.of(context).showSnackBar(
-                                                  const SnackBar(content: Text('Failed to delete message.')),
+                                                ScaffoldMessenger.of(
+                                                  context,
+                                                ).showSnackBar(
+                                                  const SnackBar(
+                                                    content: Text(
+                                                      'Failed to delete message.',
+                                                    ),
+                                                  ),
                                                 );
                                               }
                                             },

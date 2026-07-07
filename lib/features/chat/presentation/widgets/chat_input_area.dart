@@ -350,7 +350,14 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             ),
             alignment: Alignment.center,
             child: widget.isSending
-                ? const _ThreeDotsLoading()
+                ? SizedBox(
+                    height: 20.h,
+                    width: 20.h,
+                    child: const CircularProgressIndicator(
+                      color: AppColors.whiteColor,
+                      strokeWidth: 2.5,
+                    ),
+                  )
                 : Image.asset(
                     _isTyping ? AppImages.chatsend : AppImages.mic,
                     height: _isTyping ? 20.h : 20.h,
@@ -675,7 +682,7 @@ class _OfferBottomSheetState extends State<_OfferBottomSheet> {
                       right: index == _offers.length - 1 ? 0 : 6.w,
                     ),
                     padding: EdgeInsets.symmetric(
-                      vertical: 16.h,
+                      vertical: 8.h,
                       horizontal: 10.w,
                     ),
                     decoration: BoxDecoration(

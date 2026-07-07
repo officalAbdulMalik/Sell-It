@@ -83,6 +83,29 @@ class AppImages {
   static const String helpsupport = 'assets/home_images/helpsupport.png';
   static const String editprofile = 'assets/home_images/editprofile.png';
   static const String publicprofile = 'assets/home_images/publicprofile.png';
+  static const String failed = 'assets/home_images/failed.png';
+  static const String success = 'assets/home_images/success.png';
+  static const String waitingLimits = 'assets/home_images/waiting_limits.png';
+  static const String verified = 'assets/home_images/verified.png';
+  static const String hidden = 'assets/home_images/hidden.png';
+  static const String instantActivation =
+      'assets/home_images/instant_activation.png';
+  static const String securePayment = 'assets/home_images/secure_payment.png';
+  static const String adsLimit = 'assets/home_images/ads_limit.png';
+  static const String limit = 'assets/home_images/limit.png';
+  static const String increaseLimit = 'assets/home_images/increase_limit.png';
+
+  static const String moreSales = 'assets/home_images/more_sales.png';
+  static const String openPayment = 'assets/home_images/open_payment.png';
+
+  static const String grow = 'assets/home_images/grow.png';
+  static const String paymentLock = 'assets/home_images/payment_lock.png';
+
+  static const String moreBuyer = 'assets/home_images/more_buyer.png';
+  static const String additionalAd = 'assets/home_images/additional_ad.png';
+  static const String easypaisa = 'assets/home_images/easypaisa.png';
+  static const String jazzcash = 'assets/home_images/jazzcash.png';
+  static const String card = 'assets/home_images/card.png';
 
   ///// my ads images path
   static const String boster = 'assets/myads_images/booster.png';
@@ -105,4 +128,9 @@ class AppImages {
   static const String chatGrey = 'assets/myads_images/chat_grey.png';
   static const String downloadGrey = 'assets/myads_images/download_grey.png';
   static const String saveGrey = 'assets/myads_images/save_grey.png';
+  static const String deleteIcon = 'assets/myads_images/delete_icon.png';
+  static const String markasSold = 'assets/myads_images/markas_sold.png';
+  static const String promoteAd = 'assets/myads_images/promote_ad.png';
+  static const String editAd = 'assets/myads_images/edit_ad.png';
+  static const String pauseAd = 'assets/myads_images/pause_ad.png';
 }

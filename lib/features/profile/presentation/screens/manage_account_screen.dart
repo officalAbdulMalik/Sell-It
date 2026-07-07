@@ -23,19 +23,11 @@ class ManageAccountScreen extends StatefulWidget {
 }
 
 class _ManageAccountScreenState extends State<ManageAccountScreen> {
-  bool _showPhone = true;
-
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<ProfileBloc, ProfileState>(
       listener: (context, state) async {
-        if (state is ProfileDeleteAccountLoading) {
-          showDialog(
-            context: context,
-            barrierDismissible: false,
-            builder: (context) => const Center(child: CircularProgressIndicator()),
-          );
-        } else if (state is ProfileDeleteAccountSuccess) {
+        if (state is ProfileDeleteAccountSuccess) {
           Navigator.pop(context); // close loader
           await TokenManager.instance.clearToken();
           await SharedPref.instance.clearAuth();
@@ -47,151 +39,154 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
             );
           }
         } else if (state is ProfileDeleteAccountError) {
-          Navigator.pop(context); // close loader
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
       builder: (context, state) {
         return Scaffold(
-      backgroundColor: AppColors.bgColor,
-      appBar: AppBar(
-        backgroundColor: AppColors.whiteColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Manage Account',
-          style: AppTextStyles.labelText1.copyWith(
-            color: AppColors.blackTextColor,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        centerTitle: false,
-      ),
-      body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
-        child: Column(
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.whiteColor,
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: AppColors.borderOutlineColor),
+          backgroundColor: AppColors.bgColor,
+          appBar: AppBar(
+            backgroundColor: AppColors.whiteColor,
+            elevation: 0,
+            leading: IconButton(
+              icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
+              onPressed: () => Navigator.pop(context),
+            ),
+            title: Text(
+              'Manage Account',
+              style: AppTextStyles.labelText1.copyWith(
+                color: AppColors.blackTextColor,
+                fontWeight: FontWeight.w500,
               ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  ListTile(
+            ),
+            centerTitle: false,
+          ),
+          body: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
+            child: Column(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.whiteColor,
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(color: AppColors.borderOutlineColor),
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      ListTile(
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 8.h,
+                        ),
+                        title: Text(
+                          'Show phone number in ads',
+                          style: AppTextStyles.buttonText1.copyWith(
+                            color: AppColors.titleTextColor,
+                          ),
+                        ),
+                        subtitle: Text(
+                          'Hide or show your phone number in ads',
+                          style: AppTextStyles.bodyMedium20.copyWith(
+                            color: AppColors.profileSubtitleColor,
+                          ),
+                        ),
+                      ),
+                      Divider(
+                        height: 1,
+                        color: AppColors.borderOutlineColor,
+                        indent: 16.w,
+                        endIndent: 16.w,
+                      ),
+                      ListTile(
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 8.h,
+                        ),
+                        title: Text(
+                          'Change password',
+                          style: AppTextStyles.buttonText1.copyWith(
+                            color: AppColors.titleTextColor,
+                          ),
+                        ),
+                        subtitle: Text(
+                          'Set new unique password',
+                          style: AppTextStyles.bodyMedium20.copyWith(
+                            color: AppColors.profileSubtitleColor,
+                          ),
+                        ),
+                        trailing: Icon(
+                          Icons.chevron_right,
+                          color: AppColors.titleTextColor,
+                          size: 20.sp,
+                        ),
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) =>
+                                  const ChangePasswordScreen(),
+                            ),
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 10.h),
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.whiteColor,
+                    borderRadius: BorderRadius.circular(12.r),
+                    border: Border.all(color: AppColors.borderOutlineColor),
+                  ),
+                  child: ListTile(
                     contentPadding: EdgeInsets.symmetric(
                       horizontal: 16.w,
-                      vertical: 8.h,
+                      vertical: 4.h,
+                    ),
+                    leading: Icon(
+                      Icons.delete_outline,
+                      color: AppColors.redColor1,
                     ),
                     title: Text(
-                      'Show phone number in ads',
-                      style: AppTextStyles.buttonText1.copyWith(
-                        color: AppColors.titleTextColor,
+                      'Delete Account',
+                      style: AppTextStyles.description1.copyWith(
+                        color: AppColors.redColor1,
                       ),
-                    ),
-                    subtitle: Text(
-                      'Hide or show your phone number in ads',
-                      style: AppTextStyles.bodyMedium20.copyWith(
-                        color: AppColors.profileSubtitleColor,
-                      ),
-                    ),
-                    trailing: CupertinoSwitch(
-                      value: _showPhone,
-                      activeColor: AppColors.stepperTextColor,
-                      onChanged: (val) {
-                        setState(() {
-                          _showPhone = val;
-                        });
-                      },
-                    ),
-                  ),
-                  Divider(
-                    height: 1,
-                    color: AppColors.borderOutlineColor,
-                    indent: 16.w,
-                    endIndent: 16.w,
-                  ),
-                  ListTile(
-                    contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 8.h,
-                    ),
-                    title: Text(
-                      'Change password',
-                      style: AppTextStyles.buttonText1.copyWith(
-                        color: AppColors.titleTextColor,
-                      ),
-                    ),
-                    subtitle: Text(
-                      'Set new unique password',
-                      style: AppTextStyles.bodyMedium20.copyWith(
-                        color: AppColors.profileSubtitleColor,
-                      ),
-                    ),
-                    trailing: Icon(
-                      Icons.chevron_right,
-                      color: AppColors.titleTextColor,
-                      size: 20.sp,
                     ),
                     onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => const ChangePasswordScreen(),
-                        ),
+                      showDialog(
+                        context: context,
+                        builder: (context) =>
+                            BlocBuilder<ProfileBloc, ProfileState>(
+                              builder: (context, state) {
+                                return ActionConfirmationDialog(
+                                  title: 'Delete Account',
+                                  subtitle:
+                                      'Are you sure you want to delete your\naccount?',
+                                  isDestructive: true,
+                                  isLoading:
+                                      state is ProfileDeleteAccountLoading,
+                                  popOnYes: false,
+                                  onYes: () {
+                                    context.read<ProfileBloc>().add(
+                                      DeleteAccountEvent(),
+                                    );
+                                  },
+                                );
+                              },
+                            ),
                       );
                     },
                   ),
-                ],
-              ),
-            ),
-            SizedBox(height: 10.h),
-            Container(
-              decoration: BoxDecoration(
-                color: AppColors.whiteColor,
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: AppColors.borderOutlineColor),
-              ),
-              child: ListTile(
-                contentPadding: EdgeInsets.symmetric(
-                  horizontal: 16.w,
-                  vertical: 4.h,
                 ),
-                leading: Icon(Icons.delete_outline, color: AppColors.redColor1),
-                title: Text(
-                  'Delete Account',
-                  style: AppTextStyles.description1.copyWith(
-                    color: AppColors.redColor1,
-                  ),
-                ),
-                onTap: () {
-                  showDialog(
-                    context: context,
-                    builder: (context) => ActionConfirmationDialog(
-                      title: 'Delete Account',
-                      subtitle:
-                          'Are you sure you want to delete your\naccount?',
-                      isDestructive: true,
-                      onYes: () {
-                        context.read<ProfileBloc>().add(DeleteAccountEvent());
-                        Navigator.pop(context);
-                      },
-                    ),
-                  );
-                },
-              ),
+              ],
             ),
-          ],
-        ),
-      ),
-    );
+          ),
+        );
       },
     );
   }

@@ -1,0 +1,51 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+
+class ChecklistSection extends StatelessWidget {
+  const ChecklistSection({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(16.w),
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: AppColors.borderOutlineColor),
+      ),
+      child: Column(
+        children: [
+          _buildListItem(AppImages.securePayment, 'Secure payment'),
+          Divider(color: AppColors.borderOutlineColor, height: 24.h),
+          _buildListItem(AppImages.instantActivation, 'Instant activation'),
+          Divider(color: AppColors.borderOutlineColor, height: 24.h),
+          _buildListItem(AppImages.hidden, 'No hidden charges'),
+          Divider(color: AppColors.borderOutlineColor, height: 24.h),
+          _buildListItem(AppImages.verified, 'Verified marketplace'),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildListItem(String imagePath, String title) {
+    return Row(
+      children: [
+        Image.asset(imagePath, height: 18.h, width: 16.w),
+        SizedBox(width: 12.w),
+        Expanded(
+          child: Text(
+            title,
+            style: AppTextStyles.profileTitle.copyWith(
+              fontSize: 13.sp,
+              color: AppColors.limitColor,
+            ),
+          ),
+        ),
+        Icon(Icons.check, color: AppColors.stepperTextColor, size: 19.sp),
+      ],
+    );
+  }
+}

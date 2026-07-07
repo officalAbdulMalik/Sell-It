@@ -9,6 +9,10 @@ import 'package:cell_it/features/profile/presentation/screens/profile_screen.dar
 import 'package:cell_it/features/navigation/presentation/widgets/app_bottom_bar.dart';
 import 'package:cell_it/features/navigation/presentation/widgets/navigation_placeholder.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
+import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   final int initialIndex;
@@ -81,21 +85,25 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       ),
     };
 
-    return Scaffold(
-      backgroundColor: currentPage.accentColor,
-      extendBody: true,
-      resizeToAvoidBottomInset: false,
-      body: SafeArea(
-        bottom: false,
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
-          child: body,
+    return BlocProvider(
+      create: (context) =>
+          MyAdsBloc(repository: MyAdsRepository())..add(GetMyAdsRequested()),
+      child: Scaffold(
+        backgroundColor: currentPage.accentColor,
+        extendBody: true,
+        resizeToAvoidBottomInset: false,
+        body: SafeArea(
+          bottom: false,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 220),
+            child: body,
+          ),
         ),
-      ),
-      bottomNavigationBar: AppBottomBar(
-        currentIndex: _currentIndex,
-        onItemSelected: _handleTabSelection,
-        onSellTap: _handleSellTap,
+        bottomNavigationBar: AppBottomBar(
+          currentIndex: _currentIndex,
+          onItemSelected: _handleTabSelection,
+          onSellTap: _handleSellTap,
+        ),
       ),
     );
   }

@@ -128,6 +128,9 @@ class LoginRepository {
         await SharedPref.instance.saveToken(model.token!);
         await SharedPref.instance.saveIsLogin(true);
         await SharedPref.instance.saveHasSeenOnboarding(true);
+        if (model.user != null) {
+          await SharedPref.instance.saveUser(jsonEncode(model.user!.toJson()));
+        }
         await _sendFcmToken();
       }
       return model;

@@ -70,7 +70,8 @@ class ChatMessageWidget extends StatelessWidget {
           value: reportBloc,
           child: MessageOptionsBottomSheet(
             onDeleteChat: onDeleteChat,
-            onDeleteMessage: onDelete, // Pass the single message delete callback
+            onDeleteMessage:
+                onDelete, // Pass the single message delete callback
             onBlockUser: onBlockUser,
             otherUserId: otherUserId,
           ),
@@ -369,7 +370,7 @@ class MessageOptionsBottomSheet extends StatelessWidget {
           ),
           SizedBox(height: 24.h),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Row(
               children: [
                 GestureDetector(
@@ -442,9 +443,7 @@ class MessageOptionsBottomSheet extends StatelessWidget {
                 backgroundColor: Colors.transparent,
                 builder: (context) => BlocProvider.value(
                   value: reportBloc,
-                  child: ReportUserBottomSheet(
-                    otherUserId: otherUserId,
-                  ),
+                  child: ReportUserBottomSheet(otherUserId: otherUserId),
                 ),
               );
             },
@@ -492,7 +491,10 @@ class MessageOptionsBottomSheet extends StatelessWidget {
           children: [
             Image.asset(imagePath, height: 17.h, width: 17.w),
             SizedBox(width: 28.w),
-            Text(label, style: AppTextStyles.title9.copyWith(color: color)),
+            Text(
+              label,
+              style: AppTextStyles.bodyMedium19.copyWith(color: color),
+            ),
           ],
         ),
       ),
@@ -505,6 +507,8 @@ class ActionConfirmationDialog extends StatelessWidget {
   final String subtitle;
   final VoidCallback onYes;
   final bool isDestructive;
+  final bool isLoading;
+  final bool popOnYes;
 
   const ActionConfirmationDialog({
     super.key,
@@ -512,6 +516,8 @@ class ActionConfirmationDialog extends StatelessWidget {
     required this.subtitle,
     required this.onYes,
     this.isDestructive = false,
+    this.isLoading = false,
+    this.popOnYes = true,
   });
 
   @override
@@ -545,10 +551,14 @@ class ActionConfirmationDialog extends StatelessWidget {
             ),
             SizedBox(height: 32.h),
             GestureDetector(
-              onTap: () {
-                Navigator.pop(context);
-                onYes();
-              },
+              onTap: isLoading
+                  ? null
+                  : () {
+                      if (popOnYes) {
+                        Navigator.pop(context);
+                      }
+                      onYes();
+                    },
               child: Container(
                 width: double.infinity,
                 padding: EdgeInsets.symmetric(vertical: 16.h),
@@ -559,18 +569,27 @@ class ActionConfirmationDialog extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16.r),
                 ),
                 alignment: Alignment.center,
-                child: Text(
-                  'Yes',
-                  style: AppTextStyles.buttonText.copyWith(
-                    color: AppColors.whiteColor,
-                    fontSize: 16.sp,
-                  ),
-                ),
+                child: isLoading
+                    ? SizedBox(
+                        height: 20.h,
+                        width: 20.h,
+                        child: const CircularProgressIndicator(
+                          color: AppColors.whiteColor,
+                          strokeWidth: 2.5,
+                        ),
+                      )
+                    : Text(
+                        'Yes',
+                        style: AppTextStyles.buttonText.copyWith(
+                          color: AppColors.whiteColor,
+                          fontSize: 16.sp,
+                        ),
+                      ),
               ),
             ),
             SizedBox(height: 16.h),
             GestureDetector(
-              onTap: () => Navigator.pop(context),
+              onTap: isLoading ? null : () => Navigator.pop(context),
               child: Container(
                 width: double.infinity,
                 padding: EdgeInsets.symmetric(vertical: 16.h),
@@ -753,8 +772,7 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                                 Expanded(
                                   child: Text(
                                     _options[index],
-                                    style:
-                                        AppTextStyles.bodyMedium19.copyWith(
+                                    style: AppTextStyles.bodyMedium19.copyWith(
                                       color: AppColors.blackTextColor,
                                     ),
                                   ),
@@ -769,8 +787,7 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                         height: 120.h,
                         padding: EdgeInsets.all(16.w),
                         decoration: BoxDecoration(
-                          border:
-                              Border.all(color: const Color(0xFFE5E7EB)),
+                          border: Border.all(color: const Color(0xFFE5E7EB)),
                           borderRadius: BorderRadius.circular(12.r),
                         ),
                         child: TextField(

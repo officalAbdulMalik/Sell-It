@@ -25,6 +25,8 @@ import 'package:cell_it/features/home/presentation/bloc/feed_ad_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shimmer/shimmer.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class FeedAdDetailScreen extends StatefulWidget {
   final String id;
@@ -67,11 +69,8 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
           builder: (context, state) {
             return AdDetailsBottomBar(
               isChatLoading: state is CreateRoomLoading,
-              onChatTapped: () {
-                context.read<CreateRoomBloc>().add(
-                  CreateRoomRequested(adId: widget.id),
-                );
-              },
+              onChatTapped: () => _onChatTapped(context),
+              onCallTapped: _onCallTapped,
             );
           },
         ),
@@ -101,11 +100,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(
-        icon: Icon(
-          Icons.arrow_back_ios_new_rounded,
-          size: 18.sp,
-          color: AppColors.titleTextColor,
-        ),
+        icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
         onPressed: () => Navigator.pop(context),
       ),
       title: Text(
@@ -142,13 +137,16 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
           width: 34.w,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(17.r),
-            color: AppColors.stepperTextColor.withValues(alpha: 0.5),
+            color: AppColors.stepperTextColor.withValues(alpha: 0.18),
+            border: Border.all(
+              color: AppColors.stepperTextColor.withValues(alpha: 0.18),
+            ),
           ),
           child: Padding(
-            padding: const EdgeInsets.all(8.0),
+            padding: const EdgeInsets.all(5.0),
             child: Icon(
               Icons.favorite,
-              color: AppColors.stepperTextColor.withValues(alpha: 0.18),
+              color: AppColors.stepperTextColor,
               size: 22.sp,
             ),
           ),
@@ -184,10 +182,57 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
           else
             _imagePlaceholder(height: 240.h),
           SizedBox(height: 20.h),
-          Center(
-            child: CircularProgressIndicator(
-              color: AppColors.stepperTextColor,
-              strokeWidth: 2.5,
+          Shimmer.fromColors(
+            baseColor: Colors.grey[300]!,
+            highlightColor: Colors.grey[100]!,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 30.h,
+                  width: 200.w,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                ),
+                SizedBox(height: 12.h),
+                Container(
+                  height: 20.h,
+                  width: 120.w,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                ),
+                SizedBox(height: 24.h),
+                Container(
+                  height: 16.h,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                Container(
+                  height: 16.h,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                ),
+                SizedBox(height: 8.h),
+                Container(
+                  height: 16.h,
+                  width: 250.w,
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -225,7 +270,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
           SizedBox(height: 10.h),
 
           // Tab content
-          _buildTabContent(adModel),
+          _buildTabContent(context, adModel),
 
           // Seller card & safety tips (only on Overview tab)
           if (_selectedTabIndex == 0) ...[
@@ -240,14 +285,18 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
     );
   }
 
-  Widget _buildTabContent(AdDetailsModel adModel) {
+  Widget _buildTabContent(BuildContext context, AdDetailsModel adModel) {
     switch (_selectedTabIndex) {
       case 0:
         return AdDescription(data: adModel);
       case 1:
         return AdDetailsSection(data: adModel);
       case 2:
-        return AdPhotosSection(data: adModel);
+        return AdPhotosSection(
+          data: adModel,
+          onChatTapped: () => _onChatTapped(context),
+          onCallTapped: _onCallTapped,
+        );
       default:
         return AdDescription(data: adModel);
     }
@@ -296,6 +345,23 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
         ),
       ),
     );
+  }
+
+  void _onChatTapped(BuildContext context) {
+    context.read<CreateRoomBloc>().add(CreateRoomRequested(adId: widget.id));
+  }
+
+  Future<void> _onCallTapped() async {
+    final Uri phoneUri = Uri(scheme: 'tel', path: '+1234567890');
+    if (await canLaunchUrl(phoneUri)) {
+      await launchUrl(phoneUri);
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not launch phone dialer')),
+        );
+      }
+    }
   }
 
   // ── Helpers ────────────────────────────────────────────────────────────────
@@ -522,65 +588,6 @@ class _SellerCard extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-            BlocConsumer<CreateRoomBloc, CreateRoomState>(
-              listener: (context, state) {
-                if (state is CreateRoomSuccess) {
-                  // Navigate to Chat Screen (ConversationScreen expects adId currently)
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (_) => ConversationScreen(
-                        adId: adId,
-                        sellerName: seller.name,
-                      ),
-                    ),
-                  );
-                } else if (state is CreateRoomFailure) {
-                  ScaffoldMessenger.of(
-                    context,
-                  ).showSnackBar(SnackBar(content: Text(state.message)));
-                }
-              },
-              builder: (context, state) {
-                final isLoading = state is CreateRoomLoading;
-                return GestureDetector(
-                  onTap: isLoading
-                      ? null
-                      : () {
-                          context.read<CreateRoomBloc>().add(
-                            CreateRoomRequested(adId: adId),
-                          );
-                        },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 8.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.containercolor,
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                    child: isLoading
-                        ? SizedBox(
-                            width: 14.w,
-                            height: 14.w,
-                            child: CircularProgressIndicator(
-                              strokeWidth: 2,
-                              color: AppColors.stepperTextColor,
-                            ),
-                          )
-                        : Text(
-                            'Chat',
-                            style: AppTextStyles.descriptions.copyWith(
-                              color: AppColors.stepperTextColor,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12.sp,
-                            ),
-                          ),
-                  ),
-                );
-              },
             ),
           ],
         ),

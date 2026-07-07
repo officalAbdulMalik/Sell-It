@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
@@ -461,36 +462,29 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                 children: [
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child: Icon(
-                      Icons.arrow_back,
-                      color: AppColors.titleTextColor,
-                      size: 24.sp,
+                    child: Image.asset(
+                      AppImages.arrowleft,
+                      width: 24.w,
+                      height: 24.w,
                     ),
                   ),
                   SizedBox(width: 16.w),
-                  Text(
-                    'Options',
-                    style: AppTextStyles.title.copyWith(
-                      fontSize: 18.sp,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.titleTextColor,
-                    ),
-                  ),
+                  Text('Options', style: AppTextStyles.headerText),
                 ],
               ),
               SizedBox(height: 24.h),
               _BottomSheetOption(
-                icon: Icons.edit_outlined,
+                imagePath: AppImages.editAd,
                 label: 'Edit Ad',
                 onTap: () => Navigator.pop(context),
               ),
               _BottomSheetOption(
-                icon: Icons.rocket_launch_outlined,
+                imagePath: AppImages.promoteAd,
                 label: 'Promote Ad',
                 onTap: () => Navigator.pop(context),
               ),
               _BottomSheetOption(
-                icon: Icons.pause,
+                imagePath: AppImages.pauseAd,
                 label: 'Pause Ad',
                 onTap: () {
                   Navigator.pop(context);
@@ -498,7 +492,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                 },
               ),
               _BottomSheetOption(
-                icon: Icons.play_arrow_outlined,
+                imagePath: AppImages.reactive,
                 label: 'Reactivate Ad',
                 onTap: () {
                   Navigator.pop(context);
@@ -506,7 +500,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                 },
               ),
               _BottomSheetOption(
-                icon: Icons.check_circle_outline,
+                imagePath: AppImages.markasSold,
                 label: 'Mark as Sold',
                 onTap: () {
                   Navigator.pop(context);
@@ -514,7 +508,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                 },
               ),
               _BottomSheetOption(
-                icon: Icons.delete_outline,
+                imagePath: AppImages.deleteIcon,
                 label: 'Delete Ad',
                 isDestructive: true,
                 onTap: () {
@@ -1992,14 +1986,14 @@ class _VideoPlayerWidgetState extends State<_VideoPlayerWidget> {
 }
 
 class _BottomSheetOption extends StatelessWidget {
-  final IconData icon;
+  final String imagePath;
   final String label;
   final VoidCallback onTap;
   final bool isDestructive;
 
   const _BottomSheetOption({
     super.key,
-    required this.icon,
+    required this.imagePath,
     required this.label,
     required this.onTap,
     this.isDestructive = false,
@@ -2013,22 +2007,14 @@ class _BottomSheetOption extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: 16.h),
         child: Row(
           children: [
-            Icon(
-              icon,
-              size: 20.sp,
-              color: isDestructive
-                  ? AppColors.redColor1
-                  : AppColors.titleTextColor,
-            ),
+            Image.asset(imagePath, width: 17.w, height: 17.w),
             SizedBox(width: 16.w),
             Text(
               label,
-              style: AppTextStyles.title2.copyWith(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w500,
+              style: AppTextStyles.bodyMedium19.copyWith(
                 color: isDestructive
                     ? AppColors.redColor1
-                    : AppColors.titleTextColor,
+                    : AppColors.blackTextColor,
               ),
             ),
           ],

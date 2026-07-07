@@ -6,10 +6,15 @@ class ApiUrl {
   static const String register = '$baseUrl/auth/signup';
   static const String forgotPassword = '$baseUrl/auth/forgot-password';
   static const String verifyEmail = '$baseUrl/auth/verify-email';
-  static const String socialLogin = '$baseUrl/user/social-login';
+  static const String socialLogin = '$baseUrl/auth/social-login';
   static const String resetPassword = '$baseUrl/auth/reset-password';
   static const String changePassword = '$baseUrl/user/change-password';
   static const String deleteAccount = '$baseUrl/user/delete-account';
+  static const String search = '$baseUrl/search';
+  static const String recentSearches = '$baseUrl/search/recent';
+  static const String clearRecentSearches = '$baseUrl/search/recent/clear';
+  static const String searchSuggestions = '$baseUrl/search/suggestions';
+  static String deleteRecentSearch(String id) => '$baseUrl/search/recent/$id';
   // repair section
   static const String myBookings = '$baseUrl/user/booking/my-bookings?status=';
   static const String getCategories = '$baseUrl/user/catelog/get-categories';

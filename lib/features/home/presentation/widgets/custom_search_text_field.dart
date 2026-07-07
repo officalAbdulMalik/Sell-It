@@ -9,6 +9,13 @@ class CustomSearchTextField extends StatelessWidget {
   final TextEditingController searchController;
   final String hintText;
   final TextStyle? hintStyle;
+  final bool readOnly;
+  final VoidCallback? onTap;
+  final ValueChanged<String>? onChanged;
+  final ValueChanged<String>? onSubmitted;
+  final FocusNode? focusNode;
+  final bool autofocus;
+  final Widget? suffixIcon;
 
   const CustomSearchTextField({
     required this.imagePath,
@@ -17,6 +24,13 @@ class CustomSearchTextField extends StatelessWidget {
     this.hintText = 'Search for products',
     super.key,
     this.hintStyle,
+    this.readOnly = false,
+    this.onTap,
+    this.onChanged,
+    this.onSubmitted,
+    this.focusNode,
+    this.autofocus = false,
+    this.suffixIcon,
   });
 
   @override
@@ -28,7 +42,14 @@ class CustomSearchTextField extends StatelessWidget {
       ),
       child: TextFormField(
         controller: searchController,
+        focusNode: focusNode,
+        autofocus: autofocus,
+        readOnly: readOnly,
+        onTap: onTap,
+        onChanged: onChanged,
+        onFieldSubmitted: onSubmitted,
         textAlignVertical: TextAlignVertical.center,
+        style: AppTextStyles.title4.copyWith(fontWeight: FontWeight.w500),
         decoration: InputDecoration(
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(16.r),
@@ -49,12 +70,14 @@ class CustomSearchTextField extends StatelessWidget {
               height: 12.h,
               width: 12.w,
               fit: BoxFit.contain,
+              color: AppColors.subtitleTextColor,
             ),
           ),
           prefixIconConstraints: BoxConstraints(
             minWidth: 40.w,
             minHeight: 40.w,
           ),
+          suffixIcon: suffixIcon,
         ),
       ),
     );

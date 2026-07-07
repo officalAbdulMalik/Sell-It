@@ -11,6 +11,8 @@ import '../../features/auth/presentation/pages/splash_page/splash_screen.dart';
 import '../../features/auth/presentation/bloc/login_bloc.dart';
 import '../../features/auth/presentation/bloc/signup_bloc.dart';
 import '../../features/navigation/presentation/pages/main_navigation_screen.dart';
+import '../../features/search/presentation/pages/search_screen.dart';
+import '../../features/search/presentation/pages/filter_screen.dart';
 
 class Routes {
   static Route<dynamic> generateRoute(RouteSettings settings) {
@@ -99,13 +101,26 @@ class Routes {
           ),
           settings: settings,
         );
+      case RoutesName.search:
+        return MaterialPageRoute(
+          builder: (context) => const SearchScreen(),
+          settings: settings,
+        );
+      case RoutesName.filters:
+        return MaterialPageRoute(
+          builder: (context) => const FilterScreen(),
+          settings: settings,
+        );
       default:
         return MaterialPageRoute(
           builder: (context) => Scaffold(
             body: Center(
               child: Text(
                 'No route defined for ${settings.name}',
-                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
             ),
           ),

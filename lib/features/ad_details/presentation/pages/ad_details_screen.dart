@@ -22,6 +22,7 @@ import 'package:cell_it/features/navigation/presentation/pages/main_navigation_s
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class SpecificAdsScreen extends StatefulWidget {
   final HomeProductData product;
@@ -126,14 +127,8 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
           builder: (context, state) {
             return AdDetailsBottomBar(
               isChatLoading: state is CreateRoomLoading,
-              onChatTapped: () {
-                final id = widget.product.id.isNotEmpty
-                    ? widget.product.id
-                    : '6a2109c098ab72505f75ba47';
-                context.read<CreateRoomBloc>().add(
-                  CreateRoomRequested(adId: id),
-                );
-              },
+              onChatTapped: _onChatTapped,
+              onCallTapped: _onCallTapped,
             );
           },
         ),
@@ -148,9 +143,33 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
       case 1:
         return AdDetailsSection(data: data);
       case 2:
-        return AdPhotosSection(data: data);
+        return AdPhotosSection(
+          data: data,
+          onChatTapped: _onChatTapped,
+          onCallTapped: _onCallTapped,
+        );
       default:
         return AdDescription(data: data);
+    }
+  }
+
+  void _onChatTapped() {
+    final id = widget.product.id.isNotEmpty
+        ? widget.product.id
+        : '6a2109c098ab72505f75ba47';
+    context.read<CreateRoomBloc>().add(CreateRoomRequested(adId: id));
+  }
+
+  Future<void> _onCallTapped() async {
+    final Uri phoneUri = Uri(scheme: 'tel', path: '+1234567890');
+    if (await canLaunchUrl(phoneUri)) {
+      await launchUrl(phoneUri);
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not launch phone dialer')),
+        );
+      }
     }
   }
 }

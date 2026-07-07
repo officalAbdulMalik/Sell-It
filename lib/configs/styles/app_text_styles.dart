@@ -3,6 +3,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AppTextStyles {
+  static TextStyle get title11 => TextStyle(
+    fontFamily: 'PlusJakartaSans',
+    fontSize: 40.sp,
+    fontWeight: FontWeight.w700,
+    color: AppColors.limitColor,
+  );
   // 30sp | w700
   static TextStyle get title => TextStyle(
     fontFamily: 'PlusJakartaSans',
@@ -235,6 +241,17 @@ class AppTextStyles {
     fontSize: 10.sp,
     fontWeight: FontWeight.w400,
     color: AppColors.TabColor,
+  );
+  static TextStyle get bodyMedium21 => TextStyle(
+    fontFamily: 'DM Sans',
+    fontSize: 16.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.adsTextColor,
+  );
+  static TextStyle get bodyMedium22 => TextStyle(
+    fontFamily: 'DM Sans',
+    fontSize: 11.6.sp,
+    fontWeight: FontWeight.w400,
   );
 
   // Profile Title: Plus Jakarta Sans, 500, 14px, #030712

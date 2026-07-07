@@ -1,0 +1,230 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cell_it/features/search/presentation/bloc/search_event.dart';
+import 'package:cell_it/features/search/presentation/bloc/search_state.dart';
+import 'package:cell_it/features/search/data/repository/search_repository.dart';
+import 'package:cell_it/features/search/data/models/recent_search_model.dart';
+
+class SearchBloc extends Bloc<SearchEvent, SearchState> {
+  final SearchRepository repository;
+
+  List<RecentSearchModel> _recentSearches = [];
+
+  String _currentQuery = '';
+  String _currentSort = 'newest';
+  Map<String, dynamic> _currentFilters = {};
+
+  int _currentPage = 1;
+  int _totalPages = 1;
+
+  int get activeFiltersCount => _currentFilters.length;
+
+  SearchBloc({required this.repository})
+    : super(const SearchInitial(recentSearches: [])) {
+    on<LoadRecentSearches>(_onLoadRecentSearches);
+    on<SearchQueryChanged>(_onQueryChanged);
+    on<SearchSubmitted>(_onSubmitted);
+    on<SearchSortChanged>(_onSortChanged);
+    on<SearchFilterApplied>(_onFilterApplied);
+    on<SearchFiltersReset>(_onFiltersReset);
+    on<SearchClearRecent>(_onClearRecent);
+    on<DeleteRecentSearch>(_onDeleteRecentSearch);
+    on<LoadMoreSearchResults>(_onLoadMore);
+
+    add(const LoadRecentSearches());
+  }
+
+  Future<void> _onLoadRecentSearches(
+    LoadRecentSearches event,
+    Emitter<SearchState> emit,
+  ) async {
+    _recentSearches = await repository.getRecentSearches();
+    if (state is SearchInitial || _currentQuery.isEmpty) {
+      emit(SearchInitial(recentSearches: _recentSearches));
+    }
+  }
+
+  Future<void> _onQueryChanged(
+    SearchQueryChanged event,
+    Emitter<SearchState> emit,
+  ) async {
+    _currentQuery = event.query;
+    if (_currentQuery.isEmpty) {
+      emit(SearchInitial(recentSearches: _recentSearches));
+      return;
+    }
+
+    // You could add a small debounce here if needed in UI or rx_dart, but for now fetch directly.
+    final suggestions = await repository.getSearchSuggestions(_currentQuery);
+
+    emit(
+      SearchSuggestionsLoaded(suggestions: suggestions, query: _currentQuery),
+    );
+  }
+
+  Future<void> _onSubmitted(
+    SearchSubmitted event,
+    Emitter<SearchState> emit,
+  ) async {
+    _currentQuery = event.query;
+    if (_currentQuery.isEmpty) {
+      emit(SearchInitial(recentSearches: _recentSearches));
+      return;
+    }
+
+    // Save the recent search query to the server
+    await repository.saveRecentSearch(_currentQuery);
+
+    _currentPage = 1;
+    emit(SearchLoading());
+    await _fetchResults(emit);
+
+    // Refresh recent searches silently in the background
+    _recentSearches = await repository.getRecentSearches();
+  }
+
+  Future<void> _onSortChanged(
+    SearchSortChanged event,
+    Emitter<SearchState> emit,
+  ) async {
+    _currentSort = event.sortOption;
+    _currentPage = 1;
+    emit(SearchLoading());
+    await _fetchResults(emit);
+  }
+
+  Future<void> _onFilterApplied(
+    SearchFilterApplied event,
+    Emitter<SearchState> emit,
+  ) async {
+    _currentFilters = event.filters;
+    _currentPage = 1;
+    emit(SearchLoading());
+    await _fetchResults(emit);
+  }
+
+  Future<void> _onFiltersReset(
+    SearchFiltersReset event,
+    Emitter<SearchState> emit,
+  ) async {
+    _currentFilters = {};
+    _currentPage = 1;
+    emit(SearchLoading());
+    await _fetchResults(emit);
+  }
+
+  Future<void> _onLoadMore(
+    LoadMoreSearchResults event,
+    Emitter<SearchState> emit,
+  ) async {
+    if (state is SearchLoaded) {
+      final currentState = state as SearchLoaded;
+      if (currentState.hasReachedMax) return;
+
+      _currentPage++;
+
+      try {
+        final response = await repository.fetchSearchResults(
+          query: _currentQuery,
+          minPrice: _currentFilters['minPrice'] as int?,
+          maxPrice: _currentFilters['maxPrice'] as int?,
+          condition: _currentFilters['condition'] as String?,
+          postedWithin: _currentFilters['postedWithin'] as String?,
+          lat: _currentFilters['lat'] as double?,
+          lng: _currentFilters['lng'] as double?,
+          radius: _currentFilters['radius'] as int?,
+          sortBy: _currentSort,
+          page: _currentPage,
+        );
+
+        if (response.success) {
+          _totalPages = response.totalPages;
+
+          if (response.ads.isEmpty) {
+            emit(currentState.copyWith(hasReachedMax: true));
+          } else {
+            emit(
+              SearchLoaded(
+                results: List.of(currentState.results)..addAll(response.ads),
+                query: _currentQuery,
+                sortOption: _currentSort,
+                filters: _currentFilters,
+                currentPage: _currentPage,
+                totalPages: _totalPages,
+                hasReachedMax: _currentPage >= _totalPages,
+              ),
+            );
+          }
+        }
+      } catch (e) {
+        emit(SearchError(e.toString()));
+      }
+    }
+  }
+
+  Future<void> _onClearRecent(
+    SearchClearRecent event,
+    Emitter<SearchState> emit,
+  ) async {
+    final success = await repository.clearAllRecentSearches();
+    if (success) {
+      _recentSearches = [];
+      if (state is SearchInitial) {
+        emit(SearchInitial(recentSearches: _recentSearches));
+      }
+    }
+  }
+
+  Future<void> _onDeleteRecentSearch(
+    DeleteRecentSearch event,
+    Emitter<SearchState> emit,
+  ) async {
+    final success = await repository.deleteRecentSearch(event.id);
+    if (success) {
+      _recentSearches.removeWhere((item) => item.id == event.id);
+      if (state is SearchInitial) {
+        emit(SearchInitial(recentSearches: _recentSearches));
+      }
+    }
+  }
+
+  Future<void> _fetchResults(Emitter<SearchState> emit) async {
+    try {
+      final response = await repository.fetchSearchResults(
+        query: _currentQuery,
+        minPrice: _currentFilters['minPrice'] as int?,
+        maxPrice: _currentFilters['maxPrice'] as int?,
+        condition: _currentFilters['condition'] as String?,
+        postedWithin: _currentFilters['postedWithin'] as String?,
+        lat: _currentFilters['lat'] as double?,
+        lng: _currentFilters['lng'] as double?,
+        radius: _currentFilters['radius'] as int?,
+        sortBy: _currentSort,
+        page: _currentPage,
+      );
+
+      if (response.success) {
+        _totalPages = response.totalPages;
+
+        if (response.ads.isEmpty) {
+          emit(SearchEmpty(query: _currentQuery));
+        } else {
+          emit(
+            SearchLoaded(
+              results: response.ads,
+              query: _currentQuery,
+              sortOption: _currentSort,
+              filters: _currentFilters,
+              currentPage: _currentPage,
+              totalPages: _totalPages,
+              hasReachedMax: _currentPage >= _totalPages,
+            ),
+          );
+        }
+      } else {
+        emit(const SearchError("Failed to load search results"));
+      }
+    } catch (e) {
+      emit(SearchError(e.toString()));
+    }
+  }
+}

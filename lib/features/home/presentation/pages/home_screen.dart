@@ -15,6 +15,7 @@ import 'package:cell_it/features/home/presentation/widgets/section_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/configs/routes/routes_name.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -26,6 +27,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   late final HomeFeedBloc _bloc;
   final TextEditingController _searchController = TextEditingController();
+  final Map<String, GlobalKey> _categoryKeys = {};
 
   @override
   void initState() {
@@ -64,12 +66,28 @@ class _HomeScreenState extends State<HomeScreen> {
                 CustomSearchTextField(
                   imagePath: AppImages.searchIcon,
                   searchController: _searchController,
+                  readOnly: true,
+                  onTap: () {
+                    Navigator.pushNamed(context, RoutesName.search);
+                  },
                 ),
                 SizedBox(height: 15.h),
                 const HomeLocationRow(),
                 SizedBox(height: 15.h),
                 HomeBannerCarousel(),
-                HomeCategoriesSection(),
+                HomeCategoriesSection(
+                  onCategoryTapped: (categoryName) {
+                    final key = _categoryKeys[categoryName];
+                    if (key != null && key.currentContext != null) {
+                      Scrollable.ensureVisible(
+                        key.currentContext!,
+                        duration: const Duration(milliseconds: 500),
+                        curve: Curves.easeInOut,
+                        alignment: 0.05,
+                      );
+                    }
+                  },
+                ),
                 BlocBuilder<HomeFeedBloc, HomeFeedState>(
                   builder: (context, state) {
                     if (state is HomeFeedLoading) {
@@ -83,7 +101,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       );
                     }
                     if (state is HomeFeedLoaded) {
-                      return _FeedContent(state: state);
+                      return _FeedContent(
+                        state: state,
+                        categoryKeys: _categoryKeys,
+                      );
                     }
                     return const SizedBox.shrink();
                   },
@@ -101,8 +122,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
 class _FeedContent extends StatelessWidget {
   final HomeFeedLoaded state;
+  final Map<String, GlobalKey> categoryKeys;
 
-  const _FeedContent({required this.state});
+  const _FeedContent({required this.state, required this.categoryKeys});
 
   void _goToCategory(
     BuildContext context,
@@ -173,7 +195,12 @@ class _FeedContent extends StatelessWidget {
         ],
 
         // ── Known category sections (Phones, Cars, Electronics …) ──────────
-        ..._buildSectionList(context, state.knownCategories, isOther: false),
+        ..._buildSectionList(
+          context,
+          state.knownCategories,
+          isOther: false,
+          keys: categoryKeys,
+        ),
 
         // ── Remaining / "Other" categories at the very end ─────────────────
         if (state.otherCategories.isNotEmpty) ...[
@@ -182,7 +209,12 @@ class _FeedContent extends StatelessWidget {
             style: AppTextStyles.title2.copyWith(fontWeight: FontWeight.w700),
           ),
           SizedBox(height: 16.h),
-          ..._buildSectionList(context, state.otherCategories, isOther: true),
+          ..._buildSectionList(
+            context,
+            state.otherCategories,
+            isOther: true,
+            keys: categoryKeys,
+          ),
         ],
       ],
     );
@@ -194,14 +226,20 @@ class _FeedContent extends StatelessWidget {
     BuildContext context,
     Map<String, List<FeedItemModel>> categories, {
     required bool isOther,
+    required Map<String, GlobalKey> keys,
   }) {
     final widgets = <Widget>[];
     for (final entry in categories.entries) {
+      final key = keys.putIfAbsent(entry.key, () => GlobalKey());
+
       // Section label row (tappable → CategoryProductsScreen via See All)
       widgets.add(
-        SectionHeader(
-          title: entry.key,
-          onSeeAll: () => _goToCategory(context, entry.key, entry.value),
+        Container(
+          key: key,
+          child: SectionHeader(
+            title: entry.key,
+            onSeeAll: () => _goToCategory(context, entry.key, entry.value),
+          ),
         ),
       );
       widgets.add(SizedBox(height: 10.h));

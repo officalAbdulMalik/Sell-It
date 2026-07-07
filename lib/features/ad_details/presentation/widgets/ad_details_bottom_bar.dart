@@ -6,11 +6,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AdDetailsBottomBar extends StatelessWidget {
   final VoidCallback? onChatTapped;
+  final VoidCallback? onCallTapped;
   final bool isChatLoading;
 
   const AdDetailsBottomBar({
     super.key,
     this.onChatTapped,
+    this.onCallTapped,
     this.isChatLoading = false,
   });
 
@@ -31,7 +33,7 @@ class AdDetailsBottomBar extends StatelessWidget {
             child: SizedBox(
               height: 52.h,
               child: ElevatedButton.icon(
-                onPressed: () {},
+                onPressed: onCallTapped,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.blackTextColor,
                   foregroundColor: AppColors.whiteColor,
@@ -89,4 +91,3 @@ class AdDetailsBottomBar extends StatelessWidget {
     );
   }
 }
-

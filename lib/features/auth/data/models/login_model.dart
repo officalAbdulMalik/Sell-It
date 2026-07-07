@@ -16,11 +16,11 @@ class UserModel {
   });
 
   factory UserModel.fromJson(Map<String, dynamic> json) => UserModel(
-    id: json['id'],
-    name: json['name'],
+    id: json['id'] ?? json['_id'] ?? json['uid'],
+    name: json['name'] ?? json['fullname'],
     email: json['email'],
     phone: json['phone'],
-    isVerified: json['isVerified'],
+    isVerified: json['isVerified'] ?? json['emailVerified'],
     authProvider: json['authProvider'],
   );
 
