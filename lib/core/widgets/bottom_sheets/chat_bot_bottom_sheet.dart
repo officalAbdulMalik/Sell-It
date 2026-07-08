@@ -140,6 +140,7 @@ class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
               },
             ),
           ),
+          _buildSuggestedPrompts(),
           _buildBottomInput(),
         ],
       ),
@@ -232,6 +233,49 @@ class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
             color: AppColors.titleTextColor,
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildSuggestedPrompts() {
+    final prompts = [
+      "How do I list an item?",
+      "What are the fees?",
+      "Contact Support",
+    ];
+
+    return Container(
+      height: 40.h,
+      margin: EdgeInsets.only(bottom: 8.h),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: 20.w),
+        itemCount: prompts.length,
+        separatorBuilder: (_, __) => SizedBox(width: 8.w),
+        itemBuilder: (context, index) {
+          final prompt = prompts[index];
+          return GestureDetector(
+            onTap: () {
+              context.read<ChatBotBloc>().add(SendChatBotMessage(prompt));
+            },
+            child: Container(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+              decoration: BoxDecoration(
+                color: AppColors.bgColor,
+                borderRadius: BorderRadius.circular(20.r),
+                border: Border.all(color: AppColors.borderOutlineColor),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                prompt,
+                style: AppTextStyles.buttonText1.copyWith(
+                  color: AppColors.titleTextColor,
+                  fontSize: 12.sp,
+                ),
+              ),
+            ),
+          );
+        },
       ),
     );
   }

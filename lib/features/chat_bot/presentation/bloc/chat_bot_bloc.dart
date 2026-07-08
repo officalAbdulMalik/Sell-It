@@ -20,7 +20,12 @@ class ChatBotBloc extends Bloc<ChatBotEvent, ChatBotState> {
   ) async {
     emit(state.copyWith(status: ChatBotStatus.loading));
     try {
-      final messages = await _repository.fetchChatHistory();
+      final messages = await _repository.fetchChatHistory().timeout(
+        const Duration(seconds: 15),
+        onTimeout: () {
+          throw Exception('Connection timed out while loading chat history.');
+        },
+      );
       emit(state.copyWith(status: ChatBotStatus.success, messages: messages));
     } catch (e) {
       emit(
@@ -53,7 +58,12 @@ class ChatBotBloc extends Bloc<ChatBotEvent, ChatBotState> {
     emit(state.copyWith(messages: currentMessages, isSending: true));
 
     try {
-      final reply = await _repository.askQuestion(event.message);
+      final reply = await _repository.askQuestion(event.message).timeout(
+        const Duration(seconds: 15),
+        onTimeout: () {
+          throw Exception('The AI is taking too long to respond. Please try again later.');
+        },
+      );
 
       if (reply.isNotEmpty) {
         final botMessage = ChatBotMessageModel(
@@ -69,10 +79,30 @@ class ChatBotBloc extends Bloc<ChatBotEvent, ChatBotState> {
 
         emit(state.copyWith(messages: updatedMessages, isSending: false));
       } else {
-        emit(state.copyWith(isSending: false));
+        // Handle empty data return gracefully (S.No 4)
+        final botMessage = ChatBotMessageModel(
+          id: DateTime.now().toString(),
+          role: 'assistant',
+          content: 'I received an empty response. Could you try rephrasing that?',
+          createdAt: DateTime.now(),
+        );
+        final List<ChatBotMessageModel> updatedMessages = List.from(state.messages);
+        updatedMessages.insert(0, botMessage);
+        emit(state.copyWith(messages: updatedMessages, isSending: false));
       }
     } catch (e) {
-      emit(state.copyWith(isSending: false, errorMessage: e.toString()));
+      // Handle timeout error by showing it as a bot response
+      final errorMessage = e.toString().replaceAll('Exception: ', '');
+      final botMessage = ChatBotMessageModel(
+        id: DateTime.now().toString(),
+        role: 'assistant',
+        content: errorMessage,
+        createdAt: DateTime.now(),
+      );
+      final List<ChatBotMessageModel> updatedMessages = List.from(state.messages);
+      updatedMessages.insert(0, botMessage);
+
+      emit(state.copyWith(messages: updatedMessages, isSending: false));
     }
   }
 }

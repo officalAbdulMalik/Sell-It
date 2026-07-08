@@ -8,6 +8,7 @@ import 'package:cell_it/features/my_ads/presentation/pages/my_ads_screen.dart';
 import 'package:cell_it/features/profile/presentation/screens/profile_screen.dart';
 import 'package:cell_it/features/navigation/presentation/widgets/app_bottom_bar.dart';
 import 'package:cell_it/features/navigation/presentation/widgets/navigation_placeholder.dart';
+import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
@@ -61,14 +62,23 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
 
   void _handleTabSelection(int index) {
-    setState(() => _currentIndex = index);
+    // Index 1 = Chat, Index 3 = My Ads
+    if (index == 1 || index == 3) {
+      AuthGate.check(context, () {
+        setState(() => _currentIndex = index);
+      });
+    } else {
+      setState(() => _currentIndex = index);
+    }
   }
 
   void _handleSellTap() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const CreateListingScreen()),
-    );
+    AuthGate.check(context, () {
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => const CreateListingScreen()),
+      );
+    });
   }
 
   @override

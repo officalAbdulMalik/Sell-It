@@ -1,11 +1,25 @@
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/help_center_bottom_sheet.dart';
+import 'package:cell_it/features/notifications/data/models/notification_model.dart';
+import 'package:cell_it/features/notifications/presentation/bloc/notification_bloc.dart';
+import 'package:cell_it/features/notifications/presentation/bloc/notification_event.dart';
+import 'package:cell_it/features/notifications/presentation/bloc/notification_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class NotificationsBottomSheet extends StatelessWidget {
   const NotificationsBottomSheet({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const _NotificationsBottomSheetView();
+  }
+}
+
+class _NotificationsBottomSheetView extends StatelessWidget {
+  const _NotificationsBottomSheetView();
 
   @override
   Widget build(BuildContext context) {
@@ -19,102 +33,123 @@ class NotificationsBottomSheet extends StatelessWidget {
         children: [
           _buildHeader(context),
           Expanded(
-            child: ListView(
-              padding: EdgeInsets.zero,
-              children: [
-                _buildSectionHeader('TODAY'),
-                _buildNotificationItem(
-                  iconType: _IconType.text,
-                  iconText: 'AA',
-                  iconColor: const Color(0xFF3B82F6),
-                  iconBgColor: const Color(0xFFEFF6FF),
-                  title: 'Ahmed Al-Farsi',
-                  subtitle: 'Is this still available?',
-                  time: '2m',
-                  isUnread: true,
-                  unreadColor: const Color(0xFF3B82F6),
-                ),
-                _buildDivider(),
-                _buildNotificationItem(
-                  iconType: _IconType.icon,
-                  iconData: Icons.local_offer_outlined,
-                  iconColor: const Color(0xFF10B981),
-                  iconBgColor: const Color(0xFFECFDF5),
-                  title: 'New Offer',
-                  subtitle: 'Someone offered \$180 on your AirPods Pr',
-                  time: '1h',
-                  isUnread: true,
-                  unreadColor: const Color(0xFF10B981),
-                ),
-                _buildDivider(),
-                _buildNotificationItem(
-                  iconType: _IconType.icon,
-                  iconData: Icons.remove_red_eye_outlined,
-                  iconColor: const Color(0xFFA855F7),
-                  iconBgColor: const Color(0xFFFAF5FF),
-                  title: 'Ad Getting Views',
-                  subtitle: 'Your iPhone 14 Pro got 24 views today',
-                  time: '3h',
-                  isUnread: false,
-                ),
-                _buildSectionHeader('YESTERDAY'),
-                _buildNotificationItem(
-                  iconType: _IconType.icon,
-                  iconData: Icons.check_circle_outline_rounded,
-                  iconColor: const Color(0xFF10B981),
-                  iconBgColor: const Color(0xFFECFDF5),
-                  title: 'Ad Approved',
-                  subtitle: 'Your Trek FX3 listing is now live',
-                  time: '1d',
-                  isUnread: false,
-                ),
-                _buildDivider(),
-                _buildNotificationItem(
-                  iconType: _IconType.text,
-                  iconText: 'SK',
-                  iconColor: const Color(0xFF3B82F6),
-                  iconBgColor: const Color(0xFFEFF6FF),
-                  title: 'Sara Khalid',
-                  subtitle: 'Can you do \$350 for the camera?',
-                  time: '1d',
-                  isUnread: false,
-                ),
-                _buildDivider(),
-                _buildNotificationItem(
-                  iconType: _IconType.icon,
-                  iconData: Icons.trending_up_rounded,
-                  iconColor: const Color(0xFFF59E0B),
-                  iconBgColor: const Color(0xFFFFFBEB),
-                  title: 'Price Drop Alert',
-                  subtitle: 'MacBook Pro M2 dropped to \$1,200',
-                  time: '1d',
-                  isUnread: false,
-                ),
-                _buildSectionHeader('EARLIER'),
-                _buildNotificationItem(
-                  iconType: _IconType.icon,
-                  iconData: Icons.star_border_rounded,
-                  iconColor: const Color(0xFFF59E0B),
-                  iconBgColor: const Color(0xFFFFFBEB),
-                  title: 'Boost Your Ad',
-                  subtitle: 'Get 5× more views with a Featured listing',
-                  time: '3d',
-                  isUnread: false,
-                ),
-                _buildDivider(),
-                _buildNotificationItem(
-                  iconType: _IconType.icon,
-                  iconData: Icons.error_outline_rounded,
-                  iconColor: const Color(0xFF64748B),
-                  iconBgColor: const Color(0xFFF8FAFC),
-                  title: 'Account Verified',
-                  subtitle: 'Your phone number has been verified',
-                  time: '1w',
-                  isUnread: false,
-                ),
-                SizedBox(height: 30.h),
-              ],
+            child: BlocBuilder<NotificationBloc, NotificationState>(
+              builder: (context, state) {
+                if (state.status == NotificationStatus.loading) {
+                  return const Center(child: CircularProgressIndicator());
+                }
+
+                if (state.notifications.isEmpty) {
+                  return _buildEmptyState();
+                }
+
+                return ListView.separated(
+                  padding: EdgeInsets.zero,
+                  itemCount: state.notifications.length,
+                  separatorBuilder: (context, index) {
+                    // Check if date changed between items to show section header
+                    final curr = state.notifications[index];
+                    final next = index + 1 < state.notifications.length
+                        ? state.notifications[index + 1]
+                        : null;
+                        
+                    bool shouldShowHeader = false;
+                    String headerText = '';
+                    
+                    if (next != null) {
+                      if (_isToday(curr.createdAt) && !_isToday(next.createdAt) && _isYesterday(next.createdAt)) {
+                        shouldShowHeader = true;
+                        headerText = 'YESTERDAY';
+                      } else if (_isYesterday(curr.createdAt) && !_isYesterday(next.createdAt)) {
+                        shouldShowHeader = true;
+                        headerText = 'EARLIER';
+                      }
+                    }
+
+                    return Column(
+                      children: [
+                        _buildDivider(),
+                        if (shouldShowHeader) _buildSectionHeader(headerText),
+                      ],
+                    );
+                  },
+                  itemBuilder: (context, index) {
+                    final item = state.notifications[index];
+                    
+                    Widget listItem = _buildNotificationItem(context, item);
+                    
+                    // Add TODAY header for the very first item if it's today
+                    if (index == 0) {
+                      if (_isToday(item.createdAt)) {
+                        listItem = Column(
+                          children: [
+                            _buildSectionHeader('TODAY'),
+                            listItem,
+                          ],
+                        );
+                      } else if (_isYesterday(item.createdAt)) {
+                        listItem = Column(
+                          children: [
+                            _buildSectionHeader('YESTERDAY'),
+                            listItem,
+                          ],
+                        );
+                      } else {
+                         listItem = Column(
+                          children: [
+                            _buildSectionHeader('EARLIER'),
+                            listItem,
+                          ],
+                        );
+                      }
+                    }
+
+                    return listItem;
+                  },
+                );
+              },
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  bool _isToday(DateTime date) {
+    final now = DateTime.now();
+    return date.year == now.year && date.month == now.month && date.day == now.day;
+  }
+
+  bool _isYesterday(DateTime date) {
+    final now = DateTime.now();
+    final yesterday = now.subtract(const Duration(days: 1));
+    return date.year == yesterday.year && date.month == yesterday.month && date.day == yesterday.day;
+  }
+
+  String _formatTime(DateTime date) {
+    final now = DateTime.now();
+    final diff = now.difference(date);
+    if (diff.inMinutes < 60) return '${diff.inMinutes}m';
+    if (diff.inHours < 24) return '${diff.inHours}h';
+    if (diff.inDays < 7) return '${diff.inDays}d';
+    return '${diff.inDays ~/ 7}w';
+  }
+
+  Widget _buildEmptyState() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.notifications_off_outlined, size: 64.sp, color: AppColors.cardLightTextColor),
+          SizedBox(height: 16.h),
+          Text(
+            'No notifications yet',
+            style: AppTextStyles.title.copyWith(color: AppColors.titleTextColor),
+          ),
+          SizedBox(height: 8.h),
+          Text(
+            'When you get notifications, they\'ll show up here',
+            style: AppTextStyles.descriptions.copyWith(color: AppColors.cardLightTextColor),
           ),
         ],
       ),
@@ -144,19 +179,29 @@ class NotificationsBottomSheet extends StatelessWidget {
                   SizedBox(width: 16.w),
                   Text('Notifications', style: AppTextStyles.headerText),
                   SizedBox(width: 8.w),
-                  Container(
-                    width: 20.w,
-                    height: 20.w,
-                    decoration: const BoxDecoration(
-                      color: AppColors.redColor,
-                      shape: BoxShape.circle,
-                    ),
-                    alignment: Alignment.center,
-                    child: Text('2', style: AppTextStyles.cardText1),
+                  BlocBuilder<NotificationBloc, NotificationState>(
+                    builder: (context, state) {
+                      if (state.unreadCount == 0) return const SizedBox.shrink();
+                      return Container(
+                        width: 20.w,
+                        height: 20.w,
+                        decoration: const BoxDecoration(
+                          color: AppColors.redColor,
+                          shape: BoxShape.circle,
+                        ),
+                        alignment: Alignment.center,
+                        child: Text('${state.unreadCount}', style: AppTextStyles.cardText1),
+                      );
+                    },
                   ),
                 ],
               ),
-              Text('Mark all read', style: AppTextStyles.buttonText4),
+              GestureDetector(
+                onTap: () {
+                  context.read<NotificationBloc>().add(MarkAllAsRead());
+                },
+                child: Text('Mark all read', style: AppTextStyles.buttonText4),
+              ),
             ],
           ),
         ],
@@ -189,97 +234,111 @@ class NotificationsBottomSheet extends StatelessWidget {
     );
   }
 
-  Widget _buildNotificationItem({
-    required _IconType iconType,
-    String? iconText,
-    IconData? iconData,
-    required Color iconColor,
-    required Color iconBgColor,
-    required String title,
-    required String subtitle,
-    required String time,
-    required bool isUnread,
-    Color? unreadColor,
-  }) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 48.w,
-            height: 48.w,
-            decoration: BoxDecoration(
-              color: iconBgColor,
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: iconType == _IconType.text
-                ? Text(
-                    iconText!,
-                    style: TextStyle(
-                      fontFamily: 'PlusJakartaSans',
-                      fontSize: 16.sp,
-                      fontWeight: FontWeight.w700,
-                      color: iconColor,
-                    ),
-                  )
-                : Icon(iconData, color: iconColor, size: 22.sp),
-          ),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 4.h),
-                Text(
-                  title,
-                  style: AppTextStyles.title2.copyWith(fontSize: 15.sp),
-                ),
-                SizedBox(height: 4.h),
-                Text(
-                  subtitle,
-                  style: AppTextStyles.description.copyWith(
-                    fontSize: 13.sp,
-                    color: const Color(0xFF64748B),
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          SizedBox(width: 12.w),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
+  Widget _buildNotificationItem(BuildContext context, NotificationModel item) {
+    return Dismissible(
+      key: Key(item.id),
+      direction: DismissDirection.endToStart,
+      onDismissed: (_) {
+        context.read<NotificationBloc>().add(DeleteNotification(item.id));
+      },
+      background: Container(
+        color: AppColors.redColor,
+        alignment: Alignment.centerRight,
+        padding: EdgeInsets.symmetric(horizontal: 20.w),
+        child: Icon(Icons.delete_outline, color: Colors.white, size: 24.sp),
+      ),
+      child: GestureDetector(
+        onTap: () {
+          // Mark as read
+          if (item.isUnread) {
+            context.read<NotificationBloc>().add(MarkAsRead(item.id));
+          }
+          // Optional deep linking stub
+          print('Deep linking to notification context: ${item.id}');
+        },
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 6.h),
-              Text(
-                time,
-                style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 12.sp,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF94A3B8),
+              Container(
+                width: 48.w,
+                height: 48.w,
+                decoration: BoxDecoration(
+                  color: item.iconBgColor,
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: item.iconType == NotificationIconType.text
+                    ? Text(
+                        item.iconText!,
+                        style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 16.sp,
+                          fontWeight: FontWeight.w700,
+                          color: item.iconColor,
+                        ),
+                      )
+                    : Icon(item.iconData, color: item.iconColor, size: 22.sp),
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: 4.h),
+                    Text(
+                      item.title,
+                      style: AppTextStyles.title2.copyWith(
+                        fontSize: 15.sp,
+                        fontWeight: item.isUnread ? FontWeight.w800 : FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(height: 4.h),
+                    Text(
+                      item.subtitle,
+                      style: AppTextStyles.description.copyWith(
+                        fontSize: 13.sp,
+                        color: const Color(0xFF64748B),
+                        fontWeight: item.isUnread ? FontWeight.w600 : FontWeight.w400,
+                      ),
+                      maxLines: 2, // Modified for edge case constraints
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                 ),
               ),
-              if (isUnread) ...[
-                SizedBox(height: 8.h),
-                Container(
-                  width: 8.w,
-                  height: 8.w,
-                  decoration: BoxDecoration(
-                    color: unreadColor,
-                    shape: BoxShape.circle,
+              SizedBox(width: 12.w),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  SizedBox(height: 6.h),
+                  Text(
+                    _formatTime(item.createdAt),
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 12.sp,
+                      fontWeight: FontWeight.w500,
+                      color: const Color(0xFF94A3B8),
+                    ),
                   ),
-                ),
-              ],
+                  if (item.isUnread) ...[
+                    SizedBox(height: 8.h),
+                    Container(
+                      width: 8.w,
+                      height: 8.w,
+                      decoration: BoxDecoration(
+                        color: item.iconColor, // Use dynamic color for unread indicator
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                  ],
+                ],
+              ),
             ],
           ),
-        ],
+        ),
       ),
     );
   }
 }
-
-enum _IconType { text, icon }

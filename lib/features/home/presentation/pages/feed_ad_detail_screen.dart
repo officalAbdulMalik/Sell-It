@@ -396,7 +396,10 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
     processor: '',
     memory: '',
     storage: '',
-    additionalFields: const [],
+    additionalFields: [
+      ...ad.aiAnalysis.additionalFields,
+      ...ad.additionalFields,
+    ],
     extractedImages: ad.extractedImages,
     status: ad.status,
     createdAt: ad.createdAt,

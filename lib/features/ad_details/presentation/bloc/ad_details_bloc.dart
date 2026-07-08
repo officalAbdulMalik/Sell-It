@@ -18,15 +18,18 @@ class AdDetailsBloc extends Bloc<AdDetailsEvent, AdDetailsState> {
   ) async {
     emit(AdDetailsLoading());
     try {
-      final token = TokenManager.instance.getToken() ?? '';
+      final token = TokenManager.instance.getToken();
       final url = ApiUrl.getBuybackAssessment(event.assessmentId);
+
+      final headers = <String, String>{
+        'Content-Type': 'application/json',
+        if (token != null && token.isNotEmpty)
+          'Authorization': 'Bearer $token',
+      };
 
       final response = await http.get(
         Uri.parse(url),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        },
+        headers: headers,
       );
 
       print('=== GET AD API RESPONSE ===');

@@ -25,6 +25,11 @@ class ContactSupportBloc
         subject: event.subject,
         message: event.message,
         attachmentUrl: event.attachmentUrl,
+      ).timeout(
+        const Duration(seconds: 15),
+        onTimeout: () {
+          throw Exception('Request timed out due to slow internet connection.');
+        },
       );
       emit(state.copyWith(status: ContactSupportStatus.success));
     } catch (e) {

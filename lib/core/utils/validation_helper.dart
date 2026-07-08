@@ -6,9 +6,9 @@ class ValidationHelper {
     
     final email = value.trim();
     
-    // Robust email regex
+    // Robust email regex requiring a TLD
     final emailRegex = RegExp(
-      r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$",
+      r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",
     );
     
     if (!emailRegex.hasMatch(email)) {
@@ -56,8 +56,8 @@ class ValidationHelper {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your password';
     }
-    if (value.length < 6) {
-      return 'Password must be at least 6 characters long';
+    if (value.length < 8) {
+      return 'Password must be at least 8 characters long';
     }
     return null;
   }

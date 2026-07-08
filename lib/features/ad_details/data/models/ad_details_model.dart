@@ -71,11 +71,22 @@ class AdDetailsModel {
       processor: json['processor']?.toString() ?? '',
       memory: json['memory']?.toString() ?? '',
       storage: json['storage']?.toString() ?? '',
-      additionalFields: (json['additionalFields'] as List?)
-              ?.map((e) => AdDetailsAdditionalField.fromJson(e))
-              .toList() ??
-          [],
+      additionalFields: () {
+        if (json['additionalFields'] != null) {
+          return (json['additionalFields'] as List)
+              .map((e) => AdDetailsAdditionalField.fromJson(e))
+              .toList();
+        } else if (json['aiAnalysis'] != null && json['aiAnalysis']['additionalFields'] != null) {
+          return (json['aiAnalysis']['additionalFields'] as List)
+              .map((e) => AdDetailsAdditionalField.fromJson(e))
+              .toList();
+        }
+        return <AdDetailsAdditionalField>[];
+      }(),
       extractedImages: (json['extractedImages'] as List?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          (json['images'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           [],

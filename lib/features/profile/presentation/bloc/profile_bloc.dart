@@ -14,6 +14,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     on<UpdateUserProfileEvent>(_onUpdateUserProfile);
     on<ChangePasswordEvent>(_onChangePassword);
     on<DeleteAccountEvent>(_onDeleteAccount);
+    on<ClearProfileEvent>((event, emit) => emit(ProfileInitial()));
   }
 
   Future<void> _onFetchUserProfile(

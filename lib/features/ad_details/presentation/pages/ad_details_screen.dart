@@ -1,4 +1,5 @@
 import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_description.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_app_bar.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_bottom_bar.dart';
@@ -14,6 +15,8 @@ import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/features/ad_details/presentation/bloc/ad_details_bloc.dart';
 import 'package:cell_it/features/ad_details/presentation/bloc/ad_details_event.dart';
 import 'package:cell_it/features/ad_details/presentation/bloc/ad_details_state.dart';
+import 'package:cell_it/features/ad_details/presentation/bloc/recommended_ads_bloc/recommended_ads_bloc.dart';
+import 'package:cell_it/features/ad_details/presentation/bloc/recommended_ads_bloc/recommended_ads_event.dart';
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_bloc.dart';
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_event.dart';
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_state.dart';
@@ -48,6 +51,14 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                 : '6a2109c098ab72505f75ba47'; // fallback to user's specified ID if empty for testing
             return AdDetailsBloc()
               ..add(GetAdDetailsRequested(assessmentId: id));
+          },
+        ),
+        BlocProvider(
+          create: (context) {
+            final id = widget.product.id.isNotEmpty
+                ? widget.product.id
+                : '6a2109c098ab72505f75ba47';
+            return RecommendedAdsBloc()..add(FetchRecommendedAds(id));
           },
         ),
         BlocProvider(create: (_) => CreateRoomBloc()),
@@ -85,15 +96,16 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                       },
                     ),
                     SizedBox(height: 10.h),
-                    _buildTabContent(data),
+                    _buildTabContent(context, data),
                     if (_selectedTabIndex == 0) ...[
                       SizedBox(height: 10.h),
                       const SellerProfileCard(),
                       SizedBox(height: 10.h),
                       SafetyTipsCard(reportedUserId: widget.product.sellerId),
                     ],
-                    SizedBox(height: 10.h),
-                    const AdRecommendedSection(),
+                    SizedBox(height: 24.h),
+                    AdRecommendedSection(adId: widget.product.id),
+                    SizedBox(height: 30.h),
                     // Adding a bottom spacer so content isn't hidden behind the fixed bottom bar
                     SizedBox(height: 100.h),
                   ],
@@ -127,8 +139,8 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
           builder: (context, state) {
             return AdDetailsBottomBar(
               isChatLoading: state is CreateRoomLoading,
-              onChatTapped: _onChatTapped,
-              onCallTapped: _onCallTapped,
+              onChatTapped: () => _onChatTapped(context),
+              onCallTapped: () => _onCallTapped(context),
             );
           },
         ),
@@ -136,7 +148,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
     );
   }
 
-  Widget _buildTabContent(data) {
+  Widget _buildTabContent(BuildContext context, data) {
     switch (_selectedTabIndex) {
       case 0:
         return AdDescription(data: data);
@@ -145,31 +157,35 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
       case 2:
         return AdPhotosSection(
           data: data,
-          onChatTapped: _onChatTapped,
-          onCallTapped: _onCallTapped,
+          onChatTapped: () => _onChatTapped(context),
+          onCallTapped: () => _onCallTapped(context),
         );
       default:
         return AdDescription(data: data);
     }
   }
 
-  void _onChatTapped() {
-    final id = widget.product.id.isNotEmpty
-        ? widget.product.id
-        : '6a2109c098ab72505f75ba47';
-    context.read<CreateRoomBloc>().add(CreateRoomRequested(adId: id));
+  void _onChatTapped(BuildContext context) {
+    AuthGate.check(context, () {
+      final id = widget.product.id.isNotEmpty
+          ? widget.product.id
+          : '6a2109c098ab72505f75ba47';
+      context.read<CreateRoomBloc>().add(CreateRoomRequested(adId: id));
+    });
   }
 
-  Future<void> _onCallTapped() async {
-    final Uri phoneUri = Uri(scheme: 'tel', path: '+1234567890');
-    if (await canLaunchUrl(phoneUri)) {
-      await launchUrl(phoneUri);
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not launch phone dialer')),
-        );
+  Future<void> _onCallTapped(BuildContext context) async {
+    AuthGate.check(context, () async {
+      final Uri phoneUri = Uri(scheme: 'tel', path: '+1234567890');
+      if (await canLaunchUrl(phoneUri)) {
+        await launchUrl(phoneUri);
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Could not launch phone dialer')),
+          );
+        }
       }
-    }
+    });
   }
 }

@@ -19,9 +19,9 @@ class FeedAdBloc extends Bloc<FeedAdEvent, FeedAdState> {
   ) async {
     emit(const FeedAdLoading());
     try {
-      final token = TokenManager.instance.getToken() ?? '';
+      final token = TokenManager.instance.getToken();
       final url = '${ApiUrl.baseUrl}/feed/${event.id}';
-      final response = await _api.getApiAuthorized(url, token);
+      final response = await _api.getApiOptionalAuth(url, token);
 
       final json = response as Map<String, dynamic>;
       if (json['success'] == true && json['data'] != null) {

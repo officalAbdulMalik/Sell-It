@@ -10,6 +10,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/auth/presentation/bloc/login_bloc.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_back_app_bar.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.dart';
+import 'package:cell_it/core/utils/validation_helper.dart';
 
 class NewPasswordScreen extends StatefulWidget {
   final String email;
@@ -110,17 +111,9 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                       showIconLeft: false,
                       isLoading: state is LoginLoading,
                       onPressed: () {
-                        if (_passwordController.text.isEmpty) {
-                          setState(
-                            () => _errorMessage = 'Please enter password',
-                          );
-                          return;
-                        }
-                        if (_passwordController.text.length < 8) {
-                          setState(
-                            () => _errorMessage =
-                                'Password must be at least 8 characters',
-                          );
+                        final passwordError = ValidationHelper.validatePassword(_passwordController.text);
+                        if (passwordError != null) {
+                          setState(() => _errorMessage = passwordError);
                           return;
                         }
                         // Optional match check if confirm password is provided

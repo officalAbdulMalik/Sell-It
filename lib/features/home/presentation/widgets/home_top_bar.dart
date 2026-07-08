@@ -4,11 +4,14 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/help_center_bottom_sheet.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/notifications_bottom_sheet.dart';
 import 'package:cell_it/core/widgets/custom_searchable_bottom_sheet.dart';
+import 'package:cell_it/features/notifications/presentation/bloc/notification_event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
+import 'package:cell_it/features/notifications/presentation/bloc/notification_bloc.dart';
+import 'package:cell_it/features/notifications/presentation/bloc/notification_state.dart';
 
 class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeTopBar({super.key});
@@ -73,6 +76,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                 SizedBox(width: 14.w),
                 GestureDetector(
                   onTap: () {
+                    context.read<NotificationBloc>().add(FetchNotifications());
                     showModalBottomSheet(
                       context: context,
                       isScrollControlled: true,
@@ -80,9 +84,15 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                       builder: (context) => const NotificationsBottomSheet(),
                     );
                   },
-                  child: const _HeaderActionButton(
-                    imagePath: AppImages.notificationIcon,
-                    badgeCount: 2,
+                  child: BlocBuilder<NotificationBloc, NotificationState>(
+                    builder: (context, state) {
+                      return _HeaderActionButton(
+                        imagePath: AppImages.notificationIcon,
+                        badgeCount: state.unreadCount > 0
+                            ? state.unreadCount
+                            : null,
+                      );
+                    },
                   ),
                 ),
               ],

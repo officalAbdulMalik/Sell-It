@@ -7,6 +7,9 @@ abstract class BaseApiService {
   /// GET, with Bearer [token] authorization.
   Future<dynamic> getApiAuthorized(String url, String token);
 
+  /// GET, with optional Bearer [token]. If token is empty, falls back to no-auth.
+  Future<dynamic> getApiOptionalAuth(String url, String? token);
+
   /// POST, no authentication. [data] is sent as a form-encoded body.
   Future<dynamic> postApi(
     String url,

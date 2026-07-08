@@ -95,6 +95,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
       "estimatedMarketPrice": _price,
       "category": _category,
       "description": _description,
+      "images": _images,
       "imageUrl": _images.isNotEmpty ? _images.first : "",
       "additionalFields": _additionalFields,
     };
@@ -294,10 +295,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) _showLeaveDialog();
-      },
+      canPop: true,
       child: BlocListener<EditAdBloc, EditAdState>(
         listener: (context, state) {
           if (state is EditAdSuccess) {
@@ -322,7 +320,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                 color: AppColors.blackColor,
                 size: 20.sp,
               ),
-              onPressed: _showLeaveDialog,
+              onPressed: () => Navigator.of(context).pop(),
             ),
             title: Text(
               'Edit Ad',

@@ -21,3 +21,5 @@ class DeleteAddress extends AddressEvent {
   final String id;
   DeleteAddress(this.id);
 }
+
+class ClearAddresses extends AddressEvent {}

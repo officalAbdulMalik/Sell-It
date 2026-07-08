@@ -1,6 +1,7 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/chat_bot_bottom_sheet.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/contact_support_bottom_sheet.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
@@ -187,12 +188,14 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
           child: ElevatedButton.icon(
             onPressed: () {
               Navigator.pop(context);
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
-                builder: (context) => const ContactSupportBottomSheet(),
-              );
+              AuthGate.check(context, () {
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) => const ContactSupportBottomSheet(),
+                );
+              });
             },
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.stepperTextColor,
@@ -219,12 +222,14 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
           child: OutlinedButton.icon(
             onPressed: () {
               Navigator.pop(context);
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
-                builder: (context) => const ChatBotBottomSheet(),
-              );
+              AuthGate.check(context, () {
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) => const ChatBotBottomSheet(),
+                );
+              });
             },
             style: OutlinedButton.styleFrom(
               side: const BorderSide(color: Color(0xFFF1F5F9)),

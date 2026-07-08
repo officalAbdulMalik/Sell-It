@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -10,6 +11,8 @@ import 'package:cell_it/configs/routes/routes_name.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/auth/presentation/bloc/signup_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_or_divider.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_footer_link.dart';
@@ -187,6 +190,7 @@ class _SignupScreenState extends State<SignupScreen> {
                         );
                       }
                       if (state is SignupLoaded) {
+                        context.read<ProfileBloc>().add(FetchUserProfileEvent());
                         Navigator.pushReplacementNamed(
                           context,
                           RoutesName.home,
@@ -227,24 +231,24 @@ class _SignupScreenState extends State<SignupScreen> {
                     image: AppImages.googleIcon,
                     text: 'Continue with google',
                     onTap: () {
-                      // context.read<SignupBloc>().add(
-                      //   const SocialSignupRequestEvent(authProvider: 'google'),
-                      // );
+                      context.read<SignupBloc>().add(
+                        const SocialSignupRequestEvent(authProvider: 'google'),
+                      );
                     },
                   ),
 
-                  // if (Platform.isIOS) ...[
-                  SizedBox(height: 12.h),
-                  SocialButtonComponent(
-                    image: AppImages.appleIcon,
-                    text: 'Continue with Apple',
-                    onTap: () {
-                      // context.read<SignupBloc>().add(
-                      //   const SocialSignupRequestEvent(authProvider: 'apple'),
-                      // );
-                    },
-                  ),
-                  // ],
+                  if (Platform.isIOS) ...[
+                    SizedBox(height: 12.h),
+                    SocialButtonComponent(
+                      image: AppImages.appleIcon,
+                      text: 'Continue with Apple',
+                      onTap: () {
+                        context.read<SignupBloc>().add(
+                          const SocialSignupRequestEvent(authProvider: 'apple'),
+                        );
+                      },
+                    ),
+                  ],
                   SizedBox(height: 20.h),
 
                   AuthFooterLink(

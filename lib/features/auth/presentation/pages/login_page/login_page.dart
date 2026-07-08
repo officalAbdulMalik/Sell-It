@@ -10,6 +10,8 @@ import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:cell_it/configs/routes/routes_name.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/auth/presentation/bloc/login_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_or_divider.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_footer_link.dart';
@@ -155,6 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   BlocConsumer<LoginBloc, LoginState>(
                     listener: (context, state) {
                       if (state is LoginLoaded) {
+                        context.read<ProfileBloc>().add(FetchUserProfileEvent());
                         Navigator.pushReplacementNamed(
                           context,
                           RoutesName.home,

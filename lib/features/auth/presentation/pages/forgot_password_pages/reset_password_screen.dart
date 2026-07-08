@@ -10,6 +10,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/auth/presentation/bloc/login_bloc.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_back_app_bar.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.dart';
+import 'package:cell_it/core/utils/validation_helper.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -97,10 +98,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           ? null
                           : () {
                               final email = emailController.text.trim();
-                              if (email.isEmpty) {
+                              final emailError = ValidationHelper.validateEmail(email);
+                              if (emailError != null) {
                                 setState(
-                                  () => _errorMessage =
-                                      'Please enter your email',
+                                  () => _errorMessage = emailError,
                                 );
                                 return;
                               }

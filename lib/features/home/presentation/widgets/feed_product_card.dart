@@ -1,5 +1,6 @@
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
@@ -73,7 +74,11 @@ class FeedProductCard extends StatelessWidget {
                       final isFav = favState.isFavorite(item.id);
                       return GestureDetector(
                         onTap: () {
-                          context.read<FavoriteBloc>().add(ToggleFavorite(item.id));
+                          AuthGate.check(context, () {
+                            context.read<FavoriteBloc>().add(
+                              ToggleFavorite(item.id),
+                            );
+                          });
                         },
                         child: Container(
                           padding: EdgeInsets.all(6.w),
@@ -82,8 +87,12 @@ class FeedProductCard extends StatelessWidget {
                             shape: BoxShape.circle,
                           ),
                           child: Icon(
-                            isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
-                            color: isFav ? AppColors.stepperTextColor : AppColors.blackColor,
+                            isFav
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            color: isFav
+                                ? AppColors.stepperTextColor
+                                : AppColors.stepperTextColor,
                             size: 14.sp,
                           ),
                         ),

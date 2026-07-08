@@ -21,7 +21,7 @@ class SearchRepository {
     int page = 1,
     int limit = 10,
   }) async {
-    final token = TokenManager.instance.getToken() ?? '';
+    final token = TokenManager.instance.getToken();
 
     // Build query parameters
     final Map<String, String> queryParams = {};
@@ -41,7 +41,7 @@ class SearchRepository {
 
     final uri = Uri.parse(ApiUrl.search).replace(queryParameters: queryParams);
 
-    final response = await _api.getApiAuthorized(uri.toString(), token);
+    final response = await _api.getApiOptionalAuth(uri.toString(), token);
 
     return SearchResponseModel.fromJson(response as Map<String, dynamic>);
   }
@@ -100,11 +100,11 @@ class SearchRepository {
   Future<List<SearchSuggestionModel>> getSearchSuggestions(String query) async {
     if (query.isEmpty) return [];
     try {
-      final token = TokenManager.instance.getToken() ?? '';
+      final token = TokenManager.instance.getToken();
       final uri = Uri.parse(
         ApiUrl.searchSuggestions,
       ).replace(queryParameters: {'q': query});
-      final response = await _api.getApiAuthorized(uri.toString(), token);
+      final response = await _api.getApiOptionalAuth(uri.toString(), token);
       if (response != null &&
           response is Map<String, dynamic> &&
           response['success'] == true) {

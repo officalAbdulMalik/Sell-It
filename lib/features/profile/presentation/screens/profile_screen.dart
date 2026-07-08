@@ -5,6 +5,7 @@ import 'package:cell_it/configs/routes/routes_name.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
+import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/features/profile/presentation/screens/user_profile_screen.dart';
 import 'package:cell_it/features/favorites/presentation/screens/favorite_screen.dart';
 import 'package:cell_it/features/profile/presentation/screens/increase_ad_limit_screen.dart';
@@ -21,11 +22,20 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
+import 'package:cell_it/features/profile/presentation/bloc/address/address_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/address/address_event.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
   Future<void> _logout(BuildContext context) async {
+    context.read<ProfileBloc>().add(ClearProfileEvent());
+    context.read<AddressBloc>().add(ClearAddresses());
+    context.read<FavoriteBloc>().add(ClearFavorites());
+
     await TokenManager.instance.clearToken();
     await SharedPref.instance.clearAuth();
     if (context.mounted) {
@@ -279,12 +289,14 @@ class ProfileScreen extends StatelessWidget {
                       title: 'Addresses',
                       subtitle: 'Address and billing info',
                       onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => MyAddressesScreen(),
-                          ),
-                        );
+                        AuthGate.check(context, () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => MyAddressesScreen(),
+                            ),
+                          );
+                        });
                       },
                     ),
                     ProfileItemWidget(

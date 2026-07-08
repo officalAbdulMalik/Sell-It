@@ -6,6 +6,8 @@ import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_event
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/analyzing_video_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
@@ -34,17 +36,56 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   /// Record a new video with the camera.
   Future<void> _recordVideo() async {
     setState(() => _isLoading = true);
-    final XFile? video = await _picker.pickVideo(source: ImageSource.camera);
-    setState(() => _isLoading = false);
-    if (video != null) _startAnalysis(video.path);
+    try {
+      final XFile? video = await _picker.pickVideo(source: ImageSource.camera);
+      if (video != null) {
+        if (!await _validateVideoSize(video.path)) return;
+        _startAnalysis(video.path);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Camera permissions denied. Please enable them in settings.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
   }
 
   /// Pick an existing video from the gallery.
   Future<void> _pickFromLibrary() async {
     setState(() => _isLoading = true);
-    final XFile? video = await _picker.pickVideo(source: ImageSource.gallery);
-    setState(() => _isLoading = false);
-    if (video != null) _startAnalysis(video.path);
+    try {
+      final XFile? video = await _picker.pickVideo(source: ImageSource.gallery);
+      if (video != null) {
+        if (!await _validateVideoSize(video.path)) return;
+        _startAnalysis(video.path);
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Gallery permissions denied. Please enable them in settings.')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  Future<bool> _validateVideoSize(String path) async {
+    final file = File(path);
+    final sizeInBytes = await file.length();
+    if (sizeInBytes > 50 * 1024 * 1024) { // 50MB limit
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Video is too large. Must be under 50MB.')),
+        );
+        setState(() => _isLoading = false);
+      }
+      return false;
+    }
+    return true;
   }
 
   @override

@@ -1,5 +1,6 @@
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/features/ad_details/presentation/pages/ad_details_screen.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:flutter/material.dart';
@@ -71,17 +72,22 @@ class HomeProductCard extends StatelessWidget {
                       alignment: Alignment.topRight,
                       child: Padding(
                         padding: EdgeInsets.all(10.w),
-                        child: Container(
-                          width: 36.w,
-                          height: 36.w,
-                          decoration: const BoxDecoration(
-                            color: AppColors.whiteColor,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.favorite_border_rounded,
-                            size: 17.sp,
-                            color: AppColors.stepperTextColor,
+                        child: GestureDetector(
+                          onTap: () => AuthGate.check(context, () {
+                            // TODO: wire to FavoriteBloc when HomeProductCard gets bloc support
+                          }),
+                          child: Container(
+                            width: 36.w,
+                            height: 36.w,
+                            decoration: const BoxDecoration(
+                              color: AppColors.whiteColor,
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.favorite_border_rounded,
+                              size: 17.sp,
+                              color: AppColors.stepperTextColor,
+                            ),
                           ),
                         ),
                       ),

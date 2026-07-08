@@ -11,6 +11,7 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     on<CreateAddress>(_onCreateAddress);
     on<UpdateAddress>(_onUpdateAddress);
     on<DeleteAddress>(_onDeleteAddress);
+    on<ClearAddresses>((event, emit) => emit(const AddressState()));
   }
 
   Future<void> _onLoadAddresses(

@@ -86,7 +86,12 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         ),
       );
 
-      final response = await request.send();
+      final response = await request.send().timeout(
+        const Duration(seconds: 120),
+        onTimeout: () {
+          throw Exception('Connection to AI extraction server lost. Please check your internet and try again.');
+        },
+      );
       final responseData = await response.stream.bytesToString();
       final jsonMap = jsonDecode(responseData);
 
@@ -144,6 +149,9 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         "processor": event.data.processor,
         "memory": event.data.memory,
         "storage": event.data.storage,
+        "extractedImages": event.data.extractedImages,
+        "images": event.data.extractedImages,
+        "imageUrl": event.data.extractedImages.isNotEmpty ? event.data.extractedImages.first : "",
         "additionalFields": event.data.additionalFields
             .map((e) => {"label": e.label, "value": e.value})
             .toList(),

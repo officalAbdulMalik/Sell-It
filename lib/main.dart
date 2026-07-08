@@ -15,6 +15,8 @@ import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
 import 'package:cell_it/features/profile/presentation/bloc/address/address_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/address/address_event.dart';
+import 'package:cell_it/features/notifications/presentation/bloc/notification_bloc.dart';
+import 'package:cell_it/features/notifications/presentation/bloc/notification_event.dart';
 import 'package:firebase_core/firebase_core.dart';
 
 import 'package:cell_it/core/services/notification_service.dart';
@@ -67,6 +69,9 @@ class MyApp extends StatelessWidget {
             ),
             BlocProvider(
               create: (_) => di.sl<AddressBloc>()..add(LoadAddresses()),
+            ),
+            BlocProvider(
+              create: (_) => NotificationBloc()..add(FetchNotifications()),
             ),
           ],
           child: MaterialApp(

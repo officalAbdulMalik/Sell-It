@@ -48,7 +48,28 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
   Future<void> _pickAttachment() async {
     final picker = ImagePicker();
     final picked = await picker.pickImage(source: ImageSource.gallery);
-    if (picked != null) setState(() => _attachment = picked);
+    if (picked != null) {
+      final file = File(picked.path);
+      final sizeInBytes = await file.length();
+      if (sizeInBytes > 5 * 1024 * 1024) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Attachment must be under 5MB.')),
+          );
+        }
+        return;
+      }
+      final extension = picked.path.split('.').last.toLowerCase();
+      if (!['jpg', 'jpeg', 'png'].contains(extension)) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Only JPG and PNG formats are allowed.')),
+          );
+        }
+        return;
+      }
+      setState(() => _attachment = picked);
+    }
   }
 
   void _removeAttachment() => setState(() => _attachment = null);
@@ -126,6 +147,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                     _buildTextField(
                       controller: _subjectController,
                       hint: 'Describe your issue',
+                      maxLength: 100,
                     ),
                     SizedBox(height: 20.h),
                     _buildLabel('Message'),
@@ -134,6 +156,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                       controller: _messageController,
                       hint: 'Please describe your issue in detail...',
                       maxLines: 6,
+                      maxLength: 1000,
                     ),
                     SizedBox(height: 20.h),
                     _buildAttachmentSection(),
@@ -204,6 +227,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
     required TextEditingController controller,
     required String hint,
     int maxLines = 1,
+    int? maxLength,
   }) {
     return Container(
       decoration: BoxDecoration(
@@ -217,11 +241,13 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
       child: TextFormField(
         controller: controller,
         maxLines: maxLines,
+        maxLength: maxLength,
         style: AppTextStyles.description1.copyWith(
           color: AppColors.titleTextColor,
         ),
         decoration: InputDecoration(
           border: InputBorder.none,
+          counterText: '', // Hide default counter to keep design clean
           contentPadding: EdgeInsets.symmetric(
             horizontal: 14.w,
             vertical: 13.h,

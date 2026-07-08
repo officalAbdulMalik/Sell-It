@@ -1,3 +1,5 @@
+import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
+
 class AiAnalysis {
   final String suggestedTitle;
   final String brand;
@@ -6,6 +8,7 @@ class AiAnalysis {
   final double estimatedMarketPrice;
   final String category;
   final String description;
+  final List<AdDetailsAdditionalField> additionalFields;
 
   const AiAnalysis({
     required this.suggestedTitle,
@@ -15,6 +18,7 @@ class AiAnalysis {
     required this.estimatedMarketPrice,
     required this.category,
     required this.description,
+    this.additionalFields = const [],
   });
 
   factory AiAnalysis.fromJson(Map<String, dynamic> json) => AiAnalysis(
@@ -26,6 +30,10 @@ class AiAnalysis {
         (json['estimatedMarketPrice'] as num?)?.toDouble() ?? 0,
     category: json['category'] as String? ?? '',
     description: json['description'] as String? ?? '',
+    additionalFields: (json['additionalFields'] as List?)
+            ?.map((e) => AdDetailsAdditionalField.fromJson(e as Map<String, dynamic>))
+            .toList() ??
+        [],
   );
 }
 
@@ -53,6 +61,7 @@ class FeedItemModel {
   final FeedItemUser user;
   final String? videoUrl;
   final List<String> extractedImages;
+  final List<AdDetailsAdditionalField> additionalFields;
   final String status;
   final int clickCount;
   final int shareCount;
@@ -66,6 +75,7 @@ class FeedItemModel {
     required this.user,
     this.videoUrl,
     required this.extractedImages,
+    this.additionalFields = const [],
     required this.status,
     required this.clickCount,
     required this.shareCount,
@@ -99,9 +109,15 @@ class FeedItemModel {
       ),
       user: user,
       videoUrl: json['videoUrl'] as String?,
-      extractedImages:
-          (json['extractedImages'] as List<dynamic>?)
+      extractedImages: (json['extractedImages'] as List<dynamic>?)
               ?.map((e) => e.toString())
+              .toList() ??
+          (json['images'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+      additionalFields: (json['additionalFields'] as List?)
+              ?.map((e) => AdDetailsAdditionalField.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [],
       status: json['status'] as String? ?? '',

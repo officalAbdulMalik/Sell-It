@@ -24,3 +24,5 @@ class ToggleFavorite extends FavoriteEvent {
   @override
   List<Object?> get props => [itemId];
 }
+
+class ClearFavorites extends FavoriteEvent {}

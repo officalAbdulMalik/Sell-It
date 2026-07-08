@@ -32,3 +32,5 @@ class ChangePasswordEvent extends ProfileEvent {
 }
 
 class DeleteAccountEvent extends ProfileEvent {}
+
+class ClearProfileEvent extends ProfileEvent {}

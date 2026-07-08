@@ -80,6 +80,7 @@ class ApiUrl {
   static const String updateFcm = '$baseUrl/notifications/update-fcm';
   static const String userFcmToken = '$baseUrl/user/fcm-token';
   static const String getNotifications = '$baseUrl/notifications';
+  static String markNotificationAsRead(String id) => '$baseUrl/notifications/$id/read';
   // stripe
   static const String StripePublishedKey =
       "pk_test_51OErWQEg99xjeZX1tuCJky4CsWs2zZZF6rte9NCpfwekuwLg2C1BC8yiGNXjXjXwenPw2EWn5TkcXpJcsWDKhBD400G8H8mD1v";
@@ -109,6 +110,7 @@ class ApiUrl {
   // ads
   static const String getAds = "$baseUrl/advertisement";
   static String editAd(String adId) => "$baseUrl/marketplace/edit-ad/$adId";
+  static String getRecommendedAds(String adId) => "$baseUrl/ads/$adId/recommended";
 
   // home section latest updates
   static const String getLatestUpdates = "$baseUrl/user/recent-updates";
@@ -143,4 +145,6 @@ class ApiUrl {
   static const String createAddress = '$baseUrl/address/create';
   static String updateAddress(String id) => '$baseUrl/address/update/$id';
   static String deleteAddress(String id) => '$baseUrl/address/delete/$id';
+
+
 }

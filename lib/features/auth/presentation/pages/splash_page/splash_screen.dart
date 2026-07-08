@@ -18,13 +18,8 @@ class _SplashScreenState extends State<SplashScreen> {
 
     Timer(const Duration(seconds: 3), () {
       if (mounted) {
-        if (TokenManager.instance.hasToken()) {
-          // Already logged in → go straight to home
-          Navigator.pushReplacementNamed(context, RoutesName.home);
-        } else {
-          // Not logged in → go to login
-          Navigator.pushReplacementNamed(context, RoutesName.login);
-        }
+        // All users (logged in and guests) go straight to home now
+        Navigator.pushReplacementNamed(context, RoutesName.home);
       }
     });
   }

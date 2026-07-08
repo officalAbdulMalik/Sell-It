@@ -5,6 +5,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_product_card.dart';
 import 'package:cell_it/configs/components/button_component.dart';
+import 'package:cell_it/features/profile/presentation/screens/all_listings_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -170,12 +171,26 @@ class PublicProfileScreen extends StatelessWidget {
                             color: AppColors.titleTextColor,
                           ),
                         ),
-                        Text(
-                          'See All (${data.publishedListings?.count ?? 0})',
-                          style: AppTextStyles.profileSubtitle.copyWith(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.stepperTextColor,
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => AllListingsScreen(
+                                  title: 'Published Listings',
+                                  listings: listings,
+                                  address: profile?.address ?? '',
+                                ),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            'See All (${data.publishedListings?.count ?? 0})',
+                            style: AppTextStyles.profileSubtitle.copyWith(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.stepperTextColor,
+                            ),
                           ),
                         ),
                       ],
@@ -198,6 +213,7 @@ class PublicProfileScreen extends StatelessWidget {
                           final item = listings[index];
                           return HomeProductCard(
                             product: HomeProductData(
+                              id: item.id ?? '',
                               title:
                                   item.aiAnalysis?.suggestedTitle ?? 'No Title',
                               price:
@@ -230,12 +246,26 @@ class PublicProfileScreen extends StatelessWidget {
                             color: AppColors.titleTextColor,
                           ),
                         ),
-                        Text(
-                          'See All (${data.soldAds?.count ?? 0})',
-                          style: AppTextStyles.profileSubtitle.copyWith(
-                            fontSize: 12.sp,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.stepperTextColor,
+                        GestureDetector(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => AllListingsScreen(
+                                  title: 'Sold Ads',
+                                  listings: soldAds,
+                                  address: profile?.address ?? '',
+                                ),
+                              ),
+                            );
+                          },
+                          child: Text(
+                            'See All (${data.soldAds?.count ?? 0})',
+                            style: AppTextStyles.profileSubtitle.copyWith(
+                              fontSize: 12.sp,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.stepperTextColor,
+                            ),
                           ),
                         ),
                       ],
@@ -258,6 +288,7 @@ class PublicProfileScreen extends StatelessWidget {
                           final item = soldAds[index];
                           return HomeProductCard(
                             product: HomeProductData(
+                              id: item.id ?? '',
                               title:
                                   item.aiAnalysis?.suggestedTitle ?? 'No Title',
                               price:

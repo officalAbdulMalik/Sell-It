@@ -57,6 +57,26 @@ class NetworkApiServices implements BaseApiService {
     }
   }
 
+  /// GET with optional Bearer [token]. Sends auth header only when token is non-empty.
+  /// Allows guest users to browse public endpoints without a token.
+  @override
+  Future<dynamic> getApiOptionalAuth(String url, String? token) async {
+    if (kDebugMode) print('[GET OPTIONAL AUTH] $url');
+    final hasToken = token != null && token.isNotEmpty;
+    final headers = hasToken ? _authorizedHeaders(token) : _jsonHeaders();
+    try {
+      final response = await http
+          .get(Uri.parse(url), headers: headers)
+          .timeout(const Duration(seconds: 20));
+      if (kDebugMode) print('[RESPONSE] ${response.body}');
+      return _convertResponse(response);
+    } on SocketException {
+      throw NoInternetException('No Internet Connection');
+    } on TimeoutException {
+      throw FetchDataException('Network Request timed out');
+    }
+  }
+
   // ─── POST ──────────────────────────────────────────────────────────────────
 
   /// POST, no authentication. [data] sent as form-encoded body (or use [headers] override).

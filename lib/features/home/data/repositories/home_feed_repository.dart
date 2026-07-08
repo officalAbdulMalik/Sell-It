@@ -7,12 +7,12 @@ class HomeFeedRepository {
   final _api = NetworkApiServices();
 
   Future<HomeFeedResponse> getFeed({String? searchQuery}) async {
-    final token = TokenManager.instance.getToken() ?? '';
+    final token = TokenManager.instance.getToken();
     String url = ApiUrl.getMarketplaceFeed;
     if (searchQuery != null && searchQuery.isNotEmpty) {
       url += '?search=${Uri.encodeComponent(searchQuery)}';
     }
-    final response = await _api.getApiAuthorized(
+    final response = await _api.getApiOptionalAuth(
       url,
       token,
     );
