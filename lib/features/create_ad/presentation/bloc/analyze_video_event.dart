@@ -34,9 +34,15 @@ class AnalyzeVideoProgressUpdated extends AnalyzeVideoEvent {
 
 class UpdateAssessmentRequested extends AnalyzeVideoEvent {
   final AnalyzeVideoResponseModel data;
+  final List<String> deletedImages;
+  final List<String> newImages;
 
-  const UpdateAssessmentRequested({required this.data});
+  const UpdateAssessmentRequested({
+    required this.data,
+    this.deletedImages = const [],
+    this.newImages = const [],
+  });
 
   @override
-  List<Object?> get props => [data];
+  List<Object?> get props => [data, deletedImages, newImages];
 }

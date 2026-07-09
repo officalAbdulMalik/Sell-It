@@ -62,7 +62,7 @@ class ChatInboxModel {
       adId: adData['_id'] ?? json['adId']?.toString() ?? '',
       suggestedTitle: title.toString().isEmpty ? 'Advertisement' : title.toString(),
       category: category.toString(),
-      price: estimatedPrice.isEmpty ? '' : 'Rs $estimatedPrice',
+      price: estimatedPrice.isEmpty ? '' : '\$$estimatedPrice',
       adImage: adImg,
       sellerId: sId,
       sellerName: sName,

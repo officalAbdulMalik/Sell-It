@@ -17,14 +17,23 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_bloc.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_event.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state.dart';
+import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 
 class AdPreviewScreen extends StatefulWidget {
   /// When provided, shows the real user video. Otherwise falls back to a
   /// static image placeholder (useful for demo / deep-link navigation).
   final String? videoPath;
   final AnalyzeVideoResponseModel data;
+  final List<String> deletedImages;
+  final List<String> newImages;
 
-  const AdPreviewScreen({super.key, this.videoPath, required this.data});
+  const AdPreviewScreen({
+    super.key, 
+    this.videoPath, 
+    required this.data,
+    this.deletedImages = const [],
+    this.newImages = const [],
+  });
 
   @override
   State<AdPreviewScreen> createState() => _AdPreviewScreenState();
@@ -44,7 +53,12 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
               SnackBar(content: Text(state.message)),
             );
             // Navigate back to home or show success dialog
-            Navigator.of(context).popUntil((route) => route.isFirst);
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => const MainNavigationScreen(initialIndex: 0),
+              ),
+              (route) => false,
+            );
           } else if (state is UpdateAssessmentFailure) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(content: Text(state.message)),
@@ -112,7 +126,11 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                       ? () {}
                       : () {
                           context.read<AnalyzeVideoBloc>().add(
-                            UpdateAssessmentRequested(data: widget.data),
+                            UpdateAssessmentRequested(
+                              data: widget.data,
+                              deletedImages: widget.deletedImages,
+                              newImages: widget.newImages,
+                            ),
                           );
                         },
                 ),

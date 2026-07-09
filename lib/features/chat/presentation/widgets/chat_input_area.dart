@@ -651,7 +651,7 @@ class _OfferBottomSheetState extends State<_OfferBottomSheet> {
             ),
             child: Row(
               children: [
-                Text('Rs', style: AppTextStyles.bodyMedium15),
+                Text('\$', style: AppTextStyles.bodyMedium15),
                 SizedBox(width: 8.w),
                 Text(
                   _offers[_selectedOfferIndex]['amount'],
@@ -700,7 +700,7 @@ class _OfferBottomSheetState extends State<_OfferBottomSheet> {
                     child: Column(
                       children: [
                         Text(
-                          'Rs ${offer['amount']}',
+                          '\$${offer['amount']}',
                           style: AppTextStyles.title9.copyWith(
                             color: isSelected
                                 ? AppColors.stepperTextColor
@@ -762,7 +762,7 @@ class _OfferBottomSheetState extends State<_OfferBottomSheet> {
               child: _isLoading
                   ? const _ThreeDotsLoading()
                   : Text(
-                      'Send Offer . Rs ${_offers[_selectedOfferIndex]['amount']}',
+                      'Send Offer . \$${_offers[_selectedOfferIndex]['amount']}',
                       style: AppTextStyles.buttonText.copyWith(
                         color: AppColors.whiteColor,
                         fontSize: 15.sp,

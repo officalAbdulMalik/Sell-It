@@ -217,7 +217,7 @@ class PublicProfileScreen extends StatelessWidget {
                               title:
                                   item.aiAnalysis?.suggestedTitle ?? 'No Title',
                               price:
-                                  'Rs ${item.aiAnalysis?.estimatedMarketPrice ?? 0}',
+                                  '\$${item.aiAnalysis?.estimatedMarketPrice ?? 0}',
                               location: profile?.address ?? '',
                               timeAgo: item.createdAt != null ? 'Recently' : '',
                               tag: 'NEW',
@@ -292,7 +292,7 @@ class PublicProfileScreen extends StatelessWidget {
                               title:
                                   item.aiAnalysis?.suggestedTitle ?? 'No Title',
                               price:
-                                  'Rs ${item.aiAnalysis?.estimatedMarketPrice ?? 0}',
+                                  '\$${item.aiAnalysis?.estimatedMarketPrice ?? 0}',
                               location: profile?.address ?? '',
                               timeAgo: item.createdAt != null ? 'Recently' : '',
                               tag: 'SOLD',

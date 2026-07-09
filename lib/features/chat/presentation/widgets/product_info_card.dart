@@ -20,7 +20,7 @@ class ProductInfoCard extends StatelessWidget {
         ? ai!.suggestedTitle
         : 'Advertisement';
     final price = ai?.estimatedMarketPrice != null
-        ? 'Rs ${ai!.estimatedMarketPrice}'
+        ? '\$${ai!.estimatedMarketPrice}'
         : 'Contact for Price';
     final category = ai?.category.isNotEmpty == true ? ai!.category : 'Other';
     final imageUrl = ad.extractedImages.isNotEmpty

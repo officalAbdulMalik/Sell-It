@@ -126,7 +126,7 @@ class ApiUrl {
 
   // block
   static const String blockUser = '$baseUrl/actions/block';
-
+  static const String unblockUser = '$baseUrl/actions/unblock';
   // media
   static const String uploadImages = '$baseUrl/media/upload-image';
 

@@ -2,6 +2,8 @@ import 'dart:ui';
 
 class AppColors {
   static const Color bgColor = Color(0xFFF8FAFC);
+  static const Color primaryColor = Color(0xff4C6FFF);
+  static const Color buttonColor = Color(0xff4C6FFF);
 
   // static const Color stepperTextColor = Color(0xFF007BFF);
   static const Color secondaryColor = Color(0xFF6C757D);

@@ -138,6 +138,8 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
       final url = ApiUrl.updateBuybackAssessment(event.data.assessmentId);
 
       final body = {
+        "deletedImages": event.deletedImages,
+        "newImages": event.newImages,
         "suggestedTitle": event.data.suggestedTitle,
         "brand": event.data.brand,
         "model": event.data.model,
@@ -149,9 +151,6 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         "processor": event.data.processor,
         "memory": event.data.memory,
         "storage": event.data.storage,
-        "extractedImages": event.data.extractedImages,
-        "images": event.data.extractedImages,
-        "imageUrl": event.data.extractedImages.isNotEmpty ? event.data.extractedImages.first : "",
         "additionalFields": event.data.additionalFields
             .map((e) => {"label": e.label, "value": e.value})
             .toList(),

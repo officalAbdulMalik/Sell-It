@@ -76,6 +76,14 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
     );
   }
 
+  List<String> get _deletedImages {
+    return widget.data.extractedImages.where((img) => !_images.contains(img)).toList();
+  }
+
+  List<String> get _newImages {
+    return _images.where((img) => !widget.data.extractedImages.contains(img)).toList();
+  }
+
   void _addNewField() async {
     final result = await showDialog<Map<String, String>>(
       context: context,
@@ -401,6 +409,8 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                   builder: (context) => AdPreviewScreen(
                     data: _updatedData,
                     videoPath: widget.videoPath,
+                    deletedImages: _deletedImages,
+                    newImages: _newImages,
                   ),
                 ),
               );

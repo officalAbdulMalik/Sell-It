@@ -50,7 +50,7 @@ class ExtraAdPackCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Rs 1,000',
+                '\$1,000',
                 style: AppTextStyles.profileTitle.copyWith(
                   fontSize: 25.sp,
                   fontWeight: FontWeight.w700,

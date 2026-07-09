@@ -251,7 +251,7 @@ class ChatMessageWidget extends StatelessWidget {
         ),
         SizedBox(height: 6.h),
         Text(
-          'Rs ${message.offerAmount}',
+          '\$${message.offerAmount}',
           style: AppTextStyles.title.copyWith(
             fontSize: 26.sp,
             color: AppColors.chatIconColor,

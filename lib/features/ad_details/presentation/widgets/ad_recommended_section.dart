@@ -39,7 +39,7 @@ class AdRecommendedSection extends StatelessWidget {
               title: ad.aiAnalysis.suggestedTitle.isNotEmpty 
                   ? ad.aiAnalysis.suggestedTitle 
                   : 'No Title',
-              price: 'Rs ${ad.aiAnalysis.estimatedMarketPrice}',
+              price: '\$${ad.aiAnalysis.estimatedMarketPrice}',
               location: 'Available', // Adjust according to your real location data
               timeAgo: 'Recently',
               tag: ad.aiAnalysis.detectedCondition.isNotEmpty 

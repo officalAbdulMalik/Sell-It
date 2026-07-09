@@ -53,14 +53,7 @@ class ReviewBottomButton extends StatelessWidget {
               elevation: 0,
             ),
             child: isLoading
-                ? SizedBox(
-                    height: 20.h,
-                    width: 20.h,
-                    child: CircularProgressIndicator(
-                      color: AppColors.whiteColor,
-                      strokeWidth: 2.w,
-                    ),
-                  )
+                  ? const _ThreeDotsLoading()
                 : Text(
                     label,
                     style: AppTextStyles.buttonText.copyWith(
@@ -71,6 +64,60 @@ class ReviewBottomButton extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _ThreeDotsLoading extends StatefulWidget {
+  const _ThreeDotsLoading();
+
+  @override
+  State<_ThreeDotsLoading> createState() => _ThreeDotsLoadingState();
+}
+
+class _ThreeDotsLoadingState extends State<_ThreeDotsLoading>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 800),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(3, (i) {
+        return AnimatedBuilder(
+          animation: _controller,
+          builder: (_, __) {
+            final offset = (_controller.value + i / 3) % 1.0;
+            final dy = offset < 0.5 ? -offset * 3 : -(1 - offset) * 3;
+            return Container(
+              margin: const EdgeInsets.symmetric(horizontal: 3),
+              transform: Matrix4.translationValues(0, dy * 4, 0),
+              width: 7,
+              height: 7,
+              decoration: const BoxDecoration(
+                color: Colors.white,
+                shape: BoxShape.circle,
+              ),
+            );
+          },
+        );
+      }),
     );
   }
 }

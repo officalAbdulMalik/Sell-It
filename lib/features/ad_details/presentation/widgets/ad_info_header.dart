@@ -32,7 +32,7 @@ class AdInfoHeader extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  data != null ? 'Rs ${data!.estimatedMarketPrice}' : product.price,
+                  data != null ? '\$${data!.estimatedMarketPrice}' : product.price,
                   style: AppTextStyles.title.copyWith(
                     fontSize: 29.sp,
                     color: AppColors.blackTextColor,

@@ -86,7 +86,7 @@ class _FilterScreenState extends State<FilterScreen> {
                       borderRadius: BorderRadius.circular(12.r),
                     ),
                     child: Text(
-                      'Min - Rs ${_priceRange.start.toInt()}',
+                      'Min - \$${_priceRange.start.toInt()}',
                       style: AppTextStyles.title4.copyWith(
                         fontWeight: FontWeight.w500,
                       ),
@@ -107,7 +107,7 @@ class _FilterScreenState extends State<FilterScreen> {
                     child: Text(
                       _priceRange.end >= 3000
                           ? 'Max - Any'
-                          : 'Max - Rs ${_priceRange.end.toInt()}',
+                          : 'Max - \$${_priceRange.end.toInt()}',
                       style: AppTextStyles.title4.copyWith(
                         fontWeight: FontWeight.w500,
                       ),

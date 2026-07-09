@@ -21,6 +21,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     on<DeleteRoomRequested>(_onDeleteRoom);
     on<DeleteSingleMessageRequested>(_onDeleteSingleMessage);
     on<BlockUserRequested>(_onBlockUser);
+    on<UnblockUserRequested>(_onUnblockUser);
     on<MessageReceived>(_onMessageReceived);
     on<CloseRoom>(_onCloseRoom);
   }
@@ -394,12 +395,61 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       if (response.statusCode >= 200 &&
           response.statusCode < 300 &&
           jsonMap['success'] == true) {
+        if (state is RoomLoaded) {
+          emit((state as RoomLoaded).copyWith(isBlocked: true));
+        }
         event.onComplete?.call(true);
       } else {
         event.onComplete?.call(false);
       }
     } catch (e) {
       print("Error blocking user: $e");
+      if (state is RoomLoaded) {
+        emit((state as RoomLoaded).copyWith(isActionLoading: false));
+      }
+      event.onComplete?.call(false);
+    }
+  }
+
+  Future<void> _onUnblockUser(
+    UnblockUserRequested event,
+    Emitter<RoomState> emit,
+  ) async {
+    if (state is RoomLoaded) {
+      emit((state as RoomLoaded).copyWith(isActionLoading: true));
+    }
+    try {
+      final token = TokenManager.instance.getToken() ?? '';
+      final response = await http.post(
+        Uri.parse(ApiUrl.unblockUser),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'userIdToUnblock': event.userIdToUnblock}),
+      );
+
+      print(
+        'API RESPONSE [unblockUser]: Status Code: ${response.statusCode}, Body: ${response.body}',
+      );
+
+      if (state is RoomLoaded) {
+        emit((state as RoomLoaded).copyWith(isActionLoading: false));
+      }
+
+      final jsonMap = jsonDecode(response.body);
+      if (response.statusCode >= 200 &&
+          response.statusCode < 300 &&
+          jsonMap['success'] == true) {
+        if (state is RoomLoaded) {
+          emit((state as RoomLoaded).copyWith(isBlocked: false));
+        }
+        event.onComplete?.call(true);
+      } else {
+        event.onComplete?.call(false);
+      }
+    } catch (e) {
+      print("Error unblocking user: $e");
       if (state is RoomLoaded) {
         emit((state as RoomLoaded).copyWith(isActionLoading: false));
       }

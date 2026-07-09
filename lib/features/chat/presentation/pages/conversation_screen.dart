@@ -304,40 +304,100 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                   },
                                 ),
                               ),
-                              ChatInputArea(
-                                isSending: state.isSending,
-                                onSendOffer:
-                                    (amount, original, percent, onComplete) {
-                                      context.read<RoomBloc>().add(
-                                        SendOfferRequested(
-                                          amount: amount,
-                                          originalPrice: original,
-                                          percentage: percent,
-                                          onComplete: onComplete,
+                              if (state.isBlocked)
+                                Container(
+                                  width: double.infinity,
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 20.h,
+                                    horizontal: 16.w,
+                                  ),
+                                  color: AppColors.whiteColor,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        'You blocked this user',
+                                        style: AppTextStyles.title4.copyWith(
+                                          color: AppColors.primaryColor,
                                         ),
-                                      );
-                                    },
-                                onSendAudio: (duration, path) {
-                                  context.read<RoomBloc>().add(
-                                    SendMessageRequested(
-                                      message: '[Audio:$duration:$path]',
-                                    ),
-                                  );
-                                },
-                                onSendMedia: (filePath, messageType) {
-                                  context.read<RoomBloc>().add(
-                                    SendMediaMessageRequested(
-                                      filePath: filePath,
-                                      messageType: messageType,
-                                    ),
-                                  );
-                                },
-                                onSendMessage: (text) {
-                                  context.read<RoomBloc>().add(
-                                    SendMessageRequested(message: text),
-                                  );
-                                },
-                              ),
+                                      ),
+                                      SizedBox(height: 10.h),
+                                      ElevatedButton(
+                                        onPressed: () {
+                                          if (widget.otherUserId != null) {
+                                            context.read<RoomBloc>().add(
+                                              UnblockUserRequested(
+                                                userIdToUnblock:
+                                                    widget.otherUserId!,
+                                                onComplete: (success) {
+                                                  ScaffoldMessenger.of(
+                                                    context,
+                                                  ).showSnackBar(
+                                                    SnackBar(
+                                                      content: Text(
+                                                        success
+                                                            ? 'User unblocked successfully.'
+                                                            : 'Failed to unblock user.',
+                                                      ),
+                                                    ),
+                                                  );
+                                                },
+                                              ),
+                                            );
+                                          }
+                                        },
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor:
+                                              AppColors.buttonColor,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              8.r,
+                                            ),
+                                          ),
+                                        ),
+                                        child: Text(
+                                          'Unblock',
+                                          style: AppTextStyles.buttonText,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                )
+                              else
+                                ChatInputArea(
+                                  isSending: state.isSending,
+                                  onSendOffer:
+                                      (amount, original, percent, onComplete) {
+                                        context.read<RoomBloc>().add(
+                                          SendOfferRequested(
+                                            amount: amount,
+                                            originalPrice: original,
+                                            percentage: percent,
+                                            onComplete: onComplete,
+                                          ),
+                                        );
+                                      },
+                                  onSendAudio: (duration, path) {
+                                    context.read<RoomBloc>().add(
+                                      SendMessageRequested(
+                                        message: '[Audio:$duration:$path]',
+                                      ),
+                                    );
+                                  },
+                                  onSendMedia: (filePath, messageType) {
+                                    context.read<RoomBloc>().add(
+                                      SendMediaMessageRequested(
+                                        filePath: filePath,
+                                        messageType: messageType,
+                                      ),
+                                    );
+                                  },
+                                  onSendMessage: (text) {
+                                    context.read<RoomBloc>().add(
+                                      SendMessageRequested(message: text),
+                                    );
+                                  },
+                                ),
                             ],
                           ),
                           // Loading shimmer overlay during block/delete

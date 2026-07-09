@@ -27,13 +27,20 @@ class MyAdCard extends StatefulWidget {
 class _MyAdCardState extends State<MyAdCard> {
   bool _isDeleting = false;
 
+  @override
+  void didUpdateWidget(MyAdCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.ad != widget.ad) {
+      _isDeleting = false;
+    }
+  }
+
   bool get _isRejected => widget.ad.status.toLowerCase() == 'rejected';
   bool get _isPending => widget.ad.status.toLowerCase() == 'pending';
   bool get _isInactive => const {
     'inactive',
     'sold',
     'expired',
-    'paused',
   }.contains(widget.ad.status.toLowerCase());
 
   @override
@@ -453,9 +460,9 @@ class _MyAdCardState extends State<MyAdCard> {
                       ),
                       SizedBox(width: 10.w),
                       _ActionButton(
-                        width: 80.w,
-                        iconData: Icons.pause,
-                        label: 'Pause',
+                        width: widget.ad.status.toLowerCase() == 'paused' ? 95.w : 80.w,
+                        iconData: widget.ad.status.toLowerCase() == 'paused' ? Icons.play_arrow : Icons.pause,
+                        label: widget.ad.status.toLowerCase() == 'paused' ? 'Unpause' : 'Pause',
                         containerColor: AppColors.containercolor,
                         onTap: () async {
                           if (_isDeleting) return;

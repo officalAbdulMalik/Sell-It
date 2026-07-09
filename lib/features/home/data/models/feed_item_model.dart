@@ -91,7 +91,7 @@ class FeedItemModel {
       aiAnalysis.suggestedTitle.isNotEmpty ? aiAnalysis.suggestedTitle : 'Item';
 
   String get displayPrice => aiAnalysis.estimatedMarketPrice > 0
-      ? 'Rs ${aiAnalysis.estimatedMarketPrice.toStringAsFixed(0)}'
+      ? '\$${aiAnalysis.estimatedMarketPrice.toStringAsFixed(0)}'
       : 'Price on Request';
 
   String get category => aiAnalysis.category;

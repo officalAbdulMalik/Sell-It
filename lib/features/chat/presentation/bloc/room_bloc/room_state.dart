@@ -13,6 +13,7 @@ class RoomLoaded extends RoomState {
   final bool isSending;
   final bool isActionLoading;
   final Set<String> deletingMessageIds;
+  final bool isBlocked;
 
   RoomLoaded({
     required this.messages,
@@ -21,6 +22,7 @@ class RoomLoaded extends RoomState {
     this.isSending = false,
     this.isActionLoading = false,
     this.deletingMessageIds = const {},
+    this.isBlocked = false,
   });
 
   RoomLoaded copyWith({
@@ -30,6 +32,7 @@ class RoomLoaded extends RoomState {
     bool? isSending,
     bool? isActionLoading,
     Set<String>? deletingMessageIds,
+    bool? isBlocked,
   }) {
     return RoomLoaded(
       messages: messages ?? this.messages,
@@ -38,6 +41,7 @@ class RoomLoaded extends RoomState {
       isSending: isSending ?? this.isSending,
       isActionLoading: isActionLoading ?? this.isActionLoading,
       deletingMessageIds: deletingMessageIds ?? this.deletingMessageIds,
+      isBlocked: isBlocked ?? this.isBlocked,
     );
   }
 }
