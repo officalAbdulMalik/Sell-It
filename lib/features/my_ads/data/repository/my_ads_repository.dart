@@ -98,6 +98,15 @@ class MyAdsRepository {
     return response;
   }
 
+  Future<dynamic> duplicateAd(String adId) async {
+    final token = TokenManager.instance.getToken() ?? '';
+    final response = await _apiServices.postApiAuthorized(
+      ApiUrl.duplicateAd(adId),
+      token,
+    );
+    return response;
+  }
+
   /// Fetches an existing ad and maps it to [AnalyzeVideoResponseModel]
   /// so it can be opened in ReviewDetailsScreen as a duplicate (new ad).
   Future<AnalyzeVideoResponseModel> fetchAdForDuplicate(String adId) async {

@@ -326,39 +326,40 @@ class _MyAdCardState extends State<MyAdCard> {
                       containercolor: AppColors.containercolor,
                       isOutlined: true,
                       onTap: () async {
-                        // 1-Click Duplicate logic
-                        // Since we don't want to navigate to another screen, this requires
-                        // a direct backend API call to duplicate the ad in the background.
-
-                        showDialog(
-                          context: context,
-                          barrierDismissible: false,
-                          builder: (context) =>
-                              const Center(child: CircularProgressIndicator()),
-                        );
+                        if (_isDeleting) return;
+                        setState(() {
+                          _isDeleting = true;
+                        });
 
                         try {
-                          // TODO: Replace this with the actual duplicate API endpoint once the backend dev creates it.
-                          // Example: await MyAdsRepository().duplicateAdInBackground(ad.id);
-                          await Future.delayed(const Duration(seconds: 1));
+                          final response = await MyAdsRepository().duplicateAd(ad.id);
 
-                          Navigator.pop(context); // Close dialog
-
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text(
-                                'Ad duplicated successfully (Backend API needed)',
-                              ),
-                            ),
-                          );
-
-                          // Refresh the ads list
-                          context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                          if (mounted) {
+                            if (response['success'] == true) {
+                              // Refresh the ads list
+                              context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                            } else {
+                              setState(() {
+                                _isDeleting = false;
+                              });
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    response['message'] ?? 'Failed to duplicate ad',
+                                  ),
+                                ),
+                              );
+                            }
+                          }
                         } catch (e) {
-                          Navigator.pop(context); // Close dialog
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Error duplicating ad: $e')),
-                          );
+                          if (mounted) {
+                            setState(() {
+                              _isDeleting = false;
+                            });
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(content: Text('Error duplicating ad: $e')),
+                            );
+                          }
                         }
                       },
                     ),

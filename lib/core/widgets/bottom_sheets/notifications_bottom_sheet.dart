@@ -8,6 +8,7 @@ import 'package:cell_it/features/notifications/presentation/bloc/notification_st
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shimmer/shimmer.dart';
 
 class NotificationsBottomSheet extends StatelessWidget {
   const NotificationsBottomSheet({super.key});
@@ -36,7 +37,7 @@ class _NotificationsBottomSheetView extends StatelessWidget {
             child: BlocBuilder<NotificationBloc, NotificationState>(
               builder: (context, state) {
                 if (state.status == NotificationStatus.loading) {
-                  return const Center(child: CircularProgressIndicator());
+                  return _buildShimmerList();
                 }
 
                 if (state.notifications.isEmpty) {
@@ -152,6 +153,73 @@ class _NotificationsBottomSheetView extends StatelessWidget {
             style: AppTextStyles.descriptions.copyWith(color: AppColors.cardLightTextColor),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildShimmerList() {
+    return Shimmer.fromColors(
+      baseColor: Colors.grey[300]!,
+      highlightColor: Colors.grey[100]!,
+      child: ListView.builder(
+        padding: EdgeInsets.zero,
+        itemCount: 6,
+        itemBuilder: (context, index) {
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 48.w,
+                  height: 48.w,
+                  decoration: const BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(height: 4.h),
+                      Container(
+                        width: 150.w,
+                        height: 14.h,
+                        color: Colors.white,
+                      ),
+                      SizedBox(height: 8.h),
+                      Container(
+                        width: double.infinity,
+                        height: 12.h,
+                        color: Colors.white,
+                      ),
+                      SizedBox(height: 4.h),
+                      Container(
+                        width: 200.w,
+                        height: 12.h,
+                        color: Colors.white,
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 12.w),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    SizedBox(height: 6.h),
+                    Container(
+                      width: 30.w,
+                      height: 12.h,
+                      color: Colors.white,
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          );
+        },
       ),
     );
   }

@@ -35,14 +35,25 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     }
   }
 
-  void _onMarkAllAsRead(
+  Future<void> _onMarkAllAsRead(
     MarkAllAsRead event,
     Emitter<NotificationState> emit,
-  ) {
+  ) async {
+    // Optimistic UI update
+    final previousState = state.notifications;
     final updated = state.notifications.map((n) {
       return n.copyWith(isUnread: false);
     }).toList();
     emit(state.copyWith(notifications: updated));
+
+    // Call API
+    try {
+      final repository = NotificationRepository();
+      await repository.markAllAsRead();
+    } catch (e) {
+      // Revert if failed
+      emit(state.copyWith(notifications: previousState));
+    }
   }
 
   Future<void> _onMarkAsRead(

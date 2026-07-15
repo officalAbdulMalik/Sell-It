@@ -39,4 +39,19 @@ class NotificationRepository {
       throw Exception('Failed to mark notification as read');
     }
   }
+
+  Future<void> markAllAsRead() async {
+    final token = TokenManager.instance.getToken() ?? '';
+    final response = await http.patch(
+      Uri.parse(ApiUrl.markAllNotificationsAsRead),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+    );
+
+    if (response.statusCode != 200 && response.statusCode != 201) {
+      throw Exception('Failed to mark all notifications as read');
+    }
+  }
 }

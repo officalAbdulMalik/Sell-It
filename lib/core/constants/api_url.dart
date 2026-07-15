@@ -81,6 +81,7 @@ class ApiUrl {
   static const String updateFcm = '$baseUrl/notifications/update-fcm';
   static const String userFcmToken = '$baseUrl/user/fcm-token';
   static const String getNotifications = '$baseUrl/notifications';
+  static const String markAllNotificationsAsRead = '$baseUrl/notifications/read-all';
   static String markNotificationAsRead(String id) =>
       '$baseUrl/notifications/$id/read';
   // stripe
@@ -112,6 +113,7 @@ class ApiUrl {
   // ads
   static const String getAds = "$baseUrl/advertisement";
   static String editAd(String adId) => "$baseUrl/marketplace/edit-ad/$adId";
+  static String duplicateAd(String adId) => "$baseUrl/marketplace/my-ads/$adId/duplicate";
   static String getRecommendedAds(String adId) =>
       "$baseUrl/ads/$adId/recommended";
 
