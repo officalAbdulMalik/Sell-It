@@ -62,8 +62,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   ];
 
   void _handleTabSelection(int index) {
-    // Index 1 = Chat, Index 3 = My Ads
-    if (index == 1 || index == 3) {
+    // Index 1 = Chat, Index 3 = My Ads, Index 4 = Account
+    if (index == 1 || index == 3 || index == 4) {
       AuthGate.check(context, () {
         setState(() => _currentIndex = index);
       });

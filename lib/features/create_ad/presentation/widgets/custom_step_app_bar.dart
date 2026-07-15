@@ -30,14 +30,7 @@ class CustomStepAppBar extends StatelessWidget implements PreferredSizeWidget {
         onPressed:
             onBackPressed ??
             () {
-              if (currentStep == 1) {
-                showDialog(
-                  context: context,
-                  builder: (context) => const LeaveAdCreationDialog(),
-                );
-              } else {
-                Navigator.of(context).pop();
-              }
+              Navigator.of(context).pop();
             },
       ),
       title: Text(

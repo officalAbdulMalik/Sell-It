@@ -1,0 +1,329 @@
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/components/button_component.dart';
+import 'package:cell_it/configs/components/social_button_component.dart';
+import 'package:cell_it/configs/components/custom_text_field.dart';
+import 'package:cell_it/configs/components/phone_field.dart';
+import 'package:cell_it/configs/routes/routes_name.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/features/auth/presentation/bloc/signup_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
+import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.dart';
+import 'package:cell_it/features/auth/presentation/widgets/auth_or_divider.dart';
+import 'package:cell_it/features/auth/presentation/widgets/auth_footer_link.dart';
+import 'package:cell_it/core/utils/validation_helper.dart';
+import 'package:cell_it/core/widgets/bottom_sheets/auth_login_bottom_sheet.dart';
+import 'package:cell_it/core/di/injection_container.dart';
+
+class AuthSignupBottomSheet extends StatefulWidget {
+  const AuthSignupBottomSheet({super.key});
+
+  static Future<void> show(BuildContext context) {
+    return showModalBottomSheet(
+      context: context,
+      backgroundColor: Colors.transparent,
+      isScrollControlled: true,
+      builder: (_) => BlocProvider<SignupBloc>(
+        create: (context) => sl<SignupBloc>(),
+        child: const AuthSignupBottomSheet(),
+      ),
+    );
+  }
+
+  @override
+  State<AuthSignupBottomSheet> createState() => _AuthSignupBottomSheetState();
+}
+
+class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
+  final TextEditingController nameController = TextEditingController();
+  final TextEditingController emailController = TextEditingController();
+  final TextEditingController passwordController = TextEditingController();
+  final TextEditingController phoneController = TextEditingController();
+
+  String _selectedPhoneCode = '92';
+  String? _errorMessage;
+
+  @override
+  void dispose() {
+    nameController.dispose();
+    emailController.dispose();
+    passwordController.dispose();
+    phoneController.dispose();
+    super.dispose();
+  }
+
+  bool _validateForm() {
+    final nameError = ValidationHelper.validateFullName(nameController.text);
+    if (nameError != null) {
+      setState(() => _errorMessage = nameError);
+      return false;
+    }
+
+    final emailError = ValidationHelper.validateEmail(emailController.text);
+    if (emailError != null) {
+      setState(() => _errorMessage = emailError);
+      return false;
+    }
+
+    final phoneError = ValidationHelper.validatePhone(phoneController.text);
+    if (phoneError != null) {
+      setState(() => _errorMessage = phoneError);
+      return false;
+    }
+
+    final passwordError = ValidationHelper.validatePassword(
+      passwordController.text,
+    );
+    if (passwordError != null) {
+      setState(() => _errorMessage = passwordError);
+      return false;
+    }
+
+    setState(() => _errorMessage = null);
+    return true;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.whiteColor,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+        ),
+        padding: EdgeInsets.only(
+          left: 24.w,
+          right: 24.w,
+          top: 20.h,
+          bottom: MediaQuery.of(context).viewInsets.bottom + 20.h,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Top drag handle and header
+              Center(
+                child: Container(
+                  width: 40.w,
+                  height: 4.h,
+                  decoration: BoxDecoration(
+                    color: AppColors.borderOutlineColor,
+                    borderRadius: BorderRadius.circular(4.r),
+                  ),
+                ),
+              ),
+              SizedBox(height: 16.h),
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Sign up',
+                    style: AppTextStyles.title2.copyWith(
+                      fontSize: 18.sp,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      padding: EdgeInsets.all(8.w),
+                      decoration: BoxDecoration(
+                        color: AppColors.bgColor,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.close,
+                        size: 16.sp,
+                        color: AppColors.titleTextColor,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 24.h),
+
+              Text('Create Account', style: AppTextStyles.title),
+              SizedBox(height: 8.h),
+              Text(
+                'Login or sign up to access full app',
+                style: AppTextStyles.bodyMedium16,
+              ),
+              SizedBox(height: 24.h),
+
+              AuthErrorContainer(errorMessage: _errorMessage),
+
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4.w),
+                child: Text('Full Name', style: AppTextStyles.labelText),
+              ),
+              SizedBox(height: 10.h),
+              CustomTextField(
+                controller: nameController,
+                hintText: 'e.g., Alex Doe',
+                prefixIcon: Image.asset(AppImages.personIcon, scale: 4.sp),
+                onChanged: (_) {
+                  if (_errorMessage != null) {
+                    setState(() => _errorMessage = null);
+                  }
+                },
+              ),
+              SizedBox(height: 16.h),
+
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4.w),
+                child: Text('Email', style: AppTextStyles.labelText),
+              ),
+              SizedBox(height: 10.h),
+              CustomTextField(
+                keyboardType: TextInputType.emailAddress,
+                controller: emailController,
+                hintText: 'alex@example.com',
+                prefixIcon: Image.asset(AppImages.emailIcon, scale: 4.sp),
+                onChanged: (_) {
+                  if (_errorMessage != null) {
+                    setState(() => _errorMessage = null);
+                  }
+                },
+              ),
+              SizedBox(height: 16.h),
+
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4.w),
+                child: Text('Phone', style: AppTextStyles.labelText),
+              ),
+              SizedBox(height: 10.h),
+              PhoneField(
+                phoneController: phoneController,
+                onCountryChanged: (country) {
+                  setState(() => _selectedPhoneCode = country.phoneCode);
+                },
+              ),
+              SizedBox(height: 16.h),
+
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 4.w),
+                child: Text('Password', style: AppTextStyles.labelText),
+              ),
+              SizedBox(height: 10.h),
+              CustomTextField(
+                controller: passwordController,
+                hintText: '**********',
+                prefixIcon: Image.asset(
+                  AppImages.passwordIcon,
+                  scale: 4.sp,
+                ),
+                obscureText: true,
+                onChanged: (_) {
+                  if (_errorMessage != null) {
+                    setState(() => _errorMessage = null);
+                  }
+                },
+              ),
+              SizedBox(height: 24.h),
+
+              BlocConsumer<SignupBloc, SignupState>(
+                listener: (context, state) {
+                  if (state is SignupSuccess) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          'OTP: ${state.responseModel.otpCode} - ${state.responseModel.message}',
+                        ),
+                        backgroundColor: Colors.green,
+                      ),
+                    );
+                    // Dismiss the bottom sheet and push the verification code screen
+                    Navigator.pop(context);
+                    Navigator.pushNamed(
+                      context,
+                      RoutesName.verificationCode,
+                      arguments: {
+                        'email': emailController.text.trim(),
+                        'isForgotPassword': false,
+                      },
+                    );
+                  }
+                  if (state is SignupLoaded) {
+                    context.read<ProfileBloc>().add(FetchUserProfileEvent());
+                    Navigator.pop(context);
+                  }
+                  if (state is SignupError) {
+                    setState(() => _errorMessage = state.error);
+                  }
+                },
+                builder: (context, state) {
+                  return ButtonComponent(
+                    text: 'Create Account',
+                    showIconLeft: false,
+                    isLoading: state is SignupLoading,
+                    onPressed: () {
+                      if (_validateForm()) {
+                        context.read<SignupBloc>().add(
+                          SignupRequestEvent(
+                            fullname: nameController.text.trim(),
+                            email: emailController.text.trim(),
+                            password: passwordController.text.trim(),
+                            phoneNumber:
+                                '+$_selectedPhoneCode${phoneController.text.trim()}',
+                          ),
+                        );
+                      }
+                    },
+                    showIcon: false,
+                  );
+                },
+              ),
+              
+              SizedBox(height: 24.h),
+
+              const AuthOrDivider(),
+              SizedBox(height: 24.h),
+
+              SocialButtonComponent(
+                image: AppImages.googleIcon,
+                text: 'Continue with Google',
+                onTap: () {
+                  context.read<SignupBloc>().add(
+                    const SocialSignupRequestEvent(authProvider: 'google'),
+                  );
+                },
+              ),
+
+              if (Platform.isIOS) ...[
+                SizedBox(height: 12.h),
+                SocialButtonComponent(
+                  image: AppImages.appleIcon,
+                  text: 'Continue with Apple',
+                  onTap: () {
+                    context.read<SignupBloc>().add(
+                      const SocialSignupRequestEvent(authProvider: 'apple'),
+                    );
+                  },
+                ),
+              ],
+              
+              SizedBox(height: 24.h),
+
+              AuthFooterLink(
+                leadingText: 'Already have an account? ',
+                linkText: 'Sign In',
+                onTap: () {
+                  Navigator.pop(context);
+                  AuthLoginBottomSheet.show(context);
+                },
+              ),
+              SizedBox(height: 8.h),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

@@ -167,8 +167,9 @@ class _OverviewCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final changeColor =
-        data.isPositive ? const Color(0xFF22C55E) : const Color(0xffEF4444);
+    final changeColor = data.isPositive
+        ? const Color(0xFF22C55E)
+        : const Color(0xffEF4444);
     final changeBg = data.isPositive
         ? const Color(0xFF22A96E).withValues(alpha: 0.10)
         : AppColors.redColor.withValues(alpha: 0.10);

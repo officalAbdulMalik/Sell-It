@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/ad_preview_screen.dart';
+import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 
 class LeaveAdCreationDialog extends StatelessWidget {
   final AnalyzeVideoResponseModel? data;
@@ -66,14 +67,8 @@ class LeaveAdCreationDialog extends StatelessWidget {
                 onPressed: () {
                   // Pop the dialog
                   Navigator.of(context).pop();
-                  // Navigate to AdPreviewScreen
-                  final safeData = data ?? AnalyzeVideoResponseModel.empty();
-                  Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) =>
-                          AdPreviewScreen(data: safeData, videoPath: videoPath),
-                    ),
-                  );
+                  // Pop the current screen (Step 4) to go back to Step 3
+                  Navigator.of(context).pop();
                 },
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.stepperTextColor,

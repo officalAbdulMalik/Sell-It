@@ -67,22 +67,34 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
         },
         builder: (context, state) {
           final isLoading = state is UpdateAssessmentLoading;
-          return Scaffold(
-            backgroundColor: AppColors.bgColor,
-            appBar: CustomStepAppBar(
-              title: '',
-              currentStep: 4,
-              totalSteps: 4,
-              onBackPressed: () {
-                showDialog(
-                  context: context,
-                  builder: (context) => LeaveAdCreationDialog(
-                    data: widget.data,
-                    videoPath: widget.videoPath,
-                  ),
-                );
-              },
-            ),
+          return PopScope(
+            canPop: false,
+            onPopInvokedWithResult: (didPop, result) {
+              if (didPop) return;
+              showDialog(
+                context: context,
+                builder: (context) => LeaveAdCreationDialog(
+                  data: widget.data,
+                  videoPath: widget.videoPath,
+                ),
+              );
+            },
+            child: Scaffold(
+              backgroundColor: AppColors.bgColor,
+              appBar: CustomStepAppBar(
+                title: '',
+                currentStep: 4,
+                totalSteps: 4,
+                onBackPressed: () {
+                  showDialog(
+                    context: context,
+                    builder: (context) => LeaveAdCreationDialog(
+                      data: widget.data,
+                      videoPath: widget.videoPath,
+                    ),
+                  );
+                },
+              ),
             body: Stack(
               children: [
                 SingleChildScrollView(
@@ -136,7 +148,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                 ),
               ],
             ),
-          );
+          ));
         },
       ),
     );

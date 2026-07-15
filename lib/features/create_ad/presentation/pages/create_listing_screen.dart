@@ -1,9 +1,7 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_bloc.dart';
-import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_event.dart';
-import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state.dart';
+
 import 'package:cell_it/features/create_ad/presentation/pages/analyzing_video_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'dart:io';
@@ -21,7 +19,6 @@ class CreateListingScreen extends StatefulWidget {
 
 class _CreateListingScreenState extends State<CreateListingScreen> {
   final ImagePicker _picker = ImagePicker();
-  bool _isLoading = false;
 
   /// Navigate to AnalyzingVideoScreen to perform the analysis.
   void _startAnalysis(String videoPath) {
@@ -35,7 +32,6 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
 
   /// Record a new video with the camera.
   Future<void> _recordVideo() async {
-    setState(() => _isLoading = true);
     try {
       final XFile? video = await _picker.pickVideo(source: ImageSource.camera);
       if (video != null) {
@@ -45,17 +41,18 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Camera permissions denied. Please enable them in settings.')),
+          const SnackBar(
+            content: Text(
+              'Camera permissions denied. Please enable them in settings.',
+            ),
+          ),
         );
       }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   /// Pick an existing video from the gallery.
   Future<void> _pickFromLibrary() async {
-    setState(() => _isLoading = true);
     try {
       final XFile? video = await _picker.pickVideo(source: ImageSource.gallery);
       if (video != null) {
@@ -65,23 +62,27 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Gallery permissions denied. Please enable them in settings.')),
+          const SnackBar(
+            content: Text(
+              'Gallery permissions denied. Please enable them in settings.',
+            ),
+          ),
         );
       }
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
     }
   }
 
   Future<bool> _validateVideoSize(String path) async {
     final file = File(path);
     final sizeInBytes = await file.length();
-    if (sizeInBytes > 50 * 1024 * 1024) { // 50MB limit
+    if (sizeInBytes > 50 * 1024 * 1024) {
+      // 50MB limit
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Video is too large. Must be under 50MB.')),
+          const SnackBar(
+            content: Text('Video is too large. Must be under 50MB.'),
+          ),
         );
-        setState(() => _isLoading = false);
       }
       return false;
     }
@@ -145,39 +146,27 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
 
             SizedBox(height: 40.h),
 
-            // Record Button or Loading Indicator
-            _isLoading
-                ? SizedBox(
-                    height: 70.h,
-                    child: Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.stepperTextColor,
-                      ),
-                    ),
-                  )
-                : GestureDetector(
-                    onTap: _recordVideo,
-                    child: Center(
-                      child: Image.asset(
-                        AppImages.capture,
-                        fit: BoxFit.contain,
-                        height: 70.h,
-                      ),
-                    ),
-                  ),
+            // Record Button
+            GestureDetector(
+              onTap: _recordVideo,
+              child: Center(
+                child: Image.asset(
+                  AppImages.capture,
+                  fit: BoxFit.contain,
+                  height: 70.h,
+                ),
+              ),
+            ),
 
             SizedBox(height: 30.h),
 
             // Choose from library
-            Opacity(
-              opacity: _isLoading ? 0.5 : 1.0,
-              child: TextButton.icon(
-                onPressed: _isLoading ? null : _pickFromLibrary,
-                icon: Image.asset(AppImages.upload, height: 15.h, width: 14.w),
-                label: Text(
-                  'Choose from library',
-                  style: AppTextStyles.buttonText5,
-                ),
+            TextButton.icon(
+              onPressed: _pickFromLibrary,
+              icon: Image.asset(AppImages.upload, height: 15.h, width: 14.w),
+              label: Text(
+                'Choose from library',
+                style: AppTextStyles.buttonText5,
               ),
             ),
 

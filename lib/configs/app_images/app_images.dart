@@ -106,6 +106,12 @@ class AppImages {
   static const String easypaisa = 'assets/home_images/easypaisa.png';
   static const String jazzcash = 'assets/home_images/jazzcash.png';
   static const String card = 'assets/home_images/card.png';
+  static const String responseRate = 'assets/home_images/response_rate.png';
+  static const String recently = 'assets/home_images/recently.png';
+  static const String safetyTips = 'assets/home_images/safety_tips.png';
+  static const String profileVerified =
+      'assets/home_images/profile_verified.png';
+  static const String quickAccess = 'assets/home_images/quick_access.png';
 
   ///// my ads images path
   static const String boster = 'assets/myads_images/booster.png';
