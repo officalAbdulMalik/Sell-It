@@ -9,6 +9,8 @@ import 'package:cell_it/features/auth/presentation/bloc/login_bloc.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_back_app_bar.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.dart';
 import 'package:cell_it/features/auth/presentation/widgets/otp_box.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
 
 class VerificationCodeScreen extends StatefulWidget {
   final String email;
@@ -72,15 +74,7 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
             BlocConsumer<LoginBloc, LoginState>(
               listener: (context, state) {
                 if (state is VerifyEmailLoaded) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        state.verifyEmailResponseModel.message ??
-                            'Account verified successfully',
-                      ),
-                      backgroundColor: Colors.green,
-                    ),
-                  );
+                  context.read<ProfileBloc>().add(FetchUserProfileEvent());
                   Navigator.pushNamedAndRemoveUntil(
                     context,
                     RoutesName.home,

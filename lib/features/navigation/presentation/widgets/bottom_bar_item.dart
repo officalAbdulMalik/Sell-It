@@ -35,6 +35,7 @@ class BottomBarItem extends StatelessWidget {
                 height: 15.h,
                 width: 15.w,
                 fit: BoxFit.contain,
+                color: isActive ? activeColor : inactiveColor,
               ),
               SizedBox(height: 4.h),
               Text(

@@ -1,0 +1,230 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
+import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
+import 'package:cell_it/core/constants/api_url.dart';
+import 'package:video_player/video_player.dart';
+import 'package:cell_it/features/ad_details/presentation/widgets/ad_recommended_section.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/stat_data.dart';
+
+
+class RejectedOverviewTab extends StatelessWidget {
+  final MyAdModel ad;
+  const RejectedOverviewTab({super.key, required this.ad});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        // Description Block
+        Container(
+          padding: EdgeInsets.all(16.w),
+          decoration: BoxDecoration(
+            color: AppColors.whiteColor,
+            borderRadius: BorderRadius.circular(12.r),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Description',
+                style: AppTextStyles.title2.copyWith(
+                  fontWeight: FontWeight.w700,
+                  fontSize: 14.sp,
+                ),
+              ),
+              SizedBox(height: 8.h),
+              Text(
+                'Selling my personal MacBook Pro 16" with M3 Pro chip — purchased directly from Apple in December 2023. My daily driver for video editing and software development, performing flawlessly.',
+                style: AppTextStyles.descriptions.copyWith(
+                  color: AppColors.cardLightTextColor,
+                  fontSize: 13.sp,
+                  height: 1.5,
+                ),
+              ),
+              SizedBox(height: 8.h),
+              GestureDetector(
+                onTap: () {},
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Read more',
+                      style: AppTextStyles.descriptions.copyWith(
+                        color: AppColors.stepperTextColor,
+                        fontSize: 13.sp,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(width: 4.w),
+                    Icon(
+                      Icons.chevron_right,
+                      size: 16.sp,
+                      color: AppColors.stepperTextColor,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: 12.h),
+
+        // Seller Profile
+        Container(
+          padding: EdgeInsets.all(16.w),
+          decoration: BoxDecoration(
+            color: AppColors.whiteColor,
+            borderRadius: BorderRadius.circular(12.r),
+          ),
+          child: Row(
+            children: [
+              Stack(
+                children: [
+                  Container(
+                    width: 44.w,
+                    height: 44.w,
+                    decoration: BoxDecoration(
+                      color: AppColors.stepperTextColor, // #4C6FFF
+                      shape: BoxShape.circle,
+                    ),
+                    child: Center(
+                      child: Text(
+                        'JM',
+                        style: AppTextStyles.title2.copyWith(
+                          color: AppColors.whiteColor,
+                          fontSize: 15.sp,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: Container(
+                      width: 12.w,
+                      height: 12.w,
+                      decoration: BoxDecoration(
+                        color: AppColors.liveColor, // #22C55E
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: AppColors.whiteColor,
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(width: 12.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'James Mitchell',
+                      style: AppTextStyles.title2.copyWith(
+                        fontWeight: FontWeight.w700,
+                        fontSize: 14.sp,
+                        color: AppColors.titleTextColor,
+                      ),
+                    ),
+                    SizedBox(height: 2.h),
+                    Text(
+                      'Member since Jan 2022 · 47 listings',
+                      style: AppTextStyles.descriptions.copyWith(
+                        color: AppColors.cardLightTextColor,
+                        fontSize: 11.sp,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: 12.h),
+
+        // Safety Tips
+        Container(
+          padding: EdgeInsets.all(16.w),
+          decoration: BoxDecoration(
+            color: AppColors.whiteColor,
+            borderRadius: BorderRadius.circular(12.r),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.shield_outlined,
+                    size: 16.sp,
+                    color: AppColors.titleTextColor,
+                  ),
+                  SizedBox(width: 6.w),
+                  Text(
+                    'SAFETY TIPS',
+                    style: AppTextStyles.title2.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 12.sp,
+                      letterSpacing: 0.5,
+                      color: AppColors.titleTextColor,
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 12.h),
+              SafetyTipItem(text: 'Meet in a safe, public place to inspect.'),
+              SafetyTipItem(text: 'Never go alone to meet a buyer / seller.'),
+              SafetyTipItem(text: 'Never pay without seeing the item first.'),
+              SafetyTipItem(
+                text: 'Avoid wire transfers — use secure payment.',
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: 40.h),
+      ],
+    );
+  }
+}
+
+class SafetyTipItem extends StatelessWidget {
+  final String text;
+  const SafetyTipItem({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 6.h),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            '• ',
+            style: AppTextStyles.descriptions.copyWith(
+              color: AppColors.titleTextColor,
+              fontSize: 12.sp,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          Expanded(
+            child: Text(
+              text,
+              style: AppTextStyles.descriptions.copyWith(
+                color: AppColors.titleTextColor,
+                fontSize: 12.sp,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

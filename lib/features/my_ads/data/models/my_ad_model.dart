@@ -7,6 +7,7 @@ class MyAdModel {
   final String category;
   final String adNumber;
   final String imageUrl;
+  final String? videoUrl;
   final String status; // 'active', 'pending', 'rejected', 'inactive'
   final String? badge; // 'featured', 'trending', null
   final String? rejectionTitle; // e.g. 'Policy Violation', 'Missing Images'
@@ -26,6 +27,7 @@ class MyAdModel {
     required this.category,
     required this.adNumber,
     required this.imageUrl,
+    this.videoUrl,
     required this.status,
     this.badge,
     this.condition,
@@ -47,6 +49,7 @@ class MyAdModel {
       category: json['category'] ?? 'Uncategorized',
       adNumber: json['adNumber'] ?? '',
       imageUrl: json['imageUrl'] ?? '',
+      videoUrl: json['videoUrl'],
       status: json['status'] ?? 'active',
       badge: json['badge'],
       condition: json['condition'],

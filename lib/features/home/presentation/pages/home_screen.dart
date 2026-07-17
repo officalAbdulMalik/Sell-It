@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/routes/routes_name.dart';
+import 'package:cell_it/features/search/presentation/pages/search_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -131,13 +132,22 @@ class _FeedContent extends StatelessWidget {
     String name,
     List<FeedItemModel> items,
   ) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (_) =>
-            CategoryProductsScreen(categoryName: name, items: items),
-      ),
-    );
+    if (name == 'Recently Viewed' || name == 'Popular Products') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              CategoryProductsScreen(categoryName: name, items: items),
+        ),
+      );
+    } else {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => SearchScreen(initialCategory: name),
+        ),
+      );
+    }
   }
 
   @override
@@ -288,7 +298,7 @@ class _SkeletonSection extends StatelessWidget {
             itemCount: 3,
             separatorBuilder: (_, __) => SizedBox(width: 12.w),
             itemBuilder: (_, __) =>
-                _Shimmer(width: 160.w, height: 210.h, radius: 18.r),
+                _Shimmer(width: 142.w, height: 210.h, radius: 18.r),
           ),
         ),
       ],

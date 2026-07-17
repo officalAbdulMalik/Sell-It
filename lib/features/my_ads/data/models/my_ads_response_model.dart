@@ -158,6 +158,7 @@ class MyAdItemModel {
       category: aiAnalysis.category.isNotEmpty ? aiAnalysis.category : 'Uncategorized',
       adNumber: id.length > 5 ? '#${id.substring(id.length - 5)}' : '#$id',
       imageUrl: extractedImages.isNotEmpty ? extractedImages.first : '',
+      videoUrl: videoUrl,
       status: status,
       views: clickCount, // Map click count to views
       likes: engagementScore, // Map engagement score to likes

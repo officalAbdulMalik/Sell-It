@@ -27,9 +27,96 @@ import 'package:cell_it/features/profile/presentation/bloc/address/address_bloc.
 import 'package:cell_it/features/profile/presentation/bloc/address/address_event.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
-import 'package:cell_it/features/profile/presentation/widgets/logout_bottom_sheet.dart';
+
 class ProfileScreen extends StatelessWidget {
-  const ProfileScreen({super.key});  @override
+  const ProfileScreen({super.key});
+
+  Future<void> _logout(BuildContext context) async {
+    context.read<ProfileBloc>().add(ClearProfileEvent());
+    context.read<AddressBloc>().add(ClearAddresses());
+    context.read<FavoriteBloc>().add(ClearFavorites());
+
+    await TokenManager.instance.clearToken();
+    await SharedPref.instance.clearAuth();
+    if (context.mounted) {
+      Navigator.pushNamedAndRemoveUntil(
+        context,
+        RoutesName.login,
+        (route) => false,
+      );
+    }
+  }
+
+  void _showLogoutBottomSheet(BuildContext context) {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.whiteColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+      ),
+      builder: (BuildContext bottomSheetContext) {
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Drag handle
+              Container(
+                width: 40.w,
+                height: 4.h,
+                decoration: BoxDecoration(
+                  color: AppColors.borderOutlineColor,
+                  borderRadius: BorderRadius.circular(4.r),
+                ),
+              ),
+              SizedBox(height: 24.h),
+              Text(
+                'Confirm Logout',
+                style: AppTextStyles.title2.copyWith(fontSize: 20.sp),
+              ),
+              SizedBox(height: 12.h),
+              Text(
+                'You\'re about to log out of your\naccount',
+                textAlign: TextAlign.center,
+                style: AppTextStyles.description,
+              ),
+              SizedBox(height: 32.h),
+              Row(
+                children: [
+                  Expanded(
+                    child: ButtonComponent(
+                      text: 'Cancel',
+                      backgroundColor: Colors.transparent,
+                      textColor: AppColors.blackTextColor,
+                      showIconLeft: false,
+                      showIcon: false,
+                      onPressed: () => Navigator.pop(bottomSheetContext),
+                    ),
+                  ),
+                  SizedBox(width: 16.w),
+                  Expanded(
+                    child: ButtonComponent(
+                      text: 'Confirm',
+                      showIconLeft: false,
+                      showIcon: false,
+                      backgroundColor: AppColors.stepperTextColor,
+                      onPressed: () {
+                        Navigator.pop(bottomSheetContext);
+                        _logout(context);
+                      },
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 10.h),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
@@ -59,7 +146,8 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       BlocBuilder<ProfileBloc, ProfileState>(
                         buildWhen: (previous, current) =>
-                            current is ProfileLoaded || current is ProfileInitial,
+                            current is ProfileLoaded ||
+                            current is ProfileInitial,
                         builder: (context, state) {
                           String? imageUrl;
                           if (state is ProfileLoaded) {
@@ -82,7 +170,8 @@ class ProfileScreen extends StatelessWidget {
                       Expanded(
                         child: BlocBuilder<ProfileBloc, ProfileState>(
                           buildWhen: (previous, current) =>
-                              current is ProfileLoaded || current is ProfileInitial,
+                              current is ProfileLoaded ||
+                              current is ProfileInitial,
                           builder: (context, state) {
                             String name = 'User';
                             String email = 'user@example.com';
@@ -256,7 +345,7 @@ class ProfileScreen extends StatelessWidget {
 
               // Logout Card
               InkWell(
-                onTap: () => LogoutBottomSheet.show(context),
+                onTap: () => _showLogoutBottomSheet(context),
                 child: Container(
                   padding: EdgeInsets.symmetric(
                     vertical: 16.h,

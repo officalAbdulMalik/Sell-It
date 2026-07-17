@@ -5,6 +5,7 @@ import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/auth/presentation/pages/splash_page/splash_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
@@ -24,6 +25,11 @@ import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Lock app to portrait mode only
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await di.init();
 

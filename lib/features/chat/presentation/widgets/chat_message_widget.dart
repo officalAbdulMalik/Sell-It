@@ -1081,15 +1081,33 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
   ];
   final _random = math.Random();
   late final AudioPlayer _audioPlayer;
+  int? _totalDuration;
 
   @override
   void initState() {
     super.initState();
     _currentHeights = List.from(_baseHeights);
     _audioPlayer = AudioPlayer();
+    
     _audioPlayer.onPlayerComplete.listen((event) {
-      _stopPlay();
+      if (mounted) _stopPlay();
     });
+
+    _audioPlayer.onDurationChanged.listen((duration) {
+      if (mounted && _totalDuration == null) {
+        setState(() {
+          _totalDuration = duration.inSeconds;
+        });
+      }
+    });
+
+    final path = widget.message.audioPath;
+    if (path != null && path.isNotEmpty) {
+      final source = path.startsWith('http')
+          ? UrlSource(path)
+          : DeviceFileSource(path);
+      _audioPlayer.setSource(source);
+    }
   }
 
   @override
@@ -1197,7 +1215,9 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
             Text(
               _isPlaying
                   ? _formatDuration(_playSeconds)
-                  : (widget.message.audioDuration ?? '0:00'),
+                  : (_totalDuration != null
+                      ? _formatDuration(_totalDuration!)
+                      : (widget.message.audioDuration ?? '0:00')),
               style: AppTextStyles.descriptions.copyWith(
                 fontSize: 11.sp,
                 color: widget.message.isMe

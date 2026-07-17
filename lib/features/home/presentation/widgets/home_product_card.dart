@@ -1,3 +1,4 @@
+import 'package:cell_it/core/widgets/auto_play_video_preview.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
@@ -10,8 +11,13 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 
 class HomeProductCard extends StatelessWidget {
   final HomeProductData product;
+  final String visibilityKeyPrefix;
 
-  const HomeProductCard({super.key, required this.product});
+  const HomeProductCard({
+    super.key, 
+    required this.product,
+    this.visibilityKeyPrefix = 'product-card-',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +74,16 @@ class HomeProductCard extends StatelessWidget {
                             )
                           : Image.asset(product.imageUrl, fit: BoxFit.cover),
                     ),
+                    if (product.videoUrl != null && product.videoUrl!.isNotEmpty)
+                      ClipRRect(
+                        borderRadius: BorderRadius.vertical(
+                          top: Radius.circular(22.r),
+                        ),
+                        child: AutoPlayVideoPreview(
+                          videoUrl: product.videoUrl!,
+                          visibilityKey: '$visibilityKeyPrefix${product.id}',
+                        ),
+                      ),
                     Align(
                       alignment: Alignment.topRight,
                       child: Padding(
@@ -169,3 +185,4 @@ class HomeProductCard extends StatelessWidget {
     );
   }
 }
+

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/notifications/data/models/notification_model.dart';
@@ -6,18 +7,37 @@ import 'package:cell_it/features/notifications/presentation/bloc/notification_st
 import 'package:cell_it/features/notifications/data/repository/notification_repository.dart';
 
 class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
+  Timer? _pollingTimer;
+
   NotificationBloc() : super(const NotificationState()) {
     on<FetchNotifications>(_onFetchNotifications);
     on<MarkAllAsRead>(_onMarkAllAsRead);
     on<MarkAsRead>(_onMarkAsRead);
     on<DeleteNotification>(_onDeleteNotification);
+
+    _startPolling();
+  }
+
+  void _startPolling() {
+    _pollingTimer?.cancel();
+    _pollingTimer = Timer.periodic(const Duration(seconds: 30), (_) {
+      add(FetchNotifications());
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _pollingTimer?.cancel();
+    return super.close();
   }
 
   Future<void> _onFetchNotifications(
     FetchNotifications event,
     Emitter<NotificationState> emit,
   ) async {
-    emit(state.copyWith(status: NotificationStatus.loading));
+    if (state.notifications.isEmpty) {
+      emit(state.copyWith(status: NotificationStatus.loading));
+    }
     
     try {
       final repository = NotificationRepository();

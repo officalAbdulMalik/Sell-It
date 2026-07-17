@@ -15,9 +15,15 @@ class AdPreviewOverviewTab extends StatefulWidget {
 
 class _AdPreviewOverviewTabState extends State<AdPreviewOverviewTab> {
   bool _isExpanded = false;
+  static const int _charLimit = 150;
 
   @override
   Widget build(BuildContext context) {
+    final description = widget.data.description.isNotEmpty 
+        ? widget.data.description 
+        : 'No description available.';
+    final bool isLong = description.length > _charLimit;
+
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(16.w),
@@ -31,32 +37,35 @@ class _AdPreviewOverviewTabState extends State<AdPreviewOverviewTab> {
           Text('Description', style: AppTextStyles.title4),
           SizedBox(height: 12.h),
           Text(
-            widget.data.description.isNotEmpty ? widget.data.description : 'No description available.',
-            maxLines: _isExpanded ? null : 2,
-            overflow: _isExpanded ? null : TextOverflow.ellipsis,
+            _isExpanded || !isLong
+                ? description
+                : '${description.substring(0, _charLimit)}...',
             style: AppTextStyles.bodyMedium19,
           ),
-          SizedBox(height: 8.h),
-          GestureDetector(
-            onTap: () => setState(() => _isExpanded = !_isExpanded),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  _isExpanded ? 'Show less' : 'Read more',
-                  style: AppTextStyles.description1.copyWith(
-                    color: AppColors.stepperTextColor,
-                    fontWeight: FontWeight.w500,
+          if (isLong && !_isExpanded) ...[
+            SizedBox(height: 8.h),
+            GestureDetector(
+              onTap: () => setState(() => _isExpanded = true),
+              behavior: HitTestBehavior.opaque,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Read more',
+                    style: AppTextStyles.description1.copyWith(
+                      color: AppColors.stepperTextColor,
+                      fontWeight: FontWeight.w500,
+                    ),
                   ),
-                ),
-                Icon(
-                  _isExpanded ? Icons.expand_less : Icons.chevron_right,
-                  color: AppColors.stepperTextColor,
-                  size: 16.sp,
-                ),
-              ],
+                  Icon(
+                    Icons.chevron_right,
+                    color: AppColors.stepperTextColor,
+                    size: 16.sp,
+                  ),
+                ],
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );

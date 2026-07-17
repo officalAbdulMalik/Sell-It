@@ -1,3 +1,4 @@
+import 'package:cell_it/core/widgets/auto_play_video_preview.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
@@ -15,8 +16,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class FeedProductCard extends StatelessWidget {
   final FeedItemModel item;
   final VoidCallback? onTap;
+  final String visibilityKeyPrefix;
 
-  const FeedProductCard({super.key, required this.item, this.onTap});
+  const FeedProductCard({
+    super.key, 
+    required this.item, 
+    this.onTap,
+    this.visibilityKeyPrefix = 'feed-card-',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +38,7 @@ class FeedProductCard extends StatelessWidget {
             ),
           ),
       child: Container(
-        width: 160.w,
+        width: 142.w,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(18.r),
@@ -56,13 +63,23 @@ class FeedProductCard extends StatelessWidget {
                   child: SizedBox(
                     height: 120.h,
                     width: double.infinity,
-                    child: item.firstImage.isNotEmpty
-                        ? Image.network(
-                            item.firstImage,
-                            fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => _placeholder(),
-                          )
-                        : _placeholder(),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        item.firstImage.isNotEmpty
+                            ? Image.network(
+                                item.firstImage,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => _placeholder(),
+                              )
+                            : _placeholder(),
+                        if (item.videoUrl != null && item.videoUrl!.isNotEmpty)
+                          AutoPlayVideoPreview(
+                            videoUrl: item.videoUrl!,
+                            visibilityKey: '$visibilityKeyPrefix${item.id}',
+                          ),
+                      ],
+                    ),
                   ),
                 ),
                 // Favorite Icon

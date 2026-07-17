@@ -6,6 +6,7 @@ class HomeProductData {
   final String timeAgo;
   final String tag;
   final String imageUrl;
+  final String? videoUrl;
   final String sellerId;
 
   const HomeProductData({
@@ -17,5 +18,6 @@ class HomeProductData {
     required this.timeAgo,
     required this.tag,
     required this.imageUrl,
+    this.videoUrl,
   });
 }

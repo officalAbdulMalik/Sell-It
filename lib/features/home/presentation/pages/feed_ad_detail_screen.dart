@@ -5,6 +5,11 @@ import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/app_video_player.dart';
 import 'package:cell_it/features/profile/presentation/screens/public_profile_screen.dart';
+import 'package:cell_it/core/di/injection_container.dart' as di;
+import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_event.dart';
+import 'dart:io';
+import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_description.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_bottom_bar.dart';
@@ -22,6 +27,9 @@ import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_bloc.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_event.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_state.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -56,9 +64,24 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
         bottomNavigationBar: BlocConsumer<CreateRoomBloc, CreateRoomState>(
           listener: (context, state) {
             if (state is CreateRoomSuccess) {
+              final feedState = context.read<FeedAdBloc>().state;
+              String sellerName = 'Seller';
+              String? otherUserId;
+              if (feedState is FeedAdLoaded) {
+                sellerName = feedState.ad.user.name;
+                otherUserId = feedState.ad.user.id;
+              }
+
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (_) => const ChatScreen()),
+                MaterialPageRoute(
+                  builder: (_) => ConversationScreen(
+                    adId: state.adId,
+                    sellerName: sellerName,
+                    roomId: state.roomId,
+                    otherUserId: otherUserId,
+                  ),
+                ),
               );
             } else if (state is CreateRoomFailure) {
               ScaffoldMessenger.of(
@@ -110,50 +133,114 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
         style: AppTextStyles.title2.copyWith(fontSize: 16.sp),
       ),
       actions: [
-        GestureDetector(
-          onTap: () {
-            final title =
-                widget.previewItem?.displayTitle ?? 'this awesome product';
-            Share.share(
-              'Check out $title! \n\nFind more great deals on the Cell It app!',
-            );
-          },
-          child: Container(
-            height: 34.h,
-            width: 34.w,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(17.r),
-              color: AppColors.containerColor,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: Image.asset(AppImages.share, height: 13.h, width: 13.w),
+        Builder(
+          builder: (innerContext) => GestureDetector(
+            onTap: () => _shareAd(innerContext),
+            child: Container(
+              height: 34.h,
+              width: 34.w,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(17.r),
+                color: AppColors.containerColor,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(8.0),
+                child: Image.asset(AppImages.share, height: 13.h, width: 13.w),
+              ),
             ),
           ),
         ),
         SizedBox(width: 7.w),
-        Container(
-          height: 34.h,
-          width: 34.w,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(17.r),
-            color: AppColors.stepperTextColor.withValues(alpha: 0.18),
-            border: Border.all(
-              color: AppColors.stepperTextColor.withValues(alpha: 0.18),
-            ),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.all(5.0),
-            child: Icon(
-              Icons.favorite,
-              color: AppColors.stepperTextColor,
-              size: 22.sp,
-            ),
-          ),
+        BlocBuilder<FavoriteBloc, FavoriteState>(
+          builder: (context, favState) {
+            final isFav = favState.isFavorite(widget.id);
+            return GestureDetector(
+              onTap: () {
+                context.read<FavoriteBloc>().add(ToggleFavorite(widget.id));
+              },
+              child: Container(
+                height: 34.h,
+                width: 34.w,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(17.r),
+                  color: AppColors.stepperTextColor.withValues(alpha: 0.18),
+                  border: Border.all(
+                    color: AppColors.stepperTextColor.withValues(alpha: 0.18),
+                  ),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.all(5.0),
+                  child: Icon(
+                    isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                    color: AppColors.stepperTextColor,
+                    size: 22.sp,
+                  ),
+                ),
+              ),
+            );
+          },
         ),
         SizedBox(width: 12.w),
       ],
     );
+  }
+
+  Future<void> _shareAd(BuildContext innerContext) async {
+    final state = innerContext.read<FeedAdBloc>().state;
+    FeedItemModel? ad = widget.previewItem;
+    if (state is FeedAdLoaded) {
+      ad = state.ad;
+    }
+
+    if (ad == null) return;
+
+    final title = ad.displayTitle;
+    final price = ad.displayPrice;
+    final condition = ad.aiAnalysis.detectedCondition.isNotEmpty
+        ? ad.aiAnalysis.detectedCondition
+        : 'Used';
+
+    final text =
+        '📱 Check out this listing on Cell It!\n\n'
+        '🔥 Item: $title\n'
+        '💰 Price: $price\n'
+        '✨ Condition: $condition\n\n'
+        'Download the Cell It app from the App Store or Google Play to view more details and contact the seller!';
+
+    final imageUrl = ad.firstImage;
+
+    if (imageUrl.isEmpty) {
+      Share.share(text);
+      return;
+    }
+
+    try {
+      showDialog(
+        context: innerContext,
+        barrierDismissible: false,
+        builder: (_) => const Center(child: CircularProgressIndicator()),
+      );
+
+      final tempDir = await getTemporaryDirectory();
+      final file = File('${tempDir.path}/share_ad_image.jpg');
+
+      final request = await HttpClient().getUrl(Uri.parse(imageUrl));
+      final response = await request.close();
+
+      final bytes = <int>[];
+      await for (var chunk in response) {
+        bytes.addAll(chunk);
+      }
+
+      await file.writeAsBytes(bytes);
+
+      if (mounted) Navigator.pop(innerContext); // dismiss loading dialog
+
+      await Share.shareXFiles([XFile(file.path)], text: text);
+    } catch (e) {
+      if (mounted) Navigator.pop(innerContext); // dismiss loading dialog
+      Share.share(text);
+    }
   }
 
   // ── Loading / Preview ──────────────────────────────────────────────────────
@@ -531,7 +618,13 @@ class _SellerCard extends StatelessWidget {
       onTap: () {
         Navigator.push(
           context,
-          MaterialPageRoute(builder: (_) => const PublicProfileScreen()),
+          MaterialPageRoute(
+            builder: (_) => BlocProvider(
+              create: (context) => di.sl<PublicProfileBloc>()
+                ..add(FetchPublicProfileEvent(seller.sellerId)),
+              child: const PublicProfileScreen(),
+            ),
+          ),
         );
       },
       child: Container(

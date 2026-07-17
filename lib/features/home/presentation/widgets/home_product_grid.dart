@@ -5,8 +5,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class HomeProductGrid extends StatelessWidget {
   final List<HomeProductData> products;
+  final String visibilityKeyPrefix;
 
-  const HomeProductGrid({super.key, required this.products});
+  const HomeProductGrid({
+    super.key, 
+    required this.products,
+    this.visibilityKeyPrefix = 'product-card-',
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -22,7 +27,10 @@ class HomeProductGrid extends StatelessWidget {
         childAspectRatio: 0.76,
       ),
       itemBuilder: (context, index) =>
-          HomeProductCard(product: products[index]),
+          HomeProductCard(
+            product: products[index],
+            visibilityKeyPrefix: '$visibilityKeyPrefix$index-',
+          ),
     );
   }
 }

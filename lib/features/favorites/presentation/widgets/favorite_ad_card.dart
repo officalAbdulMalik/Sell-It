@@ -7,6 +7,7 @@ import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
 
 class FavoriteAdCard extends StatelessWidget {
   final FeedItemModel item;
@@ -15,117 +16,110 @@ class FavoriteAdCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: EdgeInsets.only(bottom: 16.h),
-      padding: EdgeInsets.all(12.w),
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(16.r),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16.r),
-            child: item.firstImage.isNotEmpty
-                ? Image.network(
-                    item.firstImage,
-                    width: 100.w,
-                    height: 100.h,
-                    fit: BoxFit.cover,
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        width: 100.w,
-                        height: 100.h,
-                        color: AppColors.ScrollColor,
-                        child: Icon(Icons.image, color: AppColors.secondaryColor),
-                      );
-                    },
-                  )
-                : Container(
-                    width: 100.w,
-                    height: 100.h,
-                    color: AppColors.ScrollColor,
-                    child: Icon(Icons.image, color: AppColors.secondaryColor),
-                  ),
+    return GestureDetector(
+      onTap: () {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => FeedAdDetailScreen(id: item.id, previewItem: item),
           ),
-          SizedBox(width: 16.w),
-          // Details
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            item.displayPrice,
-                            style: AppTextStyles.title2.copyWith(
-                              color: AppColors.blackTextColor,
-                            ),
+        );
+      },
+      child: Container(
+        margin: EdgeInsets.only(bottom: 16.h),
+        padding: EdgeInsets.all(12.w),
+        decoration: BoxDecoration(
+          color: AppColors.whiteColor,
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(16.r),
+              child: item.firstImage.isNotEmpty
+                  ? Image.network(
+                      item.firstImage,
+                      width: 100.w,
+                      height: 100.h,
+                      fit: BoxFit.cover,
+                      errorBuilder: (context, error, stackTrace) {
+                        return Container(
+                          width: 100.w,
+                          height: 100.h,
+                          color: AppColors.ScrollColor,
+                          child: Icon(
+                            Icons.image,
+                            color: AppColors.secondaryColor,
                           ),
-                          SizedBox(height: 4.h),
-                          Text(
-                            item.displayTitle,
-                            style: AppTextStyles.title2.copyWith(
-                              color: AppColors.blackColor,
-                              fontSize: 14.sp,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                    GestureDetector(
-                      onTap: () {
-                        context.read<FavoriteBloc>().add(ToggleFavorite(item.id));
+                        );
                       },
-                      child: Icon(
-                        Icons.favorite,
-                        color: AppColors.stepperTextColor,
-                        size: 20.sp,
+                    )
+                  : Container(
+                      width: 100.w,
+                      height: 100.h,
+                      color: AppColors.ScrollColor,
+                      child: Icon(Icons.image, color: AppColors.secondaryColor),
+                    ),
+            ),
+            SizedBox(width: 16.w),
+            // Details
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.displayPrice,
+                              style: AppTextStyles.title2.copyWith(
+                                color: AppColors.blackTextColor,
+                              ),
+                            ),
+                            SizedBox(height: 4.h),
+                            Text(
+                              item.displayTitle,
+                              style: AppTextStyles.title2.copyWith(
+                                color: AppColors.blackColor,
+                                fontSize: 14.sp,
+                              ),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 8.h),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.location_on_outlined,
-                      color: AppColors.subtitleTextColor,
-                      size: 14.sp,
-                    ),
-                    SizedBox(width: 2.w),
-                    Text(
-                      item.user.name,
-                      style: AppTextStyles.bodyMedium20.copyWith(
-                        fontSize: 11.6.sp,
-                        color: AppColors.cardLightTextColor,
+                      GestureDetector(
+                        onTap: () {
+                          context.read<FavoriteBloc>().add(
+                            ToggleFavorite(item.id),
+                          );
+                        },
+                        child: Icon(
+                          Icons.favorite,
+                          color: AppColors.stepperTextColor,
+                          size: 20.sp,
+                        ),
                       ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ],
-                ),
-                SizedBox(height: 3.h),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.local_offer_outlined,
-                      color: AppColors.subtitleTextColor,
-                      size: 14.sp,
-                    ),
-                    SizedBox(width: 4.w),
-                    Expanded(
-                      child: Text(
-                        item.category.isNotEmpty ? item.category : 'General',
+                    ],
+                  ),
+                  SizedBox(height: 8.h),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.location_on_outlined,
+                        color: AppColors.subtitleTextColor,
+                        size: 14.sp,
+                      ),
+                      SizedBox(width: 2.w),
+                      Text(
+                        item.user.name,
                         style: AppTextStyles.bodyMedium20.copyWith(
                           fontSize: 11.6.sp,
                           color: AppColors.cardLightTextColor,
@@ -133,13 +127,35 @@ class FavoriteAdCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                    ),
-                  ],
-                ),
-              ],
+                    ],
+                  ),
+                  SizedBox(height: 3.h),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.local_offer_outlined,
+                        color: AppColors.subtitleTextColor,
+                        size: 14.sp,
+                      ),
+                      SizedBox(width: 4.w),
+                      Expanded(
+                        child: Text(
+                          item.category.isNotEmpty ? item.category : 'General',
+                          style: AppTextStyles.bodyMedium20.copyWith(
+                            fontSize: 11.6.sp,
+                            color: AppColors.cardLightTextColor,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

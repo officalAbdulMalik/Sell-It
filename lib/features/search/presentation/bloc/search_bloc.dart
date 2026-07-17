@@ -49,7 +49,13 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   ) async {
     _currentQuery = event.query;
     if (_currentQuery.isEmpty) {
-      emit(SearchInitial(recentSearches: _recentSearches));
+      if (_currentFilters.isNotEmpty) {
+        _currentPage = 1;
+        emit(SearchLoading());
+        await _fetchResults(emit);
+      } else {
+        emit(SearchInitial(recentSearches: _recentSearches));
+      }
       return;
     }
 
@@ -66,7 +72,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     Emitter<SearchState> emit,
   ) async {
     _currentQuery = event.query;
-    if (_currentQuery.isEmpty) {
+    if (_currentQuery.isEmpty && _currentFilters.isEmpty) {
       emit(SearchInitial(recentSearches: _recentSearches));
       return;
     }
@@ -125,6 +131,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
       try {
         final response = await repository.fetchSearchResults(
           query: _currentQuery,
+          category: _currentFilters['category'] as String?,
           minPrice: _currentFilters['minPrice'] as int?,
           maxPrice: _currentFilters['maxPrice'] as int?,
           condition: _currentFilters['condition'] as String?,
@@ -191,6 +198,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     try {
       final response = await repository.fetchSearchResults(
         query: _currentQuery,
+        category: _currentFilters['category'] as String?,
         minPrice: _currentFilters['minPrice'] as int?,
         maxPrice: _currentFilters['maxPrice'] as int?,
         condition: _currentFilters['condition'] as String?,

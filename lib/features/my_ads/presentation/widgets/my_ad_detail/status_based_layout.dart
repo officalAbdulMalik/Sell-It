@@ -1,0 +1,299 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
+import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_bloc.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_state.dart';
+import 'package:cell_it/features/ad_details/presentation/widgets/ad_recommended_section.dart';
+
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/image_header.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/app_bar_action.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/condition_badge.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/rejected_overview_tab.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/details_tab.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/photos_tab.dart';
+
+class StatusBasedLayout extends StatelessWidget {
+  final MyAdModel ad;
+  final TabController tabController;
+
+  const StatusBasedLayout({
+    super.key,
+    required this.ad,
+    required this.tabController,
+  });
+
+  Widget _buildRejectedTabBody(int index, MyAdModel ad) {
+    switch (index) {
+      case 0:
+        return RejectedOverviewTab(
+          key: const ValueKey('overview_rej'),
+          ad: ad,
+        );
+      case 1:
+        return DetailsTab(key: const ValueKey('details_rej'), ad: ad);
+      case 2:
+        return PhotosTab(key: const ValueKey('photos_rej'), ad: ad);
+      default:
+        return const SizedBox();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          Navigator.pop(context, true);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.bgColor, // #F8FAFC
+        appBar: AppBar(
+          backgroundColor: AppColors.bgColor,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back, color: AppColors.titleTextColor),
+            onPressed: () => Navigator.pop(context, true),
+          ),
+          actions: [
+            AppBarAction(
+              icon: Icons.edit_outlined,
+              color: const Color(0xFF4C6FFF),
+              bg: AppColors.containercolor, // #D5E9FF
+              isBgSolid: true,
+              onTap: () {},
+            ),
+            if (ad.status == 'pending') ...[
+              SizedBox(width: 8.w),
+              AppBarAction(
+                icon: Icons.close,
+                color: AppColors.redColor1,
+                bg: AppColors.bannerColor1, // #FFDFDB
+                isBgSolid: true,
+                onTap: () {},
+              ),
+            ],
+            SizedBox(width: 16.w),
+          ],
+        ),
+        body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
+          builder: (context, state) {
+            MyAdDetailResponseModel? detailResponse;
+            if (state is MyAdDetailLoaded) {
+              detailResponse = state.detail;
+            }
+
+            return ListView(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+              children: [
+                // 1. Image
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12.r),
+                  child: SizedBox(
+                    height: 220.h,
+                    child: ImageHeader(
+                      imageUrl: ad.imageUrl,
+                      videoUrl: detailResponse?.data?.videoUrl,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 16.h),
+
+                // 2. Title Block
+                Container(
+                  padding: EdgeInsets.all(16.w),
+                  decoration: BoxDecoration(
+                    color: AppColors.whiteColor,
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              ad.price,
+                              style: AppTextStyles.title.copyWith(
+                                fontSize: 24.sp,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.titleTextColor,
+                              ),
+                            ),
+                          ),
+                          ConditionBadge(
+                            condition:
+                                detailResponse?.data?.status ?? ad.status,
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 4.h),
+                      Text(
+                        ad.title,
+                        style: AppTextStyles.title2.copyWith(
+                          color: AppColors.titleTextColor,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14.sp,
+                        ),
+                      ),
+                      SizedBox(height: 10.h),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 14.sp,
+                            color: AppColors.stepperTextColor, // #4C6FFF
+                          ),
+                          SizedBox(width: 4.w),
+                          Text(
+                            '${ad.location}  ',
+                            style: AppTextStyles.descriptions.copyWith(
+                              color: AppColors.cardLightTextColor,
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right,
+                            size: 14.sp,
+                            color: AppColors.stepperTextColor,
+                          ),
+                          const Spacer(),
+                          Text(
+                            ad.date,
+                            style: AppTextStyles.descriptions.copyWith(
+                              color: AppColors.cardLightTextColor,
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 12.h),
+
+                // 3. Status Banner
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 12.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: ad.status == 'pending'
+                        ? AppColors.bannerColor
+                        : AppColors.bannerColor1,
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        ad.status == 'pending'
+                            ? Icons.info_outline
+                            : Icons.warning_amber_rounded,
+                        color: ad.status == 'pending'
+                            ? AppColors.orangeColor
+                            : AppColors.redColor1,
+                        size: 20.sp,
+                      ),
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (ad.status == 'rejected') ...[
+                              Text(
+                                ad.rejectionTitle ?? 'Policy Violation',
+                                style: AppTextStyles.title2.copyWith(
+                                  color: AppColors.redColor1,
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              SizedBox(height: 2.h),
+                            ],
+                            Text(
+                              ad.status == 'pending'
+                                  ? 'Ads are reviewed within 2–6 hours. You\'ll get a notification when approved.'
+                                  : (ad.rejectionReason ??
+                                        'Prohibited item — firearms accessories not allowed'),
+                              style: AppTextStyles.descriptions.copyWith(
+                                color: ad.status == 'pending'
+                                    ? AppColors.orangeColor
+                                    : AppColors.redColor1,
+                                fontSize: 12.sp,
+                                fontWeight: ad.status == 'pending'
+                                    ? FontWeight.w500
+                                    : FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 12.h),
+
+                // 4. Tabs
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.whiteColor,
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: TabBar(
+                    controller: tabController,
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
+                    padding: EdgeInsets.zero,
+                    labelPadding: EdgeInsets.symmetric(horizontal: 16.w),
+                    indicator: UnderlineTabIndicator(
+                      borderSide: BorderSide(
+                        color: AppColors.stepperTextColor,
+                        width: 2.5,
+                      ),
+                      insets: EdgeInsets.symmetric(horizontal: -4.w),
+                    ),
+                    labelColor: AppColors.stepperTextColor,
+                    unselectedLabelColor: AppColors.cardLightTextColor,
+                    labelStyle: AppTextStyles.descriptions2.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13.sp,
+                    ),
+                    unselectedLabelStyle: AppTextStyles.descriptions.copyWith(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13.sp,
+                    ),
+                    dividerColor: Colors.transparent,
+                    tabs: const [
+                      Tab(text: 'Overview', height: 44),
+                      Tab(text: 'Details', height: 44),
+                      Tab(text: 'Photos', height: 44),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 12.h),
+
+                // 5. Tab Body
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  child: _buildRejectedTabBody(tabController.index, ad),
+                ),
+                SizedBox(height: 24.h),
+                AdRecommendedSection(adId: ad.id),
+                SizedBox(height: 40.h),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}

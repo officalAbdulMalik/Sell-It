@@ -10,12 +10,13 @@ import 'package:cell_it/features/search/presentation/bloc/search_state.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
 import 'package:cell_it/features/home/presentation/widgets/feed_product_card.dart';
 import 'package:cell_it/features/search/presentation/widgets/sort_by_bottom_sheet.dart';
-import 'package:cell_it/configs/routes/routes_name.dart';
 import 'package:cell_it/features/search/data/repository/search_repository.dart';
 import 'package:cell_it/features/search/presentation/pages/filter_screen.dart';
 
 class SearchScreen extends StatefulWidget {
-  const SearchScreen({super.key});
+  final String? initialCategory;
+
+  const SearchScreen({super.key, this.initialCategory});
 
   @override
   State<SearchScreen> createState() => _SearchScreenState();
@@ -31,6 +32,9 @@ class _SearchScreenState extends State<SearchScreen> {
   void initState() {
     super.initState();
     _searchBloc = SearchBloc(repository: SearchRepository());
+    if (widget.initialCategory != null) {
+      _searchBloc.add(SearchFilterApplied({'category': widget.initialCategory}));
+    }
     _searchController.addListener(() {
       _searchBloc.add(SearchQueryChanged(_searchController.text));
     });
@@ -117,7 +121,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                       child: GestureDetector(
                         onTap: () async {
-                          final result = await Navigator.push(
+                          await Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (context) => BlocProvider.value(
@@ -355,11 +359,12 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildCategoryItem(String title, String imagePath) {
+    final categoryName = title.replaceAll('\n', ' ');
     return Padding(
       padding: EdgeInsets.only(right: 12.w),
       child: GestureDetector(
         onTap: () {
-          // Handle category tap
+          context.read<SearchBloc>().add(SearchFilterApplied({'category': categoryName}));
         },
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
@@ -511,7 +516,11 @@ class _SearchScreenState extends State<SearchScreen> {
         children: [
           Image.asset(AppImages.notfound, width: 120.w, height: 120.w),
           SizedBox(height: 16.h),
-          Text('No results found for "$query"', style: AppTextStyles.title2),
+          Text(
+            query.isEmpty ? 'No results found' : 'No results found for "$query"',
+            style: AppTextStyles.title2,
+            textAlign: TextAlign.center,
+          ),
           SizedBox(height: 8.h),
           Text(
             'Try checking your spelling or use more general terms',

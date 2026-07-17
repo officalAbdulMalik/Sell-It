@@ -215,10 +215,7 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
               CustomTextField(
                 controller: passwordController,
                 hintText: '**********',
-                prefixIcon: Image.asset(
-                  AppImages.passwordIcon,
-                  scale: 4.sp,
-                ),
+                prefixIcon: Image.asset(AppImages.passwordIcon, scale: 4.sp),
                 obscureText: true,
                 onChanged: (_) {
                   if (_errorMessage != null) {
@@ -280,7 +277,7 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
                   );
                 },
               ),
-              
+
               SizedBox(height: 24.h),
 
               const AuthOrDivider(),
@@ -308,7 +305,7 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
                   },
                 ),
               ],
-              
+
               SizedBox(height: 24.h),
 
               AuthFooterLink(

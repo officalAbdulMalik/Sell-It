@@ -21,15 +21,24 @@ class AdRecommendedSection extends StatelessWidget {
         if (state is RecommendedAdsLoading) {
           return const Center(child: CircularProgressIndicator());
         } else if (state is RecommendedAdsError) {
-          return Center(
+          return Container(
+            padding: EdgeInsets.all(16.h),
+            color: Colors.red.withOpacity(0.1),
             child: Text(
-              state.message,
+              'API Error: ${state.message}',
               style: AppTextStyles.descriptions.copyWith(color: AppColors.errorTextColor),
             ),
           );
         } else if (state is RecommendedAdsLoaded) {
           if (state.ads.isEmpty) {
-            return const SizedBox.shrink(); // Hide the section if no recommended ads
+            return Container(
+              padding: EdgeInsets.all(16.h),
+              color: Colors.orange.withOpacity(0.1),
+              child: Text(
+                'API returned 0 recommended ads for this item.',
+                style: AppTextStyles.descriptions.copyWith(color: Colors.orange[800]),
+              ),
+            );
           }
 
           final recommendedProducts = state.ads.map((ad) {
@@ -48,6 +57,7 @@ class AdRecommendedSection extends StatelessWidget {
               imageUrl: ad.extractedImages.isNotEmpty
                   ? ApiUrl.resolveUrl(ad.extractedImages.first)
                   : AppImages.appIcon,
+              videoUrl: ad.videoUrl,
             );
           }).toList();
 
@@ -56,12 +66,22 @@ class AdRecommendedSection extends StatelessWidget {
             children: [
               Text('Recommended for you', style: AppTextStyles.labelText),
               SizedBox(height: 10.h),
-              HomeProductGrid(products: recommendedProducts),
+              HomeProductGrid(
+                products: recommendedProducts,
+                visibilityKeyPrefix: 'recommended-ad-',
+              ),
             ],
           );
         }
 
-        return const SizedBox.shrink();
+        return Container(
+          padding: EdgeInsets.all(16.h),
+          color: Colors.blue.withOpacity(0.1),
+          child: Text(
+            'API State: Initial (Waiting to fetch...)',
+            style: AppTextStyles.descriptions.copyWith(color: Colors.blue[800]),
+          ),
+        );
       },
     );
   }

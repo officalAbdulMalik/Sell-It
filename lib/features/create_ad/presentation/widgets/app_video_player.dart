@@ -20,11 +20,18 @@ class AppVideoPlayer extends StatefulWidget {
   /// Fixed display height. Defaults to 200.h.
   final double? height;
 
+  final bool isFullscreen;
+  final Duration? startPosition;
+  final bool autoPlay;
+
   const AppVideoPlayer({
     super.key,
     this.videoPath,
     this.videoUrl,
     this.height,
+    this.isFullscreen = false,
+    this.startPosition,
+    this.autoPlay = false,
   }) : assert(
           videoPath != null || videoUrl != null,
           'Provide either videoPath or videoUrl',
@@ -59,6 +66,13 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
 
       await _controller.initialize();
 
+      if (widget.startPosition != null) {
+        await _controller.seekTo(widget.startPosition!);
+      }
+      if (widget.autoPlay) {
+        _controller.play();
+      }
+
       // Keep UI in sync when position/playing state changes
       _controller.addListener(_onControllerUpdate);
 
@@ -74,6 +88,45 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
 
   void _togglePlay() {
     _controller.value.isPlaying ? _controller.pause() : _controller.play();
+  }
+
+  void _toggleFullScreen() async {
+    if (widget.isFullscreen) {
+      Navigator.pop(context, _controller.value.position);
+    } else {
+      final wasPlaying = _controller.value.isPlaying;
+      final currentPosition = _controller.value.position;
+      
+      _controller.pause();
+      
+      final returnedPosition = await Navigator.push<Duration>(
+        context,
+        MaterialPageRoute(
+          builder: (_) => Scaffold(
+            backgroundColor: AppColors.blackColor,
+            body: SafeArea(
+              child: Center(
+                child: AppVideoPlayer(
+                  videoPath: widget.videoPath,
+                  videoUrl: widget.videoUrl,
+                  height: MediaQuery.of(context).size.height,
+                  isFullscreen: true,
+                  startPosition: currentPosition,
+                  autoPlay: wasPlaying,
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      if (returnedPosition != null) {
+        await _controller.seekTo(returnedPosition);
+        if (wasPlaying) {
+          _controller.play();
+        }
+      }
+    }
   }
 
   /// Format Duration → "m:ss"
@@ -106,7 +159,9 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
                 : _PlayerBody(
                     controller: _controller,
                     onTogglePlay: _togglePlay,
+                    onToggleFullScreen: _toggleFullScreen,
                     formatDuration: _formatDuration,
+                    isFullscreen: widget.isFullscreen,
                   ),
       ),
     );
@@ -165,12 +220,16 @@ class _ErrorPlaceholder extends StatelessWidget {
 class _PlayerBody extends StatelessWidget {
   final VideoPlayerController controller;
   final VoidCallback onTogglePlay;
+  final VoidCallback onToggleFullScreen;
   final String Function(Duration) formatDuration;
+  final bool isFullscreen;
 
   const _PlayerBody({
     required this.controller,
     required this.onTogglePlay,
+    required this.onToggleFullScreen,
     required this.formatDuration,
+    required this.isFullscreen,
   });
 
   @override
@@ -281,10 +340,17 @@ class _PlayerBody extends StatelessWidget {
                       ),
                     ),
                     const Spacer(),
-                    Icon(
-                      Icons.fullscreen,
-                      color: AppColors.whiteColor,
-                      size: 16.sp,
+                    GestureDetector(
+                      onTap: onToggleFullScreen,
+                      child: Container(
+                        padding: EdgeInsets.all(4.w),
+                        color: Colors.transparent, // expand hit area
+                        child: Icon(
+                          isFullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
+                          color: AppColors.whiteColor,
+                          size: 20.sp,
+                        ),
+                      ),
                     ),
                   ],
                 ),

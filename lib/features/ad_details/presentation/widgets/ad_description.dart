@@ -4,13 +4,24 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
 
-class AdDescription extends StatelessWidget {
+class AdDescription extends StatefulWidget {
   final AdDetailsModel? data;
 
   const AdDescription({super.key, this.data});
 
   @override
+  State<AdDescription> createState() => _AdDescriptionState();
+}
+
+class _AdDescriptionState extends State<AdDescription> {
+  bool _isExpanded = false;
+  static const int _charLimit = 150;
+
+  @override
   Widget build(BuildContext context) {
+    final description = widget.data?.description ?? '';
+    final bool isLong = description.length > _charLimit;
+
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
@@ -29,28 +40,40 @@ class AdDescription extends StatelessWidget {
           ),
           SizedBox(height: 12.h),
           Text(
-            data?.description ?? '',
+            _isExpanded || !isLong
+                ? description
+                : '${description.substring(0, _charLimit)}...',
             style: AppTextStyles.bodyMedium19,
           ),
-          SizedBox(height: 12.h),
-          Row(
-            children: [
-              Text(
-                'Read more',
-                style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 11.sp,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.stepperTextColor,
-                ),
+          if (isLong && !_isExpanded) ...[
+            SizedBox(height: 12.h),
+            GestureDetector(
+              onTap: () {
+                setState(() {
+                  _isExpanded = true;
+                });
+              },
+              behavior: HitTestBehavior.opaque,
+              child: Row(
+                children: [
+                  Text(
+                    'Read more',
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.stepperTextColor,
+                    ),
+                  ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.stepperTextColor,
+                    size: 19.sp,
+                  ),
+                ],
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                color: AppColors.stepperTextColor,
-                size: 19.sp,
-              ),
-            ],
-          ),
+            ),
+          ],
         ],
       ),
     );

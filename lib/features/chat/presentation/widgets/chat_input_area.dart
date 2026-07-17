@@ -322,12 +322,6 @@ class _ChatInputAreaState extends State<ChatInputArea> {
         ),
         SizedBox(width: 9.w),
         GestureDetector(
-          onLongPressStart: (!widget.isSending && !_isTyping)
-              ? (_) => _startRecording()
-              : null,
-          onLongPressEnd: (!widget.isSending && !_isTyping)
-              ? (_) {}
-              : null, // we stop when they tap cancel or send
           onTap: () {
             if (widget.isSending) return;
             if (_isTyping) {
@@ -338,7 +332,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               _controller.clear();
               setState(() => _isTyping = false);
             } else {
-              debugPrint('Hold to record voice');
+              _startRecording();
             }
           },
           child: Container(

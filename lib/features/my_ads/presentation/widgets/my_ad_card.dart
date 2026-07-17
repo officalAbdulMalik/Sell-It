@@ -1,3 +1,4 @@
+import 'package:cell_it/core/widgets/auto_play_video_preview.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
@@ -86,23 +87,33 @@ class _MyAdCardState extends State<MyAdCard> {
                     children: [
                       ClipRRect(
                         borderRadius: BorderRadius.circular(12.r),
-                        child: Image.network(
-                          ad.imageUrl,
+                        child: SizedBox(
                           height: 90.h,
                           width: 90.w,
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            height: 90.h,
-                            width: 90.w,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFF3F4F6),
-                              borderRadius: BorderRadius.circular(12.r),
-                            ),
-                            child: Icon(
-                              Icons.image_not_supported_outlined,
-                              color: AppColors.cardLightTextColor,
-                              size: 28.sp,
-                            ),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              Image.network(
+                                ad.imageUrl,
+                                fit: BoxFit.cover,
+                                errorBuilder: (_, __, ___) => Container(
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF3F4F6),
+                                    borderRadius: BorderRadius.circular(12.r),
+                                  ),
+                                  child: Icon(
+                                    Icons.image_not_supported_outlined,
+                                    color: AppColors.cardLightTextColor,
+                                    size: 28.sp,
+                                  ),
+                                ),
+                              ),
+                              if (ad.videoUrl != null && ad.videoUrl!.isNotEmpty)
+                                AutoPlayVideoPreview(
+                                  videoUrl: ad.videoUrl!,
+                                  visibilityKey: 'my-ad-card-${ad.id}',
+                                ),
+                            ],
                           ),
                         ),
                       ),
