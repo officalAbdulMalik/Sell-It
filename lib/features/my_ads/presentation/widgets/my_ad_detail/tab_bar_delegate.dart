@@ -16,7 +16,7 @@ class TabBarDelegate extends SliverPersistentHeaderDelegate {
   final TabBar tabBar;
   const TabBarDelegate({required this.tabBar});
 
-  double get extent => max(48.h, 48.0);
+  double get _extent => max(tabBar.preferredSize.height, 48.h);
 
   @override
   Widget build(
@@ -25,16 +25,18 @@ class TabBarDelegate extends SliverPersistentHeaderDelegate {
     bool overlapsContent,
   ) {
     return Container(
-      height: extent,
+      height: _extent,
       color: AppColors.whiteColor,
       child: tabBar,
     );
   }
 
   @override
-  double get maxExtent => extent;
+  double get maxExtent => _extent;
   @override
-  double get minExtent => extent;
+  double get minExtent => _extent;
   @override
-  bool shouldRebuild(covariant TabBarDelegate oldDelegate) => false;
+  bool shouldRebuild(covariant TabBarDelegate oldDelegate) {
+    return tabBar != oldDelegate.tabBar;
+  }
 }

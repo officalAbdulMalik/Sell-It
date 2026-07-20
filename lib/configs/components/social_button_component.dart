@@ -19,7 +19,7 @@ class SocialButtonComponent extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 47.h,
+        height: 46,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(8.r),
@@ -36,7 +36,7 @@ class SocialButtonComponent extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(image, scale: 4.sp),
+            Image.asset(image, width: 24.r, height: 24.r),
             SizedBox(width: 8.w),
             Text(
               text,

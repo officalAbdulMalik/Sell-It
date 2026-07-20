@@ -28,9 +28,8 @@ class ProductInfoCard extends StatelessWidget {
         : '';
 
     return Container(
-      height: 90.h,
-      margin: EdgeInsets.all(16.w),
-      padding: EdgeInsets.all(12.w),
+      margin: EdgeInsets.all(16),
+      padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(20.r),
@@ -45,33 +44,33 @@ class ProductInfoCard extends StatelessWidget {
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(10.r),
+            borderRadius: BorderRadius.circular(10),
             child: imageUrl.isNotEmpty
                 ? CachedNetworkImage(
                     imageUrl: imageUrl,
-                    width: 62.w,
-                    height: 62.w,
+                    width: 62,
+                    height: 62,
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Container(
                       color: AppColors.bgColor,
-                      width: 62.w,
-                      height: 62.w,
+                      width: 62,
+                      height: 62,
                     ),
                     errorWidget: (context, url, error) => Image.asset(
                       AppImages.gradientCar,
-                      width: 62.w,
-                      height: 62.w,
+                      width: 62,
+                      height: 62,
                       fit: BoxFit.cover,
                     ),
                   )
                 : Image.asset(
                     AppImages.gradientCar,
-                    width: 62.w,
-                    height: 62.w,
+                    width: 62,
+                    height: 62,
                     fit: BoxFit.cover,
                   ),
           ),
-          SizedBox(width: 10.w),
+          SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,7 +84,7 @@ class ProductInfoCard extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: 4.h),
+                SizedBox(height: 4),
                 Row(
                   children: [
                     Text(
@@ -94,15 +93,15 @@ class ProductInfoCard extends StatelessWidget {
                         color: AppColors.stepperTextColor,
                       ),
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 8),
                     Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 4.h,
+                        horizontal: 8,
+                        vertical: 4,
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.colorWith10Opacity,
-                        borderRadius: BorderRadius.circular(12.r),
+                        borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         category,
@@ -127,16 +126,16 @@ class ProductInfoCard extends StatelessWidget {
               );
             },
             child: Container(
-              height: 30.h,
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 6.h),
+              height: 30,
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
               decoration: BoxDecoration(
                 color: AppColors.colorWith10Opacity,
-                borderRadius: BorderRadius.circular(8.r),
+                borderRadius: BorderRadius.circular(8),
                 border: Border.all(color: AppColors.colorWith10Opacity),
               ),
               child: Text(
                 'View Ad',
-                style: AppTextStyles.buttonText2.copyWith(fontSize: 12.sp),
+                style: AppTextStyles.buttonText2.copyWith(fontSize: 12),
               ),
             ),
           ),

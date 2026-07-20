@@ -63,7 +63,7 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
             ),
             centerTitle: false,
           ),
-          body: Padding(
+          body: SingleChildScrollView(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
             child: Column(
               children: [

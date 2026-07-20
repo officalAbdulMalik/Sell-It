@@ -17,19 +17,19 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeTopBar({super.key});
 
   @override
-  Size get preferredSize => Size.fromHeight(65.h);
+  Size get preferredSize => const Size.fromHeight(75);
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        padding: EdgeInsets.symmetric(horizontal: 16),
         color: AppColors.whiteColor,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(height: 4.h),
+            SizedBox(height: 4),
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -39,9 +39,9 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                     children: [
                       Text(
                         'Sell It',
-                        style: AppTextStyles.title.copyWith(fontSize: 20.sp),
+                        style: AppTextStyles.title.copyWith(fontSize: 20),
                       ),
-                      SizedBox(height: 2.h),
+                      SizedBox(height: 2),
                       BlocBuilder<ProfileBloc, ProfileState>(
                         builder: (context, state) {
                           String name = 'User';
@@ -54,7 +54,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                           return Text(
                             'Welcome back, $name',
                             style: AppTextStyles.bodyMedium16.copyWith(
-                              fontSize: 12.sp,
+                            fontSize: 12,
                             ),
                           );
                         },
@@ -73,7 +73,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                   },
                   child: const _HeaderActionButton(imagePath: AppImages.info),
                 ),
-                SizedBox(width: 14.w),
+                SizedBox(width: 14),
                 GestureDetector(
                   onTap: () {
                     context.read<NotificationBloc>().add(FetchNotifications());
@@ -116,25 +116,25 @@ class _HeaderActionButton extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Container(
-          padding: EdgeInsets.all(12.w),
+          padding: EdgeInsets.all(12),
           decoration: const BoxDecoration(
             color: Color(0xFFF8FAFC),
             shape: BoxShape.circle,
           ),
           child: Image.asset(
             imagePath,
-            height: 20.h,
-            width: 20.w,
+            height: 20,
+            width: 20,
             fit: BoxFit.contain,
           ),
         ),
         if (badgeCount != null)
           Positioned(
-            right: -2.w,
-            top: -7.h,
+            right: -2,
+            top: -7,
             child: Container(
-              width: 17.w,
-              height: 18.w,
+              width: 17,
+              height: 18,
               decoration: const BoxDecoration(
                 color: AppColors.redColor,
                 shape: BoxShape.circle,
@@ -144,7 +144,7 @@ class _HeaderActionButton extends StatelessWidget {
                 '$badgeCount',
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
-                  fontSize: 10.sp,
+                  fontSize: 10,
                   fontWeight: FontWeight.w500,
                   color: AppColors.whiteColor,
                 ),

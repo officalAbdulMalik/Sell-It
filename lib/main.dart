@@ -29,6 +29,8 @@ void main() async {
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
+    DeviceOrientation.landscapeLeft,
+    DeviceOrientation.landscapeRight,
   ]);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await di.init();
@@ -37,17 +39,6 @@ void main() async {
 
   await SharedPref.instance.init();
   await TokenManager.instance.init();
-
-  // // Log Firebase ID Token for Postman testing
-  // final user = FirebaseAuth.instance.currentUser;
-  // if (user != null) {
-  //   try {
-  //     final token = await user.getIdToken(true);
-  //     //log("🔥 Firebase ID Token for Postman: \n$token", name: "Main");
-  //   } catch (e) {
-  //     log("Error fetching Firebase Token: $e", name: "Main");
-  //   }
-  // }
 
   runApp(const MyApp());
 }

@@ -79,83 +79,87 @@ class StandardLayout extends StatelessWidget {
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
       builder: (context) {
-        return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: 40.w,
-                  height: 4.h,
-                  decoration: BoxDecoration(
-                    color: AppColors.borderDashedOutlineColor, // #D9D9D9
-                    borderRadius: BorderRadius.circular(4.r),
-                  ),
-                ),
-              ),
-              SizedBox(height: 24.h),
-              Row(
+        return SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Image.asset(
-                      AppImages.arrowleft,
-                      width: 24.w,
-                      height: 24.w,
+                  Center(
+                    child: Container(
+                      width: 40.w,
+                      height: 4.h,
+                      decoration: BoxDecoration(
+                        color: AppColors.borderDashedOutlineColor, // #D9D9D9
+                        borderRadius: BorderRadius.circular(4.r),
+                      ),
                     ),
                   ),
-                  SizedBox(width: 16.w),
-                  Text('Options', style: AppTextStyles.headerText),
+                  SizedBox(height: 24.h),
+                  Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () => Navigator.pop(context),
+                        child: Image.asset(
+                          AppImages.arrowleft,
+                          width: 24.w,
+                          height: 24.w,
+                        ),
+                      ),
+                      SizedBox(width: 16.w),
+                      Text('Options', style: AppTextStyles.headerText),
+                    ],
+                  ),
+                  SizedBox(height: 24.h),
+                  BottomSheetOption(
+                    imagePath: AppImages.editAd,
+                    label: 'Edit Ad',
+                    onTap: () => Navigator.pop(context),
+                  ),
+                  BottomSheetOption(
+                    imagePath: AppImages.promoteAd,
+                    label: 'Promote Ad',
+                    onTap: () => Navigator.pop(context),
+                  ),
+                  BottomSheetOption(
+                    imagePath: AppImages.pauseAd,
+                    label: 'Pause Ad',
+                    onTap: () {
+                      Navigator.pop(context);
+                      bloc.add(PauseAdEvent(adId));
+                    },
+                  ),
+                  BottomSheetOption(
+                    imagePath: AppImages.reactive,
+                    label: 'Reactivate Ad',
+                    onTap: () {
+                      Navigator.pop(context);
+                      bloc.add(ReactivateAdEvent(adId));
+                    },
+                  ),
+                  BottomSheetOption(
+                    imagePath: AppImages.markasSold,
+                    label: 'Mark as Sold',
+                    onTap: () {
+                      Navigator.pop(context);
+                      bloc.add(MarkAdSoldEvent(adId));
+                    },
+                  ),
+                  BottomSheetOption(
+                    imagePath: AppImages.deleteIcon,
+                    label: 'Delete Ad',
+                    isDestructive: true,
+                    onTap: () {
+                      Navigator.pop(context);
+                      bloc.add(DeleteAdEvent(adId));
+                    },
+                  ),
+                  SizedBox(height: 20.h),
                 ],
               ),
-              SizedBox(height: 24.h),
-              BottomSheetOption(
-                imagePath: AppImages.editAd,
-                label: 'Edit Ad',
-                onTap: () => Navigator.pop(context),
-              ),
-              BottomSheetOption(
-                imagePath: AppImages.promoteAd,
-                label: 'Promote Ad',
-                onTap: () => Navigator.pop(context),
-              ),
-              BottomSheetOption(
-                imagePath: AppImages.pauseAd,
-                label: 'Pause Ad',
-                onTap: () {
-                  Navigator.pop(context);
-                  bloc.add(PauseAdEvent(adId));
-                },
-              ),
-              BottomSheetOption(
-                imagePath: AppImages.reactive,
-                label: 'Reactivate Ad',
-                onTap: () {
-                  Navigator.pop(context);
-                  bloc.add(ReactivateAdEvent(adId));
-                },
-              ),
-              BottomSheetOption(
-                imagePath: AppImages.markasSold,
-                label: 'Mark as Sold',
-                onTap: () {
-                  Navigator.pop(context);
-                  bloc.add(MarkAdSoldEvent(adId));
-                },
-              ),
-              BottomSheetOption(
-                imagePath: AppImages.deleteIcon,
-                label: 'Delete Ad',
-                isDestructive: true,
-                onTap: () {
-                  Navigator.pop(context);
-                  bloc.add(DeleteAdEvent(adId));
-                },
-              ),
-              SizedBox(height: 20.h),
-            ],
+            ),
           ),
         );
       },
@@ -164,6 +168,8 @@ class StandardLayout extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
@@ -350,17 +356,20 @@ class StandardLayout extends StatelessWidget {
                         unselectedLabelColor: AppColors.cardLightTextColor,
                         labelStyle: AppTextStyles.descriptions2.copyWith(
                           fontWeight: FontWeight.w700,
-                          fontSize: 13.sp,
+                          fontSize: isLandscape ? 11.sp : 13.sp,
                         ),
                         unselectedLabelStyle: AppTextStyles.descriptions
                             .copyWith(
                               fontWeight: FontWeight.w500,
-                              fontSize: 13.sp,
+                              fontSize: isLandscape ? 11.sp : 13.sp,
                             ),
                         dividerColor: AppColors.borderOutlineColor,
                         dividerHeight: 1,
                         tabs: tabs
-                            .map((t) => Tab(text: t, height: 40.h))
+                            .map(
+                              (t) =>
+                                  Tab(text: t, height: isLandscape ? 40.0 : 40.h),
+                            )
                             .toList(),
                       ),
                     ),

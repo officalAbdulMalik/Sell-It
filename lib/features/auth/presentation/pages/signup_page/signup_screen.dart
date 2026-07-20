@@ -108,7 +108,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   CustomTextField(
                     controller: nameController,
                     hintText: 'e.g., Alex Doe',
-                    prefixIcon: Image.asset(AppImages.personIcon, scale: 4.sp),
+                    prefixIcon: Image.asset(AppImages.personIcon, width: 24.r, height: 24.r),
                     onChanged: (_) {
                       if (_errorMessage != null) {
                         setState(() => _errorMessage = null);
@@ -126,7 +126,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     keyboardType: TextInputType.emailAddress,
                     controller: emailController,
                     hintText: 'alex@example.com',
-                    prefixIcon: Image.asset(AppImages.emailIcon, scale: 4.sp),
+                    prefixIcon: Image.asset(AppImages.emailIcon, width: 24.r, height: 24.r),
                     onChanged: (_) {
                       if (_errorMessage != null) {
                         setState(() => _errorMessage = null);
@@ -158,7 +158,8 @@ class _SignupScreenState extends State<SignupScreen> {
                     hintText: '**********',
                     prefixIcon: Image.asset(
                       AppImages.passwordIcon,
-                      scale: 4.sp,
+                      width: 24.r,
+                      height: 24.r,
                     ),
                     obscureText: true,
                     onChanged: (_) {

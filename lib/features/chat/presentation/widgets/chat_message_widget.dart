@@ -86,16 +86,16 @@ class ChatMessageWidget extends StatelessWidget {
       return Align(
         alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
         child: Container(
-          margin: EdgeInsets.only(bottom: 12.h, left: 16.w, right: 16.w),
-          width: 150.w,
-          height: 60.h,
+          margin: EdgeInsets.only(bottom: 12, left: 16, right: 16),
+          width: 150,
+          height: 60,
           decoration: BoxDecoration(
             color: AppColors.borderOutlineColor,
             borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(18.r),
-              topRight: Radius.circular(18.r),
-              bottomLeft: Radius.circular(message.isMe ? 16.r : 4.r),
-              bottomRight: Radius.circular(message.isMe ? 4.r : 16.r),
+              topLeft: Radius.circular(18),
+              topRight: Radius.circular(18),
+              bottomLeft: Radius.circular(message.isMe ? 16 : 4),
+              bottomRight: Radius.circular(message.isMe ? 4 : 16),
             ),
           ),
         ),
@@ -106,7 +106,7 @@ class ChatMessageWidget extends StatelessWidget {
       return Align(
         alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
         child: Padding(
-          padding: EdgeInsets.only(bottom: 12.h, left: 16.w, right: 16.w),
+          padding: EdgeInsets.only(bottom: 12, left: 16, right: 16),
           child: _buildLocationContent(context),
         ),
       );
@@ -117,8 +117,8 @@ class ChatMessageWidget extends StatelessWidget {
       child: GestureDetector(
         onLongPress: () => _showOptionsBottomSheet(context),
         child: Container(
-          margin: EdgeInsets.only(bottom: 12.h, left: 16.w, right: 16.w),
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+          margin: EdgeInsets.only(bottom: 12, left: 16, right: 16),
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           constraints: BoxConstraints(
             maxWidth: MediaQuery.of(context).size.width * 0.75,
           ),
@@ -129,13 +129,13 @@ class ChatMessageWidget extends StatelessWidget {
                       ? AppColors.stepperTextColor
                       : AppColors.whiteColor),
             borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(18.r),
-              topRight: Radius.circular(18.r),
+              topLeft: Radius.circular(18),
+              topRight: Radius.circular(18),
               bottomLeft: Radius.circular(
-                (message.isMe && !message.isOffer) ? 16.r : 4.r,
+                (message.isMe && !message.isOffer) ? 16 : 4,
               ),
               bottomRight: Radius.circular(
-                (message.isMe && !message.isOffer) ? 4.r : 16.r,
+                (message.isMe && !message.isOffer) ? 4 : 16,
               ),
             ),
           ),
@@ -158,11 +158,11 @@ class ChatMessageWidget extends StatelessWidget {
                             : AppColors.chatIconColor,
                       ),
                     ),
-                    SizedBox(height: 6.h),
+                    SizedBox(height: 6),
                     Text(
                       message.time,
                       style: AppTextStyles.descriptions.copyWith(
-                        fontSize: 11.sp,
+                        fontSize: 11,
                         color: message.isMe
                             ? AppColors.whiteColor.withValues(alpha: 0.7)
                             : AppColors.timeTextColor,
@@ -183,15 +183,15 @@ class ChatMessageWidget extends StatelessWidget {
       children: [
         if (message.imageUrl != null && message.imageUrl!.isNotEmpty)
           ClipRRect(
-            borderRadius: BorderRadius.circular(12.r),
+            borderRadius: BorderRadius.circular(12),
             child: Image.network(
               message.imageUrl!,
-              width: 200.w,
-              height: 200.w,
+              width: 200,
+              height: 200,
               fit: BoxFit.cover,
               errorBuilder: (context, error, stackTrace) => Container(
-                width: 200.w,
-                height: 200.w,
+                width: 200,
+                height: 200,
                 color: AppColors.stepperTextColor.withValues(alpha: 0.2),
                 child: Icon(
                   Icons.broken_image,
@@ -201,8 +201,8 @@ class ChatMessageWidget extends StatelessWidget {
               loadingBuilder: (context, child, loadingProgress) {
                 if (loadingProgress == null) return child;
                 return Container(
-                  width: 200.w,
-                  height: 200.w,
+                  width: 200,
+                  height: 200,
                   color: AppColors.stepperTextColor.withValues(alpha: 0.1),
                   child: Center(
                     child: CircularProgressIndicator(
@@ -219,16 +219,16 @@ class ChatMessageWidget extends StatelessWidget {
           )
         else
           Container(
-            width: 200.w,
-            height: 200.w,
+            width: 200,
+            height: 200,
             color: AppColors.stepperTextColor.withValues(alpha: 0.1),
             child: Icon(Icons.image, color: AppColors.stepperTextColor),
           ),
-        SizedBox(height: 6.h),
+        SizedBox(height: 6),
         Text(
           message.time,
           style: AppTextStyles.descriptions.copyWith(
-            fontSize: 11.sp,
+            fontSize: 11,
             color: message.isMe
                 ? AppColors.whiteColor.withValues(alpha: 0.7)
                 : AppColors.timeTextColor,
@@ -246,25 +246,25 @@ class ChatMessageWidget extends StatelessWidget {
           message.isMe ? 'Offer Sent' : 'Offer Received',
           style: AppTextStyles.title2.copyWith(
             color: AppColors.stepperTextColor,
-            fontSize: 11.sp,
+            fontSize: 11,
           ),
         ),
-        SizedBox(height: 6.h),
+        SizedBox(height: 6),
         Text(
           '\$${message.offerAmount}',
           style: AppTextStyles.title.copyWith(
-            fontSize: 26.sp,
+            fontSize: 26,
             color: AppColors.chatIconColor,
           ),
         ),
-        SizedBox(height: 2.h),
+        SizedBox(height: 2),
         Text(
           'Listed at ${message.originalPrice ?? '\$450'} · ${message.percentage} of asking',
           style: AppTextStyles.bodyMedium19.copyWith(
             color: AppColors.timeTextColor,
           ),
         ),
-        SizedBox(height: 10.h),
+        SizedBox(height: 10),
         Text(
           message.time,
           style: AppTextStyles.cardText3.copyWith(
@@ -287,15 +287,15 @@ class ChatMessageWidget extends StatelessWidget {
       },
       onLongPress: () => _showOptionsBottomSheet(context),
       child: Container(
-        height: 150.h,
-        width: 250.w,
+        height: 150,
+        width: 250,
         decoration: BoxDecoration(
-          border: Border.all(color: AppColors.stepperTextColor, width: 2.w),
+          border: Border.all(color: AppColors.stepperTextColor, width: 2),
           borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(18.r),
-            topRight: Radius.circular(18.r),
-            bottomLeft: Radius.circular(message.isMe ? 16.r : 4.r),
-            bottomRight: Radius.circular(message.isMe ? 4.r : 16.r),
+            topLeft: Radius.circular(18),
+            topRight: Radius.circular(18),
+            bottomLeft: Radius.circular(message.isMe ? 16 : 4),
+            bottomRight: Radius.circular(message.isMe ? 4 : 16),
           ),
           image: const DecorationImage(
             image: AssetImage(AppImages.mapImage),
@@ -305,18 +305,18 @@ class ChatMessageWidget extends StatelessWidget {
         child: Stack(
           children: [
             Positioned(
-              bottom: 8.h,
-              right: 8.w,
+              bottom: 8,
+              right: 8,
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
                   color: AppColors.whiteColor.withValues(alpha: 0.8),
-                  borderRadius: BorderRadius.circular(12.r),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 child: Text(
                   message.time,
                   style: AppTextStyles.descriptions.copyWith(
-                    fontSize: 11.sp,
+                    fontSize: 11,
                     color: AppColors.titleTextColor,
                   ),
                 ),
@@ -345,6 +345,8 @@ class MessageOptionsBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return Container(
       padding: EdgeInsets.only(
         top: 12.h,
@@ -368,7 +370,7 @@ class MessageOptionsBottomSheet extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(height: 24.h),
+          SizedBox(height: isLandscape ? 10.h : 24.h),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Row(
@@ -378,22 +380,28 @@ class MessageOptionsBottomSheet extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   child: Image.asset(
                     AppImages.arrowleft,
-                    height: 24.h,
-                    width: 24.w,
+                    height: isLandscape ? 18.h : 24.h,
+                    width: isLandscape ? 18.w : 24.w,
                   ),
                 ),
                 SizedBox(width: 16.w),
-                Text('Options', style: AppTextStyles.headerText),
+                Text(
+                  'Options',
+                  style: AppTextStyles.headerText.copyWith(
+                    fontSize: isLandscape ? 14.sp : 18.sp,
+                  ),
+                ),
               ],
             ),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: isLandscape ? 6.h : 16.h),
           if (onDeleteMessage != null)
             _buildOptionItem(
               context: context,
-              imagePath: AppImages.delete, // Use the same delete icon
+              imagePath: AppImages.delete,
               label: 'Delete Message',
               color: AppColors.redColor,
+              isLandscape: isLandscape,
               onTap: () {
                 Navigator.pop(context);
                 showDialog(
@@ -414,6 +422,7 @@ class MessageOptionsBottomSheet extends StatelessWidget {
             imagePath: AppImages.delete,
             label: 'Delete Chat',
             color: AppColors.redColor,
+            isLandscape: isLandscape,
             onTap: () {
               Navigator.pop(context);
               showDialog(
@@ -434,6 +443,7 @@ class MessageOptionsBottomSheet extends StatelessWidget {
             imagePath: AppImages.reportuser,
             label: 'Report User',
             color: AppColors.blackTextColor,
+            isLandscape: isLandscape,
             onTap: () {
               final reportBloc = context.read<ReportBloc>();
               Navigator.pop(context);
@@ -453,6 +463,7 @@ class MessageOptionsBottomSheet extends StatelessWidget {
             imagePath: AppImages.blockuser,
             label: 'Block User',
             color: AppColors.blackTextColor,
+            isLandscape: isLandscape,
             onTap: () {
               Navigator.pop(context);
               showDialog(
@@ -470,7 +481,7 @@ class MessageOptionsBottomSheet extends StatelessWidget {
               );
             },
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: isLandscape ? 4.h : 8.h),
         ],
       ),
     );
@@ -482,18 +493,29 @@ class MessageOptionsBottomSheet extends StatelessWidget {
     required String label,
     required Color color,
     required VoidCallback onTap,
+    bool isLandscape = false,
   }) {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
+        padding: EdgeInsets.symmetric(
+          horizontal: 32.w,
+          vertical: isLandscape ? 8.h : 16.h,
+        ),
         child: Row(
           children: [
-            Image.asset(imagePath, height: 17.h, width: 17.w),
+            Image.asset(
+              imagePath,
+              height: isLandscape ? 20.h : 24.h,
+              width: isLandscape ? 20.w : 24.w,
+            ),
             SizedBox(width: 28.w),
             Text(
               label,
-              style: AppTextStyles.bodyMedium19.copyWith(color: color),
+              style: AppTextStyles.bodyMedium19.copyWith(
+                fontSize: isLandscape ? 11.sp : 12.sp,
+                color: color,
+              ),
             ),
           ],
         ),
@@ -525,8 +547,9 @@ class ActionConfirmationDialog extends StatelessWidget {
     return Dialog(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
       backgroundColor: AppColors.whiteColor,
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 32.h),
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 32.h),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -613,6 +636,7 @@ class ActionConfirmationDialog extends StatelessWidget {
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -1208,10 +1232,10 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
               child: Icon(
                 _isPlaying ? Icons.pause : Icons.play_arrow,
                 color: color,
-                size: 28.sp,
+                size: 28,
               ),
             ),
-            SizedBox(height: 4.h),
+            SizedBox(height: 4),
             Text(
               _isPlaying
                   ? _formatDuration(_playSeconds)
@@ -1219,7 +1243,7 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
                       ? _formatDuration(_totalDuration!)
                       : (widget.message.audioDuration ?? '0:00')),
               style: AppTextStyles.descriptions.copyWith(
-                fontSize: 11.sp,
+                fontSize: 11,
                 color: widget.message.isMe
                     ? AppColors.whiteColor.withValues(alpha: 0.7)
                     : AppColors.timeTextColor,
@@ -1227,7 +1251,7 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
             ),
           ],
         ),
-        SizedBox(width: 8.w),
+        SizedBox(width: 8),
         Column(
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
@@ -1237,22 +1261,22 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
               children: _currentHeights
                   .map(
                     (h) => Container(
-                      width: 4.w,
-                      height: h.h,
-                      margin: EdgeInsets.symmetric(horizontal: 2.w),
+                      width: 3,
+                      height: h.toDouble().clamp(3.0, 24.0),
+                      margin: EdgeInsets.symmetric(horizontal: 1),
                       decoration: BoxDecoration(
                         color: color,
-                        borderRadius: BorderRadius.circular(2.r),
+                        borderRadius: BorderRadius.circular(2),
                       ),
                     ),
                   )
                   .toList(),
             ),
-            SizedBox(height: 4.h),
+            SizedBox(height: 4),
             Text(
               widget.message.time,
               style: AppTextStyles.descriptions.copyWith(
-                fontSize: 11.sp,
+                fontSize: 11,
                 color: widget.message.isMe
                     ? AppColors.whiteColor.withValues(alpha: 0.7)
                     : AppColors.timeTextColor,

@@ -60,7 +60,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
           _isObscured
               ? Icons.visibility_off_outlined
               : Icons.visibility_outlined,
-          size: 20.sp,
+          size: 24,
           color: colorScheme.onSurface.withOpacity(0.5),
         ),
       );
@@ -69,7 +69,6 @@ class _CustomTextFieldState extends State<CustomTextField> {
     }
 
     return Container(
-      height: widget.maxLines == 1 ? 46.h : null,
       width: double.infinity,
       decoration: BoxDecoration(
         color: Colors.white, // Bg/Card background
@@ -126,8 +125,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
                 )
               : null,
           prefixIconConstraints: BoxConstraints(
-            minWidth: 20.w,
-            minHeight: 20.h,
+            minWidth: 20.r,
+            minHeight: 20.r,
           ),
           suffixIcon: effectiveSuffix != null
               ? Padding(
@@ -136,8 +135,8 @@ class _CustomTextFieldState extends State<CustomTextField> {
                 )
               : null,
           suffixIconConstraints: BoxConstraints(
-            minWidth: 20.w,
-            minHeight: 20.h,
+            minWidth: 20.r,
+            minHeight: 20.r,
           ),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(8.r),

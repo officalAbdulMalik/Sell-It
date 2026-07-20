@@ -106,7 +106,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: emailController,
                     hintText: 'alex@example.com',
                     keyboardType: TextInputType.emailAddress,
-                    prefixIcon: Image.asset(AppImages.emailIcon, scale: 4.sp),
+                    prefixIcon: Image.asset(AppImages.emailIcon, width: 24.r, height: 24.r),
                     onChanged: (value) {
                       if (_errorMessage != null) {
                         setState(() => _errorMessage = null);
@@ -127,7 +127,8 @@ class _LoginScreenState extends State<LoginScreen> {
                     hintText: '**********',
                     prefixIcon: Image.asset(
                       AppImages.passwordIcon,
-                      scale: 4.sp,
+                      width: 24.r,
+                      height: 24.r,
                     ),
                     obscureText: true,
                     onChanged: (value) {

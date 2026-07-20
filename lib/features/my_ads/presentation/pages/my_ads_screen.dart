@@ -83,6 +83,9 @@ class _MyAdsScreenState extends State<MyAdsScreen>
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.bgColor,
@@ -98,7 +101,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                   elevation: 0,
                   pinned: true,
                   titleSpacing: 20.w,
-                  toolbarHeight: 70.h,
+                  toolbarHeight: isLandscape ? 70 : 70.h,
                   title: Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
@@ -116,20 +119,27 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                                 return Text(
                                   'My Ads ($count)',
                                   style: AppTextStyles.title.copyWith(
-                                    fontSize: 20.sp,
+                                    fontSize: isLandscape ? 16.sp : 20.sp,
                                   ),
                                 );
                               },
                             ),
-
+                            SizedBox(height: isLandscape ? 2 : 0),
                             Row(
                               children: [
                                 Text(
                                   'Good afternoon',
-                                  style: AppTextStyles.descriptions,
+                                  style: AppTextStyles.descriptions.copyWith(
+                                    fontSize: isLandscape ? 10.sp : null,
+                                  ),
                                 ),
                                 SizedBox(width: 4.w),
-                                Text('👋', style: TextStyle(fontSize: 13.sp)),
+                                Text(
+                                  '👋',
+                                  style: TextStyle(
+                                    fontSize: isLandscape ? 10.sp : 13.sp,
+                                  ),
+                                ),
                               ],
                             ),
                           ],
@@ -138,6 +148,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                     ],
                   ),
                 ),
+
 
                 SliverToBoxAdapter(child: SizedBox(height: 20.h)),
 
@@ -158,7 +169,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                 // ── Filter tabs ──────────────────────────────────────────
                 SliverToBoxAdapter(
                   child: Container(
-                    height: 35.h,
+                    height: isLandscape ? 35 : 35.h,
                     decoration: BoxDecoration(
                       color: AppColors.whiteColor,
                       border: Border.all(
@@ -183,16 +194,16 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                       unselectedLabelColor: AppColors.cardLightTextColor,
                       labelStyle: AppTextStyles.title1.copyWith(
                         color: AppColors.stepperTextColor,
-                        fontSize: 11.sp,
+                        fontSize: isLandscape ? 10.sp : 11.sp,
                       ),
                       unselectedLabelStyle: AppTextStyles.title1.copyWith(
                         color: AppColors.TabColor,
-                        fontSize: 11.sp,
+                        fontSize: isLandscape ? 10.sp : 11.sp,
                       ),
                       dividerColor: AppColors.borderOutlineColor,
                       dividerHeight: 1,
                       tabs: _tabs
-                          .map((t) => Tab(text: t, height: 36.h))
+                          .map((t) => Tab(text: t, height: isLandscape ? 36 : 36.h))
                           .toList(),
                     ),
                   ),
@@ -205,7 +216,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                     child: Container(
-                      height: 44.h,
+                      height: isLandscape ? 44 : 44.h,
                       decoration: BoxDecoration(
                         color: AppColors.whiteColor,
                         borderRadius: BorderRadius.circular(8.r),
@@ -228,25 +239,25 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                         onChanged: (v) => setState(() => _searchQuery = v),
                         style: AppTextStyles.descriptions.copyWith(
                           color: AppColors.titleTextColor,
-                          fontSize: 14.sp,
+                          fontSize: isLandscape ? 12.sp : 14.sp,
                         ),
                         decoration: InputDecoration(
                           hintText: 'Search Ad',
                           hintStyle: AppTextStyles.descriptions.copyWith(
                             color: AppColors.TextFieldHintColor,
-                            fontSize: 13.sp,
+                            fontSize: isLandscape ? 11.sp : 13.sp,
                           ),
                           prefixIcon: Padding(
-                            padding: const EdgeInsets.all(12.0),
+                            padding: EdgeInsets.all(isLandscape ? 10.0 : 12.0),
                             child: Image.asset(
                               AppImages.searchIcon,
-                              height: 16.h,
-                              width: 16.w,
+                              height: isLandscape ? 20 : 16.h,
+                              width: isLandscape ? 20 : 16.w,
                             ),
                           ),
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(
-                            vertical: 12.h,
+                            vertical: isLandscape ? 8 : 12.h,
                             horizontal: 4.w,
                           ),
                         ),

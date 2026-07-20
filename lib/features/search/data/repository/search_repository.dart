@@ -27,7 +27,8 @@ class SearchRepository {
     // Build query parameters
     final Map<String, String> queryParams = {};
     if (query != null && query.isNotEmpty) queryParams['q'] = query;
-    if (category != null && category.isNotEmpty) queryParams['category'] = category;
+    if (category != null && category.isNotEmpty)
+      queryParams['category'] = category;
     if (minPrice != null) queryParams['minPrice'] = minPrice.toString();
     if (maxPrice != null) queryParams['maxPrice'] = maxPrice.toString();
     if (condition != null && condition.isNotEmpty)

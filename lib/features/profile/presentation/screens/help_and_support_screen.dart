@@ -31,8 +31,9 @@ class HelpAndSupportScreen extends StatelessWidget {
         centerTitle: false,
       ),
       body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
           child: Container(
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
@@ -74,6 +75,7 @@ class HelpAndSupportScreen extends StatelessWidget {
               ],
             ),
           ),
+        ),
         ),
       ),
     );

@@ -19,8 +19,8 @@ class _AdPreviewOverviewTabState extends State<AdPreviewOverviewTab> {
 
   @override
   Widget build(BuildContext context) {
-    final description = widget.data.description.isNotEmpty 
-        ? widget.data.description 
+    final description = widget.data.description.isNotEmpty
+        ? widget.data.description
         : 'No description available.';
     final bool isLong = description.length > _charLimit;
 

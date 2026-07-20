@@ -28,11 +28,13 @@ class AppBarAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 34.w,
-        height: 34.w,
+        width: isLandscape ? 34 : 34.w,
+        height: isLandscape ? 34 : 34.w,
         decoration: BoxDecoration(
           color: bg != null
               ? (isBgSolid ? bg! : bg!.withValues(alpha: 0.10))
@@ -47,7 +49,7 @@ class AppBarAction extends StatelessWidget {
                 ]
               : null,
         ),
-        child: Icon(icon, size: 17.sp, color: color),
+        child: Icon(icon, size: isLandscape ? 17 : 17.sp, color: color),
       ),
     );
   }

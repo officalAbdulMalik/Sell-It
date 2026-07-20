@@ -33,7 +33,9 @@ class _SearchScreenState extends State<SearchScreen> {
     super.initState();
     _searchBloc = SearchBloc(repository: SearchRepository());
     if (widget.initialCategory != null) {
-      _searchBloc.add(SearchFilterApplied({'category': widget.initialCategory}));
+      _searchBloc.add(
+        SearchFilterApplied({'category': widget.initialCategory}),
+      );
     }
     _searchController.addListener(() {
       _searchBloc.add(SearchQueryChanged(_searchController.text));
@@ -64,10 +66,13 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
     return BlocProvider.value(
       value: _searchBloc,
-      child: Scaffold(
-        backgroundColor: AppColors.bgColor,
+      child: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: Scaffold(
+          backgroundColor: AppColors.bgColor,
         appBar: AppBar(
           backgroundColor: AppColors.bgColor,
           elevation: 0,
@@ -103,7 +108,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         icon: Icon(
                           Icons.close,
                           color: AppColors.titleTextColor,
-                          size: 20.sp,
+                          size: isLandscape ? 20 : 20.sp,
                         ),
                         onPressed: () {
                           _searchController.clear();
@@ -116,8 +121,8 @@ class _SearchScreenState extends State<SearchScreen> {
                   suffixActions.add(
                     Padding(
                       padding: EdgeInsets.only(
-                        right: 8.w,
-                        left: suffixActions.isNotEmpty ? 0 : 8.w,
+                        right: isLandscape ? 8 : 8.w,
+                        left: suffixActions.isNotEmpty ? 0 : (isLandscape ? 8 : 8.w),
                       ),
                       child: GestureDetector(
                         onTap: () async {
@@ -136,16 +141,16 @@ class _SearchScreenState extends State<SearchScreen> {
                           clipBehavior: Clip.none,
                           children: [
                             Container(
-                              padding: EdgeInsets.all(8.w),
+                              padding: EdgeInsets.all(isLandscape ? 8 : 8.w),
                               decoration: BoxDecoration(
                                 color: AppColors.stepperTextColor,
                                 borderRadius: BorderRadius.circular(12.r),
                               ),
-                              child: Icon(
-                                Icons.tune,
-                                color: AppColors.whiteColor,
-                                size: 16.sp,
-                              ),
+                                child: Icon(
+                                  Icons.tune,
+                                  color: AppColors.whiteColor,
+                                  size: isLandscape ? 16 : 16.sp,
+                                ),
                             ),
                             if (context.read<SearchBloc>().activeFiltersCount >
                                 0)
@@ -153,18 +158,18 @@ class _SearchScreenState extends State<SearchScreen> {
                                 right: -4,
                                 top: -4,
                                 child: Container(
-                                  padding: EdgeInsets.all(4.w),
+                                  padding: EdgeInsets.all(isLandscape ? 4 : 4.w),
                                   decoration: const BoxDecoration(
                                     color: AppColors.whiteColor,
                                     shape: BoxShape.circle,
                                   ),
                                   child: Text(
                                     '${context.read<SearchBloc>().activeFiltersCount}',
-                                    style: TextStyle(
-                                      color: AppColors.stepperTextColor,
-                                      fontSize: 8.sp,
-                                      fontWeight: FontWeight.w700,
-                                    ),
+                                      style: TextStyle(
+                                        color: AppColors.stepperTextColor,
+                                        fontSize: isLandscape ? 8 : 8.sp,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                   ),
                                 ),
                               ),
@@ -223,6 +228,7 @@ class _SearchScreenState extends State<SearchScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }
@@ -364,7 +370,9 @@ class _SearchScreenState extends State<SearchScreen> {
       padding: EdgeInsets.only(right: 12.w),
       child: GestureDetector(
         onTap: () {
-          context.read<SearchBloc>().add(SearchFilterApplied({'category': categoryName}));
+          context.read<SearchBloc>().add(
+            SearchFilterApplied({'category': categoryName}),
+          );
         },
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
@@ -435,11 +443,12 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildResultsState(BuildContext context, SearchLoaded state) {
+    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: isLandscape ? 8 : 12.h),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -448,12 +457,14 @@ class _SearchScreenState extends State<SearchScreen> {
                   text: '${state.results.length} ',
                   style: AppTextStyles.title4.copyWith(
                     fontWeight: FontWeight.w700,
+                    fontSize: isLandscape ? 14 : null,
                   ),
                   children: [
                     TextSpan(
                       text: 'results',
                       style: AppTextStyles.descriptions.copyWith(
                         color: AppColors.cardLightTextColor,
+                        fontSize: isLandscape ? 12 : null,
                       ),
                     ),
                   ],
@@ -470,13 +481,14 @@ class _SearchScreenState extends State<SearchScreen> {
                       state.sortOption,
                       style: AppTextStyles.title4.copyWith(
                         fontWeight: FontWeight.w500,
+                        fontSize: isLandscape ? 14 : null,
                       ),
                     ),
                     SizedBox(width: 4.w),
                     Icon(
                       Icons.keyboard_arrow_down,
                       color: AppColors.titleTextColor,
-                      size: 20.sp,
+                      size: isLandscape ? 20 : 20.sp,
                     ),
                   ],
                 ),
@@ -517,7 +529,9 @@ class _SearchScreenState extends State<SearchScreen> {
           Image.asset(AppImages.notfound, width: 120.w, height: 120.w),
           SizedBox(height: 16.h),
           Text(
-            query.isEmpty ? 'No results found' : 'No results found for "$query"',
+            query.isEmpty
+                ? 'No results found'
+                : 'No results found for "$query"',
             style: AppTextStyles.title2,
             textAlign: TextAlign.center,
           ),

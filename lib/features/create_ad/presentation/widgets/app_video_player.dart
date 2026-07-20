@@ -33,9 +33,9 @@ class AppVideoPlayer extends StatefulWidget {
     this.startPosition,
     this.autoPlay = false,
   }) : assert(
-          videoPath != null || videoUrl != null,
-          'Provide either videoPath or videoUrl',
-        );
+         videoPath != null || videoUrl != null,
+         'Provide either videoPath or videoUrl',
+       );
 
   @override
   State<AppVideoPlayer> createState() => _AppVideoPlayerState();
@@ -96,9 +96,9 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
     } else {
       final wasPlaying = _controller.value.isPlaying;
       final currentPosition = _controller.value.position;
-      
+
       _controller.pause();
-      
+
       final returnedPosition = await Navigator.push<Duration>(
         context,
         MaterialPageRoute(
@@ -155,14 +155,14 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
         child: _isError
             ? _ErrorPlaceholder(height: h)
             : !_isInitialized
-                ? _LoadingPlaceholder(height: h)
-                : _PlayerBody(
-                    controller: _controller,
-                    onTogglePlay: _togglePlay,
-                    onToggleFullScreen: _toggleFullScreen,
-                    formatDuration: _formatDuration,
-                    isFullscreen: widget.isFullscreen,
-                  ),
+            ? _LoadingPlaceholder(height: h)
+            : _PlayerBody(
+                controller: _controller,
+                onTogglePlay: _togglePlay,
+                onToggleFullScreen: _toggleFullScreen,
+                formatDuration: _formatDuration,
+                isFullscreen: widget.isFullscreen,
+              ),
       ),
     );
   }
@@ -237,13 +237,9 @@ class _PlayerBody extends StatelessWidget {
     final value = controller.value;
     final position = value.position;
     final duration = value.duration;
-    final progress =
-        duration.inMilliseconds > 0
-            ? (position.inMilliseconds / duration.inMilliseconds).clamp(
-                0.0,
-                1.0,
-              )
-            : 0.0;
+    final progress = duration.inMilliseconds > 0
+        ? (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0)
+        : 0.0;
 
     return GestureDetector(
       onTap: onTogglePlay,
@@ -307,10 +303,7 @@ class _PlayerBody extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Seek bar
-                _SeekBar(
-                  controller: controller,
-                  progress: progress,
-                ),
+                _SeekBar(controller: controller, progress: progress),
                 SizedBox(height: 4.h),
                 // Play · Volume · Time · Fullscreen row
                 Row(
@@ -346,7 +339,9 @@ class _PlayerBody extends StatelessWidget {
                         padding: EdgeInsets.all(4.w),
                         color: Colors.transparent, // expand hit area
                         child: Icon(
-                          isFullscreen ? Icons.fullscreen_exit : Icons.fullscreen,
+                          isFullscreen
+                              ? Icons.fullscreen_exit
+                              : Icons.fullscreen,
                           color: AppColors.whiteColor,
                           size: 20.sp,
                         ),
@@ -379,8 +374,7 @@ class _SeekBar extends StatelessWidget {
         if (box == null) return;
         final dx = details.localPosition.dx.clamp(0.0, box.size.width);
         final ratio = dx / box.size.width;
-        final target =
-            controller.value.duration * ratio.clamp(0.0, 1.0);
+        final target = controller.value.duration * ratio.clamp(0.0, 1.0);
         controller.seekTo(target);
       },
       child: SizedBox(

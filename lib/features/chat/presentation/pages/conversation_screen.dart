@@ -120,8 +120,104 @@ class _ConversationScreenState extends State<ConversationScreen> {
           child: Builder(
             builder: (context) {
               return Scaffold(
+                resizeToAvoidBottomInset: true,
                 backgroundColor: AppColors.bgColor,
                 appBar: _buildAppBar(context),
+                bottomNavigationBar: BlocBuilder<RoomBloc, RoomState>(
+                  builder: (context, state) {
+                    if (state is! RoomLoaded) return const SizedBox.shrink();
+                    if (state.isBlocked) {
+                      return Container(
+                        width: double.infinity,
+                        padding: EdgeInsets.symmetric(
+                          vertical: 20,
+                          horizontal: 16,
+                        ),
+                        color: AppColors.whiteColor,
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              'You blocked this user',
+                              style: AppTextStyles.title4.copyWith(
+                                color: AppColors.primaryColor,
+                              ),
+                            ),
+                            SizedBox(height: 10),
+                            ElevatedButton(
+                              onPressed: () {
+                                if (widget.otherUserId != null) {
+                                  context.read<RoomBloc>().add(
+                                    UnblockUserRequested(
+                                      userIdToUnblock: widget.otherUserId!,
+                                      onComplete: (success) {
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              success
+                                                  ? 'User unblocked successfully.'
+                                                  : 'Failed to unblock user.',
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                    ),
+                                  );
+                                }
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.buttonColor,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                              ),
+                              child: Text(
+                                'Unblock',
+                                style: AppTextStyles.buttonText,
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    }
+                    return ChatInputArea(
+                      isSending: state.isSending,
+                      onSendOffer:
+                          (amount, original, percent, onComplete) {
+                            context.read<RoomBloc>().add(
+                              SendOfferRequested(
+                                amount: amount,
+                                originalPrice: original,
+                                percentage: percent,
+                                onComplete: onComplete,
+                              ),
+                            );
+                          },
+                      onSendAudio: (duration, path) {
+                        context.read<RoomBloc>().add(
+                          SendMessageRequested(
+                            message: '[Audio:$duration:$path]',
+                          ),
+                        );
+                      },
+                      onSendMedia: (filePath, messageType) {
+                        context.read<RoomBloc>().add(
+                          SendMediaMessageRequested(
+                            filePath: filePath,
+                            messageType: messageType,
+                          ),
+                        );
+                      },
+                      onSendMessage: (text) {
+                        context.read<RoomBloc>().add(
+                          SendMessageRequested(message: text),
+                        );
+                      },
+                    );
+                  },
+                ),
                 body: BlocConsumer<RoomBloc, RoomState>(
                   listener: (context, state) {
                     if (state is RoomLoaded) {
@@ -139,22 +235,25 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         children: [
                           Column(
                             children: [
-                              BlocBuilder<FeedAdBloc, FeedAdState>(
-                                builder: (context, feedState) {
-                                  if (feedState is FeedAdLoaded) {
-                                    return ProductInfoCard(ad: feedState.ad);
-                                  } else if (feedState is FeedAdLoading) {
-                                    return const _AdSkeleton();
-                                  }
-                                  return const SizedBox.shrink();
-                                },
-                              ),
+                              if (MediaQuery.of(context).viewInsets.bottom == 0 &&
+                                  MediaQuery.of(context).orientation == Orientation.portrait)
+                                BlocBuilder<FeedAdBloc, FeedAdState>(
+                                  builder: (context, feedState) {
+                                    if (feedState is FeedAdLoaded) {
+                                      return ProductInfoCard(ad: feedState.ad);
+                                    } else if (feedState is FeedAdLoading) {
+                                      return const _AdSkeleton();
+                                    }
+                                    return const SizedBox.shrink();
+                                  },
+                                ),
                               Expanded(
                                 child: ListView.builder(
                                   controller: _scrollController,
-                                  padding: EdgeInsets.only(
-                                    top: 8.h,
-                                    bottom: 20.h,
+                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  padding: const EdgeInsets.only(
+                                    top: 8,
+                                    bottom: 20,
                                   ),
                                   itemCount: messages.length,
                                   itemBuilder: (context, index) {
@@ -304,100 +403,6 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                   },
                                 ),
                               ),
-                              if (state.isBlocked)
-                                Container(
-                                  width: double.infinity,
-                                  padding: EdgeInsets.symmetric(
-                                    vertical: 20.h,
-                                    horizontal: 16.w,
-                                  ),
-                                  color: AppColors.whiteColor,
-                                  child: Column(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Text(
-                                        'You blocked this user',
-                                        style: AppTextStyles.title4.copyWith(
-                                          color: AppColors.primaryColor,
-                                        ),
-                                      ),
-                                      SizedBox(height: 10.h),
-                                      ElevatedButton(
-                                        onPressed: () {
-                                          if (widget.otherUserId != null) {
-                                            context.read<RoomBloc>().add(
-                                              UnblockUserRequested(
-                                                userIdToUnblock:
-                                                    widget.otherUserId!,
-                                                onComplete: (success) {
-                                                  ScaffoldMessenger.of(
-                                                    context,
-                                                  ).showSnackBar(
-                                                    SnackBar(
-                                                      content: Text(
-                                                        success
-                                                            ? 'User unblocked successfully.'
-                                                            : 'Failed to unblock user.',
-                                                      ),
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-                                            );
-                                          }
-                                        },
-                                        style: ElevatedButton.styleFrom(
-                                          backgroundColor:
-                                              AppColors.buttonColor,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                              8.r,
-                                            ),
-                                          ),
-                                        ),
-                                        child: Text(
-                                          'Unblock',
-                                          style: AppTextStyles.buttonText,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              else
-                                ChatInputArea(
-                                  isSending: state.isSending,
-                                  onSendOffer:
-                                      (amount, original, percent, onComplete) {
-                                        context.read<RoomBloc>().add(
-                                          SendOfferRequested(
-                                            amount: amount,
-                                            originalPrice: original,
-                                            percentage: percent,
-                                            onComplete: onComplete,
-                                          ),
-                                        );
-                                      },
-                                  onSendAudio: (duration, path) {
-                                    context.read<RoomBloc>().add(
-                                      SendMessageRequested(
-                                        message: '[Audio:$duration:$path]',
-                                      ),
-                                    );
-                                  },
-                                  onSendMedia: (filePath, messageType) {
-                                    context.read<RoomBloc>().add(
-                                      SendMediaMessageRequested(
-                                        filePath: filePath,
-                                        messageType: messageType,
-                                      ),
-                                    );
-                                  },
-                                  onSendMessage: (text) {
-                                    context.read<RoomBloc>().add(
-                                      SendMessageRequested(message: text),
-                                    );
-                                  },
-                                ),
                             ],
                           ),
                           // Loading shimmer overlay during block/delete
@@ -445,10 +450,13 @@ class _ConversationScreenState extends State<ConversationScreen> {
     if (initials.isEmpty) {
       // Fallback
     }
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
 
     return AppBar(
       backgroundColor: AppColors.whiteColor,
       elevation: 0,
+      toolbarHeight: isLandscape ? 72 : kToolbarHeight,
       leading: IconButton(
         icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24),
         onPressed: () {
@@ -466,37 +474,45 @@ class _ConversationScreenState extends State<ConversationScreen> {
         children: [
           CircleAvatar(
             backgroundColor: AppColors.intigoColor,
-            radius: 20.r,
+            radius: 20,
             child: Text(
               initials.isNotEmpty ? initials : 'S',
               style: AppTextStyles.title4.copyWith(color: AppColors.whiteColor),
             ),
           ),
-          SizedBox(width: 10.w),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(widget.sellerName, style: AppTextStyles.title8),
-              Row(
-                children: [
-                  Container(
-                    width: 8.w,
-                    height: 8.w,
-                    decoration: const BoxDecoration(
-                      color: AppColors.liveColor,
-                      shape: BoxShape.circle,
+          SizedBox(width: 10),
+          Flexible(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  widget.sellerName,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTextStyles.title8,
+                ),
+                Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: 8,
+                      height: 8,
+                      decoration: const BoxDecoration(
+                        color: AppColors.liveColor,
+                        shape: BoxShape.circle,
+                      ),
                     ),
-                  ),
-                  SizedBox(width: 4.w),
-                  Text(
-                    'Online now',
-                    style: AppTextStyles.descriptions.copyWith(
-                      color: AppColors.liveColor,
+                    SizedBox(width: 4),
+                    Text(
+                      'Online now',
+                      style: AppTextStyles.descriptions.copyWith(
+                        color: AppColors.liveColor,
+                      ),
                     ),
-                  ),
-                ],
-              ),
-            ],
+                  ],
+                ),
+              ],
+            ),
           ),
         ],
       ),
@@ -580,40 +596,40 @@ class _ConversationSkeleton extends StatelessWidget {
         // Fake chat messages
         Expanded(
           child: ListView(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             children: [
-              _buildShimmerBubble(isMe: false, width: 200.w),
-              SizedBox(height: 16.h),
-              _buildShimmerBubble(isMe: true, width: 150.w),
-              SizedBox(height: 16.h),
-              _buildShimmerBubble(isMe: false, width: 220.w),
-              SizedBox(height: 16.h),
-              _buildShimmerBubble(isMe: true, width: 100.w),
-              SizedBox(height: 16.h),
-              _buildShimmerBubble(isMe: false, width: 180.w),
+              _buildShimmerBubble(isMe: false, width: 200),
+              SizedBox(height: 16),
+              _buildShimmerBubble(isMe: true, width: 150),
+              SizedBox(height: 16),
+              _buildShimmerBubble(isMe: false, width: 220),
+              SizedBox(height: 16),
+              _buildShimmerBubble(isMe: true, width: 100),
+              SizedBox(height: 16),
+              _buildShimmerBubble(isMe: false, width: 180),
             ],
           ),
         ),
         // Fake input area
         Container(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: const BoxDecoration(
             color: AppColors.whiteColor,
             border: Border(top: BorderSide(color: Color(0xFFE5E7EB))),
           ),
           child: Row(
             children: [
-              _Shimmer(width: 40.r, height: 40.r, radius: 20.r),
-              SizedBox(width: 12.w),
+              _Shimmer(width: 40, height: 40, radius: 20),
+              SizedBox(width: 12),
               Expanded(
                 child: _Shimmer(
                   width: double.infinity,
-                  height: 40.h,
-                  radius: 20.r,
+                  height: 40,
+                  radius: 20,
                 ),
               ),
-              SizedBox(width: 12.w),
-              _Shimmer(width: 40.r, height: 40.r, radius: 20.r),
+              SizedBox(width: 12),
+              _Shimmer(width: 40, height: 40, radius: 20),
             ],
           ),
         ),
@@ -624,7 +640,7 @@ class _ConversationSkeleton extends StatelessWidget {
   Widget _buildShimmerBubble({required bool isMe, required double width}) {
     return Align(
       alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
-      child: _Shimmer(width: width, height: 40.h, radius: 20.r),
+      child: _Shimmer(width: width, height: 40, radius: 20),
     );
   }
 }
@@ -655,25 +671,25 @@ class _AdSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 90.h,
-      margin: EdgeInsets.all(16.w),
+      height: 90,
+      margin: EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.whiteColor.withValues(alpha: 0.5),
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(20),
       ),
       child: Row(
         children: [
-          SizedBox(width: 16.w),
-          _Shimmer(width: 60.r, height: 60.r, radius: 12.r),
-          SizedBox(width: 16.w),
+          SizedBox(width: 16),
+          _Shimmer(width: 60, height: 60, radius: 12),
+          SizedBox(width: 16),
           Expanded(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _Shimmer(width: 120.w, height: 16.h),
-                SizedBox(height: 8.h),
-                _Shimmer(width: 80.w, height: 14.h),
+                _Shimmer(width: 120, height: 16),
+                SizedBox(height: 8),
+                _Shimmer(width: 80, height: 14),
               ],
             ),
           ),

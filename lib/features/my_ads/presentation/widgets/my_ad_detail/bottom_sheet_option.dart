@@ -27,17 +27,24 @@ class BottomSheetOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: 16.h),
+        padding: EdgeInsets.symmetric(vertical: isLandscape ? 12 : 16.h),
         child: Row(
           children: [
-            Image.asset(imagePath, width: 17.w, height: 17.w),
+            Image.asset(
+              imagePath,
+              width: isLandscape ? 17 : 17.w,
+              height: isLandscape ? 17 : 17.w,
+            ),
             SizedBox(width: 16.w),
             Text(
               label,
               style: AppTextStyles.bodyMedium19.copyWith(
+                fontSize: isLandscape ? 12.sp : null,
                 color: isDestructive
                     ? AppColors.redColor1
                     : AppColors.blackTextColor,

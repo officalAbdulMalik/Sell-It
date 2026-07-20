@@ -18,8 +18,10 @@ class AdDetailsBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 32.h),
+      padding: EdgeInsets.fromLTRB(16.w, isLandscape ? 12 : 16.h, 16.w, isLandscape ? 16 : 32.h),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         border: Border(
@@ -31,7 +33,7 @@ class AdDetailsBottomBar extends StatelessWidget {
           Expanded(
             flex: 1,
             child: SizedBox(
-              height: 52.h,
+              height: isLandscape ? 52 : 52.h,
               child: ElevatedButton.icon(
                 onPressed: onCallTapped,
                 style: ElevatedButton.styleFrom(
@@ -42,7 +44,7 @@ class AdDetailsBottomBar extends StatelessWidget {
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                 ),
-                icon: Image.asset(AppImages.phone, height: 13.h, width: 13.w),
+                icon: Image.asset(AppImages.phone, height: isLandscape ? 13 : 13.h, width: isLandscape ? 13 : 13.w),
                 label: Text(
                   'Call',
                   style: AppTextStyles.buttonText4.copyWith(
@@ -56,7 +58,7 @@ class AdDetailsBottomBar extends StatelessWidget {
           Expanded(
             flex: 2,
             child: SizedBox(
-              height: 52.h,
+              height: isLandscape ? 52 : 52.h,
               child: ElevatedButton.icon(
                 onPressed: isChatLoading ? null : onChatTapped,
                 style: ElevatedButton.styleFrom(
@@ -69,14 +71,14 @@ class AdDetailsBottomBar extends StatelessWidget {
                 ),
                 icon: isChatLoading
                     ? SizedBox(
-                        width: 14.w,
-                        height: 14.w,
+                        width: isLandscape ? 14 : 14.w,
+                        height: isLandscape ? 14 : 14.w,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: AppColors.whiteColor,
                         ),
                       )
-                    : Image.asset(AppImages.chats, height: 13.h, width: 13.w),
+                    : Image.asset(AppImages.chats, height: isLandscape ? 13 : 13.h, width: isLandscape ? 13 : 13.w),
                 label: Text(
                   'Chat',
                   style: AppTextStyles.buttonText4.copyWith(

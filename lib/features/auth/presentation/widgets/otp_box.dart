@@ -10,8 +10,8 @@ class OtpBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: 48.w,
-      height: 63.h,
+      width: 48.r,
+      height: 63.r,
       child: TextField(
         textAlign: TextAlign.center,
         textAlignVertical: TextAlignVertical.center,

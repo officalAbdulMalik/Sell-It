@@ -48,6 +48,9 @@ class _MyAdCardState extends State<MyAdCard> {
   Widget build(BuildContext context) {
     final ad = widget.ad;
 
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+
     Widget cardContent = GestureDetector(
       onTap: () => Navigator.push(
         context,
@@ -136,6 +139,7 @@ class _MyAdCardState extends State<MyAdCard> {
                               child: Text(
                                 ad.price,
                                 style: AppTextStyles.title2.copyWith(
+                                  fontSize: isLandscape ? 16.sp : null,
                                   color: AppColors.blackTextColor,
                                 ),
                               ),
@@ -149,6 +153,7 @@ class _MyAdCardState extends State<MyAdCard> {
                         Text(
                           ad.title,
                           style: AppTextStyles.descriptions2.copyWith(
+                            fontSize: isLandscape ? 11.sp : null,
                             color: AppColors.blackColor,
                           ),
                           maxLines: 2,
@@ -160,13 +165,14 @@ class _MyAdCardState extends State<MyAdCard> {
                           children: [
                             Icon(
                               Icons.location_on_outlined,
-                              size: 12.sp,
+                              size: isLandscape ? 10.sp : 12.sp,
                               color: AppColors.cardLightTextColor,
                             ),
                             SizedBox(width: 2.w),
                             Text(
                               ad.location,
                               style: AppTextStyles.bodyMedium20.copyWith(
+                                fontSize: isLandscape ? 10.sp : null,
                                 color: AppColors.cardLightTextColor,
                               ),
                             ),
@@ -174,6 +180,7 @@ class _MyAdCardState extends State<MyAdCard> {
                             Text(
                               "• " + ad.date,
                               style: AppTextStyles.bodyMedium20.copyWith(
+                                fontSize: isLandscape ? 10.sp : null,
                                 color: AppColors.cardLightTextColor,
                               ),
                             ),
@@ -185,7 +192,7 @@ class _MyAdCardState extends State<MyAdCard> {
                           children: [
                             Icon(
                               Icons.label_outline,
-                              size: 12.sp,
+                              size: isLandscape ? 10.sp : 12.sp,
                               color: AppColors.cardLightTextColor,
                             ),
                             SizedBox(width: 2.w),
@@ -193,6 +200,7 @@ class _MyAdCardState extends State<MyAdCard> {
                               child: Text(
                                 '${ad.category}  ·  ${ad.adNumber}',
                                 style: AppTextStyles.bodyMedium20.copyWith(
+                                  fontSize: isLandscape ? 10.sp : null,
                                   color: AppColors.cardLightTextColor,
                                 ),
                                 overflow: TextOverflow.ellipsis,
@@ -798,28 +806,30 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 25.h,
-        width: width,
+        height: isLandscape ? 28 : 25.h,
+        width: width != null ? (isLandscape ? width! * 0.7 : width) : null,
         decoration: BoxDecoration(
           color: containerColor,
-          //isOutlined ? AppColors.containercolor : AppColors.boosterColor,
-          // border: isOutlined
-          //     ? Border.all(color: AppColors.TextFieldHintColor, width: 1)
-          //     : null,
           borderRadius: BorderRadius.circular(7.r),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (imagePath != null)
-              Image.asset(imagePath!, height: 13.h, width: 13.w)
+              Image.asset(
+                imagePath!,
+                height: isLandscape ? 12 : 13.h,
+                width: isLandscape ? 12 : 13.w,
+              )
             else if (iconData != null)
               Icon(
                 iconData,
-                size: 13.sp,
+                size: isLandscape ? 12.sp : 13.sp,
                 color: isOutlined
                     ? AppColors.titleTextColor
                     : AppColors.stepperTextColor,
@@ -828,6 +838,7 @@ class _ActionButton extends StatelessWidget {
             Text(
               label,
               style: AppTextStyles.bodyMedium22.copyWith(
+                fontSize: isLandscape ? 10.sp : null,
                 color:
                     textColor ??
                     (isOutlined
@@ -849,11 +860,13 @@ class _WithdrawButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 25.h,
-        width: 100.w,
+        height: isLandscape ? 28 : 25.h,
+        width: isLandscape ? 85 : 100.w,
         decoration: BoxDecoration(
           color: AppColors.redColor.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(10.r),
@@ -861,11 +874,16 @@ class _WithdrawButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.cancel_outlined, size: 15.sp, color: AppColors.redColor),
+            Icon(
+              Icons.cancel_outlined,
+              size: isLandscape ? 12.sp : 15.sp,
+              color: AppColors.redColor,
+            ),
             SizedBox(width: 5.w),
             Text(
               'Withdraw',
               style: AppTextStyles.descriptions2.copyWith(
+                fontSize: isLandscape ? 11.sp : null,
                 color: AppColors.redColor,
                 fontWeight: FontWeight.w600,
               ),
@@ -900,24 +918,32 @@ class _InactiveButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 25.h,
-        width: width,
+        height: isLandscape ? 28 : 25.h,
+        width: width != null ? (isLandscape ? width! * 0.7 : width) : null,
         decoration: BoxDecoration(
           color: containercolor,
-
           borderRadius: BorderRadius.circular(7.r),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(imagePath, height: 13.h, width: 13.w),
+            Image.asset(
+              imagePath,
+              height: isLandscape ? 12 : 13.h,
+              width: isLandscape ? 12 : 13.w,
+            ),
             SizedBox(width: 1.w),
             Text(
               label,
-              style: AppTextStyles.bodyMedium22.copyWith(color: color),
+              style: AppTextStyles.bodyMedium22.copyWith(
+                fontSize: isLandscape ? 10.sp : null,
+                color: color,
+              ),
             ),
           ],
         ),

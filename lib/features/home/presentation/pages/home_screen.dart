@@ -143,9 +143,7 @@ class _FeedContent extends StatelessWidget {
     } else {
       Navigator.push(
         context,
-        MaterialPageRoute(
-          builder: (_) => SearchScreen(initialCategory: name),
-        ),
+        MaterialPageRoute(builder: (_) => SearchScreen(initialCategory: name)),
       );
     }
   }
@@ -288,17 +286,17 @@ class _SkeletonSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _Shimmer(width: 130.w, height: 16.h),
+        _Shimmer(width: 130, height: 16),
         SizedBox(height: 12.h),
         SizedBox(
-          height: 210.h,
+          height: 220,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: 3,
             separatorBuilder: (_, __) => SizedBox(width: 12.w),
             itemBuilder: (_, __) =>
-                _Shimmer(width: 142.w, height: 210.h, radius: 18.r),
+                _Shimmer(width: 150, height: 220, radius: 18.r),
           ),
         ),
       ],

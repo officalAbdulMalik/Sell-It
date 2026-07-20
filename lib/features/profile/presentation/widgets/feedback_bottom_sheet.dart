@@ -74,25 +74,28 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                     SizedBox(height: 24.h),
                     
                     // Rating Stars
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(5, (index) {
-                        return GestureDetector(
-                          onTap: () {
-                            setState(() {
-                              _rating = index + 1;
-                            });
-                          },
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 4.w),
-                            child: Icon(
-                              index < _rating ? Icons.star : Icons.star_border,
-                              size: 40.sp,
-                              color: index < _rating ? Colors.amber : AppColors.cardLightTextColor,
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: List.generate(5, (index) {
+                          return GestureDetector(
+                            onTap: () {
+                              setState(() {
+                                _rating = index + 1;
+                              });
+                            },
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 4.w),
+                              child: Icon(
+                                index < _rating ? Icons.star : Icons.star_border,
+                                size: 40.sp,
+                                color: index < _rating ? Colors.amber : AppColors.cardLightTextColor,
+                              ),
                             ),
-                          ),
-                        );
-                      }),
+                          );
+                        }),
+                      ),
                     ),
                     
                     if (_rating > 0) ...[

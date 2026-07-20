@@ -20,6 +20,7 @@ class PublicProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
     return Scaffold(
       backgroundColor: AppColors.bgColor,
       appBar: AppBar(
@@ -28,7 +29,7 @@ class PublicProfileScreen extends StatelessWidget {
         leading: Padding(
           padding: EdgeInsets.only(left: 10.w),
           child: IconButton(
-            icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
+            icon: Image.asset(AppImages.arrowleft, width: isLandscape ? 24 : 24.w, height: isLandscape ? 24 : 24.w),
             onPressed: () => Navigator.pop(context),
           ),
         ),
@@ -70,8 +71,8 @@ class PublicProfileScreen extends StatelessWidget {
                     }
                   },
                   child: Container(
-                    width: 32.w,
-                    height: 32.w,
+                    width: isLandscape ? 32 : 32.w,
+                    height: isLandscape ? 32 : 32.w,
                     decoration: const BoxDecoration(
                       color: AppColors.titleTextColor,
                       shape: BoxShape.circle,
@@ -79,8 +80,8 @@ class PublicProfileScreen extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Image.asset(
                       AppImages.share,
-                      height: 13.h,
-                      width: 13.w,
+                      height: isLandscape ? 13 : 13.h,
+                      width: isLandscape ? 13 : 13.w,
                     ),
                   ),
                 ),
@@ -96,8 +97,8 @@ class PublicProfileScreen extends StatelessWidget {
                     );
                   },
                   child: Container(
-                    width: 32.w,
-                    height: 32.w,
+                    width: isLandscape ? 32 : 32.w,
+                    height: isLandscape ? 32 : 32.w,
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.28),
                       shape: BoxShape.circle,
@@ -110,7 +111,7 @@ class PublicProfileScreen extends StatelessWidget {
                     child: Icon(
                       Icons.more_vert,
                       color: AppColors.whiteColor,
-                      size: 18.sp,
+                      size: isLandscape ? 18 : 18.sp,
                     ),
                   ),
                 ),

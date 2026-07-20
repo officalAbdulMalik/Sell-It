@@ -38,18 +38,20 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     if (state.notifications.isEmpty) {
       emit(state.copyWith(status: NotificationStatus.loading));
     }
-    
+
     try {
       final repository = NotificationRepository();
       final fetchedData = await repository.fetchNotifications();
-      
+
       // Sort chronologically (newest first)
       fetchedData.sort((a, b) => b.createdAt.compareTo(a.createdAt));
 
-      emit(state.copyWith(
-        status: NotificationStatus.success,
-        notifications: fetchedData,
-      ));
+      emit(
+        state.copyWith(
+          status: NotificationStatus.success,
+          notifications: fetchedData,
+        ),
+      );
     } catch (e) {
       emit(state.copyWith(status: NotificationStatus.failure));
     }

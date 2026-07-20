@@ -35,6 +35,8 @@ class CustomSearchTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return Container(
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
@@ -59,7 +61,7 @@ class CustomSearchTextField extends StatelessWidget {
           fillColor: fillColor,
           contentPadding: EdgeInsets.symmetric(
             horizontal: 16.w,
-            vertical: 12.h,
+            vertical: isLandscape ? 4 : 8,
           ),
           hintText: hintText,
           hintStyle: hintStyle ?? AppTextStyles.description1,
@@ -67,15 +69,15 @@ class CustomSearchTextField extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 12.w),
             child: Image.asset(
               imagePath,
-              height: 12.h,
-              width: 12.w,
+              height: 16,
+              width: 16,
               fit: BoxFit.contain,
               color: AppColors.subtitleTextColor,
             ),
           ),
           prefixIconConstraints: BoxConstraints(
-            minWidth: 40.w,
-            minHeight: 40.w,
+            minWidth: isLandscape ? 32 : 40,
+            minHeight: isLandscape ? 32 : 40,
           ),
           suffixIcon: suffixIcon,
         ),

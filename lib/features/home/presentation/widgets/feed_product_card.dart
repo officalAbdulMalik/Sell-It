@@ -19,8 +19,8 @@ class FeedProductCard extends StatelessWidget {
   final String visibilityKeyPrefix;
 
   const FeedProductCard({
-    super.key, 
-    required this.item, 
+    super.key,
+    required this.item,
     this.onTap,
     this.visibilityKeyPrefix = 'feed-card-',
   });
@@ -38,7 +38,7 @@ class FeedProductCard extends StatelessWidget {
             ),
           ),
       child: Container(
-        width: 142.w,
+        width: 150,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(18.r),
@@ -61,7 +61,7 @@ class FeedProductCard extends StatelessWidget {
                     top: Radius.circular(18.r),
                   ),
                   child: SizedBox(
-                    height: 120.h,
+                    height: 120,
                     width: double.infinity,
                     child: Stack(
                       fit: StackFit.expand,
@@ -84,8 +84,8 @@ class FeedProductCard extends StatelessWidget {
                 ),
                 // Favorite Icon
                 Positioned(
-                  top: 8.h,
-                  right: 8.w,
+                  top: 8,
+                  right: 8,
                   child: BlocBuilder<FavoriteBloc, FavoriteState>(
                     builder: (context, favState) {
                       final isFav = favState.isFavorite(item.id);
@@ -98,7 +98,7 @@ class FeedProductCard extends StatelessWidget {
                           });
                         },
                         child: Container(
-                          padding: EdgeInsets.all(6.w),
+                          padding: EdgeInsets.all(6),
                           decoration: const BoxDecoration(
                             color: Colors.white,
                             shape: BoxShape.circle,
@@ -110,7 +110,7 @@ class FeedProductCard extends StatelessWidget {
                             color: isFav
                                 ? AppColors.stepperTextColor
                                 : AppColors.stepperTextColor,
-                            size: 14.sp,
+                            size: 14,
                           ),
                         ),
                       );
@@ -119,12 +119,12 @@ class FeedProductCard extends StatelessWidget {
                 ),
                 // Condition Badge (NEW / USED)
                 Positioned(
-                  bottom: 8.h,
-                  left: 8.w,
+                  bottom: 8,
+                  left: 8,
                   child: Container(
                     padding: EdgeInsets.symmetric(
-                      horizontal: 10.w,
-                      vertical: 4.h,
+                      horizontal: 10,
+                      vertical: 4,
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.stepperTextColor,
@@ -135,7 +135,7 @@ class FeedProductCard extends StatelessWidget {
                           ? item.aiAnalysis.detectedCondition.toUpperCase()
                           : 'USED',
                       style: AppTextStyles.buttonText.copyWith(
-                        fontSize: 9.sp,
+                        fontSize: 9,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
                         letterSpacing: 0.5,
@@ -148,44 +148,44 @@ class FeedProductCard extends StatelessWidget {
 
             // ── Info ───────────────────────────────────────────────────
             Padding(
-              padding: EdgeInsets.fromLTRB(10.w, 8.h, 10.w, 10.h),
+              padding: EdgeInsets.fromLTRB(10, 8, 10, 10),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     item.displayPrice,
                     style: AppTextStyles.title2.copyWith(
-                      fontSize: 13.sp,
+                      fontSize: 13,
                       fontWeight: FontWeight.w700,
                       color: AppColors.titleTextColor,
                     ),
                   ),
-                  SizedBox(height: 2.h),
+                  SizedBox(height: 2),
                   Text(
                     item.displayTitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.descriptions.copyWith(
-                      fontSize: 11.sp,
+                      fontSize: 11,
                       color: AppColors.cardLightTextColor,
                     ),
                   ),
-                  SizedBox(height: 4.h),
+                  SizedBox(height: 4),
                   Row(
                     children: [
                       Icon(
                         Icons.person_outline,
-                        size: 11.sp,
+                        size: 11,
                         color: AppColors.cardLightTextColor,
                       ),
-                      SizedBox(width: 2.w),
+                      SizedBox(width: 2),
                       Expanded(
                         child: Text(
                           item.user.name,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.descriptions.copyWith(
-                            fontSize: 10.sp,
+                            fontSize: 10,
                             color: AppColors.cardLightTextColor,
                           ),
                         ),
@@ -207,7 +207,7 @@ class FeedProductCard extends StatelessWidget {
       child: Icon(
         Icons.image_outlined,
         color: AppColors.cardLightTextColor,
-        size: 32.sp,
+        size: 32,
       ),
     ),
   );

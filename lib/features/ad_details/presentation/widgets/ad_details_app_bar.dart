@@ -15,12 +15,14 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return AppBar(
       backgroundColor: AppColors.whiteColor,
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(
-        icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
+        icon: Image.asset(AppImages.arrowleft, height: isLandscape ? 24 : 24.h, width: isLandscape ? 24 : 24.w),
         onPressed: () => Navigator.pop(context),
       ),
       actions: [
@@ -31,20 +33,20 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
             );
           },
           child: Container(
-            width: 36.w,
-            height: 36.w,
+            width: isLandscape ? 36 : 36.w,
+            height: isLandscape ? 36 : 36.w,
             decoration: const BoxDecoration(
               color: AppColors.containerColor, // Dark circle
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: Image.asset(AppImages.share, height: 13.h, width: 13.w),
+            child: Image.asset(AppImages.share, height: isLandscape ? 13 : 13.h, width: isLandscape ? 13 : 13.w),
           ),
         ),
         SizedBox(width: 8.w),
         Container(
-          width: 36.w,
-          height: 36.w,
+          width: isLandscape ? 36 : 36.w,
+          height: isLandscape ? 36 : 36.w,
           decoration: const BoxDecoration(
             color: Color(0xFFE0E7FF), // Light indigo circle
             shape: BoxShape.circle,
@@ -53,7 +55,7 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
           child: Icon(
             Icons.favorite_rounded,
             color: const Color(0xFF6366F1),
-            size: 18.sp,
+            size: isLandscape ? 18 : 18.sp,
           ), // Indigo heart
         ),
         SizedBox(width: 16.w),

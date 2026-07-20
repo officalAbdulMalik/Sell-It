@@ -26,23 +26,23 @@ class BottomBarItem extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(18.r),
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 2.h),
+          padding: EdgeInsets.symmetric(vertical: 2),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
                 ImagePath,
-                height: 15.h,
-                width: 15.w,
+                height: 20,
+                width: 20,
                 fit: BoxFit.contain,
                 color: isActive ? activeColor : inactiveColor,
               ),
-              SizedBox(height: 4.h),
+              SizedBox(height: 4),
               Text(
                 label,
                 textAlign: TextAlign.center,
                 style: AppTextStyles.buttonText.copyWith(
-                  fontSize: 10.5.sp,
+                  fontSize: 11,
                   fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
                   color: isActive ? activeColor : inactiveColor,
                 ),

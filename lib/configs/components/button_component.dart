@@ -52,7 +52,7 @@ class ButtonComponent extends StatelessWidget {
 
     return SizedBox(
       width: width ?? double.infinity,
-      height: height ?? 47.h,
+      height: height ?? 46,
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
@@ -74,7 +74,8 @@ class ButtonComponent extends StatelessWidget {
                   if (showIconLeft) ...[
                     Image.asset(
                       iconPath ?? AppImages.logoutIcon,
-                      scale: 4.sp,
+                      width: 24.r,
+                      height: 24.r,
                       color: defaultFgColor,
                     ),
                     SizedBox(width: 8.w),

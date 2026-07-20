@@ -171,7 +171,9 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
                 child: Padding(
                   padding: const EdgeInsets.all(5.0),
                   child: Icon(
-                    isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                    isFav
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
                     color: AppColors.stepperTextColor,
                     size: 22.sp,
                   ),
@@ -620,8 +622,9 @@ class _SellerCard extends StatelessWidget {
           context,
           MaterialPageRoute(
             builder: (_) => BlocProvider(
-              create: (context) => di.sl<PublicProfileBloc>()
-                ..add(FetchPublicProfileEvent(seller.sellerId)),
+              create: (context) =>
+                  di.sl<PublicProfileBloc>()
+                    ..add(FetchPublicProfileEvent(seller.sellerId)),
               child: const PublicProfileScreen(),
             ),
           ),

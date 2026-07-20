@@ -62,103 +62,110 @@ class _ChatScreenState extends State<ChatScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bgColor,
-      body: Column(
-        children: [
-          const ChatHeader(),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: ChatTabBar(
-              selectedIndex: _selectedTabIndex,
-              onTabChanged: _onTabChanged,
-            ),
-          ),
-          SizedBox(height: 16.h),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
-            child: CustomSearchTextField(
-              imagePath: AppImages.searchIcon,
-              searchController: _searchController,
-              hintText: 'Search Conversations',
-            ),
-          ),
-          SizedBox(height: 16.h),
-          Expanded(
-            child: BlocProvider.value(
-              value: _inboxBloc,
-              child: BlocBuilder<InboxBloc, InboxState>(
-                builder: (context, state) {
-                  if (state is InboxLoading || state is InboxInitial) {
-                    return const _ChatSkeleton();
-                  } else if (state is InboxFailure) {
-                    return Center(child: Text(state.message));
-                  } else if (state is InboxLoaded) {
-                    final inboxes = state.inboxList;
+    return GestureDetector(
+      onTap: () {
+        FocusScope.of(context).unfocus();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.bgColor,
+        body: SingleChildScrollView(
+          child: Column(
+            children: [
+              const ChatHeader(),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: ChatTabBar(
+                  selectedIndex: _selectedTabIndex,
+                  onTabChanged: _onTabChanged,
+                ),
+              ),
+              SizedBox(height: 16),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16),
+                child: CustomSearchTextField(
+                  imagePath: AppImages.searchIcon,
+                  searchController: _searchController,
+                  hintText: 'Search Conversations',
+                ),
+              ),
+              SizedBox(height: 16),
+              BlocProvider.value(
+                value: _inboxBloc,
+                child: BlocBuilder<InboxBloc, InboxState>(
+                  builder: (context, state) {
+                    if (state is InboxLoading || state is InboxInitial) {
+                      return const _ChatSkeleton();
+                    } else if (state is InboxFailure) {
+                      return Center(child: Text(state.message));
+                    } else if (state is InboxLoaded) {
+                      final inboxes = state.inboxList;
 
-                    if (inboxes.isEmpty) {
-                      return Center(
-                        child: Text(
-                          'No conversations yet.',
-                          style: AppTextStyles.bodyMedium17.copyWith(
-                            color: AppColors.subtitleTextColor,
+                      if (inboxes.isEmpty) {
+                        return Center(
+                          child: Text(
+                            'No conversations yet.',
+                            style: AppTextStyles.bodyMedium17.copyWith(
+                              color: AppColors.subtitleTextColor,
+                            ),
                           ),
-                        ),
+                        );
+                      }
+
+                      return ListView.builder(
+                        padding: EdgeInsets.fromLTRB(16, 16, 16, 120),
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: inboxes.length,
+                        itemBuilder: (context, index) {
+                          final inbox = inboxes[index];
+
+                          final userStr = SharedPref.instance.getUser();
+                          String myUserId = '';
+                          if (userStr != null && userStr.isNotEmpty) {
+                            try {
+                              myUserId = jsonDecode(userStr)['_id'] ?? '';
+                            } catch (e) {}
+                          }
+
+                          final isSelling = inbox.sellerId == myUserId;
+                          final otherName = isSelling
+                              ? inbox.buyerName
+                              : inbox.sellerName;
+                          final initial = otherName.isNotEmpty
+                              ? otherName[0].toUpperCase()
+                              : 'U';
+
+                          final chatItemData = ChatItemData(
+                            imageUrl: inbox.adImage,
+                            title: inbox.suggestedTitle,
+                            price: inbox.price,
+                            category: inbox.category,
+                            userName: otherName.isEmpty ? 'User' : otherName,
+                            userInitials: initial,
+                            avatarColor: const Color(0xFF8B5CF6),
+                            isOnline: false, // For now
+                            time: _formatDate(inbox.lastMessageTime),
+                            unreadCount: 0,
+                          );
+
+                          return ChatItemWidget(
+                            data: chatItemData,
+                            adId: inbox.adId,
+                            roomId: inbox.id,
+                            otherUserId: isSelling
+                                ? inbox.buyerId
+                                : inbox.sellerId,
+                          );
+                        },
                       );
                     }
-
-                    return ListView.builder(
-                      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 120.h),
-                      itemCount: inboxes.length,
-                      itemBuilder: (context, index) {
-                        final inbox = inboxes[index];
-
-                        final userStr = SharedPref.instance.getUser();
-                        String myUserId = '';
-                        if (userStr != null && userStr.isNotEmpty) {
-                          try {
-                            myUserId = jsonDecode(userStr)['_id'] ?? '';
-                          } catch (e) {}
-                        }
-
-                        final isSelling = inbox.sellerId == myUserId;
-                        final otherName = isSelling
-                            ? inbox.buyerName
-                            : inbox.sellerName;
-                        final initial = otherName.isNotEmpty
-                            ? otherName[0].toUpperCase()
-                            : 'U';
-
-                        final chatItemData = ChatItemData(
-                          imageUrl: inbox.adImage,
-                          title: inbox.suggestedTitle,
-                          price: inbox.price,
-                          category: inbox.category,
-                          userName: otherName.isEmpty ? 'User' : otherName,
-                          userInitials: initial,
-                          avatarColor: const Color(0xFF8B5CF6),
-                          isOnline: false, // For now
-                          time: _formatDate(inbox.lastMessageTime),
-                          unreadCount: 0,
-                        );
-
-                        return ChatItemWidget(
-                          data: chatItemData,
-                          adId: inbox.adId,
-                          roomId: inbox.id,
-                          otherUserId: isSelling
-                              ? inbox.buyerId
-                              : inbox.sellerId,
-                        );
-                      },
-                    );
-                  }
-                  return const SizedBox();
-                },
+                    return const SizedBox();
+                  },
+                ),
               ),
-            ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
@@ -180,22 +187,24 @@ class _ChatSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListView.builder(
-      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 120.h),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 120),
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
       itemCount: 6, // show 6 skeleton items
       itemBuilder: (context, index) {
         return Container(
-          margin: EdgeInsets.only(bottom: 12.h),
-          padding: EdgeInsets.all(12.w),
+          margin: EdgeInsets.only(bottom: 12),
+          padding: EdgeInsets.all(12),
           decoration: BoxDecoration(
             color: AppColors.whiteColor,
-            borderRadius: BorderRadius.circular(16.r),
+            borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               // Image Skeleton
-              _Shimmer(width: 70.w, height: 70.w, radius: 12.r),
-              SizedBox(width: 14.w),
+              _Shimmer(width: 70, height: 70, radius: 12),
+              SizedBox(width: 14),
               // Content Skeleton
               Expanded(
                 child: Column(
@@ -205,24 +214,24 @@ class _ChatSkeleton extends StatelessWidget {
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        _Shimmer(width: 120.w, height: 16.h),
-                        _Shimmer(width: 40.w, height: 12.h),
+                        _Shimmer(width: 120, height: 16),
+                        _Shimmer(width: 40, height: 12),
                       ],
                     ),
-                    SizedBox(height: 10.h),
+                    SizedBox(height: 10),
                     Row(
                       children: [
-                        _Shimmer(width: 60.w, height: 14.h),
-                        SizedBox(width: 10.w),
-                        _Shimmer(width: 50.w, height: 14.h, radius: 12.r),
+                        _Shimmer(width: 60, height: 14),
+                        SizedBox(width: 10),
+                        _Shimmer(width: 50, height: 14, radius: 12),
                       ],
                     ),
-                    SizedBox(height: 14.h),
+                    SizedBox(height: 14),
                     Row(
                       children: [
-                        _Shimmer(width: 20.w, height: 20.w, radius: 10.w),
-                        SizedBox(width: 6.w),
-                        _Shimmer(width: 80.w, height: 12.h),
+                        _Shimmer(width: 20, height: 20, radius: 10),
+                        SizedBox(width: 6),
+                        _Shimmer(width: 80, height: 12),
                       ],
                     ),
                   ],

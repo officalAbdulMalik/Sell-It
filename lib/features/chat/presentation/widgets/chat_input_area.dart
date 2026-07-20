@@ -158,19 +158,24 @@ class _ChatInputAreaState extends State<ChatInputArea> {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+    final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
     return Container(
       color: AppColors.whiteColor,
       padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).padding.bottom + 13.h,
-        top: 12.h,
+        bottom: MediaQuery.of(context).padding.bottom + (isLandscape ? 4 : 13),
+        top: isLandscape ? 4 : 12,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          _buildQuickReplies(),
-          SizedBox(height: 8.h),
+          if (!keyboardOpen) ...[
+            _buildQuickReplies(),
+            SizedBox(height: isLandscape ? 4 : 8),
+          ],
           Container(
-            padding: EdgeInsets.only(top: 14.h),
+            padding: EdgeInsets.only(top: isLandscape ? 4 : 14),
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
               border: Border(top: BorderSide(color: Color(0xffE7E5E0))),
@@ -201,8 +206,15 @@ class _ChatInputAreaState extends State<ChatInputArea> {
   }
 
   Widget _buildRecordingUI() {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
+    final btnPadding = isLandscape ? 6.w : 8.w;
+    final iconSize = isLandscape ? 14.sp : 18.sp;
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: 16.w,
+        vertical: isLandscape ? 4.h : 8.h,
+      ),
       child: Row(
         children: [
           GestureDetector(
@@ -210,7 +222,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               _stopRecording(); // discard
             },
             child: Container(
-              padding: EdgeInsets.all(10.w),
+              padding: EdgeInsets.all(btnPadding),
               decoration: const BoxDecoration(
                 color: AppColors.redColor,
                 shape: BoxShape.circle,
@@ -218,7 +230,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               child: Icon(
                 Icons.delete_outline,
                 color: AppColors.whiteColor,
-                size: 18.sp,
+                size: iconSize,
               ),
             ),
           ),
@@ -226,6 +238,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
           Text(
             _formatDuration(_recordingDuration),
             style: AppTextStyles.bodyMedium17.copyWith(
+              fontSize: isLandscape ? 12.sp : 15.sp,
               color: AppColors.titleTextColor,
             ),
           ),
@@ -245,12 +258,16 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               }
             },
             child: Container(
-              padding: EdgeInsets.all(10.w),
+              padding: EdgeInsets.all(btnPadding),
               decoration: BoxDecoration(
                 color: AppColors.stepperTextColor,
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.send, color: AppColors.whiteColor, size: 18.sp),
+              child: Icon(
+                Icons.send,
+                color: AppColors.whiteColor,
+                size: iconSize,
+              ),
             ),
           ),
         ],
@@ -259,31 +276,30 @@ class _ChatInputAreaState extends State<ChatInputArea> {
   }
 
   Widget _buildNormalInputUI() {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return Row(
       children: [
         GestureDetector(
           onTap: () => _showAttachmentBottomSheet(context),
           behavior: HitTestBehavior.opaque,
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 4.w),
-            child: Icon(
-              Icons.add,
-              color: AppColors.secondaryColor,
-              size: 28.sp,
-            ),
+            padding: EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+            child: Icon(Icons.add, color: AppColors.secondaryColor, size: 28),
           ),
         ),
-        SizedBox(width: 8.w),
+        SizedBox(width: 8),
         Expanded(
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            padding: EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
               color: AppColors.bgColor,
-              borderRadius: BorderRadius.circular(22.r),
+              borderRadius: BorderRadius.circular(22),
             ),
             child: TextField(
               controller: _controller,
-              style: AppTextStyles.bodyMedium16.copyWith(
+              style: AppTextStyles.bodyMedium19.copyWith(
+                fontSize: 13.sp,
                 color: AppColors.titleTextColor,
               ),
               decoration: InputDecoration(
@@ -293,21 +309,23 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                   color: AppColors.timeTextColor,
                 ),
                 border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(vertical: 15.h),
+                contentPadding: EdgeInsets.symmetric(
+                  vertical: isLandscape ? 8 : 12,
+                ),
                 isDense: true,
               ),
             ),
           ),
         ),
-        SizedBox(width: 9.w),
+        SizedBox(width: 9),
         GestureDetector(
           onTap: () => _showOfferBottomSheet(context),
           behavior: HitTestBehavior.opaque,
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
               color: AppColors.stepperTextColor.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(20.r),
+              borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: AppColors.stepperTextColor.withOpacity(0.4),
               ),
@@ -320,7 +338,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             ),
           ),
         ),
-        SizedBox(width: 9.w),
+        SizedBox(width: 9),
         GestureDetector(
           onTap: () {
             if (widget.isSending) return;
@@ -336,8 +354,8 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             }
           },
           child: Container(
-            height: 44.h,
-            width: 44.h,
+            height: 44,
+            width: 44,
             decoration: BoxDecoration(
               color: AppColors.stepperTextColor,
               shape: BoxShape.circle,
@@ -345,8 +363,8 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             alignment: Alignment.center,
             child: widget.isSending
                 ? SizedBox(
-                    height: 20.h,
-                    width: 20.h,
+                    height: 20,
+                    width: 20,
                     child: const CircularProgressIndicator(
                       color: AppColors.whiteColor,
                       strokeWidth: 2.5,
@@ -354,56 +372,62 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                   )
                 : Image.asset(
                     _isTyping ? AppImages.chatsend : AppImages.mic,
-                    height: _isTyping ? 20.h : 20.h,
-                    width: 20.w,
+                    height: 20,
+                    width: 20,
                   ),
           ),
         ),
-        SizedBox(width: 9.w),
+        SizedBox(width: 9),
       ],
     );
   }
 
   Widget _buildQuickReplies() {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     final replies = [
       'Is this still available? 👋',
       'Can you lower the price?',
       'I can pick it up today',
     ];
 
-    return SizedBox(
-      height: 33.h,
-      child: ListView.separated(
-        padding: EdgeInsets.symmetric(horizontal: 14.w),
-        scrollDirection: Axis.horizontal,
-        itemCount: replies.length,
-        separatorBuilder: (context, index) => SizedBox(width: 8.w),
-        itemBuilder: (context, index) {
-          return GestureDetector(
-            onTap: () {
-              _controller.text = replies[index];
-              _controller.selection = TextSelection.fromPosition(
-                TextPosition(offset: _controller.text.length),
-              );
-            },
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-              decoration: BoxDecoration(
-                color: AppColors.whiteColor,
-                borderRadius: BorderRadius.circular(20.r),
-                border: Border.all(color: Color(0xffE7E5E0)),
-              ),
-              child: Center(
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      padding: EdgeInsets.symmetric(horizontal: 14),
+      child: Row(
+        children: replies.asMap().entries.map((entry) {
+          final index = entry.key;
+          final reply = entry.value;
+          return Padding(
+            padding: EdgeInsets.only(right: index < replies.length - 1 ? 8 : 0),
+            child: GestureDetector(
+              onTap: () {
+                _controller.text = reply;
+                _controller.selection = TextSelection.fromPosition(
+                  TextPosition(offset: _controller.text.length),
+                );
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: isLandscape ? 3 : 5,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.whiteColor,
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Color(0xffE7E5E0)),
+                ),
                 child: Text(
-                  replies[index],
+                  reply,
                   style: AppTextStyles.bodyMedium19.copyWith(
+                    fontSize: isLandscape ? 10.sp : 12.sp,
                     color: AppColors.dotsColor,
                   ),
                 ),
               ),
             ),
           );
-        },
+        }).toList(),
       ),
     );
   }
@@ -557,10 +581,16 @@ class _ChatInputAreaState extends State<ChatInputArea> {
   }
 
   void _showOfferBottomSheet(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
+      constraints: BoxConstraints(
+        maxHeight:
+            MediaQuery.of(context).size.height * (isLandscape ? 0.92 : 0.85),
+      ),
       builder: (context) {
         return _OfferBottomSheet(onSendOffer: widget.onSendOffer);
       },
@@ -594,177 +624,188 @@ class _OfferBottomSheetState extends State<_OfferBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return Container(
-      padding: EdgeInsets.only(
-        top: 12.h,
-        bottom: MediaQuery.of(context).padding.bottom + 16.h,
-        left: 20.w,
-        right: 20.w,
-      ),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Center(
-            child: Container(
-              width: 40.w,
-              height: 4.h,
-              decoration: BoxDecoration(
-                color: AppColors.ScrollColor,
-                borderRadius: BorderRadius.circular(4.r),
-              ),
-            ),
-          ),
-          SizedBox(height: 24.h),
-          Row(
-            children: [
-              GestureDetector(
-                onTap: () => Navigator.pop(context),
-                behavior: HitTestBehavior.opaque,
-                child: Image.asset(
-                  AppImages.arrowleft,
-                  height: 24.h,
-                  width: 24.w,
+      child: SingleChildScrollView(
+        padding: EdgeInsets.only(
+          top: 12.h,
+          bottom: MediaQuery.of(context).padding.bottom + 16.h,
+          left: 20.w,
+          right: 20.w,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Center(
+              child: Container(
+                width: 40.w,
+                height: 4.h,
+                decoration: BoxDecoration(
+                  color: AppColors.ScrollColor,
+                  borderRadius: BorderRadius.circular(4.r),
                 ),
               ),
-              SizedBox(width: 4.w),
-              Text('Make an Offer', style: AppTextStyles.headerText.copyWith()),
-            ],
-          ),
-          SizedBox(height: 20.h),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-            decoration: BoxDecoration(
-              color: AppColors.bgColor,
-              borderRadius: BorderRadius.circular(14.r),
             ),
-            child: Row(
+            SizedBox(height: isLandscape ? 10.h : 24.h),
+            Row(
               children: [
-                Text('\$', style: AppTextStyles.bodyMedium15),
-                SizedBox(width: 8.w),
-                Text(
-                  _offers[_selectedOfferIndex]['amount'],
-                  style: AppTextStyles.descriptions2.copyWith(
-                    fontSize: 22.sp,
-
-                    color: AppColors.chatIconColor,
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  behavior: HitTestBehavior.opaque,
+                  child: Image.asset(
+                    AppImages.arrowleft,
+                    height: 24.h,
+                    width: 24.w,
                   ),
+                ),
+                SizedBox(width: 4.w),
+                Text(
+                  'Make an Offer',
+                  style: AppTextStyles.headerText.copyWith(),
                 ),
               ],
             ),
-          ),
-          SizedBox(height: 15.h),
-          Row(
-            children: List.generate(_offers.length, (index) {
-              final isSelected = _selectedOfferIndex == index;
-              final offer = _offers[index];
-              return Expanded(
-                child: GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedOfferIndex = index;
-                    });
-                  },
-                  child: Container(
-                    margin: EdgeInsets.only(
-                      left: index == 0 ? 0 : 6.w,
-                      right: index == _offers.length - 1 ? 0 : 6.w,
-                    ),
-                    padding: EdgeInsets.symmetric(
-                      vertical: 8.h,
-                      horizontal: 10.w,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isSelected
-                          ? AppColors.stepperTextColor.withValues(alpha: 0.1)
-                          : AppColors.bgColor,
-                      borderRadius: BorderRadius.circular(16.r),
-                      border: Border.all(
-                        color: isSelected
-                            ? AppColors.stepperTextColor
-                            : AppColors.bgColor,
-                        width: 2,
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        Text(
-                          '\$${offer['amount']}',
-                          style: AppTextStyles.title9.copyWith(
-                            color: isSelected
-                                ? AppColors.stepperTextColor
-                                : AppColors.chatIconColor,
-                          ),
-                        ),
-                        SizedBox(height: 2.h),
-                        Text(
-                          '${offer['percentage']} · ${offer['label']}',
-                          style: AppTextStyles.bodyMedium20.copyWith(
-                            color: isSelected
-                                ? AppColors.stepperTextColor
-                                : AppColors.chatIconColor,
-                          ),
-                        ),
-                      ],
+            SizedBox(height: isLandscape ? 10.h : 20.h),
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(
+                horizontal: 20.w,
+                vertical: isLandscape ? 8.h : 16.h,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.bgColor,
+                borderRadius: BorderRadius.circular(14.r),
+              ),
+              child: Row(
+                children: [
+                  Text('\$', style: AppTextStyles.bodyMedium15),
+                  SizedBox(width: 8.w),
+                  Text(
+                    _offers[_selectedOfferIndex]['amount'],
+                    style: AppTextStyles.descriptions2.copyWith(
+                      fontSize: 22.sp,
+                      color: AppColors.chatIconColor,
                     ),
                   ),
-                ),
-              );
-            }),
-          ),
-          SizedBox(height: 23.h),
-          GestureDetector(
-            onTap: () {
-              if (_isLoading) return;
-              if (widget.onSendOffer != null) {
-                setState(() {
-                  _isLoading = true;
-                });
-                widget.onSendOffer!(
-                  _offers[_selectedOfferIndex]['amount'],
-                  '\$450',
-                  _offers[_selectedOfferIndex]['percentage'],
-                  (success) {
-                    if (mounted) {
-                      setState(() {
-                        _isLoading = false;
-                      });
-                      Navigator.pop(context);
-                      if (!success) {
-                        debugPrint('Offer failed or encountered an issue.');
-                      }
-                    }
-                  },
-                );
-              } else {
-                Navigator.pop(context);
-              }
-            },
-            child: Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(vertical: 14.h),
-              decoration: BoxDecoration(
-                color: AppColors.stepperTextColor,
-                borderRadius: BorderRadius.circular(8.r),
+                ],
               ),
-              alignment: Alignment.center,
-              child: _isLoading
-                  ? const _ThreeDotsLoading()
-                  : Text(
-                      'Send Offer . \$${_offers[_selectedOfferIndex]['amount']}',
-                      style: AppTextStyles.buttonText.copyWith(
-                        color: AppColors.whiteColor,
-                        fontSize: 15.sp,
+            ),
+            SizedBox(height: isLandscape ? 8.h : 15.h),
+            Row(
+              children: List.generate(_offers.length, (index) {
+                final isSelected = _selectedOfferIndex == index;
+                final offer = _offers[index];
+                return Expanded(
+                  child: GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        _selectedOfferIndex = index;
+                      });
+                    },
+                    child: Container(
+                      margin: EdgeInsets.only(
+                        left: index == 0 ? 0 : 6.w,
+                        right: index == _offers.length - 1 ? 0 : 6.w,
+                      ),
+                      padding: EdgeInsets.symmetric(
+                        vertical: isLandscape ? 5.h : 8.h,
+                        horizontal: 10.w,
+                      ),
+                      decoration: BoxDecoration(
+                        color: isSelected
+                            ? AppColors.stepperTextColor.withValues(alpha: 0.1)
+                            : AppColors.bgColor,
+                        borderRadius: BorderRadius.circular(16.r),
+                        border: Border.all(
+                          color: isSelected
+                              ? AppColors.stepperTextColor
+                              : AppColors.bgColor,
+                          width: 2,
+                        ),
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            '\$${offer['amount']}',
+                            style: AppTextStyles.title9.copyWith(
+                              color: isSelected
+                                  ? AppColors.stepperTextColor
+                                  : AppColors.chatIconColor,
+                            ),
+                          ),
+                          SizedBox(height: 2.h),
+                          Text(
+                            '${offer['percentage']} · ${offer['label']}',
+                            style: AppTextStyles.bodyMedium20.copyWith(
+                              color: isSelected
+                                  ? AppColors.stepperTextColor
+                                  : AppColors.chatIconColor,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
+                  ),
+                );
+              }),
             ),
-          ),
-        ],
+            SizedBox(height: isLandscape ? 12.h : 23.h),
+            GestureDetector(
+              onTap: () {
+                if (_isLoading) return;
+                if (widget.onSendOffer != null) {
+                  setState(() {
+                    _isLoading = true;
+                  });
+                  widget.onSendOffer!(
+                    _offers[_selectedOfferIndex]['amount'],
+                    '\$450',
+                    _offers[_selectedOfferIndex]['percentage'],
+                    (success) {
+                      if (mounted) {
+                        setState(() {
+                          _isLoading = false;
+                        });
+                        Navigator.pop(context);
+                        if (!success) {
+                          debugPrint('Offer failed or encountered an issue.');
+                        }
+                      }
+                    },
+                  );
+                } else {
+                  Navigator.pop(context);
+                }
+              },
+              child: Container(
+                width: double.infinity,
+                padding: EdgeInsets.symmetric(
+                  vertical: isLandscape ? 10.h : 14.h,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.stepperTextColor,
+                  borderRadius: BorderRadius.circular(8.r),
+                ),
+                alignment: Alignment.center,
+                child: _isLoading
+                    ? const _ThreeDotsLoading()
+                    : Text(
+                        'Send Offer . \$${_offers[_selectedOfferIndex]['amount']}',
+                        style: AppTextStyles.buttonText.copyWith(
+                          color: AppColors.whiteColor,
+                          fontSize: 15.sp,
+                        ),
+                      ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

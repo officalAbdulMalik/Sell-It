@@ -21,7 +21,7 @@ class ChatTabWidget extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        width: 50.w, // custom width
+        width: 60, // custom width
         alignment: Alignment.center,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -29,21 +29,21 @@ class ChatTabWidget extends StatelessWidget {
             Text(
               title,
               style: AppTextStyles.buttonText2.copyWith(
-                fontSize: 11.sp,
+                fontSize: 11,
                 color: isSelected
                     ? AppColors.stepperTextColor
                     : AppColors.TabColor,
               ),
             ),
-            SizedBox(height: 4.h),
+            SizedBox(height: 4),
             if (isSelected)
               Container(
-                height: 2.h,
-                width: 40.w, // Adjust width based on design
+                height: 2,
+                width: 40, // Adjust width based on design
                 color: AppColors.stepperTextColor,
               ),
             if (!isSelected)
-              SizedBox(height: 2.h), // Placeholder to maintain height
+              SizedBox(height: 2), // Placeholder to maintain height
           ],
         ),
       ),

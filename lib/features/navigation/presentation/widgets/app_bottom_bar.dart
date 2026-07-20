@@ -25,7 +25,7 @@ class AppBottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: (_barHeight + 32).h,
+      height: _barHeight + 32,
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.topCenter,
@@ -36,18 +36,18 @@ class AppBottomBar extends StatelessWidget {
             bottom: 0,
             child: CustomPaint(
               painter: NotchedBottomBarPainter(
-                cornerRadius: 18.r,
-                notchRadius: 30.w,
-                notchHeight: 28.h,
-                notchMargin: 10.w,
+                cornerRadius: 18,
+                notchRadius: 30,
+                notchHeight: 28,
+                notchMargin: 10,
                 color: AppColors.whiteColor,
                 shadowColor: const Color(0x12000000),
                 shadowBlur: 24,
                 shadowOffset: const Offset(0, -6),
               ),
               child: Container(
-                height: _barHeight.h,
-                padding: EdgeInsets.fromLTRB(20.w, 12.h, 20.w, 8.h),
+                height: _barHeight,
+                padding: EdgeInsets.fromLTRB(20, 8, 20, 4),
                 child: Row(
                   children: [
                     Expanded(
@@ -69,7 +69,7 @@ class AppBottomBar extends StatelessWidget {
                         ],
                       ),
                     ),
-                    SizedBox(width: 88.w),
+                    SizedBox(width: 88),
                     Expanded(
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -95,15 +95,15 @@ class AppBottomBar extends StatelessWidget {
             ),
           ),
           Positioned(
-            top: 7.h,
+            top: 7,
             child: GestureDetector(
               onTap: onSellTap,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: _sellButtonSize.w,
-                    height: _sellButtonSize.w,
+                    width: _sellButtonSize,
+                    height: _sellButtonSize,
                     decoration: BoxDecoration(
                       color: AppColors.stepperTextColor,
                       shape: BoxShape.circle,
@@ -117,15 +117,15 @@ class AppBottomBar extends StatelessWidget {
                     ),
                     child: Icon(
                       Icons.add_rounded,
-                      size: 26.sp,
+                      size: 26,
                       color: AppColors.whiteColor,
                     ),
                   ),
-                  SizedBox(height: 4.h),
+                  SizedBox(height: 4),
                   Text(
                     'Sell',
                     style: AppTextStyles.buttonText.copyWith(
-                      fontSize: 11.sp,
+                      fontSize: 11,
                       fontWeight: FontWeight.w700,
                       color: const Color(0xFF444444),
                     ),

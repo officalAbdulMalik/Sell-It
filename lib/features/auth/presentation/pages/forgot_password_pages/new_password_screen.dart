@@ -37,7 +37,9 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
       backgroundColor: AppColors.bgColor,
       appBar: const AuthBackAppBar(),
       body: SafeArea(
@@ -66,8 +68,8 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                 CustomTextField(
                   controller: _passwordController,
                   hintText: '********',
-                  prefixIcon: Image.asset(AppImages.passwordIcon, scale: 4.sp),
-                  suffixIcon: Image.asset(AppImages.eyeIcon, scale: 4.sp),
+                  prefixIcon: Image.asset(AppImages.passwordIcon, width: 24, height: 24),
+                  suffixIcon: Image.asset(AppImages.eyeIcon, width: 24, height: 24),
                   obscureText: true,
                 ),
 
@@ -85,8 +87,8 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                 CustomTextField(
                   controller: _confirmPasswordController,
                   hintText: '********',
-                  prefixIcon: Image.asset(AppImages.passwordIcon, scale: 4.sp),
-                  suffixIcon: Image.asset(AppImages.eyeIcon, scale: 4.sp),
+                  prefixIcon: Image.asset(AppImages.passwordIcon, width: 24, height: 24),
+                  suffixIcon: Image.asset(AppImages.eyeIcon, width: 24, height: 24),
                   obscureText: true,
                 ),
 
@@ -150,6 +152,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }
