@@ -112,6 +112,7 @@ class AppImages {
   static const String profileVerified =
       'assets/home_images/profile_verified.png';
   static const String quickAccess = 'assets/home_images/quick_access.png';
+  static const String myAds = 'assets/home_images/myads.png';
 
   ///// my ads images path
   static const String boster = 'assets/myads_images/booster.png';

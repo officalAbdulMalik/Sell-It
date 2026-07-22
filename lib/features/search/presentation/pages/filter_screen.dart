@@ -22,7 +22,7 @@ class _FilterScreenState extends State<FilterScreen> {
   String _selectedCondition = '';
   String _selectedPosted = '';
   bool _featuredListings = false;
-  bool _trendingListings = true;
+  bool _trendingListings = false;
 
   @override
   Widget build(BuildContext context) {

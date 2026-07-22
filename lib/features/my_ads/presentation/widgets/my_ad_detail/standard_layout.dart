@@ -20,6 +20,7 @@ import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/overvi
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/details_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/photos_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/bottom_sheet_option.dart';
+import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_screen.dart';
 
 class StandardLayout extends StatelessWidget {
   final MyAdModel ad;
@@ -116,7 +117,15 @@ class StandardLayout extends StatelessWidget {
                   BottomSheetOption(
                     imagePath: AppImages.editAd,
                     label: 'Edit Ad',
-                    onTap: () => Navigator.pop(context),
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => EditAdScreenProvider(adId: adId),
+                        ),
+                      );
+                    },
                   ),
                   BottomSheetOption(
                     imagePath: AppImages.promoteAd,
@@ -367,8 +376,10 @@ class StandardLayout extends StatelessWidget {
                         dividerHeight: 1,
                         tabs: tabs
                             .map(
-                              (t) =>
-                                  Tab(text: t, height: isLandscape ? 40.0 : 40.h),
+                              (t) => Tab(
+                                text: t,
+                                height: isLandscape ? 40.0 : 40.h,
+                              ),
                             )
                             .toList(),
                       ),

@@ -1,156 +1,182 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
-import 'package:cell_it/core/constants/api_url.dart';
-import 'package:video_player/video_player.dart';
-import 'package:cell_it/features/ad_details/presentation/widgets/ad_recommended_section.dart';
-import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/stat_data.dart';
 
-
-class DetailsTab extends StatelessWidget {
+class DetailsTab extends StatefulWidget {
   final MyAdModel ad;
   final MyAdDetailResponseModel? detailResponse;
+
   const DetailsTab({super.key, required this.ad, this.detailResponse});
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.all(20.w),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            'Listing Details',
-            style: AppTextStyles.title2.copyWith(fontWeight: FontWeight.w700),
-          ),
-          SizedBox(height: 16.h),
-          DetailChip(label: 'Condition', value: 'Used'),
-          SizedBox(height: 10.h),
-          DetailChip(label: 'Price', value: ad.price),
-          SizedBox(height: 10.h),
-          DetailChip(label: 'Category', value: ad.category),
-          SizedBox(height: 10.h),
-          DetailChip(label: 'Ad Number', value: ad.adNumber),
-          SizedBox(height: 10.h),
-          DetailChip(label: 'Location', value: ad.location),
-          SizedBox(height: 24.h),
-          Text(
-            'Seller Actions',
-            style: AppTextStyles.title2.copyWith(fontWeight: FontWeight.w700),
-          ),
-          SizedBox(height: 14.h),
-          Row(
-            children: [
-              Expanded(
-                child: DetailActionButton(
-                  icon: Icons.edit_outlined,
-                  label: 'Edit Ad',
-                  color: AppColors.stepperTextColor,
-                  isOutlined: true,
-                  onTap: () {},
-                ),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: DetailActionButton(
-                  icon: Icons.rocket_launch_outlined,
-                  label: 'Promote',
-                  color: AppColors.stepperTextColor,
-                  isOutlined: false,
-                  onTap: () {},
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
+  State<DetailsTab> createState() => _DetailsTabState();
 }
 
-class DetailChip extends StatelessWidget {
-  final String label;
-  final String value;
-  const DetailChip({required this.label, required this.value});
+class _DetailsTabState extends State<DetailsTab> {
+  bool _isExpanded = false;
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 12.h),
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.borderOutlineColor),
-      ),
-      child: Row(
-        children: [
-          Text(
-            label,
-            style: AppTextStyles.descriptions.copyWith(
-              color: AppColors.cardLightTextColor,
-            ),
-          ),
-          const Spacer(),
-          Text(
-            value,
-            style: AppTextStyles.descriptions2.copyWith(
-              color: AppColors.titleTextColor,
-            ),
-          ),
-        ],
+    List<Map<String, String>> fields = [];
+    final ai = widget.detailResponse?.data?.aiAnalysis;
+
+    // 1. Core AI fields
+    if (ai != null) {
+      if (ai.brand.isNotEmpty)
+        fields.add({'label': 'Brand', 'value': ai.brand});
+      if (ai.model.isNotEmpty)
+        fields.add({'label': 'Model', 'value': ai.model});
+      if (ai.year.isNotEmpty) fields.add({'label': 'Year', 'value': ai.year});
+      if (ai.processor.isNotEmpty)
+        fields.add({'label': 'Processor', 'value': ai.processor});
+      if (ai.memory.isNotEmpty)
+        fields.add({'label': 'Memory', 'value': ai.memory});
+      if (ai.storage.isNotEmpty)
+        fields.add({'label': 'Storage', 'value': ai.storage});
+      if (ai.detectedCondition.isNotEmpty)
+        fields.add({'label': 'Condition', 'value': ai.detectedCondition});
+    } else {
+      // Fallback
+      if (widget.ad.category.isNotEmpty)
+        fields.add({'label': 'Category', 'value': widget.ad.category});
+      if (widget.ad.condition != null && widget.ad.condition!.isNotEmpty) {
+        fields.add({'label': 'Condition', 'value': widget.ad.condition!});
+      }
+    }
+
+    // 2. Additional Fields from response
+    if (widget.detailResponse?.data?.additionalFields != null) {
+      for (var f in widget.detailResponse!.data!.additionalFields) {
+        if (f is Map && f['label'] != null && f['value'] != null) {
+          final label = f['label'].toString();
+          final value = f['value'].toString();
+          if (label.isNotEmpty && value.isNotEmpty) {
+            fields.add({'label': label, 'value': value});
+          }
+        }
+      }
+    }
+
+    // 3. Always include price
+    fields.add({'label': 'Price', 'value': widget.ad.price});
+
+    if (fields.isEmpty) {
+      return Padding(
+        padding: EdgeInsets.all(16.w),
+        child: const Center(child: Text('No details available')),
+      );
+    }
+
+    const int defaultShowCount = 6;
+    final bool hasMore = fields.length > defaultShowCount;
+    final int visibleCount = (_isExpanded || !hasMore)
+        ? fields.length
+        : defaultShowCount;
+
+    return Padding(
+      padding: EdgeInsets.all(16.w),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.whiteColor,
+          borderRadius: BorderRadius.circular(16.r),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            for (int i = 0; i < visibleCount; i++)
+              _DetailRow(
+                label: fields[i]['label']!,
+                value: fields[i]['value']!,
+                showDivider: (i == visibleCount - 1) ? hasMore : true,
+              ),
+            if (hasMore)
+              GestureDetector(
+                onTap: () {
+                  setState(() {
+                    _isExpanded = !_isExpanded;
+                  });
+                },
+                behavior: HitTestBehavior.opaque,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16.h),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        _isExpanded
+                            ? 'Show less'
+                            : 'Show all ${fields.length} fields',
+                        style: TextStyle(
+                          fontSize: 13.sp,
+                          fontWeight: FontWeight.w600,
+                          color: const Color(0xFF4C6FFF),
+                        ),
+                      ),
+                      SizedBox(width: 4.w),
+                      Icon(
+                        _isExpanded
+                            ? Icons.keyboard_arrow_up_rounded
+                            : Icons.keyboard_arrow_down_rounded,
+                        color: const Color(0xFF4C6FFF),
+                        size: 18.sp,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
 }
 
-class DetailActionButton extends StatelessWidget {
-  final IconData icon;
+class _DetailRow extends StatelessWidget {
   final String label;
-  final Color color;
-  final bool isOutlined;
-  final VoidCallback onTap;
-  const DetailActionButton({
-    required this.icon,
+  final String value;
+  final bool showDivider;
+
+  const _DetailRow({
     required this.label,
-    required this.color,
-    required this.isOutlined,
-    required this.onTap,
+    required this.value,
+    this.showDivider = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        height: 44.h,
-        decoration: BoxDecoration(
-          color: isOutlined
-              ? AppColors.whiteColor
-              : color.withValues(alpha: 0.10),
-          border: isOutlined
-              ? Border.all(color: AppColors.TextFieldHintColor)
-              : null,
-          borderRadius: BorderRadius.circular(12.r),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(icon, size: 16.sp, color: color),
-            SizedBox(width: 6.w),
-            Text(
-              label,
-              style: AppTextStyles.descriptions2.copyWith(
-                color: color,
-                fontWeight: FontWeight.w600,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: 13.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
               ),
-            ),
-          ],
+              Text(
+                value,
+                style: TextStyle(
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF4C6FFF),
+                ),
+              ),
+            ],
+          ),
         ),
-      ),
+        if (showDivider)
+          Divider(height: 1, thickness: 1, color: Colors.grey.shade100),
+      ],
     );
   }
 }

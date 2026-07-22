@@ -126,8 +126,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       ),
                       child: GestureDetector(
                         onTap: () async {
-                          await Navigator.push(
-                            context,
+                          await Navigator.of(context, rootNavigator: true).push(
                             MaterialPageRoute(
                               builder: (context) => BlocProvider.value(
                                 value: _searchBloc,
@@ -310,6 +309,7 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
           SizedBox(height: 16.h),
           Container(
+            width: double.infinity,
             padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
@@ -323,40 +323,53 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               ],
             ),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              physics: const BouncingScrollPhysics(),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      _buildCategoryItem('Phones', AppImages.phoneicon),
-                      _buildCategoryItem('Cars', AppImages.carIcon),
-                      _buildCategoryItem(
-                        'Buy\nProperty',
-                        AppImages.buyproperty,
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                return SingleChildScrollView(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: constraints.maxWidth,
+                    ),
+                    child: IntrinsicWidth(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _buildCategoryItem('Phones', AppImages.phoneicon),
+                              _buildCategoryItem('Cars', AppImages.carIcon),
+                              _buildCategoryItem(
+                                'Buy\nProperty',
+                                AppImages.buyproperty,
+                              ),
+                              _buildCategoryItem('For\nRent', AppImages.forrent),
+                              _buildCategoryItem('Electronics', AppImages.electronics),
+                              _buildCategoryItem('Bikes', AppImages.bikes),
+                              _buildCategoryItem('Business', AppImages.business, isLast: true),
+                            ],
+                          ),
+                          SizedBox(height: 14.h),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              _buildCategoryItem('Services', AppImages.services),
+                              _buildCategoryItem('Pets', AppImages.pets),
+                              _buildCategoryItem('Furniture', AppImages.furniture),
+                              _buildCategoryItem('Fashion', AppImages.fashion),
+                              _buildCategoryItem('Sports', AppImages.sports),
+                              _buildCategoryItem('Kids', AppImages.kids),
+                              _buildCategoryItem('Other', AppImages.others, isLast: true),
+                            ],
+                          ),
+                        ],
                       ),
-                      _buildCategoryItem('For\nRent', AppImages.forrent),
-                      _buildCategoryItem('Electronics', AppImages.electronics),
-                      _buildCategoryItem('Bikes', AppImages.bikes),
-                      _buildCategoryItem('Business', AppImages.business),
-                    ],
+                    ),
                   ),
-                  SizedBox(height: 14.h),
-                  Row(
-                    children: [
-                      _buildCategoryItem('Services', AppImages.services),
-                      _buildCategoryItem('Pets', AppImages.pets),
-                      _buildCategoryItem('Furniture', AppImages.furniture),
-                      _buildCategoryItem('Fashion', AppImages.fashion),
-                      _buildCategoryItem('Sports', AppImages.sports),
-                      _buildCategoryItem('Kids', AppImages.kids),
-                      _buildCategoryItem('Other', AppImages.others),
-                    ],
-                  ),
-                ],
-              ),
+                );
+              },
             ),
           ),
         ],
@@ -364,10 +377,10 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  Widget _buildCategoryItem(String title, String imagePath) {
+  Widget _buildCategoryItem(String title, String imagePath, {bool isLast = false}) {
     final categoryName = title.replaceAll('\n', ' ');
     return Padding(
-      padding: EdgeInsets.only(right: 12.w),
+      padding: EdgeInsets.only(right: isLast ? 0 : 12.w),
       child: GestureDetector(
         onTap: () {
           context.read<SearchBloc>().add(

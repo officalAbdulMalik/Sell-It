@@ -20,6 +20,7 @@ class HomeCategoriesSection extends StatelessWidget {
         ),
         SizedBox(height: 10.h),
         Container(
+          width: double.infinity,
           padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
           decoration: BoxDecoration(
             color: AppColors.whiteColor,
@@ -33,39 +34,52 @@ class HomeCategoriesSection extends StatelessWidget {
               ),
             ],
           ),
-          child: SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: List.generate(
-                    7,
-                    (index) => Padding(
-                      padding: EdgeInsets.only(right: 12.w),
-                      child: _CategoryItem(
-                        category: _categories[index],
-                        onTap: onCategoryTapped,
-                      ),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minWidth: constraints.maxWidth,
+                  ),
+                  child: IntrinsicWidth(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: List.generate(
+                            7,
+                            (index) => Padding(
+                              padding: EdgeInsets.only(right: index == 6 ? 0 : 12.w),
+                              child: _CategoryItem(
+                                category: _categories[index],
+                                onTap: onCategoryTapped,
+                              ),
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 14.h),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: List.generate(
+                            7,
+                            (index) => Padding(
+                              padding: EdgeInsets.only(right: index == 6 ? 0 : 12.w),
+                              child: _CategoryItem(
+                                category: _categories[index + 7],
+                                onTap: onCategoryTapped,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                SizedBox(height: 14.h),
-                Row(
-                  children: List.generate(
-                    7,
-                    (index) => Padding(
-                      padding: EdgeInsets.only(right: 12.w),
-                      child: _CategoryItem(
-                        category: _categories[index + 7],
-                        onTap: onCategoryTapped,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              );
+            },
           ),
         ),
         SizedBox(height: 22.h),

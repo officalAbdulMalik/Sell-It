@@ -21,11 +21,12 @@ class AppBottomBar extends StatelessWidget {
 
   static const double _barHeight = 68;
   static const double _sellButtonSize = 50;
+  static const double _extraTopSpace = 30;
 
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      height: _barHeight + 32,
+      height: _barHeight + _extraTopSpace,
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.topCenter,
@@ -33,6 +34,7 @@ class AppBottomBar extends StatelessWidget {
           Positioned(
             left: 0,
             right: 0,
+            top: _extraTopSpace,
             bottom: 0,
             child: CustomPaint(
               painter: NotchedBottomBarPainter(
@@ -41,9 +43,9 @@ class AppBottomBar extends StatelessWidget {
                 notchHeight: 28,
                 notchMargin: 10,
                 color: AppColors.whiteColor,
-                shadowColor: const Color(0x12000000),
-                shadowBlur: 24,
-                shadowOffset: const Offset(0, -6),
+                shadowColor: Colors.transparent,
+                shadowBlur: 0,
+                shadowOffset: Offset.zero,
               ),
               child: Container(
                 height: _barHeight,
@@ -76,7 +78,7 @@ class AppBottomBar extends StatelessWidget {
                         children: [
                           BottomBarItem(
                             label: 'My Ads',
-                            ImagePath: AppImages.adsIcon,
+                            ImagePath: AppImages.myAds,
                             isActive: currentIndex == 3,
                             onTap: () => onItemSelected(3),
                           ),
@@ -94,43 +96,38 @@ class AppBottomBar extends StatelessWidget {
               ),
             ),
           ),
+          // ── Circle button — sits in the notch above the bar ──────────────
           Positioned(
-            top: 7,
+            top: 0, // Now within bounds because we added _extraTopSpace
             child: GestureDetector(
               onTap: onSellTap,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: _sellButtonSize,
-                    height: _sellButtonSize,
-                    decoration: BoxDecoration(
-                      color: AppColors.stepperTextColor,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0x26007BFF),
-                          blurRadius: 12,
-                          offset: Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: Icon(
-                      Icons.add_rounded,
-                      size: 26,
-                      color: AppColors.whiteColor,
-                    ),
-                  ),
-                  SizedBox(height: 4),
-                  Text(
-                    'Sell',
-                    style: AppTextStyles.buttonText.copyWith(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF444444),
-                    ),
-                  ),
-                ],
+              child: Container(
+                width: _sellButtonSize,
+                height: _sellButtonSize,
+                decoration: BoxDecoration(
+                  color: AppColors.stepperTextColor,
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  Icons.add_rounded,
+                  size: 26,
+                  color: AppColors.whiteColor,
+                ),
+              ),
+            ),
+          ),
+          // ── "Sell" label — pinned to bar bottom, aligned with other labels ─
+          Positioned(
+            bottom: 10,
+            child: GestureDetector(
+              onTap: onSellTap,
+              child: Text(
+                'Sell',
+                style: AppTextStyles.buttonText.copyWith(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFF444444),
+                ),
               ),
             ),
           ),

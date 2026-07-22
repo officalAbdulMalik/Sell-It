@@ -13,15 +13,16 @@ class SectionHeader extends StatelessWidget {
     return Row(
       children: [
         Expanded(child: Text(title, style: AppTextStyles.title2)),
-        GestureDetector(
-          onTap: onSeeAll,
-          child: Text(
-            'See All',
-            style: AppTextStyles.title3.copyWith(
-              color: AppColors.stepperTextColor,
+        if (onSeeAll != null)
+          GestureDetector(
+            onTap: onSeeAll,
+            child: Text(
+              'See All',
+              style: AppTextStyles.title3.copyWith(
+                color: AppColors.stepperTextColor,
+              ),
             ),
           ),
-        ),
       ],
     );
   }

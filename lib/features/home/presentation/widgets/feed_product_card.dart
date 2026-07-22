@@ -30,8 +30,7 @@ class FeedProductCard extends StatelessWidget {
     return GestureDetector(
       onTap:
           onTap ??
-          () => Navigator.push(
-            context,
+          () => Navigator.of(context, rootNavigator: true).push(
             MaterialPageRoute(
               builder: (_) =>
                   FeedAdDetailScreen(id: item.id, previewItem: item),
@@ -122,10 +121,7 @@ class FeedProductCard extends StatelessWidget {
                   bottom: 8,
                   left: 8,
                   child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       color: AppColors.stepperTextColor,
                       borderRadius: BorderRadius.circular(12.r),

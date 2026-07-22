@@ -130,6 +130,7 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                 },
               ),
             ),
+            SizedBox(height: 80.h),
           ],
         ),
       ),

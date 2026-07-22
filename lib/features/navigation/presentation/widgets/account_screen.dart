@@ -26,8 +26,7 @@ class AccountScreen extends StatelessWidget {
     await TokenManager.instance.clearToken();
     await SharedPref.instance.clearAuth();
     if (context.mounted) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
+      Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(
         RoutesName.login,
         (route) => false,
       );

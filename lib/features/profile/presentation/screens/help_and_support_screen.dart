@@ -33,7 +33,7 @@ class HelpAndSupportScreen extends StatelessWidget {
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 100.h),
           child: Container(
             decoration: BoxDecoration(
               color: AppColors.whiteColor,

@@ -53,21 +53,22 @@ class ChatItemWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (context) => ConversationScreen(
-              adId: adId,
-              sellerName: data.userName,
-              roomId: roomId,
-              otherUserId: otherUserId,
-            ),
-          ),
-        ).then((_) {
-          if (context.mounted) {
-            context.read<InboxBloc>().add(GetInboxRequested());
-          }
-        });
+        Navigator.of(context, rootNavigator: true)
+            .push(
+              MaterialPageRoute(
+                builder: (context) => ConversationScreen(
+                  adId: adId,
+                  sellerName: data.userName,
+                  roomId: roomId,
+                  otherUserId: otherUserId,
+                ),
+              ),
+            )
+            .then((_) {
+              if (context.mounted) {
+                context.read<InboxBloc>().add(GetInboxRequested());
+              }
+            });
       },
       child: Container(
         margin: EdgeInsets.only(bottom: 12),
@@ -228,9 +229,7 @@ class ChatItemWidget extends StatelessWidget {
                           alignment: Alignment.center,
                           child: Text(
                             data.unreadCount.toString(),
-                            style: AppTextStyles.title1.copyWith(
-                              fontSize: 10,
-                            ),
+                            style: AppTextStyles.title1.copyWith(fontSize: 10),
                           ),
                         ),
                     ],

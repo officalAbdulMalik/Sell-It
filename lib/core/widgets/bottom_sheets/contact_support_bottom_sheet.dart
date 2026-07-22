@@ -333,7 +333,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
         final isLoading = state.status == ContactSupportStatus.loading;
 
         return Container(
-          padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 28.h),
+          padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 108.h),
           color: AppColors.whiteColor,
           child: SizedBox(
             width: double.infinity,

@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cell_it/core/widgets/auto_play_video_preview.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
@@ -14,7 +16,7 @@ class HomeProductCard extends StatelessWidget {
   final String visibilityKeyPrefix;
 
   const HomeProductCard({
-    super.key, 
+    super.key,
     required this.product,
     this.visibilityKeyPrefix = 'product-card-',
   });
@@ -23,10 +25,9 @@ class HomeProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
+        Navigator.of(context, rootNavigator: true).push(
           MaterialPageRoute(
-            builder: (context) => SpecificAdsScreen(product: product),
+            builder: (_) => SpecificAdsScreen(product: product),
           ),
         );
       },
@@ -74,7 +75,8 @@ class HomeProductCard extends StatelessWidget {
                             )
                           : Image.asset(product.imageUrl, fit: BoxFit.cover),
                     ),
-                    if (product.videoUrl != null && product.videoUrl!.isNotEmpty)
+                    if (product.videoUrl != null &&
+                        product.videoUrl!.isNotEmpty)
                       ClipRRect(
                         borderRadius: BorderRadius.vertical(
                           top: Radius.circular(22.r),
@@ -185,4 +187,3 @@ class HomeProductCard extends StatelessWidget {
     );
   }
 }
-

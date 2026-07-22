@@ -4,6 +4,8 @@ import 'dart:math' as developer;
 import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/auth/presentation/pages/splash_page/splash_screen.dart';
+import 'package:device_preview/device_preview.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -25,7 +27,7 @@ import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Lock app to portrait mode only
+  // Allow app to rotate freely in both portrait and landscape modes
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
@@ -40,7 +42,9 @@ void main() async {
   await SharedPref.instance.init();
   await TokenManager.instance.init();
 
-  runApp(const MyApp());
+  runApp(
+    DevicePreview(enabled: kDebugMode, builder: (context) => const MyApp()),
+  );
 }
 
 class MyApp extends StatelessWidget {

@@ -11,6 +11,8 @@ import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_det
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_image_carousel.dart';
 import 'package:cell_it/configs/components/custom_text_field.dart';
+import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_preview_screen.dart';
+import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -86,7 +88,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
     _initialized = true;
   }
 
-  void _submitEdit() {
+  void _previewEdit() {
     final payload = {
       "title": _title,
       "brand": _brand,
@@ -100,9 +102,48 @@ class _EditAdScreenState extends State<EditAdScreen> {
       "additionalFields": _additionalFields,
     };
 
-    context.read<EditAdBloc>().add(
-      EditAdSubmitted(adId: widget.adId, data: payload),
+    final dataForPreview = AnalyzeVideoResponseModel(
+      assessmentId: widget.adId,
+      suggestedTitle: _title,
+      brand: _brand,
+      model: _model,
+      detectedCondition: _condition,
+      estimatedMarketPrice: _price,
+      category: _category,
+      description: _description,
+      year: _year,
+      processor: _processor,
+      memory: _memory,
+      storage: _storage,
+      additionalFields: _additionalFields.map((e) => AnalyzeVideoAdditionalField(
+        label: e['label'] ?? '', 
+        value: e['value'] ?? '',
+      )).toList(),
+      extractedImages: _images,
+      status: 'pending',
+      createdAt: '',
+      updatedAt: '',
     );
+
+    final editBloc = context.read<EditAdBloc>();
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => BlocProvider.value(
+          value: editBloc,
+          child: EditAdPreviewScreen(
+            data: dataForPreview,
+            adId: widget.adId,
+            payload: payload,
+          ),
+        ),
+      ),
+    ).then((saved) {
+      if (saved == true) {
+        Navigator.pop(context, true);
+      }
+    });
   }
 
   void _addNewField() async {
@@ -228,54 +269,66 @@ class _EditAdScreenState extends State<EditAdScreen> {
   List<Widget> _buildDetailsList() {
     final List<Widget> list = [];
 
-    list.add(
-      _ReviewDetailRow(
-        label: 'Brand',
-        value: _brand.isNotEmpty ? _brand : 'Not Detected',
-        onDelete: _brand.isNotEmpty ? () => setState(() => _brand = '') : null,
-      ),
-    );
-    list.add(
-      _ReviewDetailRow(
-        label: 'Model',
-        value: _model.isNotEmpty ? _model : 'Not Detected',
-        onDelete: _model.isNotEmpty ? () => setState(() => _model = '') : null,
-      ),
-    );
-    list.add(
-      _ReviewDetailRow(
-        label: 'Year',
-        value: _year.isNotEmpty ? _year : 'Not Detected',
-        onDelete: _year.isNotEmpty ? () => setState(() => _year = '') : null,
-      ),
-    );
-    list.add(
-      _ReviewDetailRow(
-        label: 'Processor',
-        value: _processor.isNotEmpty ? _processor : 'Not Detected',
-        onDelete: _processor.isNotEmpty
-            ? () => setState(() => _processor = '')
-            : null,
-      ),
-    );
-    list.add(
-      _ReviewDetailRow(
-        label: 'Memory',
-        value: _memory.isNotEmpty ? _memory : 'Not Detected',
-        onDelete: _memory.isNotEmpty
-            ? () => setState(() => _memory = '')
-            : null,
-      ),
-    );
-    list.add(
-      _ReviewDetailRow(
-        label: 'Storage',
-        value: _storage.isNotEmpty ? _storage : 'Not Detected',
-        onDelete: _storage.isNotEmpty
-            ? () => setState(() => _storage = '')
-            : null,
-      ),
-    );
+    if (_brand.isNotEmpty) {
+      list.add(
+        _ReviewDetailRow(
+          label: 'Brand',
+          value: _brand,
+          onChanged: (v) => _brand = v,
+          onDelete: () => setState(() => _brand = ''),
+        ),
+      );
+    }
+    if (_model.isNotEmpty) {
+      list.add(
+        _ReviewDetailRow(
+          label: 'Model',
+          value: _model,
+          onChanged: (v) => _model = v,
+          onDelete: () => setState(() => _model = ''),
+        ),
+      );
+    }
+    if (_year.isNotEmpty) {
+      list.add(
+        _ReviewDetailRow(
+          label: 'Year',
+          value: _year,
+          onChanged: (v) => _year = v,
+          onDelete: () => setState(() => _year = ''),
+        ),
+      );
+    }
+    if (_processor.isNotEmpty) {
+      list.add(
+        _ReviewDetailRow(
+          label: 'Processor',
+          value: _processor,
+          onChanged: (v) => _processor = v,
+          onDelete: () => setState(() => _processor = ''),
+        ),
+      );
+    }
+    if (_memory.isNotEmpty) {
+      list.add(
+        _ReviewDetailRow(
+          label: 'Memory',
+          value: _memory,
+          onChanged: (v) => _memory = v,
+          onDelete: () => setState(() => _memory = ''),
+        ),
+      );
+    }
+    if (_storage.isNotEmpty) {
+      list.add(
+        _ReviewDetailRow(
+          label: 'Storage',
+          value: _storage,
+          onChanged: (v) => _storage = v,
+          onDelete: () => setState(() => _storage = ''),
+        ),
+      );
+    }
 
     for (int i = 0; i < _additionalFields.length; i++) {
       final field = _additionalFields[i];
@@ -284,6 +337,9 @@ class _EditAdScreenState extends State<EditAdScreen> {
         _ReviewDetailRow(
           label: field['label'] ?? '',
           value: field['value'] ?? '',
+          onChanged: (v) {
+            _additionalFields[index]['value'] = v;
+          },
           onDelete: () => setState(() => _additionalFields.removeAt(index)),
         ),
       );
@@ -343,11 +399,9 @@ class _EditAdScreenState extends State<EditAdScreen> {
               } else if (state is MyAdDetailLoaded) {
                 _initializeData(state);
 
-                return Stack(
-                  children: [
-                    SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 120.h),
-                      child: Column(
+                return SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 32.h),
+                  child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           ReviewImageCarousel(
@@ -364,10 +418,19 @@ class _EditAdScreenState extends State<EditAdScreen> {
                               children: [
                                 const _SectionLabel('TITLE'),
                                 SizedBox(height: 4.h),
-                                Text(
-                                  _title.isNotEmpty ? _title : 'No Title',
-                                  style: AppTextStyles.title.copyWith(
-                                    fontSize: 16.sp,
+                                TextFormField(
+                                  initialValue: _title,
+                                  onChanged: (val) => _title = val,
+                                  style: AppTextStyles.title.copyWith(fontSize: 16.sp),
+                                  decoration: InputDecoration(
+                                    border: InputBorder.none,
+                                    isDense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    hintText: 'Enter Title',
+                                    hintStyle: AppTextStyles.title.copyWith(
+                                      fontSize: 16.sp,
+                                      color: AppColors.TextFieldHintColor,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -442,13 +505,21 @@ class _EditAdScreenState extends State<EditAdScreen> {
                               children: [
                                 const _SectionLabel('CATEGORY'),
                                 SizedBox(height: 4.h),
-                                Text(
-                                  _category.isNotEmpty
-                                      ? _category
-                                      : 'No Category',
+                                TextFormField(
+                                  initialValue: _category,
+                                  onChanged: (val) => _category = val,
                                   style: AppTextStyles.description1.copyWith(
                                     color: AppColors.titleTextColor,
                                     fontWeight: FontWeight.w500,
+                                  ),
+                                  decoration: InputDecoration(
+                                    border: InputBorder.none,
+                                    isDense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    hintText: 'Enter Category',
+                                    hintStyle: AppTextStyles.description1.copyWith(
+                                      color: AppColors.TextFieldHintColor,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -462,13 +533,23 @@ class _EditAdScreenState extends State<EditAdScreen> {
                               children: [
                                 const _SectionLabel('DESCRIPTION'),
                                 SizedBox(height: 4.h),
-                                Text(
-                                  _description.isNotEmpty
-                                      ? _description
-                                      : 'No Description',
+                                TextFormField(
+                                  initialValue: _description,
+                                  onChanged: (val) => _description = val,
+                                  maxLines: null,
                                   style: AppTextStyles.description1.copyWith(
                                     color: AppColors.blackTextColor,
                                     fontSize: 12.sp,
+                                  ),
+                                  decoration: InputDecoration(
+                                    border: InputBorder.none,
+                                    isDense: true,
+                                    contentPadding: EdgeInsets.zero,
+                                    hintText: 'Enter Description',
+                                    hintStyle: AppTextStyles.description1.copyWith(
+                                      color: AppColors.TextFieldHintColor,
+                                      fontSize: 12.sp,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -510,22 +591,19 @@ class _EditAdScreenState extends State<EditAdScreen> {
                               ],
                             ),
                           ),
+                          SizedBox(height: 24.h),
+                          BlocBuilder<EditAdBloc, EditAdState>(
+                            builder: (context, editState) {
+                              final isSubmitting = editState is EditAdLoading;
+                              return ReviewBottomButton(
+                                label: 'Preview Listing',
+                                onPressed: isSubmitting ? () {} : _previewEdit,
+                              );
+                            },
+                          ),
                         ],
                       ),
-                    ),
-
-                    // Fixed Bottom Button
-                    BlocBuilder<EditAdBloc, EditAdState>(
-                      builder: (context, editState) {
-                        final isSubmitting = editState is EditAdLoading;
-                        return ReviewBottomButton(
-                          label: isSubmitting ? 'Saving...' : 'Preview Listing',
-                          onPressed: isSubmitting ? () {} : _submitEdit,
-                        );
-                      },
-                    ),
-                  ],
-                );
+                    );
               }
               return const SizedBox.shrink();
             },
@@ -580,11 +658,13 @@ class _SectionLabel extends StatelessWidget {
 class _ReviewDetailRow extends StatelessWidget {
   final String label;
   final String value;
+  final ValueChanged<String>? onChanged;
   final VoidCallback? onDelete;
 
   const _ReviewDetailRow({
     required this.label,
     required this.value,
+    this.onChanged,
     this.onDelete,
   });
 
@@ -602,16 +682,26 @@ class _ReviewDetailRow extends StatelessWidget {
                   style: AppTextStyles.description1.copyWith(
                     color: AppColors.titleTextColor,
                     fontWeight: FontWeight.w600,
-                    fontSize: 13.sp,
                   ),
                 ),
               ),
-              Text(
-                value,
-                style: AppTextStyles.description1.copyWith(
-                  color: AppColors.stepperTextColor,
-                  fontWeight: FontWeight.w500,
-                  fontSize: 13.sp,
+              Expanded(
+                flex: 2,
+                child: TextFormField(
+                  initialValue: value == 'Not Detected' ? '' : value,
+                  onChanged: onChanged,
+                  style: AppTextStyles.description1.copyWith(
+                    color: AppColors.blackTextColor,
+                  ),
+                  decoration: InputDecoration(
+                    border: InputBorder.none,
+                    isDense: true,
+                    contentPadding: EdgeInsets.zero,
+                    hintText: 'Enter $label',
+                    hintStyle: AppTextStyles.description1.copyWith(
+                      color: AppColors.TextFieldHintColor,
+                    ),
+                  ),
                 ),
               ),
               SizedBox(width: 8.w),

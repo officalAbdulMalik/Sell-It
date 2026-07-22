@@ -52,17 +52,22 @@ class _MyAdCardState extends State<MyAdCard> {
         MediaQuery.of(context).orientation == Orientation.landscape;
 
     Widget cardContent = GestureDetector(
-      onTap: () => Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => BlocProvider(
-            create: (context) =>
-                MyAdDetailBloc(repository: MyAdsRepository())
-                  ..add(FetchMyAdDetail(ad.id)),
-            child: MyAdDetailScreen(ad: ad),
+      onTap: () async {
+        final result = await Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => BlocProvider(
+              create: (context) =>
+                  MyAdDetailBloc(repository: MyAdsRepository())
+                    ..add(FetchMyAdDetail(ad.id)),
+              child: MyAdDetailScreen(ad: ad),
+            ),
           ),
-        ),
-      ),
+        );
+        if (result == true && context.mounted) {
+          context.read<MyAdsBloc>().add(GetMyAdsRequested());
+        }
+      },
       child: Container(
         margin: EdgeInsets.only(bottom: 16.h),
         decoration: BoxDecoration(
@@ -111,7 +116,8 @@ class _MyAdCardState extends State<MyAdCard> {
                                   ),
                                 ),
                               ),
-                              if (ad.videoUrl != null && ad.videoUrl!.isNotEmpty)
+                              if (ad.videoUrl != null &&
+                                  ad.videoUrl!.isNotEmpty)
                                 AutoPlayVideoPreview(
                                   videoUrl: ad.videoUrl!,
                                   visibilityKey: 'my-ad-card-${ad.id}',
@@ -351,12 +357,16 @@ class _MyAdCardState extends State<MyAdCard> {
                         });
 
                         try {
-                          final response = await MyAdsRepository().duplicateAd(ad.id);
+                          final response = await MyAdsRepository().duplicateAd(
+                            ad.id,
+                          );
 
                           if (mounted) {
                             if (response['success'] == true) {
                               // Refresh the ads list
-                              context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                              context.read<MyAdsBloc>().add(
+                                GetMyAdsRequested(),
+                              );
                             } else {
                               setState(() {
                                 _isDeleting = false;
@@ -364,7 +374,8 @@ class _MyAdCardState extends State<MyAdCard> {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    response['message'] ?? 'Failed to duplicate ad',
+                                    response['message'] ??
+                                        'Failed to duplicate ad',
                                   ),
                                 ),
                               );
@@ -376,7 +387,9 @@ class _MyAdCardState extends State<MyAdCard> {
                               _isDeleting = false;
                             });
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(content: Text('Error duplicating ad: $e')),
+                              SnackBar(
+                                content: Text('Error duplicating ad: $e'),
+                              ),
                             );
                           }
                         }
@@ -480,9 +493,15 @@ class _MyAdCardState extends State<MyAdCard> {
                       ),
                       SizedBox(width: 10.w),
                       _ActionButton(
-                        width: widget.ad.status.toLowerCase() == 'paused' ? 95.w : 80.w,
-                        iconData: widget.ad.status.toLowerCase() == 'paused' ? Icons.play_arrow : Icons.pause,
-                        label: widget.ad.status.toLowerCase() == 'paused' ? 'Unpause' : 'Pause',
+                        width: widget.ad.status.toLowerCase() == 'paused'
+                            ? 95.w
+                            : 80.w,
+                        iconData: widget.ad.status.toLowerCase() == 'paused'
+                            ? Icons.play_arrow
+                            : Icons.pause,
+                        label: widget.ad.status.toLowerCase() == 'paused'
+                            ? 'Unpause'
+                            : 'Pause',
                         containerColor: AppColors.containercolor,
                         onTap: () async {
                           if (_isDeleting) return;

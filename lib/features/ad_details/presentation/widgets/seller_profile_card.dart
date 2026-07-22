@@ -4,10 +4,30 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SellerProfileCard extends StatelessWidget {
-  const SellerProfileCard({super.key});
+  final String userName;
+  final String memberSince;
+  final int listingCount;
+
+  const SellerProfileCard({
+    super.key,
+    required this.userName,
+    this.memberSince = 'Jan 2022', // Default fallback
+    this.listingCount = 47, // Default fallback
+  });
+
+  String _getInitials(String name) {
+    if (name.isEmpty) return 'U';
+    List<String> names = name.trim().split(' ');
+    if (names.length > 1) {
+      return '${names[0][0]}${names[1][0]}'.toUpperCase();
+    }
+    return name[0].toUpperCase();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final String displayName = userName.isNotEmpty ? userName : 'Unknown User';
+
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
@@ -27,7 +47,7 @@ class SellerProfileCard extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  'JM',
+                  _getInitials(displayName),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 14.sp,
@@ -56,10 +76,10 @@ class SellerProfileCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('James Mitchell', style: AppTextStyles.title3),
+                Text(displayName, style: AppTextStyles.title3),
                 SizedBox(height: 4.h),
                 Text(
-                  'Member since Jan 2022 · 47 listings',
+                  'Member since $memberSince · $listingCount listings',
                   style: AppTextStyles.bodyMedium20,
                 ),
               ],

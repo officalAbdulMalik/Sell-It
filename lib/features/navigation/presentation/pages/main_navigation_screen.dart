@@ -1,6 +1,3 @@
-import 'package:cell_it/configs/app_images/app_images.dart';
-import 'package:cell_it/features/ad_details/presentation/pages/ad_details_screen.dart';
-import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/features/home/presentation/pages/home_screen.dart';
 import 'package:cell_it/features/chat/presentation/pages/chat_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
@@ -14,6 +11,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
+import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   final int initialIndex;
@@ -25,50 +23,42 @@ class MainNavigationScreen extends StatefulWidget {
 }
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
-  late int _currentIndex;
+  late final PersistentTabController _controller;
 
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex;
+    _controller = PersistentTabController(initialIndex: widget.initialIndex);
   }
 
-  late final List<_NavigationPageData> _pages = [
-    const _NavigationPageData(
-      title: 'Home',
-      subtitle: 'Home screen content will appear here.',
-      accentColor: Color(0xFFF4F7FF),
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  List<CustomNavBarScreen> _buildScreens() => [
+    CustomNavBarScreen(screen: const HomeScreen()),
+    CustomNavBarScreen(screen: const ChatScreen()),
+    // Index 2 = Sell button placeholder (the real action is the FAB onSellTap)
+    CustomNavBarScreen(
+      screen: const NavigationPlaceholder(
+        title: 'Sell',
+        subtitle: 'Create a new listing from this action.',
+      ),
     ),
-    const _NavigationPageData(
-      title: 'Chat',
-      subtitle: 'Chat conversations will appear here.',
-      accentColor: Color(0xFFF8F8F8),
-    ),
-    const _NavigationPageData(
-      title: 'Sell',
-      subtitle: 'Create a new listing from this action.',
-      accentColor: Color(0xFFF2F6FF),
-    ),
-    const _NavigationPageData(
-      title: 'My Ads',
-      subtitle: 'Manage your posted ads here.',
-      accentColor: Color(0xFFF8F8F8),
-    ),
-    const _NavigationPageData(
-      title: 'Account',
-      subtitle: 'Profile and settings will appear here.',
-      accentColor: Color(0xFFF8F8F8),
-    ),
+    CustomNavBarScreen(screen: const MyAdsScreen()),
+    CustomNavBarScreen(screen: const ProfileScreen()),
   ];
 
   void _handleTabSelection(int index) {
-    // Index 1 = Chat, Index 3 = My Ads, Index 4 = Account
+    // Auth-guard for Chat (1), My Ads (3), Account (4)
     if (index == 1 || index == 3 || index == 4) {
       AuthGate.check(context, () {
-        setState(() => _currentIndex = index);
+        setState(() => _controller.index = index);
       });
     } else {
-      setState(() => _currentIndex = index);
+      setState(() => _controller.index = index);
     }
   }
 
@@ -76,59 +66,43 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     AuthGate.check(context, () {
       Navigator.push(
         context,
-        MaterialPageRoute(builder: (context) => const CreateListingScreen()),
+        MaterialPageRoute(builder: (_) => const CreateListingScreen()),
       );
     });
   }
 
   @override
   Widget build(BuildContext context) {
-    final currentPage = _pages[_currentIndex];
-    final Widget body = switch (_currentIndex) {
-      0 => const HomeScreen(),
-      1 => const ChatScreen(),
-      3 => const MyAdsScreen(),
-      4 => const ProfileScreen(),
-      _ => NavigationPlaceholder(
-        title: currentPage.title,
-        subtitle: currentPage.subtitle,
-      ),
-    };
-
     return BlocProvider(
-      create: (context) =>
+      create: (_) =>
           MyAdsBloc(repository: MyAdsRepository())..add(GetMyAdsRequested()),
-      child: Scaffold(
-        backgroundColor: currentPage.accentColor,
-        extendBody: true,
+      child: PersistentTabView.custom(
+        context,
+        controller: _controller,
+        screens: _buildScreens(),
+        itemCount: 5,
+        stateManagement: true,
+        handleAndroidBackButtonPress: true,
         resizeToAvoidBottomInset: false,
-        body: SafeArea(
-          bottom: false,
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 220),
-            child: body,
+        hideNavigationBarWhenKeyboardAppears: true,
+        navBarHeight: 98, // Increased from 68 to accommodate the Sell button's hit area
+        // confineToSafeArea: false prevents the package from adding an extra
+        // safe-area gap (device bottom inset) on top of navBarHeight, which
+        // was causing an empty strip below the bar.
+        confineToSafeArea: false,
+        backgroundColor: Colors.transparent,
+        // ── Existing AppBottomBar passed as-is — style completely unchanged ──
+        // Material wrapper is required because InkWell (inside BottomBarItem)
+        // needs a Material ancestor, which PersistentTabView.custom doesn't provide.
+        customWidget: Material(
+          color: Colors.transparent,
+          child: AppBottomBar(
+            currentIndex: _controller.index,
+            onItemSelected: _handleTabSelection,
+            onSellTap: _handleSellTap,
           ),
-        ),
-        bottomNavigationBar: AppBottomBar(
-          currentIndex: _currentIndex,
-          onItemSelected: _handleTabSelection,
-          onSellTap: _handleSellTap,
         ),
       ),
     );
   }
-}
-
-// ── Screen-local data model ───────────────────────────────────────────────────
-
-class _NavigationPageData {
-  final String title;
-  final String subtitle;
-  final Color accentColor;
-
-  const _NavigationPageData({
-    required this.title,
-    required this.subtitle,
-    required this.accentColor,
-  });
 }

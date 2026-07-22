@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cell_it/features/home/presentation/pages/category_products_screen.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
@@ -69,7 +71,11 @@ class _HomeScreenState extends State<HomeScreen> {
                   searchController: _searchController,
                   readOnly: true,
                   onTap: () {
-                    Navigator.pushNamed(context, RoutesName.search);
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => const SearchScreen(),
+                      ),
+                    );
                   },
                 ),
                 SizedBox(height: 15.h),
@@ -177,11 +183,7 @@ class _FeedContent extends StatelessWidget {
       children: [
         // Recently Viewed
         if (state.recentlyViewed.isNotEmpty) ...[
-          SectionHeader(
-            title: 'Recently Viewed',
-            onSeeAll: () =>
-                _goToCategory(context, 'Recently Viewed', state.recentlyViewed),
-          ),
+          SectionHeader(title: 'Recently Viewed'),
           SizedBox(height: 12.h),
           FeedHorizontalList(items: state.recentlyViewed),
           SizedBox(height: 20.h),
@@ -189,14 +191,7 @@ class _FeedContent extends StatelessWidget {
 
         // Popular Products
         if (state.popularProducts.isNotEmpty) ...[
-          SectionHeader(
-            title: 'Popular Products',
-            onSeeAll: () => _goToCategory(
-              context,
-              'Popular Products',
-              state.popularProducts,
-            ),
-          ),
+          SectionHeader(title: 'Popular Products'),
           SizedBox(height: 12.h),
           FeedHorizontalList(items: state.popularProducts),
           SizedBox(height: 20.h),

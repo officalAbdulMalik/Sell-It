@@ -85,13 +85,9 @@ class _GridFeedCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => Navigator.push(
-        context,
+      onTap: () => Navigator.of(context, rootNavigator: true).push(
         MaterialPageRoute(
-          builder: (_) => FeedAdDetailScreen(
-            id: item.id,
-            previewItem: item,
-          ),
+          builder: (_) => FeedAdDetailScreen(id: item.id, previewItem: item),
         ),
       ),
       child: Container(
@@ -225,15 +221,15 @@ class _GridFeedCard extends StatelessWidget {
   }
 
   Widget _placeholder() => Container(
-        color: AppColors.borderOutlineColor,
-        child: Center(
-          child: Icon(
-            Icons.image_outlined,
-            color: AppColors.cardLightTextColor,
-            size: 32.sp,
-          ),
-        ),
-      );
+    color: AppColors.borderOutlineColor,
+    child: Center(
+      child: Icon(
+        Icons.image_outlined,
+        color: AppColors.cardLightTextColor,
+        size: 32.sp,
+      ),
+    ),
+  );
 }
 
 // ── Empty state ───────────────────────────────────────────────────────────────

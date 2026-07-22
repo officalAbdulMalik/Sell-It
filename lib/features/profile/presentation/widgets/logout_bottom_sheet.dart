@@ -78,7 +78,7 @@ class LogoutBottomSheet extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: 90.h), // Extra space for persistent bottom bar
         ],
       ),
     );

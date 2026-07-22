@@ -126,8 +126,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 bottomNavigationBar: BlocBuilder<RoomBloc, RoomState>(
                   builder: (context, state) {
                     if (state is! RoomLoaded) return const SizedBox.shrink();
+                    Widget bottomWidget;
                     if (state.isBlocked) {
-                      return Container(
+                      bottomWidget = Container(
                         width: double.infinity,
                         padding: EdgeInsets.symmetric(
                           vertical: 20,
@@ -181,41 +182,42 @@ class _ConversationScreenState extends State<ConversationScreen> {
                           ],
                         ),
                       );
+                    } else {
+                      bottomWidget = ChatInputArea(
+                        isSending: state.isSending,
+                        onSendOffer: (amount, original, percent, onComplete) {
+                          context.read<RoomBloc>().add(
+                            SendOfferRequested(
+                              amount: amount,
+                              originalPrice: original,
+                              percentage: percent,
+                              onComplete: onComplete,
+                            ),
+                          );
+                        },
+                        onSendAudio: (duration, path) {
+                          context.read<RoomBloc>().add(
+                            SendMessageRequested(
+                              message: '[Audio:$duration:$path]',
+                            ),
+                          );
+                        },
+                        onSendMedia: (filePath, messageType) {
+                          context.read<RoomBloc>().add(
+                            SendMediaMessageRequested(
+                              filePath: filePath,
+                              messageType: messageType,
+                            ),
+                          );
+                        },
+                        onSendMessage: (text) {
+                          context.read<RoomBloc>().add(
+                            SendMessageRequested(message: text),
+                          );
+                        },
+                      );
                     }
-                    return ChatInputArea(
-                      isSending: state.isSending,
-                      onSendOffer:
-                          (amount, original, percent, onComplete) {
-                            context.read<RoomBloc>().add(
-                              SendOfferRequested(
-                                amount: amount,
-                                originalPrice: original,
-                                percentage: percent,
-                                onComplete: onComplete,
-                              ),
-                            );
-                          },
-                      onSendAudio: (duration, path) {
-                        context.read<RoomBloc>().add(
-                          SendMessageRequested(
-                            message: '[Audio:$duration:$path]',
-                          ),
-                        );
-                      },
-                      onSendMedia: (filePath, messageType) {
-                        context.read<RoomBloc>().add(
-                          SendMediaMessageRequested(
-                            filePath: filePath,
-                            messageType: messageType,
-                          ),
-                        );
-                      },
-                      onSendMessage: (text) {
-                        context.read<RoomBloc>().add(
-                          SendMessageRequested(message: text),
-                        );
-                      },
-                    );
+                    return bottomWidget;
                   },
                 ),
                 body: BlocConsumer<RoomBloc, RoomState>(
@@ -235,8 +237,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         children: [
                           Column(
                             children: [
-                              if (MediaQuery.of(context).viewInsets.bottom == 0 &&
-                                  MediaQuery.of(context).orientation == Orientation.portrait)
+                              if (MediaQuery.of(context).viewInsets.bottom ==
+                                      0 &&
+                                  MediaQuery.of(context).orientation ==
+                                      Orientation.portrait)
                                 BlocBuilder<FeedAdBloc, FeedAdState>(
                                   builder: (context, feedState) {
                                     if (feedState is FeedAdLoaded) {
@@ -250,7 +254,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
                               Expanded(
                                 child: ListView.builder(
                                   controller: _scrollController,
-                                  physics: const AlwaysScrollableScrollPhysics(),
+                                  physics:
+                                      const AlwaysScrollableScrollPhysics(),
                                   padding: const EdgeInsets.only(
                                     top: 8,
                                     bottom: 20,
@@ -622,11 +627,7 @@ class _ConversationSkeleton extends StatelessWidget {
               _Shimmer(width: 40, height: 40, radius: 20),
               SizedBox(width: 12),
               Expanded(
-                child: _Shimmer(
-                  width: double.infinity,
-                  height: 40,
-                  radius: 20,
-                ),
+                child: _Shimmer(width: double.infinity, height: 40, radius: 20),
               ),
               SizedBox(width: 12),
               _Shimmer(width: 40, height: 40, radius: 20),

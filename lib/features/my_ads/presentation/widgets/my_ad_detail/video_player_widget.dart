@@ -197,10 +197,35 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                       ),
                     ),
                     const Spacer(),
-                    Icon(
-                      Icons.fullscreen_rounded,
-                      color: Colors.white,
-                      size: 16.sp,
+                    GestureDetector(
+                      onTap: () async {
+                        // Pause inline player before going fullscreen.
+                        final positionBeforeFullscreen =
+                            _controller.value.position;
+                        _controller.pause();
+
+                        // rootNavigator: true pushes ABOVE the tab bar
+                        // (escapes the nested PersistentTabView navigator).
+                        await Navigator.of(
+                          context,
+                          rootNavigator: true,
+                        ).push(
+                          MaterialPageRoute(
+                            builder: (_) => _FullscreenVideoPage(
+                              videoUrl: widget.videoUrl,
+                              startPosition: positionBeforeFullscreen,
+                            ),
+                          ),
+                        );
+
+                        // Resume inline player from where fullscreen left off.
+                        _controller.seekTo(positionBeforeFullscreen);
+                      },
+                      child: Icon(
+                        Icons.fullscreen_rounded,
+                        color: Colors.white,
+                        size: 16.sp,
+                      ),
                     ),
                   ],
                 ),
@@ -208,6 +233,180 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+// ── Fullscreen video page ─────────────────────────────────────────────────────
+
+class _FullscreenVideoPage extends StatefulWidget {
+  final String videoUrl;
+  final Duration startPosition;
+
+  const _FullscreenVideoPage({
+    required this.videoUrl,
+    required this.startPosition,
+  });
+
+  @override
+  State<_FullscreenVideoPage> createState() => _FullscreenVideoPageState();
+}
+
+class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
+  late VideoPlayerController _controller;
+  bool _isInitialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl))
+      ..initialize().then((_) {
+        _controller.seekTo(widget.startPosition);
+        _controller.play();
+        setState(() => _isInitialized = true);
+      });
+    _controller.addListener(() {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  String _fmt(Duration d) {
+    String two(int n) => n.toString().padLeft(2, '0');
+    final m = two(d.inMinutes.remainder(60));
+    final s = two(d.inSeconds.remainder(60));
+    return d.inHours > 0 ? '${d.inHours}:$m:$s' : '$m:$s';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      body: SafeArea(
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            if (_isInitialized)
+              Center(
+                child: AspectRatio(
+                  aspectRatio: _controller.value.aspectRatio,
+                  child: VideoPlayer(_controller),
+                ),
+              )
+            else
+              const CircularProgressIndicator(color: Colors.white),
+
+            // Tap anywhere to play/pause
+            if (_isInitialized)
+              Positioned.fill(
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => _controller.value.isPlaying
+                      ? _controller.pause()
+                      : _controller.play(),
+                ),
+              ),
+
+            // Controls bar at the bottom
+            if (_isInitialized)
+              Positioned(
+                bottom: 16,
+                left: 16,
+                right: 16,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    VideoProgressIndicator(
+                      _controller,
+                      allowScrubbing: true,
+                      padding: const EdgeInsets.symmetric(vertical: 6),
+                      colors: VideoProgressColors(
+                        playedColor: AppColors.stepperTextColor,
+                        bufferedColor: Colors.grey.withValues(alpha: 0.5),
+                        backgroundColor:
+                            Colors.white.withValues(alpha: 0.4),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Row(
+                      children: [
+                        GestureDetector(
+                          onTap: () => _controller.value.isPlaying
+                              ? _controller.pause()
+                              : _controller.play(),
+                          child: Icon(
+                            _controller.value.isPlaying
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        GestureDetector(
+                          onTap: () => _controller.setVolume(
+                            _controller.value.volume > 0 ? 0 : 1,
+                          ),
+                          child: Icon(
+                            _controller.value.volume > 0
+                                ? Icons.volume_up_rounded
+                                : Icons.volume_off_rounded,
+                            color: Colors.white,
+                            size: 22,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Text(
+                          '${_fmt(_controller.value.position)} / ${_fmt(_controller.value.duration)}',
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                        const Spacer(),
+                        GestureDetector(
+                          onTap: () => Navigator.of(context).pop(),
+                          child: const Icon(
+                            Icons.fullscreen_exit_rounded,
+                            color: Colors.white,
+                            size: 24,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+
+            // Close button at top-left
+            Positioned(
+              top: 8,
+              left: 8,
+              child: GestureDetector(
+                onTap: () => Navigator.of(context).pop(),
+                child: Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.5),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.close_rounded,
+                    color: Colors.white,
+                    size: 20,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

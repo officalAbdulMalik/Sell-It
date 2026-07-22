@@ -137,7 +137,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
   Widget _buildBody(BuildContext context, List<Map<String, String>> faqs) {
     if (faqs.isEmpty && _searchQuery.isNotEmpty) {
       return ListView(
-        padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 24.h),
+        padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 104.h),
         children: [
           SizedBox(height: 40.h),
           Center(
@@ -170,7 +170,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
     }
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 24.h),
+      padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 104.h),
       children: [
         Text('FAQs', style: AppTextStyles.title.copyWith(fontSize: 24.sp)),
         SizedBox(height: 20.h),

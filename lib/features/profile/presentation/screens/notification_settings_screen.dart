@@ -52,7 +52,7 @@ class _NotificationSettingsScreenState
         centerTitle: false,
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
+        padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 100.h),
         child: _hasPermission
             ? _buildSettingsList()
             : _buildPermissionRequest(),
@@ -106,7 +106,12 @@ class _NotificationSettingsScreenState
   Widget _buildBottomButton() {
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        padding: EdgeInsets.only(
+          left: 16.w,
+          right: 16.w,
+          top: 16.h,
+          bottom: 96.h, // Extra space for persistent bottom bar
+        ),
         child: ButtonComponent(
           text: 'Go to Settings',
           showIconLeft: false,

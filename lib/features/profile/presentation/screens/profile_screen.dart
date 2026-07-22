@@ -39,8 +39,7 @@ class ProfileScreen extends StatelessWidget {
     await TokenManager.instance.clearToken();
     await SharedPref.instance.clearAuth();
     if (context.mounted) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
+      Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(
         RoutesName.login,
         (route) => false,
       );
@@ -108,7 +107,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: 10.h),
+              SizedBox(height: 90.h), // Extra space for persistent bottom bar
             ],
           ),
         );
@@ -376,6 +375,8 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
               ),
+              // Adding a large bottom spacer so the last item isn't hidden behind the fixed bottom navigation bar
+              SizedBox(height: 100.h),
             ],
           ),
         ),

@@ -144,121 +144,123 @@ class GroupedChatItemWidget extends StatelessWidget {
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () {
-                    Navigator.push(
-                      context,
+                    Navigator.of(context, rootNavigator: true).push(
                       MaterialPageRoute(
-                        builder: (context) => ConversationScreen(adId: "", sellerName: thread.userName),
+                        builder: (context) => ConversationScreen(
+                          adId: "",
+                          sellerName: thread.userName,
+                        ),
                       ),
                     );
                   },
                   child: Row(
                     children: [
                       // Avatar with online status
-                    Stack(
-                      children: [
-                        Container(
-                          width: 42.w,
-                          height: 42.w,
-                          decoration: BoxDecoration(
-                            color: thread.avatarColor,
-                            shape: BoxShape.circle,
-                          ),
-                          alignment: Alignment.center,
-                          child: Text(
-                            thread.userInitials,
-                            style: AppTextStyles.title1.copyWith(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child: Container(
-                            width: 12.w,
-                            height: 12.w,
-                            decoration: BoxDecoration(
-                              color: thread.isOnline
-                                  ? const Color(0xFF10B981) // Green
-                                  : const Color(0xFFA1A1AA), // Grey
-                              shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppColors.whiteColor,
-                                width: 2.w,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(width: 12.w),
-                    // Name and Message
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      Stack(
                         children: [
-                          Text(
-                            thread.userName,
-                            style: AppTextStyles.title2.copyWith(
-                              fontSize: 14.sp,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          SizedBox(height: 2.h),
-                          Text(
-                            thread.lastMessage,
-                            style: AppTextStyles.descriptions.copyWith(
-                              fontSize: 13.sp,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                    SizedBox(width: 8.w),
-                    // Time and Badge
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        Text(
-                          thread.time,
-                          style: AppTextStyles.descriptions.copyWith(
-                            color: thread.unreadCount > 0
-                                ? AppColors.stepperTextColor
-                                : const Color(0xFFA1A1AA),
-                            fontSize: 11.sp,
-                            fontWeight: thread.unreadCount > 0
-                                ? FontWeight.w600
-                                : FontWeight.w500,
-                          ),
-                        ),
-                        SizedBox(height: 6.h),
-                        if (thread.unreadCount > 0)
                           Container(
-                            padding: EdgeInsets.all(6.w),
+                            width: 42.w,
+                            height: 42.w,
                             decoration: BoxDecoration(
-                              color: AppColors.stepperTextColor,
+                              color: thread.avatarColor,
                               shape: BoxShape.circle,
                             ),
                             alignment: Alignment.center,
                             child: Text(
-                              thread.unreadCount.toString(),
+                              thread.userInitials,
                               style: AppTextStyles.title1.copyWith(
-                                fontSize: 10.sp,
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
-                          )
-                        else
-                          SizedBox(
-                            height: 22.w,
-                          ), // Placeholder to keep alignment
-                      ],
-                    ),
-                  ],
+                          ),
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: Container(
+                              width: 12.w,
+                              height: 12.w,
+                              decoration: BoxDecoration(
+                                color: thread.isOnline
+                                    ? const Color(0xFF10B981) // Green
+                                    : const Color(0xFFA1A1AA), // Grey
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: AppColors.whiteColor,
+                                  width: 2.w,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(width: 12.w),
+                      // Name and Message
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              thread.userName,
+                              style: AppTextStyles.title2.copyWith(
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            SizedBox(height: 2.h),
+                            Text(
+                              thread.lastMessage,
+                              style: AppTextStyles.descriptions.copyWith(
+                                fontSize: 13.sp,
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: 8.w),
+                      // Time and Badge
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.end,
+                        children: [
+                          Text(
+                            thread.time,
+                            style: AppTextStyles.descriptions.copyWith(
+                              color: thread.unreadCount > 0
+                                  ? AppColors.stepperTextColor
+                                  : const Color(0xFFA1A1AA),
+                              fontSize: 11.sp,
+                              fontWeight: thread.unreadCount > 0
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                            ),
+                          ),
+                          SizedBox(height: 6.h),
+                          if (thread.unreadCount > 0)
+                            Container(
+                              padding: EdgeInsets.all(6.w),
+                              decoration: BoxDecoration(
+                                color: AppColors.stepperTextColor,
+                                shape: BoxShape.circle,
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                thread.unreadCount.toString(),
+                                style: AppTextStyles.title1.copyWith(
+                                  fontSize: 10.sp,
+                                ),
+                              ),
+                            )
+                          else
+                            SizedBox(
+                              height: 22.w,
+                            ), // Placeholder to keep alignment
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
-              ),
               ],
             );
           }),

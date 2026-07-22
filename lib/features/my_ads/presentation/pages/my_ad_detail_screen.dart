@@ -1,14 +1,34 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
+import 'dart:math';
+import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_event.dart';
+import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_screen.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/analytics_tab.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/app_bar_action.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/bottom_sheet_option.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/condition_badge.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/details_tab.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/image_header.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/overview_tab.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/photos_tab.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/rejected_overview_tab.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/tab_bar_delegate.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_state.dart';
-import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_event.dart';
+import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
 import 'package:cell_it/features/ad_details/presentation/bloc/recommended_ads_bloc/recommended_ads_bloc.dart';
 import 'package:cell_it/features/ad_details/presentation/bloc/recommended_ads_bloc/recommended_ads_event.dart';
-import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/status_based_layout.dart';
-import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/standard_layout.dart';
+import 'package:cell_it/features/ad_details/presentation/widgets/ad_recommended_section.dart';
+// ── Stat data ─────────────────────────────────────────────────────────────────
 
+// Weekly chart data (Mon–Sun)
+
+// ────────────────────────────────────────────────────────────────────────────
 class MyAdDetailScreen extends StatefulWidget {
   final MyAdModel ad;
 
@@ -41,17 +61,31 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
     super.dispose();
   }
 
+  void _navigateToEdit(BuildContext context, MyAdModel ad) async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => EditAdScreenProvider(adId: ad.id)),
+    );
+    if (result == true && context.mounted) {
+      context.read<MyAdDetailBloc>().add(FetchMyAdDetail(ad.id));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final ad = widget.ad;
 
-    return BlocProvider(
-      create: (context) {
-        final id = widget.ad.id.isNotEmpty
-            ? widget.ad.id
-            : '6a2109c098ab72505f75ba47';
-        return RecommendedAdsBloc()..add(FetchRecommendedAds(id));
-      },
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (context) {
+            final id = widget.ad.id.isNotEmpty
+                ? widget.ad.id
+                : '6a2109c098ab72505f75ba47';
+            return RecommendedAdsBloc()..add(FetchRecommendedAds(id));
+          },
+        ),
+      ],
       child: BlocListener<MyAdDetailBloc, MyAdDetailState>(
         listener: (context, state) {
           if (state is MyAdDetailActionSuccess) {
@@ -67,13 +101,633 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
             ).showSnackBar(SnackBar(content: Text(state.message)));
           }
         },
-        child: ad.status == 'rejected' || ad.status == 'pending'
-            ? StatusBasedLayout(ad: ad, tabController: _tabController)
-            : StandardLayout(
-                ad: ad,
-                tabController: _tabController,
-                tabs: _tabs,
+        child: _buildMainContent(context, ad),
+      ),
+    );
+  }
+
+  Widget _buildMainContent(BuildContext context, MyAdModel ad) {
+    if (ad.status == 'rejected' || ad.status == 'pending') {
+      return _buildStatusBasedLayout(context, ad);
+    }
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          Navigator.pop(context, true);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.bgColor,
+        body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
+          builder: (context, state) {
+            MyAdDetailResponseModel? detailResponse;
+            if (state is MyAdDetailLoaded) {
+              detailResponse = state.detail;
+            }
+
+            return NestedScrollView(
+              headerSliverBuilder: (context, innerBoxIsScrolled) => [
+                // ── Sliver app bar with image ──────────────────────────────────
+                SliverAppBar(
+                  pinned: true,
+                  backgroundColor: AppColors.whiteColor,
+                  elevation: 0,
+                  leading: GestureDetector(
+                    onTap: () => Navigator.pop(context, true),
+                    child: Icon(
+                      Icons.arrow_back,
+                      size: 24.sp,
+                      color: const Color(
+                        0xFF6B7280,
+                      ), // Match the subtle gray arrow from the image
+                    ),
+                  ),
+                  actions: [
+                    AppBarAction(
+                      icon: Icons.rocket_launch_outlined,
+                      color: const Color(0xFFFF9500),
+                      bg: const Color(0xFFFF9500),
+                      onTap: () {},
+                    ),
+                    SizedBox(width: 8.w),
+                    AppBarAction(
+                      icon: Icons.edit_outlined,
+                      color: const Color(0xFF4C6FFF),
+                      bg: const Color(0xFF4C6FFF),
+                      onTap: () => _navigateToEdit(context, ad),
+                    ),
+                    SizedBox(width: 8.w),
+                    AppBarAction(
+                      icon: Icons.upload_outlined,
+                      color: AppColors.whiteColor,
+                      bg: AppColors.titleTextColor,
+                      isBgSolid: true,
+                      onTap: () {},
+                    ),
+                    SizedBox(width: 8.w),
+                    AppBarAction(
+                      icon: Icons.more_vert,
+                      color: AppColors.whiteColor,
+                      bg: const Color(0xFF8B8E97),
+                      isBgSolid: true,
+                      onTap: () {
+                        _showOptionsBottomSheet(context);
+                      },
+                    ),
+                    SizedBox(width: 8.w),
+                  ],
+                ),
+              ],
+              body: CustomScrollView(
+                slivers: [
+                  // ── Image Header (Video Player / Cover) ──────────────────────
+                  SliverToBoxAdapter(
+                    child: Container(
+                      color: AppColors.whiteColor,
+                      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(12.r),
+                        child: SizedBox(
+                          height: 220.h,
+                          child: ImageHeader(
+                            imageUrl: ad.imageUrl,
+                            videoUrl: detailResponse?.data?.videoUrl,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  // ── Price + status + title + location ──────────────────────
+                  SliverToBoxAdapter(
+                    child: Container(
+                      color: AppColors.whiteColor,
+                      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          // Price row + badge
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  ad.price,
+                                  style: AppTextStyles.title.copyWith(
+                                    fontSize: 26.sp,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.titleTextColor,
+                                  ),
+                                ),
+                              ),
+                              ConditionBadge(
+                                condition:
+                                    detailResponse?.data?.status ?? ad.status,
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 4.h),
+                          // Title
+                          Text(
+                            ad.title,
+                            style: AppTextStyles.title2.copyWith(
+                              color: AppColors.titleTextColor,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 15.sp,
+                            ),
+                          ),
+                          SizedBox(height: 8.h),
+                          // Location row
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.location_on_outlined,
+                                size: 14.sp,
+                                color: AppColors.stepperTextColor,
+                              ),
+                              SizedBox(width: 3.w),
+                              Text(
+                                '${ad.location}  ',
+                                style: AppTextStyles.descriptions.copyWith(
+                                  color: AppColors.stepperTextColor,
+                                  fontWeight: FontWeight.w500,
+                                  fontSize: 12.sp,
+                                ),
+                              ),
+                              Icon(
+                                Icons.chevron_right,
+                                size: 14.sp,
+                                color: AppColors.stepperTextColor,
+                              ),
+                              const Spacer(),
+                              Text(
+                                ad.date,
+                                style: AppTextStyles.descriptions.copyWith(
+                                  color: AppColors.cardLightTextColor,
+                                  fontSize: 12.sp,
+                                ),
+                              ),
+                            ],
+                          ),
+                          SizedBox(height: 14.h),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // ── Sticky tab bar ─────────────────────────────────────────
+                  SliverPersistentHeader(
+                    pinned: true,
+                    delegate: TabBarDelegate(
+                      tabBar: TabBar(
+                        controller: _tabController,
+                        isScrollable: true,
+                        tabAlignment: TabAlignment.start,
+                        padding: EdgeInsets.symmetric(horizontal: 16.w),
+                        labelPadding: EdgeInsets.symmetric(horizontal: 14.w),
+                        indicator: UnderlineTabIndicator(
+                          borderSide: BorderSide(
+                            color: AppColors.stepperTextColor,
+                            width: 2.5,
+                          ),
+                          insets: EdgeInsets.symmetric(horizontal: -4.w),
+                        ),
+                        labelColor: AppColors.stepperTextColor,
+                        unselectedLabelColor: AppColors.cardLightTextColor,
+                        labelStyle: AppTextStyles.descriptions2.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontSize: 13.sp,
+                        ),
+                        unselectedLabelStyle: AppTextStyles.descriptions
+                            .copyWith(
+                              fontWeight: FontWeight.w500,
+                              fontSize: 13.sp,
+                            ),
+                        dividerColor: AppColors.borderOutlineColor,
+                        dividerHeight: 1,
+                        tabs: _tabs
+                            .map((t) => Tab(text: t, height: 40.h))
+                            .toList(),
+                      ),
+                    ),
+                  ),
+
+                  // ── Tab body ───────────────────────────────────────────────
+                  SliverToBoxAdapter(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 250),
+                      child: _buildTabBody(
+                        _tabController.index,
+                        ad,
+                        detailResponse,
+                      ),
+                    ),
+                  ),
+
+                  SliverToBoxAdapter(child: SizedBox(height: 40.h)),
+                ],
               ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTabBody(
+    int index,
+    MyAdModel ad,
+    MyAdDetailResponseModel? detailResponse,
+  ) {
+    switch (index) {
+      case 0:
+        return AnalyticsTab(
+          key: const ValueKey('analytics'),
+          ad: ad,
+          detailResponse: detailResponse,
+        );
+      case 1:
+        return OverviewTab(
+          key: const ValueKey('overview'),
+          ad: ad,
+          detailResponse: detailResponse,
+        );
+      case 2:
+        return DetailsTab(
+          key: const ValueKey('details'),
+          ad: ad,
+          detailResponse: detailResponse,
+        );
+      case 3:
+        return PhotosTab(
+          key: const ValueKey('photos'),
+          ad: ad,
+          detailResponse: detailResponse,
+        );
+      default:
+        return const SizedBox();
+    }
+  }
+
+  Widget _buildRejectedTabBody(int index, MyAdModel ad) {
+    switch (index) {
+      case 0:
+        return RejectedOverviewTab(key: const ValueKey('overview_rej'), ad: ad);
+      case 1:
+        return DetailsTab(key: const ValueKey('details_rej'), ad: ad);
+      case 2:
+        return PhotosTab(key: const ValueKey('photos_rej'), ad: ad);
+      default:
+        return const SizedBox();
+    }
+  }
+
+  void _showOptionsBottomSheet(BuildContext context) {
+    final bloc = context.read<MyAdDetailBloc>();
+    final adId = widget.ad.id;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.whiteColor,
+      isScrollControlled: true,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+      ),
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 40.w,
+                  height: 4.h,
+                  decoration: BoxDecoration(
+                    color: AppColors.borderDashedOutlineColor, // #D9D9D9
+                    borderRadius: BorderRadius.circular(4.r),
+                  ),
+                ),
+              ),
+              SizedBox(height: 24.h),
+              Row(
+                children: [
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Image.asset(
+                      AppImages.arrowleft,
+                      width: 24.w,
+                      height: 24.w,
+                    ),
+                  ),
+                  SizedBox(width: 16.w),
+                  Text('Options', style: AppTextStyles.headerText),
+                ],
+              ),
+              SizedBox(height: 24.h),
+              BottomSheetOption(
+                imagePath: AppImages.editAd,
+                label: 'Edit Ad',
+                onTap: () {
+                  Navigator.pop(context);
+                  _navigateToEdit(context, widget.ad);
+                },
+              ),
+              BottomSheetOption(
+                imagePath: AppImages.promoteAd,
+                label: 'Promote Ad',
+                onTap: () => Navigator.pop(context),
+              ),
+              BottomSheetOption(
+                imagePath: AppImages.pauseAd,
+                label: 'Pause Ad',
+                onTap: () {
+                  Navigator.pop(context);
+                  bloc.add(PauseAdEvent(adId));
+                },
+              ),
+              BottomSheetOption(
+                imagePath: AppImages.reactive,
+                label: 'Reactivate Ad',
+                onTap: () {
+                  Navigator.pop(context);
+                  bloc.add(ReactivateAdEvent(adId));
+                },
+              ),
+              BottomSheetOption(
+                imagePath: AppImages.markasSold,
+                label: 'Mark as Sold',
+                onTap: () {
+                  Navigator.pop(context);
+                  bloc.add(MarkAdSoldEvent(adId));
+                },
+              ),
+              BottomSheetOption(
+                imagePath: AppImages.deleteIcon,
+                label: 'Delete Ad',
+                isDestructive: true,
+                onTap: () {
+                  Navigator.pop(context);
+                  bloc.add(DeleteAdEvent(adId));
+                },
+              ),
+              SizedBox(height: 20.h),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildStatusBasedLayout(BuildContext context, MyAdModel ad) {
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop) {
+          Navigator.pop(context, true);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.bgColor, // #F8FAFC
+        appBar: AppBar(
+          backgroundColor: AppColors.bgColor,
+          elevation: 0,
+          scrolledUnderElevation: 0,
+          leading: IconButton(
+            icon: Icon(Icons.arrow_back, color: AppColors.titleTextColor),
+            onPressed: () => Navigator.pop(context, true),
+          ),
+          actions: [
+            AppBarAction(
+              icon: Icons.edit_outlined,
+              color: const Color(0xFF4C6FFF),
+              bg: AppColors.containercolor, // #D5E9FF
+              isBgSolid: true,
+              onTap: () => _navigateToEdit(context, ad),
+            ),
+            if (ad.status == 'pending') ...[
+              SizedBox(width: 8.w),
+              AppBarAction(
+                icon: Icons.close,
+                color: AppColors.redColor1,
+                bg: AppColors.bannerColor1, // #FFDFDB
+                isBgSolid: true,
+                onTap: () {},
+              ),
+            ],
+            SizedBox(width: 16.w),
+          ],
+        ),
+        body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
+          builder: (context, state) {
+            MyAdDetailResponseModel? detailResponse;
+            if (state is MyAdDetailLoaded) {
+              detailResponse = state.detail;
+            }
+
+            return ListView(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+              children: [
+                // 1. Image
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(12.r),
+                  child: SizedBox(
+                    height: 220.h,
+                    child: ImageHeader(
+                      imageUrl: ad.imageUrl,
+                      videoUrl: detailResponse?.data?.videoUrl,
+                    ),
+                  ),
+                ),
+                SizedBox(height: 16.h),
+
+                // 2. Title Block
+                Container(
+                  padding: EdgeInsets.all(16.w),
+                  decoration: BoxDecoration(
+                    color: AppColors.whiteColor,
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              ad.price,
+                              style: AppTextStyles.title.copyWith(
+                                fontSize: 24.sp,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.titleTextColor,
+                              ),
+                            ),
+                          ),
+                          ConditionBadge(
+                            condition:
+                                detailResponse?.data?.status ?? ad.status,
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 4.h),
+                      Text(
+                        ad.title,
+                        style: AppTextStyles.title2.copyWith(
+                          color: AppColors.titleTextColor,
+                          fontWeight: FontWeight.w600,
+                          fontSize: 14.sp,
+                        ),
+                      ),
+                      SizedBox(height: 10.h),
+                      Row(
+                        children: [
+                          Icon(
+                            Icons.location_on_outlined,
+                            size: 14.sp,
+                            color: AppColors.stepperTextColor, // #4C6FFF
+                          ),
+                          SizedBox(width: 4.w),
+                          Text(
+                            '${ad.location}  ',
+                            style: AppTextStyles.descriptions.copyWith(
+                              color: AppColors.cardLightTextColor,
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right,
+                            size: 14.sp,
+                            color: AppColors.stepperTextColor,
+                          ),
+                          const Spacer(),
+                          Text(
+                            ad.date,
+                            style: AppTextStyles.descriptions.copyWith(
+                              color: AppColors.cardLightTextColor,
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 12.h),
+
+                // 3. Status Banner
+                Container(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 16.w,
+                    vertical: 12.h,
+                  ),
+                  decoration: BoxDecoration(
+                    color: ad.status == 'pending'
+                        ? AppColors.bannerColor
+                        : AppColors.bannerColor1,
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(
+                        ad.status == 'pending'
+                            ? Icons.info_outline
+                            : Icons.warning_amber_rounded,
+                        color: ad.status == 'pending'
+                            ? AppColors.orangeColor
+                            : AppColors.redColor1,
+                        size: 20.sp,
+                      ),
+                      SizedBox(width: 8.w),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (ad.status == 'rejected') ...[
+                              Text(
+                                ad.rejectionTitle ?? 'Policy Violation',
+                                style: AppTextStyles.title2.copyWith(
+                                  color: AppColors.redColor1,
+                                  fontSize: 13.sp,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              SizedBox(height: 2.h),
+                            ],
+                            Text(
+                              ad.status == 'pending'
+                                  ? 'Ads are reviewed within 2–6 hours. You\'ll get a notification when approved.'
+                                  : (ad.rejectionReason ??
+                                        'Prohibited item — firearms accessories not allowed'),
+                              style: AppTextStyles.descriptions.copyWith(
+                                color: ad.status == 'pending'
+                                    ? AppColors.orangeColor
+                                    : AppColors.redColor1,
+                                fontSize: 12.sp,
+                                fontWeight: ad.status == 'pending'
+                                    ? FontWeight.w500
+                                    : FontWeight.w400,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 12.h),
+
+                // 4. Tabs
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.whiteColor,
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  child: TabBar(
+                    controller: _tabController,
+                    isScrollable: true,
+                    tabAlignment: TabAlignment.start,
+                    padding: EdgeInsets.zero,
+                    labelPadding: EdgeInsets.symmetric(horizontal: 16.w),
+                    indicator: UnderlineTabIndicator(
+                      borderSide: BorderSide(
+                        color: AppColors.stepperTextColor,
+                        width: 2.5,
+                      ),
+                      insets: EdgeInsets.symmetric(horizontal: -4.w),
+                    ),
+                    labelColor: AppColors.stepperTextColor,
+                    unselectedLabelColor: AppColors.cardLightTextColor,
+                    labelStyle: AppTextStyles.descriptions2.copyWith(
+                      fontWeight: FontWeight.w700,
+                      fontSize: 13.sp,
+                    ),
+                    unselectedLabelStyle: AppTextStyles.descriptions.copyWith(
+                      fontWeight: FontWeight.w500,
+                      fontSize: 13.sp,
+                    ),
+                    dividerColor: Colors.transparent,
+                    tabs: const [
+                      Tab(text: 'Overview', height: 44),
+                      Tab(text: 'Details', height: 44),
+                      Tab(text: 'Photos', height: 44),
+                    ],
+                  ),
+                ),
+                SizedBox(height: 12.h),
+
+                // 5. Tab Body
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  child: _buildRejectedTabBody(_tabController.index, ad),
+                ),
+                SizedBox(height: 40.h),
+              ],
+            );
+          },
+        ),
       ),
     );
   }

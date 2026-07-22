@@ -20,8 +20,7 @@ class LogoutHelper {
     await SharedPref.instance.clearAuth();
     
     if (context.mounted) {
-      Navigator.pushNamedAndRemoveUntil(
-        context,
+      Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(
         RoutesName.login,
         (route) => false,
       );

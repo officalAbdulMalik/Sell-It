@@ -30,4 +30,3 @@ class FeedHorizontalList extends StatelessWidget {
     );
   }
 }
-

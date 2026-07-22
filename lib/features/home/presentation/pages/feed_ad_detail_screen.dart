@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
@@ -18,6 +20,9 @@ import 'package:cell_it/features/ad_details/presentation/widgets/ad_media_carous
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_photos_section.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_tabs.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/safety_tips_card.dart';
+import 'package:cell_it/features/ad_details/presentation/bloc/recommended_ads_bloc/recommended_ads_bloc.dart';
+import 'package:cell_it/features/ad_details/presentation/bloc/recommended_ads_bloc/recommended_ads_event.dart';
+import 'package:cell_it/features/ad_details/presentation/widgets/ad_recommended_section.dart';
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_bloc.dart';
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_event.dart';
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_state.dart';
@@ -51,10 +56,15 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
+    log('feed specific screen');
     return MultiBlocProvider(
       providers: [
         BlocProvider(
           create: (_) => FeedAdBloc()..add(FeedAdFetchRequested(widget.id)),
+        ),
+        BlocProvider(
+          create: (context) =>
+              RecommendedAdsBloc()..add(FetchRecommendedAds(widget.id)),
         ),
         BlocProvider(create: (_) => CreateRoomBloc()),
       ],
@@ -72,8 +82,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
                 otherUserId = feedState.ad.user.id;
               }
 
-              Navigator.push(
-                context,
+              Navigator.of(context, rootNavigator: true).push(
                 MaterialPageRoute(
                   builder: (_) => ConversationScreen(
                     adId: state.adId,
@@ -368,6 +377,8 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
             SizedBox(height: 10.h),
             SafetyTipsCard(reportedUserId: state.seller.sellerId),
           ],
+          SizedBox(height: 24.h),
+          AdRecommendedSection(adId: ad.id),
           SizedBox(height: 100.h),
         ],
       ),

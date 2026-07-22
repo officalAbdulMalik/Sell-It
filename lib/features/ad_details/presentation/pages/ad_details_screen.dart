@@ -48,16 +48,15 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
           create: (context) {
             final id = widget.product.id.isNotEmpty
                 ? widget.product.id
-                : '6a2109c098ab72505f75ba47'; // fallback to user's specified ID if empty for testing
+                : ''; // fallback to user's specified ID if empty for testing
             return AdDetailsBloc()
               ..add(GetAdDetailsRequested(assessmentId: id));
           },
         ),
         BlocProvider(
           create: (context) {
-            final id = widget.product.id.isNotEmpty
-                ? widget.product.id
-                : '6a2109c098ab72505f75ba47';
+            final id = widget.product.id.isNotEmpty ? widget.product.id : '';
+            print("id is---------------------->$id");
             return RecommendedAdsBloc()..add(FetchRecommendedAds(id));
           },
         ),
@@ -99,11 +98,12 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                     _buildTabContent(context, data),
                     if (_selectedTabIndex == 0) ...[
                       SizedBox(height: 10.h),
-                      const SellerProfileCard(),
+                      const SellerProfileCard(userName: "James Mitchell"),
                       SizedBox(height: 10.h),
                       SafetyTipsCard(reportedUserId: widget.product.sellerId),
                     ],
                     SizedBox(height: 24.h),
+
                     AdRecommendedSection(adId: widget.product.id),
                     SizedBox(height: 30.h),
                     // Adding a bottom spacer so content isn't hidden behind the fixed bottom bar
@@ -118,8 +118,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
         bottomNavigationBar: BlocConsumer<CreateRoomBloc, CreateRoomState>(
           listener: (context, state) {
             if (state is CreateRoomSuccess) {
-              Navigator.push(
-                context,
+              Navigator.of(context, rootNavigator: true).push(
                 MaterialPageRoute(
                   builder: (_) => ConversationScreen(
                     adId: widget.product.id.isNotEmpty

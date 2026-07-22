@@ -21,22 +21,30 @@ class AdRecommendedSection extends StatelessWidget {
         if (state is RecommendedAdsLoading) {
           return const Center(child: CircularProgressIndicator());
         } else if (state is RecommendedAdsError) {
+          print('AdRecommendedSection Error: ${state.message}');
           return Container(
             padding: EdgeInsets.all(16.h),
-            color: Colors.red.withOpacity(0.1),
+            alignment: Alignment.center,
             child: Text(
-              'API Error: ${state.message}',
-              style: AppTextStyles.descriptions.copyWith(color: AppColors.errorTextColor),
+              'Error: ${state.message}',
+              style: AppTextStyles.descriptions.copyWith(
+                color: AppColors.errorTextColor,
+              ),
+              textAlign: TextAlign.center,
             ),
           );
         } else if (state is RecommendedAdsLoaded) {
           if (state.ads.isEmpty) {
-            return Container(
-              padding: EdgeInsets.all(16.h),
-              color: Colors.orange.withOpacity(0.1),
-              child: Text(
-                'API returned 0 recommended ads for this item.',
-                style: AppTextStyles.descriptions.copyWith(color: Colors.orange[800]),
+            return Center(
+              child: Padding(
+                padding: EdgeInsets.all(16.h),
+                child: Text(
+                  'not recommded ads',
+                  style: AppTextStyles.descriptions.copyWith(
+                    color: AppColors.cardLightTextColor,
+                    fontSize: 14.sp,
+                  ),
+                ),
               ),
             );
           }
@@ -45,14 +53,15 @@ class AdRecommendedSection extends StatelessWidget {
             return HomeProductData(
               id: ad.id,
               sellerId: ad.user.id,
-              title: ad.aiAnalysis.suggestedTitle.isNotEmpty 
-                  ? ad.aiAnalysis.suggestedTitle 
+              title: ad.aiAnalysis.suggestedTitle.isNotEmpty
+                  ? ad.aiAnalysis.suggestedTitle
                   : 'No Title',
               price: '\$${ad.aiAnalysis.estimatedMarketPrice}',
-              location: 'Available', // Adjust according to your real location data
+              location:
+                  'Available', // Adjust according to your real location data
               timeAgo: 'Recently',
-              tag: ad.aiAnalysis.detectedCondition.isNotEmpty 
-                  ? ad.aiAnalysis.detectedCondition.toUpperCase() 
+              tag: ad.aiAnalysis.detectedCondition.isNotEmpty
+                  ? ad.aiAnalysis.detectedCondition.toUpperCase()
                   : 'USED',
               imageUrl: ad.extractedImages.isNotEmpty
                   ? ApiUrl.resolveUrl(ad.extractedImages.first)
@@ -74,14 +83,7 @@ class AdRecommendedSection extends StatelessWidget {
           );
         }
 
-        return Container(
-          padding: EdgeInsets.all(16.h),
-          color: Colors.blue.withOpacity(0.1),
-          child: Text(
-            'API State: Initial (Waiting to fetch...)',
-            style: AppTextStyles.descriptions.copyWith(color: Colors.blue[800]),
-          ),
-        );
+        return const SizedBox.shrink();
       },
     );
   }

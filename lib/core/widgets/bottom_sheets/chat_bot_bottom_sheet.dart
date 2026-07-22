@@ -282,7 +282,7 @@ class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
 
   Widget _buildBottomInput() {
     return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
+      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 104.h), // Extra space for persistent bottom bar
       decoration: const BoxDecoration(
         color: AppColors.whiteColor,
         border: Border(top: BorderSide(color: Color(0xFFF1F5F9))),

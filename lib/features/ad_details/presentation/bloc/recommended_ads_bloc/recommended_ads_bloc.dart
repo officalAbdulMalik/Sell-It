@@ -6,7 +6,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'recommended_ads_event.dart';
 import 'recommended_ads_state.dart';
 
-class RecommendedAdsBloc extends Bloc<RecommendedAdsEvent, RecommendedAdsState> {
+class RecommendedAdsBloc
+    extends Bloc<RecommendedAdsEvent, RecommendedAdsState> {
   final _api = NetworkApiServices();
 
   RecommendedAdsBloc() : super(RecommendedAdsInitial()) {
@@ -22,17 +23,22 @@ class RecommendedAdsBloc extends Bloc<RecommendedAdsEvent, RecommendedAdsState> 
       final token = TokenManager.instance.getToken();
       final url = ApiUrl.getRecommendedAds(event.adId);
       final response = await _api.getApiOptionalAuth(url, token);
-      
+
       print('===================my recommended api resposne');
       print('URL: $url');
       print('RESPONSE: $response');
       print('====================================');
 
       final json = response as Map<String, dynamic>;
-      
+
       if (json['success'] == true) {
-        final data = json['data'] ?? json['ads'] ?? json['recommendations'] ?? json['recommendedAds'] ?? json['recentlyViewed'];
-        
+        final data =
+            json['data'] ??
+            json['ads'] ??
+            json['recommendations'] ??
+            json['recommendedAds'] ??
+            json['recentlyViewed'];
+
         print('EXTRACTED DATA FIELD: $data');
 
         if (data != null && data is List) {
@@ -54,7 +60,11 @@ class RecommendedAdsBloc extends Bloc<RecommendedAdsEvent, RecommendedAdsState> 
         }
       } else {
         print('API SUCCESS FLAG IS FALSE. Message: ${json['message']}');
-        emit(RecommendedAdsError(json['message']?.toString() ?? 'Failed to load recommended ads'));
+        emit(
+          RecommendedAdsError(
+            json['message']?.toString() ?? 'Failed to load recommended ads',
+          ),
+        );
       }
     } catch (e, stackTrace) {
       print('=== RECOMMENDED ADS EXCEPTION ===');
