@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
+import 'package:cell_it/core/services/location_service.dart';
 
 // ── Known categories in display order ────────────────────────────────────────
 // Key   = display label shown on screen
@@ -169,6 +170,21 @@ class HomeFeedBloc extends Bloc<HomeFeedEvent, HomeFeedState> {
     final currentFetchId = ++_fetchCounter;
     emit(const HomeFeedLoading());
     try {
+      // Temporarily removed location filter as requested
+      // final locStr = await LocationService.getCurrentLocation();
+      // String city = '';
+      // if (locStr != 'Location Disabled' && 
+      //     locStr != 'Permission Denied' && 
+      //     locStr != 'Permission Denied Forever' && 
+      //     locStr != 'Location Not Available' && 
+      //     locStr != 'Unknown Location') {
+      //   if (locStr.contains(',')) {
+      //     city = locStr.split(',')[0].trim();
+      //   } else {
+      //     city = locStr.trim();
+      //   }
+      // }
+
       final feed = await _repository.getFeed(searchQuery: event.searchQuery);
 
       if (currentFetchId != _fetchCounter) {

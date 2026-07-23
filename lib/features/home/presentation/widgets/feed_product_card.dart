@@ -144,7 +144,7 @@ class FeedProductCard extends StatelessWidget {
 
             // ── Info ───────────────────────────────────────────────────
             Padding(
-              padding: EdgeInsets.fromLTRB(10, 8, 10, 10),
+              padding: EdgeInsets.fromLTRB(10, 8, 10, 8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

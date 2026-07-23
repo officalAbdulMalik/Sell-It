@@ -109,13 +109,34 @@ class AiExtractionCard extends StatelessWidget {
             SizedBox(height: 16.h),
             // Status Items
             if (useStatic) ...[
-              const ExtractionStatusItem(title: 'Title', status: ExtractionStatus.done),
-              const ExtractionStatusItem(title: 'Category', status: ExtractionStatus.done),
-              const ExtractionStatusItem(title: 'Condition', status: ExtractionStatus.working),
-              const ExtractionStatusItem(title: 'Price', status: ExtractionStatus.working),
-              const ExtractionStatusItem(title: 'Description', status: ExtractionStatus.working),
-              const ExtractionStatusItem(title: 'Details', status: ExtractionStatus.working),
-              const ExtractionStatusItem(title: 'Photos', status: ExtractionStatus.working),
+              const ExtractionStatusItem(
+                title: 'Title',
+                status: ExtractionStatus.working,
+              ),
+              const ExtractionStatusItem(
+                title: 'Category',
+                status: ExtractionStatus.working,
+              ),
+              const ExtractionStatusItem(
+                title: 'Condition',
+                status: ExtractionStatus.working,
+              ),
+              const ExtractionStatusItem(
+                title: 'Price',
+                status: ExtractionStatus.working,
+              ),
+              const ExtractionStatusItem(
+                title: 'Description',
+                status: ExtractionStatus.working,
+              ),
+              const ExtractionStatusItem(
+                title: 'Details',
+                status: ExtractionStatus.working,
+              ),
+              const ExtractionStatusItem(
+                title: 'Photos',
+                status: ExtractionStatus.working,
+              ),
             ] else ...[
               for (final key in statusMatrix.keys)
                 ExtractionStatusItem(
@@ -131,6 +152,7 @@ class AiExtractionCard extends StatelessWidget {
 
   String _capitalize(String text) {
     if (text.isEmpty) return text;
-    return text[0].toUpperCase() + text.substring(1).replaceAll(RegExp(r'([A-Z])'), r' $1');
+    return text[0].toUpperCase() +
+        text.substring(1).replaceAll(RegExp(r'([A-Z])'), r' $1');
   }
 }

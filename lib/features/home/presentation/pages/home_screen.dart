@@ -284,14 +284,16 @@ class _SkeletonSection extends StatelessWidget {
         _Shimmer(width: 130, height: 16),
         SizedBox(height: 12.h),
         SizedBox(
-          height: 220,
+          height: 200,
           child: ListView.separated(
+            clipBehavior: Clip.none,
             scrollDirection: Axis.horizontal,
+            padding: EdgeInsets.only(bottom: 15),
             physics: const NeverScrollableScrollPhysics(),
             itemCount: 3,
             separatorBuilder: (_, __) => SizedBox(width: 12.w),
             itemBuilder: (_, __) =>
-                _Shimmer(width: 150, height: 220, radius: 18.r),
+                _Shimmer(width: 150, height: 185, radius: 18.r),
           ),
         ),
       ],

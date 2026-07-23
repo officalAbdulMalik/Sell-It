@@ -86,6 +86,36 @@ class _ConversationScreenState extends State<ConversationScreen> {
     });
   }
 
+  void _handleBackNavigation(BuildContext ctx) {
+    final state = ctx.read<RoomBloc>().state;
+    bool hasMessages = false;
+    if (state is RoomLoaded) {
+      hasMessages = state.messages.isNotEmpty;
+    }
+
+    if (hasMessages) {
+      Navigator.pushAndRemoveUntil(
+        ctx,
+        MaterialPageRoute(
+          builder: (_) => const MainNavigationScreen(initialIndex: 1),
+        ),
+        (route) => false,
+      );
+    } else {
+      if (Navigator.canPop(ctx)) {
+        Navigator.pop(ctx);
+      } else {
+        Navigator.pushAndRemoveUntil(
+          ctx,
+          MaterialPageRoute(
+            builder: (_) => const MainNavigationScreen(initialIndex: 0),
+          ),
+          (route) => false,
+        );
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return DismissKeyboard(
@@ -105,24 +135,31 @@ class _ConversationScreenState extends State<ConversationScreen> {
             create: (context) => ReportBloc(repository: ReportRepository()),
           ),
         ],
-        child: PopScope(
-          canPop: false,
-          onPopInvokedWithResult: (didPop, result) {
-            if (didPop) return;
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(
-                builder: (_) => const MainNavigationScreen(initialIndex: 1),
-              ),
-              (route) => false,
-            );
-          },
-          child: Builder(
-            builder: (context) {
-              return Scaffold(
+        child: Builder(
+          builder: (providerContext) {
+            final state = providerContext.watch<RoomBloc>().state;
+            bool hasMessages = false;
+            if (state is RoomLoaded) {
+              hasMessages = state.messages.isNotEmpty;
+            }
+
+            return PopScope(
+              canPop: !hasMessages,
+              onPopInvokedWithResult: (didPop, result) {
+                if (didPop) return;
+
+                Navigator.pushAndRemoveUntil(
+                  providerContext,
+                  MaterialPageRoute(
+                    builder: (_) => const MainNavigationScreen(initialIndex: 1),
+                  ),
+                  (route) => false,
+                );
+              },
+              child: Scaffold(
                 resizeToAvoidBottomInset: true,
                 backgroundColor: AppColors.bgColor,
-                appBar: _buildAppBar(context),
+                appBar: _buildAppBar(providerContext),
                 bottomNavigationBar: BlocBuilder<RoomBloc, RoomState>(
                   builder: (context, state) {
                     if (state is! RoomLoaded) return const SizedBox.shrink();
@@ -423,11 +460,11 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     }
                     return const SizedBox();
                   },
-                ),
-              ); // End Scaffold
-            }, // End Builder.builder
-          ), // End Builder
-        ), // End PopScope
+                ), // End BlocConsumer
+              ), // End Scaffold
+            ); // End PopScope
+          }, // End Builder.builder
+        ), // End Builder
       ), // End MultiBlocProvider
     ); // End DismissKeyboard
   }
@@ -465,13 +502,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
       leading: IconButton(
         icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24),
         onPressed: () {
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const MainNavigationScreen(initialIndex: 1),
-            ),
-            (route) => false,
-          );
+          _handleBackNavigation(context);
         },
       ),
       titleSpacing: 0,

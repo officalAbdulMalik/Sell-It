@@ -21,6 +21,11 @@ class LocationService {
     return await _fetchAndCacheLocation();
   }
 
+  static Future<void> setLocation(String locationStr) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_locationCacheKey, locationStr);
+  }
+
   static Future<String> _fetchAndCacheLocation() async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();

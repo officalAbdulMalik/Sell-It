@@ -159,6 +159,9 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
               },
             ),
           ),
+          SizedBox(
+            height: 80.h,
+          ), // Extra space for persistent bottom navigation bar
         ],
       ),
     );

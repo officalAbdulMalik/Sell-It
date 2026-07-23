@@ -36,6 +36,12 @@ class _SearchScreenState extends State<SearchScreen> {
       _searchBloc.add(
         SearchFilterApplied({'category': widget.initialCategory}),
       );
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          _focusNode.requestFocus();
+        }
+      });
     }
     _searchController.addListener(() {
       _searchBloc.add(SearchQueryChanged(_searchController.text));
@@ -189,7 +195,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     imagePath: AppImages.searchIcon,
                     searchController: _searchController,
                     focusNode: _focusNode,
-                    autofocus: true,
+                    autofocus: false,
                     onSubmitted: _onSubmitted,
                     suffixIcon: suffixIcon,
                   );

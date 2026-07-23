@@ -19,7 +19,7 @@ class InboxBloc extends Bloc<InboxEvent, InboxState> {
     emit(InboxLoading());
     try {
       final token = TokenManager.instance.getToken() ?? '';
-      
+
       String url = '${ApiUrl.getInbox}?filter=${event.filter}';
       if (event.searchQuery.isNotEmpty) {
         url += '&search=${Uri.encodeQueryComponent(event.searchQuery)}';
@@ -36,7 +36,12 @@ class InboxBloc extends Bloc<InboxEvent, InboxState> {
 
       if (response.statusCode == 200 && jsonMap['success'] == true) {
         final dataList = jsonMap['data'] as List<dynamic>? ?? [];
-        final inboxList = dataList.map((e) => ChatInboxModel.fromJson(e)).toList();
+        final rawList = dataList
+            .map((e) => ChatInboxModel.fromJson(e))
+            .toList();
+        final inboxList = rawList
+            .where((chat) => chat.lastMessage.trim().isNotEmpty)
+            .toList();
         emit(InboxLoaded(inboxList: inboxList));
       } else {
         final errorMsg = jsonMap['message'] ?? 'Failed to fetch inbox';

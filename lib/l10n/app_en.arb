@@ -1,0 +1,7 @@
+{
+  "@@locale": "en",
+  "appTitle": "Sell it",
+  "@appTitle": {
+    "description": "The title of the application"
+  }
+}

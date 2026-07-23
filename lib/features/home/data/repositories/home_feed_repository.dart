@@ -6,11 +6,18 @@ import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 class HomeFeedRepository {
   final _api = NetworkApiServices();
 
-  Future<HomeFeedResponse> getFeed({String? searchQuery}) async {
+  Future<HomeFeedResponse> getFeed({String? searchQuery, String? city}) async {
     final token = TokenManager.instance.getToken();
     String url = ApiUrl.getMarketplaceFeed;
+    List<String> queryParams = [];
     if (searchQuery != null && searchQuery.isNotEmpty) {
-      url += '?search=${Uri.encodeComponent(searchQuery)}';
+      queryParams.add('search=${Uri.encodeComponent(searchQuery)}');
+    }
+    if (city != null && city.isNotEmpty) {
+      queryParams.add('city=${Uri.encodeComponent(city)}');
+    }
+    if (queryParams.isNotEmpty) {
+      url += '?${queryParams.join('&')}';
     }
     final response = await _api.getApiOptionalAuth(
       url,

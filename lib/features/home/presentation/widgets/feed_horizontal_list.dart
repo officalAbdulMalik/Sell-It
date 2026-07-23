@@ -15,10 +15,11 @@ class FeedHorizontalList extends StatelessWidget {
     if (items.isEmpty) return const SizedBox.shrink();
 
     return SizedBox(
-      height: 220,
+      height: 215,
       child: ListView.separated(
+        clipBehavior: Clip.none,
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.symmetric(horizontal: 2.w),
+        padding: EdgeInsets.only(left: 2.w, right: 2.w, bottom: 15),
         physics: const BouncingScrollPhysics(),
         itemCount: items.length,
         separatorBuilder: (_, __) => SizedBox(width: 12.w),

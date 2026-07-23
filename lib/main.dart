@@ -21,6 +21,8 @@ import 'package:cell_it/features/profile/presentation/bloc/address/address_event
 import 'package:cell_it/features/notifications/presentation/bloc/notification_bloc.dart';
 import 'package:cell_it/features/notifications/presentation/bloc/notification_event.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
 
 import 'package:cell_it/core/services/notification_service.dart';
 import 'firebase_options.dart';
@@ -31,8 +33,8 @@ void main() async {
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
-    DeviceOrientation.landscapeLeft,
-    DeviceOrientation.landscapeRight,
+    // DeviceOrientation.landscapeLeft,
+    // DeviceOrientation.landscapeRight,
   ]);
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await di.init();
@@ -84,6 +86,13 @@ class MyApp extends StatelessWidget {
               ),
               useMaterial3: true,
             ),
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            supportedLocales: const [Locale('en', '')],
             home: const SplashScreen(),
             onGenerateRoute: Routes.generateRoute,
           ),

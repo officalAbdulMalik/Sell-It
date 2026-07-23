@@ -550,93 +550,93 @@ class ActionConfirmationDialog extends StatelessWidget {
       child: SingleChildScrollView(
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 32.h),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              title,
-              style: AppTextStyles.title.copyWith(
-                fontSize: 24.sp,
-                color: AppColors.titleTextColor,
-                fontWeight: FontWeight.w700,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 16.h),
-            Text(
-              subtitle,
-              style: AppTextStyles.descriptions.copyWith(
-                fontSize: 15.sp,
-                color: AppColors.subtitleTextColor,
-                height: 1.5,
-              ),
-              textAlign: TextAlign.center,
-            ),
-            SizedBox(height: 32.h),
-            GestureDetector(
-              onTap: isLoading
-                  ? null
-                  : () {
-                      if (popOnYes) {
-                        Navigator.pop(context);
-                      }
-                      onYes();
-                    },
-              child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 16.h),
-                decoration: BoxDecoration(
-                  color: isDestructive
-                      ? AppColors.redColor1
-                      : AppColors.stepperTextColor,
-                  borderRadius: BorderRadius.circular(16.r),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                style: AppTextStyles.title.copyWith(
+                  fontSize: 24.sp,
+                  color: AppColors.titleTextColor,
+                  fontWeight: FontWeight.w700,
                 ),
-                alignment: Alignment.center,
-                child: isLoading
-                    ? SizedBox(
-                        height: 20.h,
-                        width: 20.h,
-                        child: const CircularProgressIndicator(
-                          color: AppColors.whiteColor,
-                          strokeWidth: 2.5,
-                        ),
-                      )
-                    : Text(
-                        'Yes',
-                        style: AppTextStyles.buttonText.copyWith(
-                          color: AppColors.whiteColor,
-                          fontSize: 16.sp,
-                        ),
-                      ),
+                textAlign: TextAlign.center,
               ),
-            ),
-            SizedBox(height: 16.h),
-            GestureDetector(
-              onTap: isLoading ? null : () => Navigator.pop(context),
-              child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 16.h),
-                decoration: BoxDecoration(
-                  color: isDestructive
-                      ? AppColors.redColor1.withValues(alpha: 0.1)
-                      : AppColors.colorWith10Opacity,
-                  borderRadius: BorderRadius.circular(16.r),
+              SizedBox(height: 16.h),
+              Text(
+                subtitle,
+                style: AppTextStyles.descriptions.copyWith(
+                  fontSize: 15.sp,
+                  color: AppColors.subtitleTextColor,
+                  height: 1.5,
                 ),
-                alignment: Alignment.center,
-                child: Text(
-                  'No',
-                  style: AppTextStyles.buttonText.copyWith(
+                textAlign: TextAlign.center,
+              ),
+              SizedBox(height: 32.h),
+              GestureDetector(
+                onTap: isLoading
+                    ? null
+                    : () {
+                        if (popOnYes) {
+                          Navigator.pop(context);
+                        }
+                        onYes();
+                      },
+                child: Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(vertical: 16.h),
+                  decoration: BoxDecoration(
                     color: isDestructive
                         ? AppColors.redColor1
                         : AppColors.stepperTextColor,
-                    fontSize: 16.sp,
+                    borderRadius: BorderRadius.circular(16.r),
+                  ),
+                  alignment: Alignment.center,
+                  child: isLoading
+                      ? SizedBox(
+                          height: 20.h,
+                          width: 20.h,
+                          child: const CircularProgressIndicator(
+                            color: AppColors.whiteColor,
+                            strokeWidth: 2.5,
+                          ),
+                        )
+                      : Text(
+                          'Yes',
+                          style: AppTextStyles.buttonText.copyWith(
+                            color: AppColors.whiteColor,
+                            fontSize: 16.sp,
+                          ),
+                        ),
+                ),
+              ),
+              SizedBox(height: 16.h),
+              GestureDetector(
+                onTap: isLoading ? null : () => Navigator.pop(context),
+                child: Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(vertical: 16.h),
+                  decoration: BoxDecoration(
+                    color: isDestructive
+                        ? AppColors.redColor1.withValues(alpha: 0.1)
+                        : AppColors.colorWith10Opacity,
+                    borderRadius: BorderRadius.circular(16.r),
+                  ),
+                  alignment: Alignment.center,
+                  child: Text(
+                    'No',
+                    style: AppTextStyles.buttonText.copyWith(
+                      color: isDestructive
+                          ? AppColors.redColor1
+                          : AppColors.stepperTextColor,
+                      fontSize: 16.sp,
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
@@ -1112,7 +1112,7 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
     super.initState();
     _currentHeights = List.from(_baseHeights);
     _audioPlayer = AudioPlayer();
-    
+
     _audioPlayer.onPlayerComplete.listen((event) {
       if (mounted) _stopPlay();
     });
@@ -1240,8 +1240,8 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
               _isPlaying
                   ? _formatDuration(_playSeconds)
                   : (_totalDuration != null
-                      ? _formatDuration(_totalDuration!)
-                      : (widget.message.audioDuration ?? '0:00')),
+                        ? _formatDuration(_totalDuration!)
+                        : (widget.message.audioDuration ?? '0:00')),
               style: AppTextStyles.descriptions.copyWith(
                 fontSize: 11,
                 color: widget.message.isMe

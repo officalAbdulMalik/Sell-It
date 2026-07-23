@@ -1,12 +1,14 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/core/widgets/bottom_sheets/locations_bottom_sheet.dart';
+import 'package:cell_it/features/home/presentation/widgets/locations_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:cell_it/core/services/location_service.dart';
-
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cell_it/features/home/presentation/bloc/home_feed_bloc.dart';
+import 'package:cell_it/features/home/presentation/bloc/home_feed_state.dart';
 class HomeLocationRow extends StatefulWidget {
   const HomeLocationRow({super.key});
 
@@ -35,13 +37,21 @@ class _HomeLocationRowState extends State<HomeLocationRow> {
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        showModalBottomSheet(
+      onTap: () async {
+        final selectedCity = await showModalBottomSheet<String>(
           context: context,
           isScrollControlled: true,
           backgroundColor: Colors.transparent,
           builder: (context) => const LocationsBottomSheet(),
         );
+
+        if (selectedCity != null && selectedCity.isNotEmpty) {
+          await LocationService.setLocation(selectedCity);
+          await _fetchLocation();
+          if (mounted) {
+            context.read<HomeFeedBloc>().add(const HomeFeedFetchRequested());
+          }
+        }
       },
       child: Row(
         children: [

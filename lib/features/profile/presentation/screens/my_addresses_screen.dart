@@ -150,7 +150,7 @@ class _MyAddressesScreenState extends State<MyAddressesScreen> {
             ),
             SafeArea(
               child: Padding(
-                padding: EdgeInsets.only(bottom: 16.h, top: 8.h),
+                padding: EdgeInsets.only(bottom: 100.h, top: 8.h),
                 child: ButtonComponent(
                   text: 'Add New Address',
                   showIconLeft: false,
