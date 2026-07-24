@@ -24,107 +24,114 @@ class _NotificationsBottomSheetView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.9,
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
-      ),
-      child: Column(
-        children: [
-          _buildHeader(context),
-          Expanded(
-            child: BlocBuilder<NotificationBloc, NotificationState>(
-              builder: (context, state) {
-                if (state.status == NotificationStatus.loading) {
-                  return _buildShimmerList();
-                }
+    return Padding(
+      padding: EdgeInsets.only(top: 54.h),
+      child: Container(
+        height: double.infinity,
+        decoration: BoxDecoration(
+          color: AppColors.whiteColor,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+        ),
+        child: Column(
+          children: [
+            _buildHeader(context),
+            Expanded(
+              child: BlocBuilder<NotificationBloc, NotificationState>(
+                builder: (context, state) {
+                  if (state.status == NotificationStatus.loading) {
+                    return _buildShimmerList();
+                  }
 
-                if (state.notifications.isEmpty) {
-                  return _buildEmptyState();
-                }
+                  if (state.notifications.isEmpty) {
+                    return _buildEmptyState();
+                  }
 
-                return ListView.separated(
-                  padding: EdgeInsets.zero,
-                  itemCount: state.notifications.length,
-                  separatorBuilder: (context, index) {
-                    // Check if date changed between items to show section header
-                    final curr = state.notifications[index];
-                    final next = index + 1 < state.notifications.length
-                        ? state.notifications[index + 1]
-                        : null;
-                        
-                    bool shouldShowHeader = false;
-                    String headerText = '';
-                    
-                    if (next != null) {
-                      if (_isToday(curr.createdAt) && !_isToday(next.createdAt) && _isYesterday(next.createdAt)) {
-                        shouldShowHeader = true;
-                        headerText = 'YESTERDAY';
-                      } else if (_isYesterday(curr.createdAt) && !_isYesterday(next.createdAt)) {
-                        shouldShowHeader = true;
-                        headerText = 'EARLIER';
+                  return ListView.separated(
+                    padding: EdgeInsets.zero,
+                    itemCount: state.notifications.length,
+                    separatorBuilder: (context, index) {
+                      // Check if date changed between items to show section header
+                      final curr = state.notifications[index];
+                      final next = index + 1 < state.notifications.length
+                          ? state.notifications[index + 1]
+                          : null;
+
+                      bool shouldShowHeader = false;
+                      String headerText = '';
+
+                      if (next != null) {
+                        if (_isToday(curr.createdAt) &&
+                            !_isToday(next.createdAt) &&
+                            _isYesterday(next.createdAt)) {
+                          shouldShowHeader = true;
+                          headerText = 'YESTERDAY';
+                        } else if (_isYesterday(curr.createdAt) &&
+                            !_isYesterday(next.createdAt)) {
+                          shouldShowHeader = true;
+                          headerText = 'EARLIER';
+                        }
                       }
-                    }
 
-                    return Column(
-                      children: [
-                        _buildDivider(),
-                        if (shouldShowHeader) _buildSectionHeader(headerText),
-                      ],
-                    );
-                  },
-                  itemBuilder: (context, index) {
-                    final item = state.notifications[index];
-                    
-                    Widget listItem = _buildNotificationItem(context, item);
-                    
-                    // Add TODAY header for the very first item if it's today
-                    if (index == 0) {
-                      if (_isToday(item.createdAt)) {
-                        listItem = Column(
-                          children: [
-                            _buildSectionHeader('TODAY'),
-                            listItem,
-                          ],
-                        );
-                      } else if (_isYesterday(item.createdAt)) {
-                        listItem = Column(
-                          children: [
-                            _buildSectionHeader('YESTERDAY'),
-                            listItem,
-                          ],
-                        );
-                      } else {
-                         listItem = Column(
-                          children: [
-                            _buildSectionHeader('EARLIER'),
-                            listItem,
-                          ],
-                        );
+                      return Column(
+                        children: [
+                          _buildDivider(),
+                          if (shouldShowHeader) _buildSectionHeader(headerText),
+                        ],
+                      );
+                    },
+                    itemBuilder: (context, index) {
+                      final item = state.notifications[index];
+
+                      Widget listItem = _buildNotificationItem(context, item);
+
+                      // Add TODAY header for the very first item if it's today
+                      if (index == 0) {
+                        if (_isToday(item.createdAt)) {
+                          listItem = Column(
+                            children: [_buildSectionHeader('TODAY'), listItem],
+                          );
+                        } else if (_isYesterday(item.createdAt)) {
+                          listItem = Column(
+                            children: [
+                              _buildSectionHeader('YESTERDAY'),
+                              listItem,
+                            ],
+                          );
+                        } else {
+                          listItem = Column(
+                            children: [
+                              _buildSectionHeader('EARLIER'),
+                              listItem,
+                            ],
+                          );
+                        }
                       }
-                    }
 
-                    return listItem;
-                  },
-                );
-              },
+                      return listItem;
+                    },
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
 
   bool _isToday(DateTime date) {
     final now = DateTime.now();
-    return date.year == now.year && date.month == now.month && date.day == now.day;
+    return date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day;
   }
 
   bool _isYesterday(DateTime date) {
     final now = DateTime.now();
     final yesterday = now.subtract(const Duration(days: 1));
-    return date.year == yesterday.year && date.month == yesterday.month && date.day == yesterday.day;
+    return date.year == yesterday.year &&
+        date.month == yesterday.month &&
+        date.day == yesterday.day;
   }
 
   String _formatTime(DateTime date) {
@@ -141,16 +148,24 @@ class _NotificationsBottomSheetView extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.notifications_off_outlined, size: 64.sp, color: AppColors.cardLightTextColor),
+          Icon(
+            Icons.notifications_off_outlined,
+            size: 64.sp,
+            color: AppColors.cardLightTextColor,
+          ),
           SizedBox(height: 16.h),
           Text(
             'No notifications yet',
-            style: AppTextStyles.title.copyWith(color: AppColors.titleTextColor),
+            style: AppTextStyles.title.copyWith(
+              color: AppColors.titleTextColor,
+            ),
           ),
           SizedBox(height: 8.h),
           Text(
             'When you get notifications, they\'ll show up here',
-            style: AppTextStyles.descriptions.copyWith(color: AppColors.cardLightTextColor),
+            style: AppTextStyles.descriptions.copyWith(
+              color: AppColors.cardLightTextColor,
+            ),
           ),
         ],
       ),
@@ -209,11 +224,7 @@ class _NotificationsBottomSheetView extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
                     SizedBox(height: 6.h),
-                    Container(
-                      width: 30.w,
-                      height: 12.h,
-                      color: Colors.white,
-                    ),
+                    Container(width: 30.w, height: 12.h, color: Colors.white),
                   ],
                 ),
               ],
@@ -249,7 +260,8 @@ class _NotificationsBottomSheetView extends StatelessWidget {
                   SizedBox(width: 8.w),
                   BlocBuilder<NotificationBloc, NotificationState>(
                     builder: (context, state) {
-                      if (state.unreadCount == 0) return const SizedBox.shrink();
+                      if (state.unreadCount == 0)
+                        return const SizedBox.shrink();
                       return Container(
                         width: 20.w,
                         height: 20.w,
@@ -258,7 +270,10 @@ class _NotificationsBottomSheetView extends StatelessWidget {
                           shape: BoxShape.circle,
                         ),
                         alignment: Alignment.center,
-                        child: Text('${state.unreadCount}', style: AppTextStyles.cardText1),
+                        child: Text(
+                          '${state.unreadCount}',
+                          style: AppTextStyles.cardText1,
+                        ),
                       );
                     },
                   ),
@@ -359,7 +374,9 @@ class _NotificationsBottomSheetView extends StatelessWidget {
                       item.title,
                       style: AppTextStyles.title2.copyWith(
                         fontSize: 15.sp,
-                        fontWeight: item.isUnread ? FontWeight.w800 : FontWeight.w600,
+                        fontWeight: item.isUnread
+                            ? FontWeight.w800
+                            : FontWeight.w600,
                       ),
                     ),
                     SizedBox(height: 4.h),
@@ -368,7 +385,9 @@ class _NotificationsBottomSheetView extends StatelessWidget {
                       style: AppTextStyles.description.copyWith(
                         fontSize: 13.sp,
                         color: const Color(0xFF64748B),
-                        fontWeight: item.isUnread ? FontWeight.w600 : FontWeight.w400,
+                        fontWeight: item.isUnread
+                            ? FontWeight.w600
+                            : FontWeight.w400,
                       ),
                       maxLines: 2, // Modified for edge case constraints
                       overflow: TextOverflow.ellipsis,
@@ -396,7 +415,8 @@ class _NotificationsBottomSheetView extends StatelessWidget {
                       width: 8.w,
                       height: 8.w,
                       decoration: BoxDecoration(
-                        color: item.iconColor, // Use dynamic color for unread indicator
+                        color: item
+                            .iconColor, // Use dynamic color for unread indicator
                         shape: BoxShape.circle,
                       ),
                     ),

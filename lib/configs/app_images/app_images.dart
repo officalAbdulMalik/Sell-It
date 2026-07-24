@@ -16,6 +16,7 @@ class AppImages {
   static const String adsIcon = 'assets/home_images/ads.png';
   static const String accountIcon = 'assets/home_images/user.png';
   static const String searchIcon = 'assets/home_images/search.png';
+  static const String downarrow = 'assets/home_images/downarrow.png';
 
   static const String notificationIcon = 'assets/home_images/notification.png';
   static const String banner = 'assets/home_images/banner.png';

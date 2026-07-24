@@ -23,10 +23,10 @@ class _AdDescriptionState extends State<AdDescription> {
     final bool isLong = description.length > _charLimit;
 
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 5.h),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(10.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -38,7 +38,7 @@ class _AdDescriptionState extends State<AdDescription> {
               color: AppColors.blackTextColor,
             ),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 7.h),
           Text(
             _isExpanded || !isLong
                 ? description

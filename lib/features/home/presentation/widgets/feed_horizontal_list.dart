@@ -14,18 +14,24 @@ class FeedHorizontalList extends StatelessWidget {
   Widget build(BuildContext context) {
     if (items.isEmpty) return const SizedBox.shrink();
 
-    return SizedBox(
-      height: 215,
-      child: ListView.separated(
-        clipBehavior: Clip.none,
-        scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.only(left: 2.w, right: 2.w, bottom: 15),
-        physics: const BouncingScrollPhysics(),
-        itemCount: items.length,
-        separatorBuilder: (_, __) => SizedBox(width: 12.w),
-        itemBuilder: (_, i) => FeedProductCard(
-          item: items[i],
-          onTap: onItemTap != null ? () => onItemTap!(items[i]) : null,
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      physics: const BouncingScrollPhysics(),
+      padding: EdgeInsets.only(left: 2.w, right: 2.w, bottom: 15.h),
+      clipBehavior: Clip.none,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: List.generate(
+            items.length,
+            (i) => Padding(
+              padding: EdgeInsets.only(right: i == items.length - 1 ? 0 : 12.w),
+              child: FeedProductCard(
+                item: items[i],
+                onTap: onItemTap != null ? () => onItemTap!(items[i]) : null,
+              ),
+            ),
+          ),
         ),
       ),
     );

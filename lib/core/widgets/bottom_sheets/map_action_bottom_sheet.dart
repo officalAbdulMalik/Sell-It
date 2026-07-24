@@ -25,14 +25,14 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(38.r)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           _buildHeader(context),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
             child: Column(
               children: List.generate(_options.length, (index) {
                 return _buildRadioOption(
@@ -51,16 +51,16 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
 
   Widget _buildHeader(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
+      padding: EdgeInsets.fromLTRB(16.w, 16.h, 20.w, 16.h),
       child: Column(
         children: [
           Container(
-            width: 40.w,
-            height: 4.h,
-            margin: EdgeInsets.only(bottom: 16.h),
+            width: 36.w,
+            height: 5.h,
+            margin: EdgeInsets.only(bottom: 12.h),
             decoration: BoxDecoration(
               color: const Color(0xFFE2E8F0),
-              borderRadius: BorderRadius.circular(2.r),
+              borderRadius: BorderRadius.circular(100.r),
             ),
           ),
           Row(
@@ -73,7 +73,7 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
                   width: 24.w,
                 ),
               ),
-              SizedBox(width: 16.w),
+              SizedBox(width: 25.w),
               Text('Locations', style: AppTextStyles.labelText1),
             ],
           ),
@@ -100,10 +100,12 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
       },
       child: Container(
         margin: EdgeInsets.only(bottom: 12.h),
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 11.h),
         decoration: BoxDecoration(
-          color: isSelected ? const Color(0xFFEFF6FF) : Colors.transparent,
-          borderRadius: BorderRadius.circular(12.r),
+          color: isSelected
+              ? AppColors.stepperTextColor.withValues(alpha: 0.07)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(10.r),
         ),
         child: Row(
           children: [
@@ -120,7 +122,7 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
                 ),
               ),
             ),
-            SizedBox(width: 12.w),
+            SizedBox(width: 11.w),
             Expanded(
               child: Text(
                 title,

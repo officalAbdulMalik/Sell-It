@@ -21,13 +21,13 @@ class HomeCategoriesSection extends StatelessWidget {
         SizedBox(height: 10.h),
         Container(
           width: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 26.h),
           decoration: BoxDecoration(
             color: AppColors.whiteColor,
-            borderRadius: BorderRadius.circular(22.r),
+            borderRadius: BorderRadius.circular(20.r),
             boxShadow: [
               BoxShadow(
-                color: AppColors.whiteColor,
+                color: AppColors.blackTextColor.withValues(alpha: 0.05),
                 blurRadius: 24,
                 spreadRadius: 0,
                 offset: Offset(0, 8),
@@ -40,9 +40,7 @@ class HomeCategoriesSection extends StatelessWidget {
                 scrollDirection: Axis.horizontal,
                 physics: const BouncingScrollPhysics(),
                 child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    minWidth: constraints.maxWidth,
-                  ),
+                  constraints: BoxConstraints(minWidth: constraints.maxWidth),
                   child: IntrinsicWidth(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -52,7 +50,9 @@ class HomeCategoriesSection extends StatelessWidget {
                           children: List.generate(
                             7,
                             (index) => Padding(
-                              padding: EdgeInsets.only(right: index == 6 ? 0 : 12.w),
+                              padding: EdgeInsets.only(
+                                right: index == 6 ? 0 : 12.w,
+                              ),
                               child: _CategoryItem(
                                 category: _categories[index],
                                 onTap: onCategoryTapped,
@@ -60,13 +60,15 @@ class HomeCategoriesSection extends StatelessWidget {
                             ),
                           ),
                         ),
-                        SizedBox(height: 14.h),
+                        SizedBox(height: 17.h),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: List.generate(
                             7,
                             (index) => Padding(
-                              padding: EdgeInsets.only(right: index == 6 ? 0 : 12.w),
+                              padding: EdgeInsets.only(
+                                right: index == 6 ? 0 : 12.w,
+                              ),
                               child: _CategoryItem(
                                 category: _categories[index + 7],
                                 onTap: onCategoryTapped,
@@ -111,7 +113,7 @@ class _CategoryItem extends StatelessWidget {
               height: 40.w,
               decoration: BoxDecoration(
                 color: AppColors.colorWith10Opacity,
-                borderRadius: BorderRadius.circular(12.r),
+                borderRadius: BorderRadius.circular(10.r),
               ),
               alignment: Alignment.center,
               child: Image.asset(category.imagePath, height: 19.h, width: 19.w),
@@ -124,7 +126,7 @@ class _CategoryItem extends StatelessWidget {
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 9.5.sp,
                 fontWeight: FontWeight.w700,
-                height: 1.28,
+
                 color: const Color(0xFF8B8E97),
               ),
             ),

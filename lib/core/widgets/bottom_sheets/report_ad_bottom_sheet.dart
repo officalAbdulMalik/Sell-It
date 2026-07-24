@@ -52,14 +52,38 @@ class _ReportAdViewState extends State<_ReportAdView> {
     super.dispose();
   }
 
+  void _showTopSnackBar(
+    BuildContext context,
+    String message, {
+    bool isError = false,
+  }) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        margin: EdgeInsets.only(
+          bottom: MediaQuery.of(context).size.height - 120.h,
+          left: 20.w,
+          right: 20.w,
+        ),
+        backgroundColor: isError
+            ? AppColors.reportColor
+            : AppColors.stepperTextColor,
+      ),
+    );
+  }
+
   void _submit(BuildContext context) {
+    if (_commentController.text.trim().isEmpty) {
+      _showTopSnackBar(context, 'Please enter a message.', isError: true);
+      return;
+    }
+
     context.read<ReportBloc>().add(
       SubmitReport(
         reportedUserId: widget.reportedUserId,
         reason: _reasons[_selectedIndex],
-        comment: _commentController.text.trim().isEmpty
-            ? null
-            : _commentController.text.trim(),
+        comment: _commentController.text.trim(),
       ),
     );
   }
@@ -69,21 +93,23 @@ class _ReportAdViewState extends State<_ReportAdView> {
     return BlocListener<ReportBloc, ReportState>(
       listener: (_, state) {
         if (state.status == ReportStatus.success) {
-          Navigator.of(context).pop(); // uses outer context — closes the sheet
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Report submitted successfully.')),
-          );
+          Navigator.of(
+            context,
+          ).pop(); // closes the sheet so the snackbar is visible!
+          _showTopSnackBar(context, 'Report submitted successfully.');
         } else if (state.status == ReportStatus.failure) {
-          Navigator.of(context).pop(); // closes the sheet so the snackbar is visible!
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.errorMessage ?? 'Something went wrong.'),
-            ),
+          Navigator.of(
+            context,
+          ).pop(); // closes the sheet so the snackbar is visible!
+          _showTopSnackBar(
+            context,
+            state.errorMessage ?? 'Something went wrong.',
+            isError: true,
           );
         }
       },
       child: Container(
-        height: MediaQuery.of(context).size.height * 0.9,
+        height: MediaQuery.of(context).size.height - 152.h,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
@@ -91,10 +117,21 @@ class _ReportAdViewState extends State<_ReportAdView> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            SizedBox(height: 5.h),
+            Center(
+              child: Container(
+                height: 3.h,
+                width: 36.w,
+                decoration: BoxDecoration(
+                  color: AppColors.ScrollColor,
+                  borderRadius: BorderRadius.circular(100.r),
+                ),
+              ),
+            ),
             _buildHeader(context),
             Expanded(
               child: ListView(
-                padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
+                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
                 children: [
                   Text(
                     'Message',
@@ -123,35 +160,23 @@ class _ReportAdViewState extends State<_ReportAdView> {
   // ─── Widgets ──────────────────────────────────────────────────────────────
 
   Widget _buildHeader(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 8.h),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16.w, 11.h, 24.w, 12.h),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Drag handle
-          Container(
-            width: 40.w,
-            height: 4.h,
-            margin: EdgeInsets.only(bottom: 16.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE2E8F0),
-              borderRadius: BorderRadius.circular(2.r),
-            ),
-          ),
           Row(
             children: [
               GestureDetector(
                 onTap: () => Navigator.pop(context),
                 child: Image.asset(
                   AppImages.arrowleft,
-                  height: 24.h,
                   width: 24.w,
+                  height: 24.h,
                 ),
               ),
-              SizedBox(width: 16.w),
-              Text(
-                'Report this Ad',
-                style: AppTextStyles.title2.copyWith(fontSize: 18.sp),
-              ),
+              SizedBox(width: 9.w),
+              Text('Report this Ad', style: AppTextStyles.headerText),
             ],
           ),
         ],
@@ -163,8 +188,8 @@ class _ReportAdViewState extends State<_ReportAdView> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        borderRadius: BorderRadius.circular(8.r),
+        border: Border.all(color: AppColors.borderDashedOutlineColor),
       ),
       child: TextFormField(
         controller: _commentController,
@@ -177,7 +202,7 @@ class _ReportAdViewState extends State<_ReportAdView> {
           ),
           hintText: 'Please describe your issue in detail...',
           hintStyle: AppTextStyles.title2.copyWith(
-            color: const Color(0xFFD1D5DB),
+            color: AppColors.TextFieldHintColor,
             fontWeight: FontWeight.w400,
           ),
         ),
@@ -191,18 +216,18 @@ class _ReportAdViewState extends State<_ReportAdView> {
       onTap: () => setState(() => _selectedIndex = index),
       child: Container(
         margin: EdgeInsets.only(bottom: 8.h),
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
         decoration: BoxDecoration(
           color: isSelected
-              ? const Color(0xFF4C6FFF).withValues(alpha: 0.05)
+              ? const Color(0xFF4C6FFF).withValues(alpha: 0.07)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(10.r),
         ),
         child: Row(
           children: [
             Container(
-              width: 20.sp,
-              height: 20.sp,
+              width: 18.sp,
+              height: 18.sp,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
@@ -213,7 +238,7 @@ class _ReportAdViewState extends State<_ReportAdView> {
                 ),
               ),
             ),
-            SizedBox(width: 12.w),
+            SizedBox(width: 11.w),
             Expanded(
               child: Text(
                 title,
@@ -236,7 +261,7 @@ class _ReportAdViewState extends State<_ReportAdView> {
       builder: (context, state) {
         final isLoading = state.status == ReportStatus.loading;
         return Container(
-          padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 24.h),
+          padding: EdgeInsets.all(16.w),
           decoration: const BoxDecoration(
             color: AppColors.whiteColor,
             border: Border(top: BorderSide(color: Color(0xFFF1F5F9))),
@@ -247,14 +272,14 @@ class _ReportAdViewState extends State<_ReportAdView> {
             child: ElevatedButton(
               onPressed: isLoading ? null : () => _submit(context),
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFC24E39),
-                disabledBackgroundColor: const Color(
-                  0xFFC24E39,
-                ).withOpacity(0.6),
+                backgroundColor: AppColors.reportColor,
+                // disabledBackgroundColor: const Color(
+                //   0xFFC24E39,
+                // ).withOpacity(0.6),
                 foregroundColor: AppColors.whiteColor,
                 elevation: 0,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12.r),
+                  borderRadius: BorderRadius.circular(8.r),
                 ),
               ),
               child: isLoading

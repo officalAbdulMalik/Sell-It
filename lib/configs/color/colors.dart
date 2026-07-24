@@ -59,12 +59,14 @@ class AppColors {
     0xFF4C6FFF,
   ).withValues(alpha: 0.10);
   static Color stepperTextColor = Color(0xff4C6FFF);
+  static Color reportColor = Color(0xffC24E39);
 
   static Color black5pacity = const Color(0xff000000).withValues(alpha: 0.05);
 
   static const Color neutralColor700 = Color(0xFF757575);
 
   static const Color containercolor = Color(0xFFD5E9FF);
+  static const Color activeColor = Color(0xff424242);
 
   static const Color containerColor = Color(0xff161722);
   static const Color activeStatusColor = Color(0xFF34C98A);

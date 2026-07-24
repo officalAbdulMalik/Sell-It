@@ -53,18 +53,14 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
       final sizeInBytes = await file.length();
       if (sizeInBytes > 5 * 1024 * 1024) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Attachment must be under 5MB.')),
-          );
+          _showTopSnackBar(context, 'Attachment must be under 5MB.');
         }
         return;
       }
       final extension = picked.path.split('.').last.toLowerCase();
       if (!['jpg', 'jpeg', 'png'].contains(extension)) {
         if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Only JPG and PNG formats are allowed.')),
-          );
+          _showTopSnackBar(context, 'Only JPG and PNG formats are allowed.');
         }
         return;
       }
@@ -74,14 +70,27 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
 
   void _removeAttachment() => setState(() => _attachment = null);
 
+  void _showTopSnackBar(BuildContext context, String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(message),
+        behavior: SnackBarBehavior.floating,
+        dismissDirection: DismissDirection.up,
+        margin: EdgeInsets.only(
+          bottom: MediaQuery.of(context).size.height - 150,
+          left: 20,
+          right: 20,
+        ),
+      ),
+    );
+  }
+
   void _submit(BuildContext context) {
     final subject = _subjectController.text.trim();
     final message = _messageController.text.trim();
 
     if (subject.isEmpty || message.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please fill in subject and message.')),
-      );
+      _showTopSnackBar(context, 'Please fill in subject and message.');
       return;
     }
 
@@ -106,67 +115,93 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
       listener: (context, state) {
         if (state.status == ContactSupportStatus.success) {
           Navigator.pop(context);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Request sent successfully!')),
-          );
+          _showTopSnackBar(context, 'Request sent successfully!');
         } else if (state.status == ContactSupportStatus.failure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(state.errorMessage ?? 'Something went wrong.'),
-            ),
+          _showTopSnackBar(
+            context,
+            state.errorMessage ?? 'Something went wrong.',
           );
           context.read<ContactSupportBloc>().add(const ResetSupportState());
         }
       },
-      child: AnimatedPadding(
-        duration: const Duration(milliseconds: 150),
-        curve: Curves.easeOut,
-        padding: EdgeInsets.only(bottom: keyboardHeight),
-        child: Container(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.of(context).size.height * 0.9,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.whiteColor,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildHeader(context),
-              Flexible(
-                child: ListView(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 20.w,
-                    vertical: 20.h,
-                  ),
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Navigator.pop(context),
+        child: Padding(
+          padding: EdgeInsets.only(top: 139.h),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+            child: Container(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(context).size.height * 0.9,
+              ),
+              decoration: BoxDecoration(
+                color: AppColors.whiteColor,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+              ),
+              child: AnimatedPadding(
+                duration: const Duration(milliseconds: 150),
+                curve: Curves.easeOut,
+                padding: EdgeInsets.only(bottom: keyboardHeight),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildLabel('Subject'),
-                    SizedBox(height: 8.h),
-                    _buildTextField(
-                      controller: _subjectController,
-                      hint: 'Describe your issue',
-                      maxLength: 100,
+                    SizedBox(height: 5.h),
+                    Center(
+                      child: Container(
+                        width: 36.w,
+                        height: 5.h,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFE2E8F0),
+                          borderRadius: BorderRadius.circular(100.r),
+                        ),
+                      ),
                     ),
-                    SizedBox(height: 20.h),
-                    _buildLabel('Message'),
-                    SizedBox(height: 8.h),
-                    _buildTextField(
-                      controller: _messageController,
-                      hint: 'Please describe your issue in detail...',
-                      maxLines: 6,
-                      maxLength: 1000,
+                    _buildHeader(context),
+                    Flexible(
+                      child: ListView(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 24.w,
+                          vertical: 10.h,
+                        ),
+                        children: [
+                          _buildLabel('Subject'),
+                          SizedBox(height: 10.h),
+                          _buildTextField(
+                            controller: _subjectController,
+                            hint: 'Describe your issue',
+                            maxLength: 100,
+                            hasShadow: true,
+                            borderColor: AppColors.borderOutlineColor,
+                          ),
+                          SizedBox(height: 18.h),
+                          _buildLabel('Message'),
+                          SizedBox(height: 8.h),
+                          _buildTextField(
+                            controller: _messageController,
+                            hint: 'Please describe your issue in detail...',
+                            maxLines: 6,
+                            maxLength: 1000,
+                            hasShadow: false,
+                            borderColor: AppColors.borderDashedOutlineColor,
+                          ),
+                          SizedBox(height: 18.h),
+                          _buildAttachmentSection(),
+                          SizedBox(height: 32.h),
+                        ],
+                      ),
                     ),
-                    SizedBox(height: 20.h),
-                    _buildAttachmentSection(),
-                    SizedBox(height: 32.h),
+                    Divider(
+                      color: AppColors.borderOutlineColor,
+                      thickness: 1.w,
+                    ),
+                    _buildBottomButton(context),
                   ],
                 ),
               ),
-              Divider(color: AppColors.borderOutlineColor, thickness: 1.w),
-              _buildBottomButton(context),
-            ],
+            ),
           ),
         ),
       ),
@@ -177,22 +212,10 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
 
   Widget _buildHeader(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 12.h),
+      padding: EdgeInsets.fromLTRB(16.w, 14.h, 24.w, 12.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Drag handle
-          Center(
-            child: Container(
-              width: 38.w,
-              height: 5.h,
-              margin: EdgeInsets.only(bottom: 16.h),
-              decoration: BoxDecoration(
-                color: const Color(0xFFE2E8F0),
-                borderRadius: BorderRadius.circular(3.r),
-              ),
-            ),
-          ),
           // Back + Title
           Row(
             children: [
@@ -204,7 +227,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                   height: 24.h,
                 ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: 9.w),
               Text('Contact Support', style: AppTextStyles.headerText),
             ],
           ),
@@ -217,8 +240,9 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
     return Text(
       text,
       style: AppTextStyles.title2.copyWith(
-        fontWeight: FontWeight.w400,
-        color: AppColors.color1E1E1E,
+        fontWeight: FontWeight.w600,
+        fontSize: 14.sp,
+        color: AppColors.attachColor,
       ),
     );
   }
@@ -228,32 +252,47 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
     required String hint,
     int maxLines = 1,
     int? maxLength,
+    bool hasShadow = false,
+    Color? borderColor,
   }) {
     return Container(
+      height: maxLines == 1 ? 48.h : null,
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(12.r),
         border: Border.all(
-          color: AppColors.borderDashedOutlineColor,
-          width: 1.2,
+          color: borderColor ?? AppColors.borderOutlineColor,
+          width: 1,
         ),
+        boxShadow: hasShadow
+            ? [
+                BoxShadow(
+                  color: AppColors.blackColor.withValues(alpha: 0.05),
+                  blurRadius: 2,
+                  spreadRadius: 0,
+                  offset: const Offset(0, 1),
+                ),
+              ]
+            : null,
       ),
       child: TextFormField(
         controller: controller,
         maxLines: maxLines,
+        minLines: maxLines,
         maxLength: maxLength,
-        style: AppTextStyles.description1.copyWith(
-          color: AppColors.titleTextColor,
-        ),
+        style: AppTextStyles.bodyMedium17,
         decoration: InputDecoration(
           border: InputBorder.none,
           counterText: '', // Hide default counter to keep design clean
           contentPadding: EdgeInsets.symmetric(
-            horizontal: 14.w,
-            vertical: 13.h,
+            horizontal: 16.w,
+            vertical: 14.h,
           ),
           hintText: hint,
-          hintStyle: AppTextStyles.bodyMedium18,
+          hintStyle: AppTextStyles.bodyMedium16.copyWith(
+            fontSize: 15.sp,
+            color: AppColors.TextFieldHintColor,
+          ),
         ),
       ),
     );
@@ -265,7 +304,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
       return Stack(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(12.r),
+            borderRadius: BorderRadius.circular(8.r),
             child: Image.file(
               File(_attachment!.path),
               width: 80.w,
@@ -299,15 +338,15 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
         onTap: _pickAttachment,
         child: CustomPaint(
           painter: _DashedBorderPainter(
-            borderRadius: 12.r,
+            borderRadius: 8.r,
             color: AppColors.borderDashedOutlineColor,
             dashWidth: 6,
             dashSpace: 4,
             strokeWidth: 1.5,
           ),
           child: SizedBox(
-            width: 80.w,
-            height: 80.w,
+            width: 75.w,
+            height: 74.h,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -315,7 +354,8 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                 SizedBox(height: 4.h),
                 Text(
                   'Add',
-                  style: AppTextStyles.buttonText1.copyWith(
+                  style: AppTextStyles.bodyMedium16.copyWith(
+                    fontSize: 14.sp,
                     color: AppColors.attachColor,
                   ),
                 ),
@@ -333,19 +373,19 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
         final isLoading = state.status == ContactSupportStatus.loading;
 
         return Container(
-          padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 108.h),
+          padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 24.h),
           color: AppColors.whiteColor,
           child: SizedBox(
             width: double.infinity,
-            height: 54.h,
+            height: 47.h,
             child: ElevatedButton(
               onPressed: isLoading ? null : () => _submit(context),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.stepperTextColor,
                 foregroundColor: AppColors.whiteColor,
-                disabledBackgroundColor: AppColors.stepperTextColor.withOpacity(
-                  0.6,
-                ),
+                // disabledBackgroundColor: AppColors.stepperTextColor.withOpacity(
+                //   0.6,
+                // ),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(8.r),
@@ -364,7 +404,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                       'Send Request',
                       style: AppTextStyles.description1.copyWith(
                         color: AppColors.whiteColor,
-                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
             ),

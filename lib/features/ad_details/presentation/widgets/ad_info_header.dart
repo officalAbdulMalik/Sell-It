@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
@@ -12,8 +14,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class AdInfoHeader extends StatelessWidget {
   final HomeProductData product;
   final AdDetailsModel? data;
+  final VoidCallback ontap;
 
-  const AdInfoHeader({super.key, required this.product, this.data});
+  const AdInfoHeader({
+    super.key,
+    required this.product,
+    this.data,
+    required this.ontap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +40,9 @@ class AdInfoHeader extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  data != null ? '\$${data!.estimatedMarketPrice}' : product.price,
+                  data != null
+                      ? '\$${data!.estimatedMarketPrice}'
+                      : product.price,
                   style: AppTextStyles.title.copyWith(
                     fontSize: 29.sp,
                     color: AppColors.blackTextColor,
@@ -65,14 +75,7 @@ class AdInfoHeader extends StatelessWidget {
           ),
           SizedBox(height: 12.h),
           GestureDetector(
-            onTap: () {
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
-                builder: (context) => const MapActionBottomSheet(),
-              );
-            },
+            onTap: ontap,
             child: Row(
               children: [
                 Image.asset(AppImages.locationIcon, height: 18.h, width: 18.w),

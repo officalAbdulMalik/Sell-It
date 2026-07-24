@@ -17,10 +17,10 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
 
   List<Map<String, String>> _getAllFields() {
     if (widget.data == null) return [];
-    
+
     final data = widget.data!;
     final List<Map<String, String>> fields = [];
-    
+
     if (data.brand.isNotEmpty) fields.add({'Brand': data.brand});
     if (data.model.isNotEmpty) fields.add({'Model': data.model});
     if (data.category.isNotEmpty) fields.add({'Category': data.category});
@@ -28,26 +28,30 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
     if (data.processor.isNotEmpty) fields.add({'Processor': data.processor});
     if (data.memory.isNotEmpty) fields.add({'Memory': data.memory});
     if (data.storage.isNotEmpty) fields.add({'Storage': data.storage});
-    if (data.detectedCondition.isNotEmpty) fields.add({'Condition': data.detectedCondition});
-    
+    if (data.detectedCondition.isNotEmpty)
+      fields.add({'Condition': data.detectedCondition});
+
     for (var f in data.additionalFields) {
       if (f.label.isNotEmpty && f.value.isNotEmpty) {
         fields.add({f.label: f.value});
       }
     }
-    
+
     return fields;
   }
 
   @override
   Widget build(BuildContext context) {
     final allFieldsData = _getAllFields();
-    final fieldsToShow = _showAll ? allFieldsData : allFieldsData.take(7).toList();
+    final fieldsToShow = _showAll
+        ? allFieldsData
+        : allFieldsData.take(7).toList();
 
     return Container(
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(14.r),
+        border: Border.all(color: AppColors.whiteColor.withValues(alpha: 0.07)),
       ),
       child: Column(
         children: [
@@ -59,16 +63,17 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
             separatorBuilder: (context, index) => Divider(
               height: 1,
               thickness: 1,
-              color: const Color(0xFFF1F5F9),
-              indent: 16.w,
-              endIndent: 16.w,
+              color: AppColors.cardLightTextColor.withValues(alpha: 0.20),
             ),
             itemBuilder: (context, index) {
               final field = fieldsToShow[index];
               final key = field.keys.first;
               final value = field.values.first;
               return Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 15.w,
+                  vertical: 10.5.h,
+                ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [

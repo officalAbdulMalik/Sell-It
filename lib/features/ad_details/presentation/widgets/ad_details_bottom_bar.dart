@@ -21,11 +21,19 @@ class AdDetailsBottomBar extends StatelessWidget {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
     return Container(
-      padding: EdgeInsets.fromLTRB(16.w, isLandscape ? 12 : 16.h, 16.w, isLandscape ? 16 : 32.h),
+      padding: EdgeInsets.fromLTRB(
+        14.w,
+        isLandscape ? 12 : 16.h,
+        16.w,
+        isLandscape ? 16 : 32.h,
+      ),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
+        color: AppColors.whiteColor.withValues(alpha: 0.96),
         border: Border(
-          top: BorderSide(color: const Color(0xFFF1F5F9), width: 1.h),
+          top: BorderSide(
+            color: AppColors.whiteColor.withValues(alpha: 0.07),
+            width: 1.h,
+          ),
         ),
       ),
       child: Row(
@@ -33,18 +41,23 @@ class AdDetailsBottomBar extends StatelessWidget {
           Expanded(
             flex: 1,
             child: SizedBox(
-              height: isLandscape ? 52 : 52.h,
+              height: isLandscape ? 52 : 44.h,
               child: ElevatedButton.icon(
                 onPressed: onCallTapped,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.blackTextColor,
                   foregroundColor: AppColors.whiteColor,
                   elevation: 0,
+                  shadowColor: AppColors.blackTextColor.withValues(alpha: 0.35),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
+                    borderRadius: BorderRadius.circular(13.r),
                   ),
                 ),
-                icon: Image.asset(AppImages.phone, height: isLandscape ? 13 : 13.h, width: isLandscape ? 13 : 13.w),
+                icon: Image.asset(
+                  AppImages.phone,
+                  height: isLandscape ? 13 : 9.63.h,
+                  width: isLandscape ? 13 : 9.63.w,
+                ),
                 label: Text(
                   'Call',
                   style: AppTextStyles.buttonText4.copyWith(
@@ -58,15 +71,18 @@ class AdDetailsBottomBar extends StatelessWidget {
           Expanded(
             flex: 2,
             child: SizedBox(
-              height: isLandscape ? 52 : 52.h,
+              height: isLandscape ? 52 : 44.h,
               child: ElevatedButton.icon(
                 onPressed: isChatLoading ? null : onChatTapped,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.stepperTextColor,
                   foregroundColor: AppColors.whiteColor,
                   elevation: 0,
+                  shadowColor: AppColors.stepperTextColor.withValues(
+                    alpha: 0.35,
+                  ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
+                    borderRadius: BorderRadius.circular(13.r),
                   ),
                 ),
                 icon: isChatLoading
@@ -78,7 +94,11 @@ class AdDetailsBottomBar extends StatelessWidget {
                           color: AppColors.whiteColor,
                         ),
                       )
-                    : Image.asset(AppImages.chats, height: isLandscape ? 13 : 13.h, width: isLandscape ? 13 : 13.w),
+                    : Image.asset(
+                        AppImages.chats,
+                        height: isLandscape ? 13 : 9.63.h,
+                        width: isLandscape ? 13 : 9.63.w,
+                      ),
                 label: Text(
                   'Chat',
                   style: AppTextStyles.buttonText4.copyWith(

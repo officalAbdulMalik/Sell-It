@@ -1,4 +1,5 @@
 import 'dart:developer';
+import 'package:cell_it/core/widgets/bottom_sheets/map_action_bottom_sheet.dart';
 
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
@@ -128,19 +129,17 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
 
   PreferredSizeWidget _buildAppBar() {
     return AppBar(
-      backgroundColor: AppColors.whiteColor,
+      backgroundColor: AppColors.bgColor,
       elevation: 0,
       scrolledUnderElevation: 0,
-      leading: IconButton(
-        icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
-        onPressed: () => Navigator.pop(context),
+      leading: Padding(
+        padding: EdgeInsets.only(left: 16.w),
+        child: IconButton(
+          icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
+          onPressed: () => Navigator.pop(context),
+        ),
       ),
-      title: Text(
-        widget.previewItem?.displayTitle ?? 'Product Details',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: AppTextStyles.title2.copyWith(fontSize: 16.sp),
-      ),
+
       actions: [
         Builder(
           builder: (innerContext) => GestureDetector(
@@ -152,8 +151,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
                 borderRadius: BorderRadius.circular(17.r),
                 color: AppColors.containerColor,
               ),
-              child: Padding(
-                padding: const EdgeInsets.all(8.0),
+              child: Center(
                 child: Image.asset(AppImages.share, height: 13.h, width: 13.w),
               ),
             ),
@@ -174,18 +172,15 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
                   borderRadius: BorderRadius.circular(17.r),
                   color: AppColors.stepperTextColor.withValues(alpha: 0.18),
                   border: Border.all(
-                    color: AppColors.stepperTextColor.withValues(alpha: 0.18),
+                    color: AppColors.stepperTextColor.withValues(alpha: 0.30),
                   ),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(5.0),
-                  child: Icon(
-                    isFav
-                        ? Icons.favorite_rounded
-                        : Icons.favorite_border_rounded,
-                    color: AppColors.stepperTextColor,
-                    size: 22.sp,
-                  ),
+                child: Icon(
+                  isFav
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                  color: AppColors.stepperTextColor,
+                  size: 13.sp,
                 ),
               ),
             );
@@ -525,11 +520,13 @@ class _InfoCard extends StatelessWidget {
         : (hoursAgo > 0 ? '$hoursAgo hours ago' : 'Just now');
 
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.symmetric(vertical: 13.h, horizontal: 16.w),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(10.r),
+        border: Border.all(color: AppColors.whiteColor.withValues(alpha: 0.7)),
       ),
+
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -540,16 +537,16 @@ class _InfoCard extends StatelessWidget {
                 child: Text(
                   ad.displayPrice,
                   style: AppTextStyles.title.copyWith(
-                    fontSize: 26.sp,
-                    color: AppColors.titleTextColor,
+                    fontSize: 29.sp,
+                    color: AppColors.blackTextColor,
                   ),
                 ),
               ),
               if (ad.aiAnalysis.detectedCondition.isNotEmpty)
                 Container(
                   padding: EdgeInsets.symmetric(
-                    horizontal: 10.w,
-                    vertical: 4.h,
+                    horizontal: 6.5.w,
+                    vertical: 4.5.h,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.stepperTextColor,
@@ -560,45 +557,70 @@ class _InfoCard extends StatelessWidget {
                         .split(' ')
                         .first
                         .toUpperCase(),
-                    style: AppTextStyles.cardText1.copyWith(fontSize: 9.sp),
+                    style: AppTextStyles.cardText1.copyWith(fontSize: 8.sp),
                   ),
                 ),
             ],
           ),
-          SizedBox(height: 4.h),
+          SizedBox(height: 5.h),
           Text(
             ad.displayTitle,
-            style: AppTextStyles.title2.copyWith(
-              fontSize: 15.sp,
-              fontWeight: FontWeight.w600,
-            ),
+            style: AppTextStyles.title2.copyWith(fontSize: 12.sp),
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 5.h),
           Row(
             children: [
-              Icon(
-                Icons.location_on_outlined,
-                size: 14.sp,
-                color: AppColors.stepperTextColor,
-              ),
-              SizedBox(width: 4.w),
-              FutureBuilder<String>(
-                future: LocationService.getCurrentLocation(),
-                builder: (context, snapshot) {
-                  return Text(
-                    (snapshot.data ?? 'Fetching...') + ' >',
-                    style: AppTextStyles.descriptions.copyWith(
-                      fontSize: 12.sp,
-                      color: AppColors.cardLightTextColor,
-                    ),
+              GestureDetector(
+                onTap: () {
+                  log("clicked feed ad detail location");
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (context) => const MapActionBottomSheet(),
                   );
                 },
+                behavior: HitTestBehavior.opaque,
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset(
+                      AppImages.locationIcon,
+                      height: 15.h,
+                      width: 15.w,
+                    ),
+                    SizedBox(width: 3.w),
+                    FutureBuilder<String>(
+                      future: LocationService.getCurrentLocation(),
+                      builder: (context, snapshot) {
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              snapshot.data ?? 'Fetching...',
+                              style: AppTextStyles.cardText.copyWith(
+                                fontSize: 10.sp,
+                                color: AppColors.cardLightTextColor,
+                              ),
+                            ),
+                            SizedBox(width: 4.w),
+                            Icon(
+                              Icons.chevron_right_rounded,
+                              size: 20.sp,
+                              color: AppColors.stepperTextColor,
+                            ),
+                          ],
+                        );
+                      },
+                    ),
+                  ],
+                ),
               ),
               const Spacer(),
               Text(
                 timeAgoText,
-                style: AppTextStyles.descriptions.copyWith(
-                  fontSize: 12.sp,
+                style: AppTextStyles.cardText.copyWith(
+                  fontSize: 10.sp,
                   color: AppColors.cardLightTextColor,
                 ),
               ),
@@ -642,27 +664,32 @@ class _SellerCard extends StatelessWidget {
         );
       },
       child: Container(
-        padding: EdgeInsets.all(16.w),
+        padding: EdgeInsets.all(12.sp),
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
-          borderRadius: BorderRadius.circular(16.r),
+          borderRadius: BorderRadius.circular(10.r),
         ),
         child: Row(
           children: [
             Stack(
+              clipBehavior: Clip.none,
               children: [
                 Container(
-                  width: 48.w,
-                  height: 48.w,
+                  width: 44.w,
+                  height: 44.h,
                   decoration: BoxDecoration(
                     color: AppColors.stepperTextColor,
-                    borderRadius: BorderRadius.circular(12.r),
+                    borderRadius: BorderRadius.circular(11.r),
+                    border: Border.all(
+                      color: AppColors.whiteColor.withValues(alpha: 0.13),
+                      width: 2.w,
+                    ),
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     _initials,
                     style: AppTextStyles.title2.copyWith(
-                      color: AppColors.whiteColor,
+                      color: AppColors.whiteColor.withValues(alpha: 0.92),
                       fontSize: 16.sp,
                     ),
                   ),
@@ -677,7 +704,9 @@ class _SellerCard extends StatelessWidget {
                       color: AppColors.activeStatusColor,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: AppColors.whiteColor,
+                        color: AppColors.activeStatusColor.withValues(
+                          alpha: 0.0,
+                        ),
                         width: 2.w,
                       ),
                     ),
@@ -685,16 +714,18 @@ class _SellerCard extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(width: 14.w),
+            SizedBox(width: 10.w),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(seller.name, style: AppTextStyles.title3),
-                  SizedBox(height: 3.h),
+                  SizedBox(height: 2.h),
                   Text(
                     seller.email,
-                    style: AppTextStyles.cardText.copyWith(fontSize: 11.sp),
+                    style: AppTextStyles.bodyMedium20.copyWith(
+                      color: AppColors.TabColor,
+                    ),
                   ),
                 ],
               ),

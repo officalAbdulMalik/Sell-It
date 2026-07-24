@@ -56,8 +56,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return ScreenUtilInit(
       designSize: const Size(
-        375,
-        812,
+        390,
+        844,
       ), // Standard responsive mobile design baseline
       minTextAdapt: true,
       splitScreenMode: true,

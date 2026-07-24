@@ -9,7 +9,10 @@ class CustomSearchTextField extends StatelessWidget {
   final TextEditingController searchController;
   final String hintText;
   final TextStyle? hintStyle;
+  final double height;
+  final double width;
   final bool readOnly;
+  final bool hasShadow;
   final VoidCallback? onTap;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -25,6 +28,9 @@ class CustomSearchTextField extends StatelessWidget {
     super.key,
     this.hintStyle,
     this.readOnly = false,
+    this.hasShadow = true,
+    this.height = 47,
+    this.width = double.infinity,
     this.onTap,
     this.onChanged,
     this.onSubmitted,
@@ -38,10 +44,22 @@ class CustomSearchTextField extends StatelessWidget {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
     return Container(
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(16.r),
-      ),
+      height: height,
+      width: double.infinity,
+      decoration: hasShadow
+          ? BoxDecoration(
+              color: AppColors.whiteColor,
+              borderRadius: BorderRadius.circular(8.r),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.black5pacity,
+                  blurRadius: 2,
+                  spreadRadius: 0,
+                  offset: const Offset(0, 1),
+                ),
+              ],
+            )
+          : null,
       child: TextFormField(
         controller: searchController,
         focusNode: focusNode,
@@ -54,14 +72,22 @@ class CustomSearchTextField extends StatelessWidget {
         style: AppTextStyles.title4.copyWith(fontWeight: FontWeight.w500),
         decoration: InputDecoration(
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(16.r),
+            borderRadius: BorderRadius.circular(8.r),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8.r),
+            borderSide: BorderSide.none,
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(8.r),
             borderSide: BorderSide.none,
           ),
           filled: true,
           fillColor: fillColor,
           contentPadding: EdgeInsets.symmetric(
             horizontal: 16.w,
-            vertical: isLandscape ? 4 : 8,
+            vertical: isLandscape ? 4.h : 8.h,
           ),
           hintText: hintText,
           hintStyle: hintStyle ?? AppTextStyles.description1,
@@ -69,15 +95,15 @@ class CustomSearchTextField extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 12.w),
             child: Image.asset(
               imagePath,
-              height: 16,
-              width: 16,
+              height: 16.h,
+              width: 16.w,
               fit: BoxFit.contain,
               color: AppColors.subtitleTextColor,
             ),
           ),
           prefixIconConstraints: BoxConstraints(
-            minWidth: isLandscape ? 32 : 40,
-            minHeight: isLandscape ? 32 : 40,
+            minWidth: isLandscape ? 32.w : 40.w,
+            minHeight: isLandscape ? 32.h : 40.h,
           ),
           suffixIcon: suffixIcon,
         ),

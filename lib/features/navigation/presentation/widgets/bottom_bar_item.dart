@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -18,8 +19,8 @@ class BottomBarItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color activeColor = const Color(0xFF4A6CFF);
-    final Color inactiveColor = const Color(0xFF7B7B7B);
+    final Color activeColor = AppColors.stepperTextColor;
+    final Color inactiveColor = AppColors.neutralColor700;
 
     return Expanded(
       child: InkWell(
@@ -41,9 +42,7 @@ class BottomBarItem extends StatelessWidget {
               Text(
                 label,
                 textAlign: TextAlign.center,
-                style: AppTextStyles.buttonText.copyWith(
-                  fontSize: 11,
-                  fontWeight: isActive ? FontWeight.w600 : FontWeight.w500,
+                style: AppTextStyles.bodyMedium10.copyWith(
                   color: isActive ? activeColor : inactiveColor,
                 ),
               ),

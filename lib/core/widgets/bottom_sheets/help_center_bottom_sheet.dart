@@ -80,27 +80,43 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
     final screenHeight = MediaQuery.of(context).size.height;
     final filteredFaqs = _filteredFaqs;
 
-    return AnimatedPadding(
-      duration: const Duration(milliseconds: 150),
-      curve: Curves.easeOut,
-      padding: EdgeInsets.only(bottom: keyboardHeight),
-      child: Container(
-        constraints: BoxConstraints(maxHeight: screenHeight * 0.9),
-        decoration: BoxDecoration(
-          color: AppColors.whiteColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildHeader(context),
-            Flexible(child: _buildBody(context, filteredFaqs)),
-          ],
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Navigator.pop(context),
+      child: Padding(
+        padding: EdgeInsets.only(top: 54.h),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: Container(
+            height: double.infinity,
+            decoration: BoxDecoration(
+              color: AppColors.whiteColor,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(38.r)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: 5.h),
+                Center(
+                  child: Container(
+                    width: 36.w,
+                    height: 5.h,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFE2E8F0),
+                      borderRadius: BorderRadius.circular(100.r),
+                    ),
+                  ),
+                ),
+                _buildHeader(context),
+                Flexible(child: _buildBody(context, filteredFaqs)),
+              ],
+            ),
+          ),
         ),
       ),
     );
@@ -108,13 +124,13 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
 
   Widget _buildHeader(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
+      padding: EdgeInsets.fromLTRB(16.w, 5.h, 20.w, 16.h),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Color(0xFFF1F5F9))),
       ),
       child: Column(
         children: [
-          const wrapperContainer(),
+          SizedBox(height: 20.h),
           Row(
             children: [
               const BackIconWidget(),
@@ -122,13 +138,19 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
               Text('Help Center', style: AppTextStyles.labelText1),
             ],
           ),
-          SizedBox(height: 20.h),
-          CustomSearchTextField(
-            imagePath: AppImages.searchIcon,
-            searchController: _searchController,
-            fillColor: AppColors.bgColor,
-            hintText: "Search Topics",
+          SizedBox(height: 27.h),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 8.w),
+            child: CustomSearchTextField(
+              height: 48.h,
+              hasShadow: false,
+              imagePath: AppImages.searchIcon,
+              searchController: _searchController,
+              fillColor: AppColors.bgColor,
+              hintText: "Search topics",
+            ),
           ),
+          SizedBox(height: 25.h),
         ],
       ),
     );
@@ -137,14 +159,28 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
   Widget _buildBody(BuildContext context, List<Map<String, String>> faqs) {
     if (faqs.isEmpty && _searchQuery.isNotEmpty) {
       return ListView(
-        padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 104.h),
+        keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+        padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 24.h),
         children: [
-          SizedBox(height: 40.h),
+          SizedBox(height: 50.h),
           Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Image.asset(AppImages.notfound, height: 80.w, width: 80.w),
+                Container(
+                  height: 80.h,
+                  width: 80.w,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppColors.bgColor,
+                  ),
+                  child: Image.asset(
+                    AppImages.notfound,
+                    height: 48.w,
+                    width: 48.w,
+                  ),
+                ),
                 SizedBox(height: 24.h),
                 Text(
                   'No Result Found',
@@ -156,21 +192,24 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
                 Text(
                   'We couldn\'t find any articles matching "$_searchQuery". Try a different term or get in touch with us.',
                   textAlign: TextAlign.center,
-                  style: AppTextStyles.buttonText1.copyWith(
+                  style: AppTextStyles.bodyMedium18.copyWith(
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w500,
                     color: AppColors.subtitleTextColor,
                   ),
                 ),
               ],
             ),
           ),
-          SizedBox(height: 40.h),
+          SizedBox(height: 32.h),
           _buildContactButtons(context),
         ],
       );
     }
 
     return ListView(
-      padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 104.h),
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
       children: [
         Text('FAQs', style: AppTextStyles.title.copyWith(fontSize: 24.sp)),
         SizedBox(height: 20.h),
@@ -184,12 +223,13 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
       children: [
         SizedBox(
           width: double.infinity,
-          height: 52.h,
+          height: 47.h,
           child: ElevatedButton.icon(
             onPressed: () {
               Navigator.pop(context);
               AuthGate.check(context, () {
                 showModalBottomSheet(
+                  useRootNavigator: true,
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,
@@ -211,6 +251,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
               style: AppTextStyles.buttonText.copyWith(
                 color: AppColors.whiteColor,
                 fontSize: 15.sp,
+                letterSpacing: 0.5,
               ),
             ),
           ),
@@ -248,6 +289,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
               style: AppTextStyles.buttonText.copyWith(
                 color: AppColors.titleTextColor,
                 fontSize: 15.sp,
+                letterSpacing: 0.5,
               ),
             ),
           ),
@@ -276,13 +318,14 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
                   color: AppColors.titleTextColor,
                 ),
               ),
-              childrenPadding: EdgeInsets.fromLTRB(16.w, 0, 16.w, 16.h),
+              childrenPadding: EdgeInsets.all(12.sp),
               expandedAlignment: Alignment.centerLeft,
               children: [
                 Text(
                   answer,
-                  style: AppTextStyles.buttonText1.copyWith(
+                  style: AppTextStyles.bodyMedium17.copyWith(
                     color: AppColors.subtitleTextColor,
+                    fontSize: 14.sp,
                   ),
                 ),
               ],
@@ -312,7 +355,7 @@ class wrapperContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 38.w,
+      width: 36.w,
       height: 5.h,
       margin: EdgeInsets.only(bottom: 16.h),
       decoration: BoxDecoration(

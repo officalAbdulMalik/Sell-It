@@ -9,6 +9,7 @@ import 'package:cell_it/core/services/location_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/home/presentation/bloc/home_feed_bloc.dart';
 import 'package:cell_it/features/home/presentation/bloc/home_feed_state.dart';
+
 class HomeLocationRow extends StatefulWidget {
   const HomeLocationRow({super.key});
 
@@ -55,8 +56,8 @@ class _HomeLocationRowState extends State<HomeLocationRow> {
       },
       child: Row(
         children: [
-          Image.asset(AppImages.locationIcon, width: 12.w, height: 12.h),
-          SizedBox(width: 4.w),
+          Image.asset(AppImages.locationIcon, width: 15.w, height: 15.h),
+          SizedBox(width: 2.w),
           Text(
             _location,
             style: AppTextStyles.buttonText.copyWith(
@@ -65,12 +66,8 @@ class _HomeLocationRowState extends State<HomeLocationRow> {
               color: AppColors.blackTextColor,
             ),
           ),
-          SizedBox(width: 4.w),
-          Icon(
-            Icons.keyboard_arrow_down_rounded,
-            size: 18.sp,
-            color: AppColors.stepperTextColor,
-          ),
+          SizedBox(width: 2.w),
+          Image.asset(AppImages.downarrow, width: 15.w, height: 15.h),
         ],
       ),
     );

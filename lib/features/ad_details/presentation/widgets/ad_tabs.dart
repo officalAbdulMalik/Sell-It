@@ -16,10 +16,12 @@ class AdTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      // height: 35.h,
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(10.r),
       ),
       child: Row(
         children: [
@@ -57,11 +59,14 @@ class AdTabs extends StatelessWidget {
           if (isActive) ...[
             SizedBox(height: 6.h),
             Container(
-              height: 3.h,
+              height: 2.h,
               width: 45.w,
               decoration: BoxDecoration(
                 color: AppColors.stepperTextColor,
-                borderRadius: BorderRadius.circular(2.r),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(99.r),
+                  topRight: Radius.circular(99.r),
+                ),
               ),
             ),
           ] else ...[

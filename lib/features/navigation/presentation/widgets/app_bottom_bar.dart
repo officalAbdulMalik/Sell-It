@@ -123,10 +123,9 @@ class AppBottomBar extends StatelessWidget {
               onTap: onSellTap,
               child: Text(
                 'Sell',
-                style: AppTextStyles.buttonText.copyWith(
-                  fontSize: 11,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF444444),
+                style: AppTextStyles.bodyMedium10.copyWith(
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.activeColor,
                 ),
               ),
             ),

@@ -59,7 +59,7 @@ class AdRecommendedSection extends StatelessWidget {
               price: '\$${ad.aiAnalysis.estimatedMarketPrice}',
               location:
                   'Available', // Adjust according to your real location data
-              timeAgo: 'Recently',
+              timeAgo: ad.timeAgo,
               tag: ad.aiAnalysis.detectedCondition.isNotEmpty
                   ? ad.aiAnalysis.detectedCondition.toUpperCase()
                   : 'USED',

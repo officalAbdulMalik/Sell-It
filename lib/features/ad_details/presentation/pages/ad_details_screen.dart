@@ -1,5 +1,8 @@
+import 'dart:developer';
+
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
+import 'package:cell_it/core/widgets/bottom_sheets/map_action_bottom_sheet.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_description.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_app_bar.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_bottom_bar.dart';
@@ -84,7 +87,18 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                           : widget.product.imageUrl,
                     ),
                     SizedBox(height: 16.h),
-                    AdInfoHeader(product: widget.product, data: data),
+                    AdInfoHeader(
+                      ontap: () {
+                        showModalBottomSheet(
+                          context: context,
+                          isScrollControlled: true,
+                          backgroundColor: Colors.transparent,
+                          builder: (context) => const MapActionBottomSheet(),
+                        );
+                      },
+                      product: widget.product,
+                      data: data,
+                    ),
                     SizedBox(height: 16.h),
                     AdTabs(
                       selectedIndex: _selectedTabIndex,
@@ -102,7 +116,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                       SizedBox(height: 10.h),
                       SafetyTipsCard(reportedUserId: widget.product.sellerId),
                     ],
-                    SizedBox(height: 24.h),
+                    SizedBox(height: 10.h),
 
                     AdRecommendedSection(adId: widget.product.id),
                     SizedBox(height: 30.h),

@@ -20,16 +20,21 @@ class PublicProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return Scaffold(
       backgroundColor: AppColors.bgColor,
       appBar: AppBar(
-        backgroundColor: AppColors.bgColor,
+        backgroundColor: AppColors.whiteColor,
         elevation: 0,
         leading: Padding(
           padding: EdgeInsets.only(left: 10.w),
           child: IconButton(
-            icon: Image.asset(AppImages.arrowleft, width: isLandscape ? 24 : 24.w, height: isLandscape ? 24 : 24.w),
+            icon: Image.asset(
+              AppImages.arrowleft,
+              width: isLandscape ? 24 : 24.w,
+              height: isLandscape ? 24 : 24.w,
+            ),
             onPressed: () => Navigator.pop(context),
           ),
         ),
@@ -37,8 +42,8 @@ class PublicProfileScreen extends StatelessWidget {
           'Public Profile',
           style: AppTextStyles.profileTitle.copyWith(
             fontSize: 18.sp,
-            fontWeight: FontWeight.w600,
-            color: AppColors.titleTextColor,
+            fontWeight: FontWeight.w500,
+            color: AppColors.blackTextColor,
           ),
         ),
         centerTitle: true,
@@ -71,10 +76,10 @@ class PublicProfileScreen extends StatelessWidget {
                     }
                   },
                   child: Container(
-                    width: isLandscape ? 32 : 32.w,
-                    height: isLandscape ? 32 : 32.w,
+                    width: isLandscape ? 32 : 34.w,
+                    height: isLandscape ? 32 : 34.w,
                     decoration: const BoxDecoration(
-                      color: AppColors.titleTextColor,
+                      color: AppColors.containerColor,
                       shape: BoxShape.circle,
                     ),
                     alignment: Alignment.center,
@@ -85,15 +90,14 @@ class PublicProfileScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                SizedBox(width: 12.w),
+                SizedBox(width: 10.w),
                 InkWell(
                   onTap: () {
                     showModalBottomSheet(
                       context: context,
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
-                      builder: (context) =>
-                          const ProfileOptionsBottomSheet(),
+                      builder: (context) => const ProfileOptionsBottomSheet(),
                     );
                   },
                   child: Container(
@@ -135,8 +139,7 @@ class PublicProfileScreen extends StatelessWidget {
               final soldAds = data.soldAds?.data ?? [];
 
               return SingleChildScrollView(
-                padding:
-                    EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -146,13 +149,14 @@ class PublicProfileScreen extends StatelessWidget {
                       child: CircleAvatar(
                         radius: 40.r,
                         backgroundColor: AppColors.ScrollColor,
-                        backgroundImage: profile?.profileImage != null &&
+                        backgroundImage:
+                            profile?.profileImage != null &&
                                 profile!.profileImage!.isNotEmpty
                             ? CachedNetworkImageProvider(
                                 ApiUrl.resolveUrl(profile.profileImage!),
                               )
                             : const AssetImage(AppImages.Avatar)
-                                as ImageProvider,
+                                  as ImageProvider,
                       ),
                     ),
 

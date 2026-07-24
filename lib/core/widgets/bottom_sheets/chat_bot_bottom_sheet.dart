@@ -53,115 +53,133 @@ class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
     // Determine bottom padding for keyboard
     final bottomInset = MediaQuery.of(context).viewInsets.bottom;
 
-    return Container(
-      height: MediaQuery.of(context).size.height * 0.9,
-      padding: EdgeInsets.only(bottom: bottomInset),
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
-      ),
-      child: Column(
-        children: [
-          _buildHeader(context),
-          Expanded(
-            child: BlocBuilder<ChatBotBloc, ChatBotState>(
-              builder: (context, state) {
-                if (state.status == ChatBotStatus.loading) {
-                  return ListView.builder(
-                    padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 24.h),
-                    itemCount: 5,
-                    itemBuilder: (context, index) {
-                      final isBot = index % 2 == 0;
-                      return Align(
-                        alignment: isBot ? Alignment.centerLeft : Alignment.centerRight,
-                        child: Shimmer.fromColors(
-                          baseColor: Colors.grey[300]!,
-                          highlightColor: Colors.grey[100]!,
-                          child: Container(
-                            margin: EdgeInsets.only(
-                              bottom: 16.h,
-                              right: isBot ? 40.w : 0,
-                              left: isBot ? 0 : 40.w,
-                            ),
-                            width: isBot ? 220.w : 160.w,
-                            height: 60.h,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16.r),
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Navigator.pop(context),
+      child: Padding(
+        padding: EdgeInsets.only(top: 62.h),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: Container(
+            height: double.infinity,
+            padding: EdgeInsets.only(bottom: bottomInset),
+            decoration: BoxDecoration(
+              color: AppColors.whiteColor,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(38.r)),
+            ),
+            child: Column(
+              children: [
+                _buildHeader(context),
+                Expanded(
+                  child: BlocBuilder<ChatBotBloc, ChatBotState>(
+                    builder: (context, state) {
+                      if (state.status == ChatBotStatus.loading) {
+                        return ListView.builder(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 16.w,
+                            vertical: 16.h,
+                          ),
+                          itemCount: 5,
+                          itemBuilder: (context, index) {
+                            final isBot = index % 2 == 0;
+                            return Align(
+                              alignment: isBot
+                                  ? Alignment.centerLeft
+                                  : Alignment.centerRight,
+                              child: Shimmer.fromColors(
+                                baseColor: Colors.grey[300]!,
+                                highlightColor: Colors.grey[100]!,
+                                child: Container(
+                                  margin: EdgeInsets.only(
+                                    bottom: 16.h,
+                                    right: isBot ? 40.w : 0,
+                                    left: isBot ? 0 : 40.w,
+                                  ),
+                                  width: isBot ? 220.w : 160.w,
+                                  height: 60.h,
+                                  decoration: BoxDecoration(
+                                    color: Colors.white,
+                                    borderRadius: BorderRadius.circular(16.r),
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
+                        );
+                      } else if (state.status == ChatBotStatus.failure) {
+                        return Center(
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(horizontal: 20.w),
+                            child: Text(
+                              state.errorMessage,
+                              style: AppTextStyles.bodyMedium17.copyWith(
+                                color: Colors.red,
+                              ),
+                              textAlign: TextAlign.center,
                             ),
                           ),
+                        );
+                      }
+
+                      if (state.messages.isEmpty && !state.isSending) {
+                        return Center(
+                          child: Text(
+                            'No messages yet. Start chatting!',
+                            style: AppTextStyles.bodyMedium17.copyWith(
+                              color: AppColors.titleTextColor,
+                            ),
+                          ),
+                        );
+                      }
+
+                      return ListView.builder(
+                        reverse: true,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 16.h,
                         ),
+                        itemCount: state.messages.length,
+                        itemBuilder: (context, index) {
+                          final message = state.messages[index];
+                          return Padding(
+                            padding: EdgeInsets.only(bottom: 16.h),
+                            child: message.role == 'assistant'
+                                ? _buildBotMessage(message.content)
+                                : _buildUserMessage(message.content),
+                          );
+                        },
                       );
                     },
-                  );
-                } else if (state.status == ChatBotStatus.failure) {
-                  return Center(
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 20.w),
-                      child: Text(
-                        state.errorMessage,
-                        style: AppTextStyles.bodyMedium17.copyWith(
-                          color: Colors.red,
-                        ),
-                        textAlign: TextAlign.center,
-                      ),
-                    ),
-                  );
-                }
-
-                if (state.messages.isEmpty && !state.isSending) {
-                  return Center(
-                    child: Text(
-                      'No messages yet. Start chatting!',
-                      style: AppTextStyles.bodyMedium17.copyWith(
-                        color: AppColors.titleTextColor,
-                      ),
-                    ),
-                  );
-                }
-
-                return ListView.builder(
-                  reverse: true,
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 20.w,
-                    vertical: 24.h,
                   ),
-                  itemCount: state.messages.length,
-                  itemBuilder: (context, index) {
-                    final message = state.messages[index];
-                    return Padding(
-                      padding: EdgeInsets.only(bottom: 16.h),
-                      child: message.role == 'assistant'
-                          ? _buildBotMessage(message.content)
-                          : _buildUserMessage(message.content),
-                    );
-                  },
-                );
-              },
+                ),
+                //  _buildSuggestedPrompts(),
+                _buildBottomInput(),
+              ],
             ),
           ),
-          _buildSuggestedPrompts(),
-          _buildBottomInput(),
-        ],
+        ),
       ),
     );
   }
 
   Widget _buildHeader(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
+      padding: EdgeInsets.fromLTRB(16.w, 5.h, 16.w, 16.h),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Color(0xFFF1F5F9))),
       ),
       child: Column(
         children: [
-          Container(
-            width: 40.w,
-            height: 4.h,
-            margin: EdgeInsets.only(bottom: 16.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE2E8F0),
-              borderRadius: BorderRadius.circular(2.r),
+          SizedBox(height: 10.h),
+          Center(
+            child: Container(
+              width: 36.w,
+              height: 5.h,
+              decoration: BoxDecoration(
+                color: const Color(0xFFE2E8F0),
+                borderRadius: BorderRadius.circular(100.r),
+              ),
             ),
           ),
           Row(
@@ -169,7 +187,7 @@ class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
             children: [
               Row(
                 children: [
-                  Image.asset(AppImages.sparkles, height: 18.h, width: 18.w),
+                  Image.asset(AppImages.sparkles, height: 24.h, width: 24.w),
                   SizedBox(width: 8.w),
                   Text('Chat Bot', style: AppTextStyles.headerText),
                 ],
@@ -177,9 +195,10 @@ class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
               GestureDetector(
                 onTap: () => Navigator.pop(context),
                 child: Container(
-                  padding: EdgeInsets.all(8.r),
+                  height: 38.h,
+                  width: 38.w,
                   decoration: const BoxDecoration(
-                    color: Color(0xFFF1F5F9),
+                    color: AppColors.bgColor,
                     shape: BoxShape.circle,
                   ),
                   child: Icon(
@@ -282,7 +301,7 @@ class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
 
   Widget _buildBottomInput() {
     return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 104.h), // Extra space for persistent bottom bar
+      padding: EdgeInsets.all(16.sp), // Extra space for persistent bottom bar
       decoration: const BoxDecoration(
         color: AppColors.whiteColor,
         border: Border(top: BorderSide(color: Color(0xFFF1F5F9))),
@@ -302,8 +321,8 @@ class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
                 decoration: InputDecoration(
                   border: InputBorder.none,
                   contentPadding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 14.h,
+                    horizontal: 8.w,
+                    vertical: 10.h,
                   ),
                   hintText: 'Write your message',
                   hintStyle: AppTextStyles.bodyMedium17,
@@ -319,23 +338,21 @@ class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
                   return GestureDetector(
                     onTap: isSending ? null : _sendMessage,
                     child: Container(
-                      height: 40.w,
-                      width: 40.w,
+                      height: 38.w,
+                      width: 38.w,
+                      alignment: Alignment.center,
                       decoration: BoxDecoration(
                         color: isSending
-                            ? AppColors.stepperTextColor.withOpacity(0.6)
+                            ? AppColors.stepperTextColor
                             : AppColors.stepperTextColor,
-                        borderRadius: BorderRadius.circular(10.r),
+                        borderRadius: BorderRadius.circular(8.r),
                       ),
                       child: isSending
                           ? const _ThreeDotsLoading()
-                          : Padding(
-                              padding: const EdgeInsets.all(8.0),
-                              child: Image.asset(
-                                AppImages.send,
-                                height: 16.h,
-                                width: 16.w,
-                              ),
+                          : Image.asset(
+                              AppImages.send,
+                              height: 16.h,
+                              width: 16.w,
                             ),
                     ),
                   );

@@ -16,36 +16,39 @@ class SafetyTipsCard extends StatelessWidget {
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(10.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(
-                Icons.shield_outlined,
-                color: AppColors.TabColor,
-                size: 16.sp,
+              Image.asset(AppImages.safetyTips, height: 10.h, width: 10.w),
+              SizedBox(width: 4.w),
+              Text(
+                'SAFETY TIPS',
+                style: AppTextStyles.cardText2.copyWith(
+                  fontSize: 9.sp,
+                  color: AppColors.TabColor,
+                ),
               ),
-              SizedBox(width: 6.w),
-              Text('SAFETY TIPS', style: AppTextStyles.bodyMedium20),
             ],
           ),
-          SizedBox(height: 6.h),
+          SizedBox(height: 4.h),
           _buildTip('Meet in a safe, public place to inspect.'),
-          SizedBox(height: 6.h),
+          SizedBox(height: 4.h),
           _buildTip('Never go alone to meet a buyer / seller.'),
-          SizedBox(height: 6.h),
+          SizedBox(height: 4.h),
           _buildTip('Never pay without seeing the item first.'),
-          SizedBox(height: 6.h),
+          SizedBox(height: 4.h),
           _buildTip('Avoid wire transfers — use secure payment.'),
-          SizedBox(height: 16.h),
+          SizedBox(height: 10.h),
           GestureDetector(
             onTap: () {
               showModalBottomSheet(
                 context: context,
                 isScrollControlled: true,
+
                 backgroundColor: Colors.transparent,
                 builder: (context) =>
                     ReportAdBottomSheet(reportedUserId: reportedUserId),

@@ -24,10 +24,14 @@ class AdMediaCarousel extends StatelessWidget {
         children: [
           if (imageUrl.isNotEmpty)
             CachedNetworkImage(
-              imageUrl: imageUrl, 
+              imageUrl: imageUrl,
               fit: BoxFit.cover,
-              placeholder: (context, url) => Container(color: AppColors.bgColor),
-              errorWidget: (context, url, error) => Container(color: AppColors.bgColor, child: const Icon(Icons.error)),
+              placeholder: (context, url) =>
+                  Container(color: AppColors.bgColor),
+              errorWidget: (context, url, error) => Container(
+                color: AppColors.bgColor,
+                child: const Icon(Icons.error),
+              ),
             )
           else
             Container(color: AppColors.bgColor),

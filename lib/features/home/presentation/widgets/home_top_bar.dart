@@ -17,19 +17,19 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeTopBar({super.key});
 
   @override
-  Size get preferredSize => const Size.fromHeight(75);
+  Size get preferredSize => Size.fromHeight(75.h);
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16),
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
         color: AppColors.whiteColor,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(height: 4),
+            SizedBox(height: 4.h),
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -39,9 +39,9 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                     children: [
                       Text(
                         'Sell It',
-                        style: AppTextStyles.title.copyWith(fontSize: 20),
+                        style: AppTextStyles.title.copyWith(fontSize: 20.sp),
                       ),
-                      SizedBox(height: 2),
+                      SizedBox(height: 2.h),
                       BlocBuilder<ProfileBloc, ProfileState>(
                         builder: (context, state) {
                           String name = 'User';
@@ -54,7 +54,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                           return Text(
                             'Welcome back, $name',
                             style: AppTextStyles.bodyMedium16.copyWith(
-                            fontSize: 12,
+                              fontSize: 12.sp,
                             ),
                           );
                         },
@@ -66,6 +66,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                   onTap: () {
                     showModalBottomSheet(
                       context: context,
+                      useRootNavigator: true,
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
                       builder: (context) => const HelpCenterBottomSheet(),
@@ -73,7 +74,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                   },
                   child: const _HeaderActionButton(imagePath: AppImages.info),
                 ),
-                SizedBox(width: 14),
+                SizedBox(width: 14.w),
                 GestureDetector(
                   onTap: () {
                     context.read<NotificationBloc>().add(FetchNotifications());
@@ -116,27 +117,29 @@ class _HeaderActionButton extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Container(
-          padding: EdgeInsets.all(12),
+          height: 46.h,
+          width: 46.w,
+          alignment: Alignment.center,
           decoration: const BoxDecoration(
-            color: Color(0xFFF8FAFC),
+            color: AppColors.bgColor,
             shape: BoxShape.circle,
           ),
           child: Image.asset(
             imagePath,
-            height: 20,
-            width: 20,
+            height: 20.h,
+            width: 20.w,
             fit: BoxFit.contain,
           ),
         ),
         if (badgeCount != null)
           Positioned(
-            right: -2,
-            top: -7,
+            right: -2.w,
+            top: -7.h,
             child: Container(
-              width: 17,
-              height: 18,
+              width: 17.w,
+              height: 18.h,
               decoration: const BoxDecoration(
-                color: AppColors.redColor,
+                color: AppColors.redColor1,
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
@@ -144,7 +147,7 @@ class _HeaderActionButton extends StatelessWidget {
                 '$badgeCount',
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
-                  fontSize: 10,
+                  fontSize: 10.sp,
                   fontWeight: FontWeight.w500,
                   color: AppColors.whiteColor,
                 ),

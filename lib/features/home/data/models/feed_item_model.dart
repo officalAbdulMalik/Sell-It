@@ -30,8 +30,12 @@ class AiAnalysis {
         (json['estimatedMarketPrice'] as num?)?.toDouble() ?? 0,
     category: json['category'] as String? ?? '',
     description: json['description'] as String? ?? '',
-    additionalFields: (json['additionalFields'] as List?)
-            ?.map((e) => AdDetailsAdditionalField.fromJson(e as Map<String, dynamic>))
+    additionalFields:
+        (json['additionalFields'] as List?)
+            ?.map(
+              (e) =>
+                  AdDetailsAdditionalField.fromJson(e as Map<String, dynamic>),
+            )
             .toList() ??
         [],
   );
@@ -91,10 +95,26 @@ class FeedItemModel {
       aiAnalysis.suggestedTitle.isNotEmpty ? aiAnalysis.suggestedTitle : 'Item';
 
   String get displayPrice => aiAnalysis.estimatedMarketPrice > 0
-      ? '\$${aiAnalysis.estimatedMarketPrice.toStringAsFixed(0)}'
+      ? 'Rs ${aiAnalysis.estimatedMarketPrice.toStringAsFixed(0)}'
       : 'Price on Request';
 
   String get category => aiAnalysis.category;
+
+  String get timeAgo {
+    if (createdAt == null || createdAt!.isEmpty) return '';
+    try {
+      final date = DateTime.parse(createdAt!).toLocal();
+      final diff = DateTime.now().difference(date);
+      if (diff.inDays > 365) return '${(diff.inDays / 365).floor()}y ago';
+      if (diff.inDays > 30) return '${(diff.inDays / 30).floor()}mo ago';
+      if (diff.inDays > 0) return '${diff.inDays}d ago';
+      if (diff.inHours > 0) return '${diff.inHours}h ago';
+      if (diff.inMinutes > 0) return '${diff.inMinutes}m ago';
+      return 'Just now';
+    } catch (e) {
+      return '';
+    }
+  }
 
   factory FeedItemModel.fromJson(Map<String, dynamic> json) {
     final userId = json['userId'];
@@ -109,15 +129,21 @@ class FeedItemModel {
       ),
       user: user,
       videoUrl: json['videoUrl'] as String?,
-      extractedImages: (json['extractedImages'] as List<dynamic>?)
+      extractedImages:
+          (json['extractedImages'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           (json['images'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           [],
-      additionalFields: (json['additionalFields'] as List?)
-              ?.map((e) => AdDetailsAdditionalField.fromJson(e as Map<String, dynamic>))
+      additionalFields:
+          (json['additionalFields'] as List?)
+              ?.map(
+                (e) => AdDetailsAdditionalField.fromJson(
+                  e as Map<String, dynamic>,
+                ),
+              )
               .toList() ??
           [],
       status: json['status'] as String? ?? '',

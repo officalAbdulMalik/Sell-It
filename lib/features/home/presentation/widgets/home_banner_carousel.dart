@@ -51,7 +51,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
     return Column(
       children: [
         SizedBox(
-          height: 200,
+          height: 200.h,
           width: double.infinity,
           child: PageView.builder(
             controller: _pageController,
@@ -72,11 +72,11 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                     child: const _BannerSellerIllustration(),
                   ),
                   Positioned(
-                    right: -22,
-                    top: 16,
+                    right: -22.w,
+                    top: 16.h,
                     child: Container(
-                      width: 154,
-                      height: 154,
+                      width: 154.w,
+                      height: 154.w,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: AppColors.whiteColor.withValues(alpha: 0.08),
@@ -84,10 +84,10 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                     ),
                   ),
                   Positioned(
-                    left: 22,
-                    top: 50,
+                    left: 22.w,
+                    top: 50.h,
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8.r),
                         border: Border.all(
@@ -97,7 +97,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                       child: Text(
                         'Start now',
                         style: AppTextStyles.buttonText.copyWith(
-                          fontSize: 10,
+                          fontSize: 10.sp,
                           fontWeight: FontWeight.w500,
                           color: AppColors.whiteColor,
                         ),
@@ -105,8 +105,8 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                     ),
                   ),
                   Positioned(
-                    left: 22,
-                    top: 75,
+                    left: 22.w,
+                    top: 75.h,
                     child: Text(
                       'Advertise Your\nCompany\nOn Sell It',
                       style: AppTextStyles.title1,
@@ -117,9 +117,9 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
             },
           ),
         ),
-        SizedBox(height: 12),
+        SizedBox(height: 12.h),
         Container(
-          padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
           decoration: BoxDecoration(
             color: AppColors.whiteColor,
             border: Border.all(color: AppColors.borderOutlineColor),
@@ -132,20 +132,20 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
               _itemCount,
               (index) => AnimatedContainer(
                 duration: const Duration(milliseconds: 300),
-                width: _currentPage == index ? 14 : 8,
-                height: 8,
-                margin: EdgeInsets.symmetric(horizontal: 3),
+                width: _currentPage == index ? 14.w : 8.w,
+                height: 8.h,
+                margin: EdgeInsets.symmetric(horizontal: 3.w),
                 decoration: BoxDecoration(
                   color: _currentPage == index
                       ? AppColors.stepperTextColor
                       : const Color(0xFFD3D8E5),
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(20.r),
                 ),
               ),
             ),
           ),
         ),
-        SizedBox(height: 16),
+        SizedBox(height: 16.h),
       ],
     );
   }
