@@ -4,7 +4,6 @@ import 'package:cell_it/core/widgets/bottom_sheets/map_action_bottom_sheet.dart'
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/app_video_player.dart';
 import 'package:cell_it/features/profile/presentation/screens/public_profile_screen.dart';
@@ -27,7 +26,6 @@ import 'package:cell_it/features/ad_details/presentation/widgets/ad_recommended_
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_bloc.dart';
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_event.dart';
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_state.dart';
-import 'package:cell_it/features/chat/presentation/pages/chat_screen.dart';
 import 'package:cell_it/features/chat/presentation/pages/conversation_screen.dart';
 import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_bloc.dart';
@@ -572,7 +570,6 @@ class _InfoCard extends StatelessWidget {
             children: [
               GestureDetector(
                 onTap: () {
-                  log("clicked feed ad detail location");
                   showModalBottomSheet(
                     context: context,
                     isScrollControlled: true,
@@ -590,28 +587,23 @@ class _InfoCard extends StatelessWidget {
                       width: 15.w,
                     ),
                     SizedBox(width: 3.w),
-                    FutureBuilder<String>(
-                      future: LocationService.getCurrentLocation(),
-                      builder: (context, snapshot) {
-                        return Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              snapshot.data ?? 'Fetching...',
-                              style: AppTextStyles.cardText.copyWith(
-                                fontSize: 10.sp,
-                                color: AppColors.cardLightTextColor,
-                              ),
-                            ),
-                            SizedBox(width: 4.w),
-                            Icon(
-                              Icons.chevron_right_rounded,
-                              size: 20.sp,
-                              color: AppColors.stepperTextColor,
-                            ),
-                          ],
-                        );
-                      },
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          ad.location,
+                          style: AppTextStyles.cardText.copyWith(
+                            fontSize: 10.sp,
+                            color: AppColors.cardLightTextColor,
+                          ),
+                        ),
+                        SizedBox(width: 4.w),
+                        Icon(
+                          Icons.chevron_right_rounded,
+                          size: 20.sp,
+                          color: AppColors.stepperTextColor,
+                        ),
+                      ],
                     ),
                   ],
                 ),

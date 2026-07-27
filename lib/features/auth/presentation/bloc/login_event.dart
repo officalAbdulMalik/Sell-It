@@ -38,6 +38,14 @@ class LogoutRequestEvent extends LoginEvent {
   List<Object> get props => [];
 }
 
+class VerifyResetOtpRequestEvent extends LoginEvent {
+  final Map<String, String> data;
+  const VerifyResetOtpRequestEvent({required this.data});
+
+  @override
+  List<Object> get props => [data];
+}
+
 class ResetPasswordRequestEvent extends LoginEvent {
   final Map<String, String> data;
   const ResetPasswordRequestEvent({required this.data});
@@ -60,4 +68,3 @@ class DeleteAccountRequestEvent extends LoginEvent {
   @override
   List<Object> get props => [];
 }
-

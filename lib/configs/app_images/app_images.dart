@@ -10,10 +10,15 @@ class AppImages {
   static const String eyeIcon = 'assets/auth_images/eye.png';
   static const String personIcon = 'assets/auth_images/personIcon.png';
   static const String logoutIcon = 'assets/log-out.png';
+  static const String authinfo = 'assets/auth_images/authinfo.png';
+
   /////////////////////// home images ////////////////////////////////////////////////
   static const String homeicon = 'assets/home_images/home.png';
   static const String chatIcon = 'assets/home_images/chat.png';
   static const String adsIcon = 'assets/home_images/ads.png';
+  static const String adsleft = 'assets/home_images/adsleft.png';
+  static const String selectmyads = 'assets/home_images/selectmyads.png';
+
   static const String accountIcon = 'assets/home_images/user.png';
   static const String searchIcon = 'assets/home_images/search.png';
   static const String downarrow = 'assets/home_images/downarrow.png';
@@ -30,9 +35,14 @@ class AppImages {
   static const String sss = 'assets/home_images/sss.png';
   static const String all = 'assets/home_images/all.png';
   static const String arrowleft = 'assets/home_images/arrow-left.png';
+  static const String searchnotfound = 'assets/home_images/searchnotfound.png';
+  static const String filtericon = 'assets/home_images/filtericon.png';
+
   static const String sparkles = 'assets/home_images/sparkles.png';
   static const String send = 'assets/home_images/send.png';
   static const String capture = 'assets/home_images/capture.png';
+  static const String camera = 'assets/home_images/camera.png';
+  static const String gallery = 'assets/home_images/photos.png';
   static const String upload = 'assets/home_images/upload.png';
   static const String ai = 'assets/home_images/ai.png';
   static const String delete = 'assets/home_images/delete.png';

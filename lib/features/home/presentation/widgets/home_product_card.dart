@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:cell_it/core/widgets/auto_play_video_preview.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
@@ -159,7 +157,7 @@ class HomeProductCard extends StatelessWidget {
                       SizedBox(width: 2.w),
                       Expanded(
                         child: Text(
-                          product.location,
+                          product.displayLocation,
                           style: AppTextStyles.bodyMedium20.copyWith(
                             fontSize: 11.sp,
                             color: AppColors.cardLightTextColor,

@@ -8,7 +8,6 @@ import 'package:cell_it/features/profile/presentation/widgets/address_card.dart'
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
 import 'package:cell_it/features/profile/presentation/screens/add_address_screen.dart';
 import 'package:cell_it/features/profile/presentation/screens/edit_address_screen.dart';
-import 'package:cell_it/features/profile/presentation/screens/edit_address_screen.dart';
 import 'package:cell_it/features/profile/presentation/bloc/address/address_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/address/address_event.dart';
 import 'package:cell_it/features/profile/presentation/bloc/address/address_state.dart';
@@ -36,7 +35,9 @@ class _MyAddressesScreenState extends State<MyAddressesScreen> {
   void _onSearchChanged() {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () {
-      context.read<AddressBloc>().add(LoadAddresses(query: searchController.text));
+      context.read<AddressBloc>().add(
+        LoadAddresses(query: searchController.text),
+      );
     });
   }
 
@@ -68,6 +69,7 @@ class _MyAddressesScreenState extends State<MyAddressesScreen> {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
       appBar: AppBar(
+        titleSpacing: 0,
         backgroundColor: AppColors.whiteColor,
         elevation: 0,
         leading: IconButton(
@@ -121,6 +123,13 @@ class _MyAddressesScreenState extends State<MyAddressesScreen> {
                     );
                   }
 
+                  int defaultIndex = state.addresses.lastIndexWhere(
+                    (a) => a.isDefault,
+                  );
+                  if (defaultIndex == -1 && state.addresses.isNotEmpty) {
+                    defaultIndex = state.addresses.length - 1;
+                  }
+
                   return ListView.builder(
                     itemCount: state.addresses.length,
                     itemBuilder: (context, index) {
@@ -131,10 +140,9 @@ class _MyAddressesScreenState extends State<MyAddressesScreen> {
                         phone: address.phone,
                         address:
                             '${address.streetAddress}\n${address.cityArea}',
-                        isDefault: address.isDefault,
+                        isDefault: index == defaultIndex,
                         onEdit: () {
-                          Navigator.push(
-                            context,
+                          Navigator.of(context, rootNavigator: true).push(
                             MaterialPageRoute(
                               builder: (context) =>
                                   EditAddressScreen(address: address),
@@ -158,8 +166,7 @@ class _MyAddressesScreenState extends State<MyAddressesScreen> {
                   borderRadius: 12.r,
                   height: 52.h,
                   onPressed: () {
-                    Navigator.push(
-                      context,
+                    Navigator.of(context, rootNavigator: true).push(
                       MaterialPageRoute(
                         builder: (context) => const AddAddressScreen(),
                       ),

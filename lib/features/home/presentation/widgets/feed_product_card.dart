@@ -179,7 +179,7 @@ class FeedProductCard extends StatelessWidget {
                       SizedBox(width: 2.w),
                       Expanded(
                         child: Text(
-                          item.user.name ?? 'Location',
+                          item.location,
 
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.bodyMedium19.copyWith(

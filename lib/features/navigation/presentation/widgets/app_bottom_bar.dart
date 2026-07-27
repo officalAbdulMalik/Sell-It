@@ -2,8 +2,6 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../configs/app_images/app_images.dart';
 import 'bottom_bar_item.dart';
 import 'notched_bottom_bar_painter.dart';
 
@@ -78,9 +76,11 @@ class AppBottomBar extends StatelessWidget {
                         children: [
                           BottomBarItem(
                             label: 'My Ads',
-                            ImagePath: AppImages.myAds,
+                            ImagePath: AppImages.adsIcon,
+                            activeImagePath: AppImages.selectmyads,
                             isActive: currentIndex == 3,
                             onTap: () => onItemSelected(3),
+                            color: Colors.transparent,
                           ),
                           BottomBarItem(
                             label: 'Account',

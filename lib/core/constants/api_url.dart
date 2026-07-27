@@ -8,6 +8,7 @@ class ApiUrl {
   static const String forgotPassword = '$baseUrl/auth/forgot-password';
   static const String verifyEmail = '$baseUrl/auth/verify-email';
   static const String socialLogin = '$baseUrl/auth/social-login';
+  static const String verifyResetOtp = '$baseUrl/auth/verify-reset-otp';
   static const String resetPassword = '$baseUrl/auth/reset-password';
   static const String changePassword = '$baseUrl/user/change-password';
   static const String deleteAccount = '$baseUrl/user/delete-account';
@@ -81,7 +82,8 @@ class ApiUrl {
   static const String updateFcm = '$baseUrl/notifications/update-fcm';
   static const String userFcmToken = '$baseUrl/user/fcm-token';
   static const String getNotifications = '$baseUrl/notifications';
-  static const String markAllNotificationsAsRead = '$baseUrl/notifications/read-all';
+  static const String markAllNotificationsAsRead =
+      '$baseUrl/notifications/read-all';
   static String markNotificationAsRead(String id) =>
       '$baseUrl/notifications/$id/read';
   // stripe
@@ -113,7 +115,8 @@ class ApiUrl {
   // ads
   static const String getAds = "$baseUrl/advertisement";
   static String editAd(String adId) => "$baseUrl/marketplace/edit-ad/$adId";
-  static String duplicateAd(String adId) => "$baseUrl/marketplace/my-ads/$adId/duplicate";
+  static String duplicateAd(String adId) =>
+      "$baseUrl/marketplace/my-ads/$adId/duplicate";
   static String getRecommendedAds(String adId) =>
       "$baseUrl/ads/$adId/recommended";
 

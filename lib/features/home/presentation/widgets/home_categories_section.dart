@@ -21,7 +21,7 @@ class HomeCategoriesSection extends StatelessWidget {
         SizedBox(height: 10.h),
         Container(
           width: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 26.h),
+          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 26.h),
           decoration: BoxDecoration(
             color: AppColors.whiteColor,
             borderRadius: BorderRadius.circular(20.r),
@@ -47,6 +47,7 @@ class HomeCategoriesSection extends StatelessWidget {
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: List.generate(
                             7,
                             (index) => Padding(
@@ -63,6 +64,7 @@ class HomeCategoriesSection extends StatelessWidget {
                         SizedBox(height: 17.h),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: List.generate(
                             7,
                             (index) => Padding(
@@ -107,6 +109,8 @@ class _CategoryItem extends StatelessWidget {
       child: SizedBox(
         width: 50.w,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
+          mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Container(
               width: 40.w,
@@ -119,15 +123,21 @@ class _CategoryItem extends StatelessWidget {
               child: Image.asset(category.imagePath, height: 19.h, width: 19.w),
             ),
             SizedBox(height: 6.h),
-            Text(
-              category.label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontFamily: 'PlusJakartaSans',
-                fontSize: 9.5.sp,
-                fontWeight: FontWeight.w700,
-
-                color: const Color(0xFF8B8E97),
+            Container(
+              height: 28.h,
+              alignment: Alignment.topCenter,
+              child: Text(
+                category.label,
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 9.5.sp,
+                  fontWeight: FontWeight.w700,
+                  height: 1.2,
+                  color: const Color(0xFF8B8E97),
+                ),
               ),
             ),
           ],

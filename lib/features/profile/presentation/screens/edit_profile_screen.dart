@@ -6,7 +6,6 @@ import 'package:cell_it/configs/components/phone_field.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
 import 'dart:io';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -187,6 +186,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
       appBar: AppBar(
+        titleSpacing: 0,
         backgroundColor: AppColors.whiteColor,
         elevation: 0,
         leading: IconButton(
@@ -365,6 +365,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         CustomTextField(
                           controller: _emailController,
                           hintText: 'Enter email address',
+                          readOnly: true,
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
                               return 'Email is required';
@@ -395,18 +396,21 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               LinkedAccountCard(
                                 iconPath: AppImages.googleIcon,
                                 title: 'Google',
-                                subtitle: 'huzaifashah5001@gmail.com',
+                                subtitle: _emailController.text.isNotEmpty
+                                    ? _emailController.text
+                                    : 'Not connected',
                                 buttonText: 'Disconnect',
                                 onButtonTap: () {},
                               ),
-                              LinkedAccountCard(
-                                iconPath: AppImages.appleIcon,
-                                title: 'Apple',
-                                subtitle:
-                                    'Connect your account to your apple account for simplicity and ease',
-                                buttonText: 'Connect',
-                                onButtonTap: () {},
-                              ),
+                              if (Platform.isIOS || !Platform.isAndroid)
+                                LinkedAccountCard(
+                                  iconPath: AppImages.appleIcon,
+                                  title: 'Apple',
+                                  subtitle:
+                                      'Connect your account to your apple account for simplicity and ease',
+                                  buttonText: 'Connect',
+                                  onButtonTap: () {},
+                                ),
                             ],
                           ),
                         ),

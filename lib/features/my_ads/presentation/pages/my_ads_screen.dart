@@ -149,7 +149,6 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                   ),
                 ),
 
-
                 SliverToBoxAdapter(child: SizedBox(height: 20.h)),
 
                 // ── Overview section ─────────────────────────────────────
@@ -203,7 +202,10 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                       dividerColor: AppColors.borderOutlineColor,
                       dividerHeight: 1,
                       tabs: _tabs
-                          .map((t) => Tab(text: t, height: isLandscape ? 36 : 36.h))
+                          .map(
+                            (t) =>
+                                Tab(text: t, height: isLandscape ? 36 : 36.h),
+                          )
                           .toList(),
                     ),
                   ),

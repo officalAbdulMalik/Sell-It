@@ -34,35 +34,47 @@ class ChatInboxModel {
   factory ChatInboxModel.fromJson(Map<String, dynamic> json) {
     // Safely extract ad details
     final adData = json['adId'] is Map<String, dynamic> ? json['adId'] : {};
-    final aiAnalysis = adData['aiAnalysis'] is Map<String, dynamic> ? adData['aiAnalysis'] : {};
+    final aiAnalysis = adData['aiAnalysis'] is Map<String, dynamic>
+        ? adData['aiAnalysis']
+        : {};
     final title = aiAnalysis['suggestedTitle'] ?? 'Advertisement';
     final category = aiAnalysis['category'] ?? '';
     final estimatedPrice = aiAnalysis['estimatedMarketPrice']?.toString() ?? '';
-    
+
     // Attempt to extract ad image if backend sends it (e.g. extractedImages or images or adImage)
     String adImg = '';
-    if (adData['extractedImages'] != null && adData['extractedImages'] is List && adData['extractedImages'].isNotEmpty) {
+    if (adData['extractedImages'] != null &&
+        adData['extractedImages'] is List &&
+        adData['extractedImages'].isNotEmpty) {
       adImg = adData['extractedImages'][0];
-    } else if (adData['images'] != null && adData['images'] is List && adData['images'].isNotEmpty) {
+    } else if (adData['images'] != null &&
+        adData['images'] is List &&
+        adData['images'].isNotEmpty) {
       adImg = adData['images'][0];
     }
 
     // Extract seller and buyer safely
-    final sData = json['sellerId'] is Map<String, dynamic> ? json['sellerId'] : {};
-    final bData = json['buyerId'] is Map<String, dynamic> ? json['buyerId'] : {};
-    
+    final sData = json['sellerId'] is Map<String, dynamic>
+        ? json['sellerId']
+        : {};
+    final bData = json['buyerId'] is Map<String, dynamic>
+        ? json['buyerId']
+        : {};
+
     final sId = sData['_id'] ?? json['sellerId']?.toString() ?? '';
     final sName = sData['name'] ?? '';
-    
+
     final bId = bData['_id'] ?? json['buyerId']?.toString() ?? '';
     final bName = bData['name'] ?? '';
 
     return ChatInboxModel(
       id: json['_id'] ?? '',
       adId: adData['_id'] ?? json['adId']?.toString() ?? '',
-      suggestedTitle: title.toString().isEmpty ? 'Advertisement' : title.toString(),
+      suggestedTitle: title.toString().isEmpty
+          ? 'Advertisement'
+          : title.toString(),
       category: category.toString(),
-      price: estimatedPrice.isEmpty ? '' : '\$$estimatedPrice',
+      price: estimatedPrice.isEmpty ? '' : '\Rs $estimatedPrice',
       adImage: adImg,
       sellerId: sId,
       sellerName: sName,

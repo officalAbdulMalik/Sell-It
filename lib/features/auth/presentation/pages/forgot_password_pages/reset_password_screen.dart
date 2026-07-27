@@ -28,102 +28,105 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-      backgroundColor: AppColors.bgColor,
-      appBar: const AuthBackAppBar(),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Reset Password', style: AppTextStyles.title),
-                SizedBox(height: 8.h),
-                Text(
-                  'Enter your email to receive a code.',
-                  style: AppTextStyles.description,
-                ),
-                SizedBox(height: 32.h),
-                AuthErrorContainer(errorMessage: _errorMessage),
+        backgroundColor: AppColors.bgColor,
+        appBar: const AuthBackAppBar(),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Reset Password', style: AppTextStyles.title),
+                  SizedBox(height: 8.h),
+                  Text(
+                    'Enter your email to receive a code.',
+                    style: AppTextStyles.description,
+                  ),
+                  SizedBox(height: 32.h),
+                  AuthErrorContainer(errorMessage: _errorMessage),
 
-                /// Email
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4.w),
-                  child: Text('Email', style: AppTextStyles.labelText),
-                ),
-                SizedBox(height: 10.h),
-                CustomTextField(
-                  controller: emailController,
-                  hintText: 'alex@example.com',
-                  keyboardType: TextInputType.emailAddress,
-                  prefixIcon: Image.asset(AppImages.emailIcon, width: 24.r, height: 24.r),
-                  onChanged: (value) {
-                    if (_errorMessage != null) {
-                      setState(() => _errorMessage = null);
-                    }
-                  },
-                ),
+                  /// Email
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4.w),
+                    child: Text('Email', style: AppTextStyles.labelText),
+                  ),
+                  SizedBox(height: 10.h),
+                  CustomTextField(
+                    controller: emailController,
+                    hintText: 'alex@example.com',
+                    keyboardType: TextInputType.emailAddress,
+                    prefixIcon: Image.asset(
+                      AppImages.emailIcon,
+                      width: 24.r,
+                      height: 24.r,
+                    ),
+                    onChanged: (value) {
+                      if (_errorMessage != null) {
+                        setState(() => _errorMessage = null);
+                      }
+                    },
+                  ),
 
-                SizedBox(height: 16.h),
+                  SizedBox(height: 16.h),
 
-                BlocConsumer<LoginBloc, LoginState>(
-                  listener: (context, state) {
-                    if (state is ForgotPasswordLoaded) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(
-                          content: Text(
-                            '${state.forgotPasswordResponseModel.msg}. OTP: ${state.forgotPasswordResponseModel.otp}',
+                  BlocConsumer<LoginBloc, LoginState>(
+                    listener: (context, state) {
+                      if (state is ForgotPasswordLoaded) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              '${state.forgotPasswordResponseModel.msg}. OTP: ${state.forgotPasswordResponseModel.otp}',
+                            ),
+                            backgroundColor: Colors.green,
                           ),
-                          backgroundColor: Colors.green,
-                        ),
-                      );
-                      Navigator.pushNamed(
-                        context,
-                        RoutesName.verificationCode,
-                        arguments: {
-                          'email': emailController.text.trim(),
-                          'isForgotPassword': true,
-                        },
-                      );
-                    } else if (state is LoginError) {
-                      setState(() => _errorMessage = state.error);
-                    }
-                  },
-                  builder: (context, state) {
-                    final isLoading = state is LoginLoading;
-                    return ButtonComponent(
-                      showIconLeft: false,
-                      text: 'Send Reset Link',
-                      width: double.infinity,
-                      isLoading: isLoading,
-                      onPressed: isLoading
-                          ? null
-                          : () {
-                              final email = emailController.text.trim();
-                              final emailError = ValidationHelper.validateEmail(email);
-                              if (emailError != null) {
-                                setState(
-                                  () => _errorMessage = emailError,
+                        );
+                        Navigator.pushNamed(
+                          context,
+                          RoutesName.verificationCode,
+                          arguments: {
+                            'email': emailController.text.trim(),
+                            'isForgotPassword': true,
+                          },
+                        );
+                      } else if (state is LoginError) {
+                        setState(() => _errorMessage = state.error);
+                      }
+                    },
+                    builder: (context, state) {
+                      final isLoading = state is LoginLoading;
+                      return ButtonComponent(
+                        showIconLeft: false,
+                        text: 'Send Reset Link',
+                        width: double.infinity,
+                        isLoading: isLoading,
+                        onPressed: isLoading
+                            ? null
+                            : () {
+                                final email = emailController.text.trim();
+                                final emailError =
+                                    ValidationHelper.validateEmail(email);
+                                if (emailError != null) {
+                                  setState(() => _errorMessage = emailError);
+                                  return;
+                                }
+                                setState(() => _errorMessage = null);
+                                context.read<LoginBloc>().add(
+                                  ForgotPasswordRequestEvent(
+                                    data: {'email': email},
+                                  ),
                                 );
-                                return;
-                              }
-                              setState(() => _errorMessage = null);
-                              context.read<LoginBloc>().add(
-                                ForgotPasswordRequestEvent(
-                                  data: {'email': email},
-                                ),
-                              );
-                            },
-                      showIcon: false,
-                    );
-                  },
-                ),
-              ],
+                              },
+                        showIcon: false,
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 }

@@ -30,7 +30,7 @@ class _NotificationsBottomSheetView extends StatelessWidget {
         height: double.infinity,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(38.r)),
         ),
         child: Column(
           children: [
@@ -237,16 +237,16 @@ class _NotificationsBottomSheetView extends StatelessWidget {
 
   Widget _buildHeader(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
+      padding: EdgeInsets.fromLTRB(16.w, 11.h, 16.w, 16.h),
       child: Column(
         children: [
           Container(
-            width: 40.w,
-            height: 4.h,
+            width: 36.w,
+            height: 5.h,
             margin: EdgeInsets.only(bottom: 16.h),
             decoration: BoxDecoration(
               color: const Color(0xFFE2E8F0),
-              borderRadius: BorderRadius.circular(2.r),
+              borderRadius: BorderRadius.circular(100.r),
             ),
           ),
           Row(
@@ -255,9 +255,9 @@ class _NotificationsBottomSheetView extends StatelessWidget {
               Row(
                 children: [
                   BackIconWidget(),
-                  SizedBox(width: 16.w),
+                  SizedBox(width: 25.w),
                   Text('Notifications', style: AppTextStyles.headerText),
-                  SizedBox(width: 8.w),
+                  SizedBox(width: 4.w),
                   BlocBuilder<NotificationBloc, NotificationState>(
                     builder: (context, state) {
                       if (state.unreadCount == 0)

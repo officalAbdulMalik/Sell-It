@@ -33,7 +33,6 @@ class _SkeletonSection extends StatelessWidget {
         SizedBox(
           height: 200.h,
           child: ListView.separated(
-            clipBehavior: Clip.none,
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.only(bottom: 15),
             physics: const NeverScrollableScrollPhysics(),

@@ -6,21 +6,36 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class BottomBarItem extends StatelessWidget {
   final String label;
   final String ImagePath;
+  final String? activeImagePath;
   final bool isActive;
   final VoidCallback onTap;
+  final Color? color;
 
   const BottomBarItem({
     super.key,
     required this.label,
     required this.ImagePath,
+    this.activeImagePath,
     required this.isActive,
     required this.onTap,
+    this.color,
   });
 
   @override
   Widget build(BuildContext context) {
     final Color activeColor = AppColors.stepperTextColor;
-    final Color inactiveColor = AppColors.neutralColor700;
+    final Color inactiveColor = isActive
+        ? activeColor
+        : (color == Colors.transparent
+              ? AppColors.neutralColor700
+              : (color ?? AppColors.neutralColor700));
+    final Color? imageColor =
+        (color == Colors.transparent || activeImagePath != null)
+        ? null
+        : (isActive ? activeColor : inactiveColor);
+    final String currentImagePath = (isActive && activeImagePath != null)
+        ? activeImagePath!
+        : ImagePath;
 
     return Expanded(
       child: InkWell(
@@ -32,18 +47,18 @@ class BottomBarItem extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
-                ImagePath,
+                currentImagePath,
                 height: 20,
                 width: 20,
                 fit: BoxFit.contain,
-                color: isActive ? activeColor : inactiveColor,
+                color: imageColor,
               ),
               SizedBox(height: 4),
               Text(
                 label,
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodyMedium10.copyWith(
-                  color: isActive ? activeColor : inactiveColor,
+                  color: inactiveColor,
                 ),
               ),
             ],

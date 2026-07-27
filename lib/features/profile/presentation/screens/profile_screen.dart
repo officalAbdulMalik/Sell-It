@@ -39,10 +39,10 @@ class ProfileScreen extends StatelessWidget {
     await TokenManager.instance.clearToken();
     await SharedPref.instance.clearAuth();
     if (context.mounted) {
-      Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(
-        RoutesName.login,
-        (route) => false,
-      );
+      Navigator.of(
+        context,
+        rootNavigator: true,
+      ).pushNamedAndRemoveUntil(RoutesName.login, (route) => false);
     }
   }
 
@@ -230,7 +230,7 @@ class ProfileScreen extends StatelessWidget {
                       },
                     ),
                     ProfileItemWidget(
-                      iconPath: AppImages.adsIcon, // Placeholder from line 72
+                      iconPath: AppImages.adsleft, // Placeholder from line 72
                       title: 'Ads Left',
                       subtitle: ' ', // Empty or remove
                       trailing: Text(

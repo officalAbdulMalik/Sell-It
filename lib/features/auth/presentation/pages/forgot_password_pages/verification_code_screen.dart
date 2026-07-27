@@ -46,87 +46,102 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-      backgroundColor: AppColors.bgColor,
-      appBar: const AuthBackAppBar(),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('Check your Email', style: AppTextStyles.title),
-                SizedBox(height: 8.h),
-                Text(
-                  'We sent a code to ${widget.email.trim()}',
-                  style: AppTextStyles.description,
-                ),
-                SizedBox(height: 32.h),
-                AuthErrorContainer(errorMessage: _errorMessage),
-    
-                /// OTP Boxes
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: List.generate(
-                    6,
-                    (index) => OtpBox(controller: _otpControllers[index]),
+        backgroundColor: AppColors.bgColor,
+        appBar: const AuthBackAppBar(),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Check your Email', style: AppTextStyles.title),
+                  SizedBox(height: 8.h),
+                  Text(
+                    'We sent a code to ${widget.email.trim()}',
+                    style: AppTextStyles.description,
                   ),
-                ),
-    
-                SizedBox(height: 16.h),
-    
-                BlocConsumer<LoginBloc, LoginState>(
-                  listener: (context, state) {
-                    if (state is VerifyEmailLoaded) {
-                      context.read<ProfileBloc>().add(FetchUserProfileEvent());
-                      Navigator.pushNamedAndRemoveUntil(
-                        context,
-                        RoutesName.home,
-                        (route) => false,
-                      );
-                    } else if (state is LoginError) {
-                      setState(() => _errorMessage = state.error);
-                    }
-                  },
-                  builder: (context, state) {
-                    return ButtonComponent(
-                      text: 'Verify Code',
-                      showIconLeft: false,
-                      isLoading: state is LoginLoading,
-                      onPressed: () {
-                        final otp = _otpControllers.map((c) => c.text).join();
-                        if (otp.length < 6) {
-                          setState(
-                            () => _errorMessage = 'Please enter all 6 digits',
-                          );
-                          return;
-                        }
-                        if (widget.isForgotPassword) {
-                          Navigator.pushNamed(
-                            context,
-                            RoutesName.newPassword,
-                            arguments: {'email': widget.email.trim(), 'otp': otp},
-                          );
-                          return;
-                        }
-    
-                        setState(() => _errorMessage = null);
-                        context.read<LoginBloc>().add(
-                          VerifyEmailRequestEvent(
-                            data: {'email': widget.email.trim(), 'code': otp},
-                          ),
+                  SizedBox(height: 32.h),
+                  AuthErrorContainer(errorMessage: _errorMessage),
+
+                  /// OTP Boxes
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: List.generate(
+                      6,
+                      (index) => OtpBox(controller: _otpControllers[index]),
+                    ),
+                  ),
+
+                  SizedBox(height: 16.h),
+
+                  BlocConsumer<LoginBloc, LoginState>(
+                    listener: (context, state) {
+                      if (state is VerifyEmailLoaded) {
+                        context.read<ProfileBloc>().add(
+                          FetchUserProfileEvent(),
                         );
-                      },
-                      showIcon: false,
-                    );
-                  },
-                ),
-              ],
+                        Navigator.pushNamedAndRemoveUntil(
+                          context,
+                          RoutesName.home,
+                          (route) => false,
+                        );
+                      } else if (state is VerifyResetOtpLoaded) {
+                        Navigator.pushNamed(
+                          context,
+                          RoutesName.newPassword,
+                          arguments: {
+                            'email': widget.email.trim(),
+                            'otp': _otpControllers.map((c) => c.text).join(),
+                          },
+                        );
+                      } else if (state is LoginError) {
+                        setState(() => _errorMessage = state.error);
+                      }
+                    },
+                    builder: (context, state) {
+                      return ButtonComponent(
+                        text: 'Verify Code',
+                        showIconLeft: false,
+                        isLoading: state is LoginLoading,
+                        onPressed: () {
+                          final otp = _otpControllers.map((c) => c.text).join();
+                          if (otp.length < 6) {
+                            setState(
+                              () => _errorMessage = 'Code must be 6 digits',
+                            );
+                            return;
+                          }
+
+                          setState(() => _errorMessage = null);
+                          if (widget.isForgotPassword) {
+                            context.read<LoginBloc>().add(
+                              VerifyResetOtpRequestEvent(
+                                data: {
+                                  'email': widget.email.trim(),
+                                  'code': otp,
+                                },
+                              ),
+                            );
+                            return;
+                          }
+
+                          context.read<LoginBloc>().add(
+                            VerifyEmailRequestEvent(
+                              data: {'email': widget.email.trim(), 'code': otp},
+                            ),
+                          );
+                        },
+                        showIcon: false,
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 }

@@ -36,18 +36,27 @@ class AppColors {
 
   static const Color TextFieldHintColor = Color(0xffD1D5DB);
   static const Color descriptiontextColor = Color(0xff9899B0);
+  static const Color recentColor = Color(0xff111114);
+  static const Color dividerColor = Color(0xffECECEF);
 
   static const Color whiteColor = Color(0xFFFFFFFF);
   static const Color blackColor = Color(0xFF000000);
   static const Color errorTextColor = Color(0xff991B1B);
   static const Color reportTextColor = Color(0xffD4533A);
+  static const Color errorborderColor = Color(0xffFECACA);
+  static const Color errorBgColor = Color(0xffFEF2F2);
 
   static const Color redColor = Color(0xffFF3B30);
   static const Color redColor1 = Color(0xffEF4444);
 
   static const Color blackTextColor = Color(0xff0B0B0F);
   static const Color cardLightTextColor = Color(0xff8B8E97);
+  static const Color color55555C = Color(0xff55555C);
+
+  static const Color recentSearchTextColor = Color(0xff8E8E93);
+
   static const Color timeTextColor = Color(0xffA8A29E);
+  static const Color colorF1F1F3 = Color(0xffF1F1F3);
 
   static const Color ScrollColor = Color(0xFFE2E8F0);
   static const Color TabColor = Color(0xff51526A);
@@ -59,6 +68,8 @@ class AppColors {
     0xFF4C6FFF,
   ).withValues(alpha: 0.10);
   static Color stepperTextColor = Color(0xff4C6FFF);
+  static Color filtercontainerBgColor = Color(0xffEAF4FF);
+
   static Color reportColor = Color(0xffC24E39);
 
   static Color black5pacity = const Color(0xff000000).withValues(alpha: 0.05);

@@ -43,6 +43,14 @@ final class VerifyEmailLoaded extends LoginState {
   List<Object> get props => [verifyEmailResponseModel];
 }
 
+final class VerifyResetOtpLoaded extends LoginState {
+  final ForgotPasswordResponseModel responseModel;
+  const VerifyResetOtpLoaded({required this.responseModel});
+
+  @override
+  List<Object> get props => [responseModel];
+}
+
 final class ResetPasswordLoaded extends LoginState {
   final ForgotPasswordResponseModel responseModel;
   const ResetPasswordLoaded({required this.responseModel});

@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -24,30 +25,94 @@ class _FilterScreenState extends State<FilterScreen> {
   bool _featuredListings = false;
   bool _trendingListings = false;
 
+  late final TextEditingController _minPriceController;
+  late final TextEditingController _maxPriceController;
+  final FocusNode _minFocusNode = FocusNode();
+  final FocusNode _maxFocusNode = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _minPriceController = TextEditingController(
+      text: _priceRange.start > 0 ? _priceRange.start.toInt().toString() : '',
+    );
+    _maxPriceController = TextEditingController(
+      text: _priceRange.end >= 3000 ? '' : _priceRange.end.toInt().toString(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _minPriceController.dispose();
+    _maxPriceController.dispose();
+    _minFocusNode.dispose();
+    _maxFocusNode.dispose();
+    super.dispose();
+  }
+
+  void _onMinPriceChanged(String val) {
+    setState(() {
+      final minVal = double.tryParse(val) ?? 0.0;
+      final maxVal = _priceRange.end;
+      _priceRange = RangeValues(
+        minVal.clamp(0.0, 3000.0),
+        maxVal < minVal ? minVal.clamp(0.0, 3000.0) : maxVal,
+      );
+      if (maxVal < minVal && !_maxFocusNode.hasFocus) {
+        _maxPriceController.text = _priceRange.end >= 3000
+            ? ''
+            : _priceRange.end.toInt().toString();
+      }
+    });
+  }
+
+  void _onMaxPriceChanged(String val) {
+    setState(() {
+      final maxVal = val.isEmpty || (double.tryParse(val) ?? 3000.0) >= 3000.0
+          ? 3000.0
+          : (double.tryParse(val) ?? 3000.0);
+      final minVal = _priceRange.start;
+      _priceRange = RangeValues(
+        minVal > maxVal ? maxVal.clamp(0.0, 3000.0) : minVal,
+        maxVal.clamp(0.0, 3000.0),
+      );
+      if (minVal > maxVal && !_minFocusNode.hasFocus) {
+        _minPriceController.text = _priceRange.start > 0
+            ? _priceRange.start.toInt().toString()
+            : '';
+      }
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       appBar: AppBar(
+        titleSpacing: 0,
+        centerTitle: false,
+
         backgroundColor: AppColors.whiteColor,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(
-            Icons.arrow_back,
-            color: AppColors.titleTextColor,
-            size: 24.sp,
-          ),
-          onPressed: () => Navigator.pop(context),
+          icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.h),
+          onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
           'Filters',
-          style: AppTextStyles.title2.copyWith(color: AppColors.titleTextColor),
+          style: AppTextStyles.labelText1.copyWith(
+            color: AppColors.blackTextColor,
+            fontWeight: FontWeight.w500,
+          ),
         ),
+
         actions: [
           TextButton(
             onPressed: () {
               setState(() {
                 _priceRange = const RangeValues(0, 3000);
+                _minPriceController.text = '';
+                _maxPriceController.text = '';
                 _selectedDistance = '';
                 _selectedCondition = '';
                 _selectedPosted = '';
@@ -57,9 +122,8 @@ class _FilterScreenState extends State<FilterScreen> {
             },
             child: Text(
               'Reset',
-              style: AppTextStyles.buttonText2.copyWith(
+              style: AppTextStyles.bodyMedium17.copyWith(
                 color: AppColors.stepperTextColor,
-                fontWeight: FontWeight.w500,
               ),
             ),
           ),
@@ -67,63 +131,128 @@ class _FilterScreenState extends State<FilterScreen> {
         ],
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildSectionTitle('PRICE RANGE'),
-            SizedBox(height: 12.h),
+            SizedBox(height: 10.h),
             Row(
               children: [
                 Expanded(
                   child: Container(
-                    padding: EdgeInsets.symmetric(
-                      vertical: 12.h,
-                      horizontal: 16.w,
-                    ),
+                    height: 44.h,
+                    width: double.infinity,
+                    alignment: Alignment.centerLeft,
+                    padding: EdgeInsets.symmetric(horizontal: 14.w),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4F5F7),
+                      color: AppColors.colorF1F1F3,
                       borderRadius: BorderRadius.circular(12.r),
                     ),
-                    child: Text(
-                      'Min - \$${_priceRange.start.toInt()}',
-                      style: AppTextStyles.title4.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
+                    child: Row(
+                      children: [
+                        Text(
+                          'Min - \$',
+                          style: AppTextStyles.bodyMedium18.copyWith(
+                            fontSize: 14.sp,
+                            color: AppColors.recentColor,
+                          ),
+                        ),
+                        Expanded(
+                          child: TextField(
+                            controller: _minPriceController,
+                            focusNode: _minFocusNode,
+                            keyboardType: TextInputType.number,
+                            style: AppTextStyles.bodyMedium18.copyWith(
+                              fontSize: 14.sp,
+                              color: AppColors.recentColor,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: '0',
+                              hintStyle: AppTextStyles.bodyMedium18.copyWith(
+                                fontSize: 14.sp,
+                                color: AppColors.recentColor.withValues(
+                                  alpha: 0.6,
+                                ),
+                              ),
+                              border: InputBorder.none,
+                              isDense: true,
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                            onChanged: _onMinPriceChanged,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
-                SizedBox(width: 12.w),
+                SizedBox(width: 8.w),
                 Expanded(
                   child: Container(
-                    padding: EdgeInsets.symmetric(
-                      vertical: 12.h,
-                      horizontal: 16.w,
-                    ),
+                    height: 44.h,
+                    width: double.infinity,
+                    alignment: Alignment.centerLeft,
+                    padding: EdgeInsets.symmetric(horizontal: 14.w),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF4F5F7),
+                      color: AppColors.colorF1F1F3,
                       borderRadius: BorderRadius.circular(12.r),
                     ),
-                    child: Text(
-                      _priceRange.end >= 3000
-                          ? 'Max - Any'
-                          : 'Max - \$${_priceRange.end.toInt()}',
-                      style: AppTextStyles.title4.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
+                    child: Row(
+                      children: [
+                        Text(
+                          _maxPriceController.text.isNotEmpty
+                              ? 'Max - \$'
+                              : 'Max - ',
+                          style: AppTextStyles.bodyMedium18.copyWith(
+                            fontSize: 14.sp,
+                            color: AppColors.recentColor,
+                          ),
+                        ),
+                        Expanded(
+                          child: TextField(
+                            controller: _maxPriceController,
+                            focusNode: _maxFocusNode,
+                            keyboardType: TextInputType.number,
+                            style: AppTextStyles.bodyMedium18.copyWith(
+                              fontSize: 14.sp,
+                              color: AppColors.recentColor,
+                            ),
+                            decoration: InputDecoration(
+                              hintText: 'Any',
+                              hintStyle: AppTextStyles.bodyMedium18.copyWith(
+                                fontSize: 14.sp,
+                                color: AppColors.recentColor.withValues(
+                                  alpha: 0.6,
+                                ),
+                              ),
+                              border: InputBorder.none,
+                              isDense: true,
+                              contentPadding: EdgeInsets.zero,
+                            ),
+                            onChanged: _onMaxPriceChanged,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 10.h),
             SliderTheme(
               data: SliderTheme.of(context).copyWith(
-                activeTrackColor: AppColors.stepperTextColor,
-                inactiveTrackColor: const Color(0xFFE2E4E9),
+                activeTrackColor: const Color(0xFF4C6FFF),
+                inactiveTrackColor: const Color(0xFFECECEF),
                 thumbColor: AppColors.whiteColor,
-                overlayColor: AppColors.stepperTextColor.withValues(alpha: 0.2),
+                overlayColor: const Color(0xFF4C6FFF).withValues(alpha: 0.15),
                 trackHeight: 4.h,
+                rangeTrackShape: _CustomRangeSliderTrackShape(
+                  thumbRadius: 12.r,
+                ),
+                rangeThumbShape: _CustomRangeSliderThumbShape(
+                  enabledThumbRadius: 12.r,
+                ),
+                overlayShape: RoundSliderOverlayShape(overlayRadius: 20.r),
                 activeTickMarkColor: Colors.transparent,
                 inactiveTickMarkColor: Colors.transparent,
               ),
@@ -135,28 +264,32 @@ class _FilterScreenState extends State<FilterScreen> {
                 onChanged: (RangeValues values) {
                   setState(() {
                     _priceRange = values;
+                    if (!_minFocusNode.hasFocus) {
+                      _minPriceController.text = values.start > 0
+                          ? values.start.toInt().toString()
+                          : '';
+                    }
+                    if (!_maxFocusNode.hasFocus) {
+                      _maxPriceController.text = values.end >= 3000
+                          ? ''
+                          : values.end.toInt().toString();
+                    }
                   });
                 },
               ),
             ),
-            SizedBox(height: 32.h),
+            SizedBox(height: 20.h),
             _buildSectionTitle('LOCATION'),
-            SizedBox(height: 12.h),
+            SizedBox(height: 10.h),
             Row(
               children: [
-                Icon(
-                  Icons.location_on,
-                  color: AppColors.stepperTextColor,
-                  size: 16.sp,
-                ),
-                SizedBox(width: 8.w),
+                Image.asset(AppImages.locationIcon, width: 15.w, height: 15.h),
+                SizedBox(width: 2.w),
                 Text(
                   'Peshawar, Pakistan',
-                  style: AppTextStyles.title4.copyWith(
-                    fontWeight: FontWeight.w600,
-                  ),
+                  style: AppTextStyles.title4.copyWith(fontSize: 12.sp),
                 ),
-                SizedBox(width: 4.w),
+                SizedBox(width: 2.w),
                 Icon(
                   Icons.keyboard_arrow_right,
                   color: AppColors.stepperTextColor,
@@ -164,29 +297,29 @@ class _FilterScreenState extends State<FilterScreen> {
                 ),
               ],
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 10.h),
             _buildSegmentedControl(
               options: ['5 km', '25 km', '50 km', 'Anywhere'],
               selectedValue: _selectedDistance,
               onChanged: (val) => setState(() => _selectedDistance = val),
             ),
-            SizedBox(height: 32.h),
+            SizedBox(height: 20.h),
             _buildSectionTitle('CONDITION'),
-            SizedBox(height: 16.h),
+            SizedBox(height: 10.h),
             _buildSegmentedControl(
               options: ['Any', 'New', 'Used'],
               selectedValue: _selectedCondition,
               onChanged: (val) => setState(() => _selectedCondition = val),
             ),
-            SizedBox(height: 32.h),
+            SizedBox(height: 20.h),
             _buildSectionTitle('POSTED'),
-            SizedBox(height: 16.h),
+            SizedBox(height: 10.h),
             _buildSegmentedControl(
               options: ['Today', 'This week', 'This month', 'Any'],
               selectedValue: _selectedPosted,
               onChanged: (val) => setState(() => _selectedPosted = val),
             ),
-            SizedBox(height: 32.h),
+            SizedBox(height: 20.h),
             _buildSwitchTile(
               title: 'Featured listings',
               value: _featuredListings,
@@ -203,7 +336,7 @@ class _FilterScreenState extends State<FilterScreen> {
         ),
       ),
       bottomSheet: Container(
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
         color: AppColors.whiteColor,
         child: ElevatedButton(
           onPressed: () async {
@@ -279,9 +412,9 @@ class _FilterScreenState extends State<FilterScreen> {
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.stepperTextColor,
-            minimumSize: Size(double.infinity, 54.h),
+            minimumSize: Size(double.infinity, 47.h),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16.r),
+              borderRadius: BorderRadius.circular(8.r),
             ),
             elevation: 0,
           ),
@@ -301,6 +434,7 @@ class _FilterScreenState extends State<FilterScreen> {
                 'Apply Filters',
                 style: AppTextStyles.buttonText.copyWith(
                   color: AppColors.whiteColor,
+                  fontSize: 15.sp,
                   fontWeight: FontWeight.w600,
                 ),
               );
@@ -315,8 +449,8 @@ class _FilterScreenState extends State<FilterScreen> {
     return Text(
       title,
       style: AppTextStyles.descriptions2.copyWith(
-        color: AppColors.cardLightTextColor,
-        letterSpacing: 0.5,
+        color: AppColors.recentSearchTextColor,
+        letterSpacing: 0.7,
       ),
     );
   }
@@ -327,11 +461,13 @@ class _FilterScreenState extends State<FilterScreen> {
     required ValueChanged<String> onChanged,
   }) {
     return Container(
-      padding: EdgeInsets.all(4.w),
+      height: 35.h,
+      alignment: Alignment.centerLeft,
+      padding: EdgeInsets.symmetric(horizontal: 27.w),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8F9FA),
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: const Color(0xFFF1F3F5)),
+        color: AppColors.bgColor,
+        borderRadius: BorderRadius.circular(10.r),
+        // border: Border.all(color: AppColors.dividerColor),
       ),
       child: Row(
         children: options.map((option) {
@@ -341,16 +477,19 @@ class _FilterScreenState extends State<FilterScreen> {
               onTap: () => onChanged(option),
               behavior: HitTestBehavior.opaque,
               child: Container(
-                padding: EdgeInsets.symmetric(vertical: 10.h),
+                height: 30.h,
+                alignment: Alignment.center,
+                // padding: EdgeInsets.symmetric(vertical: 10.h),
                 decoration: isSelected
                     ? BoxDecoration(
                         color: AppColors.whiteColor,
-                        borderRadius: BorderRadius.circular(12.r),
-                        boxShadow: const [
+                        borderRadius: BorderRadius.circular(8.r),
+                        boxShadow: [
                           BoxShadow(
-                            color: Color(0x0C000000),
+                            color: AppColors.blackColor.withValues(alpha: 0.10),
                             blurRadius: 4,
-                            offset: Offset(0, 2),
+                            offset: Offset(0, 1),
+                            spreadRadius: 0,
                           ),
                         ],
                       )
@@ -358,14 +497,12 @@ class _FilterScreenState extends State<FilterScreen> {
                 child: Center(
                   child: Text(
                     option,
-                    style: AppTextStyles.title4.copyWith(
+                    style: AppTextStyles.bodyMedium17.copyWith(
                       color: isSelected
-                          ? AppColors.titleTextColor
-                          : AppColors.cardLightTextColor,
-                      fontWeight: isSelected
-                          ? FontWeight.w600
-                          : FontWeight.w400,
-                      fontSize: 12.sp,
+                          ? AppColors.recentColor
+                          : AppColors.color55555C,
+
+                      fontSize: 13.sp,
                     ),
                   ),
                 ),
@@ -388,8 +525,9 @@ class _FilterScreenState extends State<FilterScreen> {
         Text(
           title,
           style: AppTextStyles.title4.copyWith(
-            color: AppColors.titleTextColor,
+            color: AppColors.recentColor,
             fontWeight: FontWeight.w500,
+            fontSize: 15.sp,
           ),
         ),
         CupertinoSwitch(
@@ -399,5 +537,124 @@ class _FilterScreenState extends State<FilterScreen> {
         ),
       ],
     );
+  }
+}
+
+class _CustomRangeSliderTrackShape extends RangeSliderTrackShape {
+  final double thumbRadius;
+
+  const _CustomRangeSliderTrackShape({this.thumbRadius = 12.0});
+
+  @override
+  Rect getPreferredRect({
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    Offset offset = Offset.zero,
+    bool isEnabled = false,
+    bool isDiscrete = false,
+  }) {
+    final double trackHeight = sliderTheme.trackHeight ?? 4.0;
+    final double trackLeft = offset.dx + thumbRadius;
+    final double trackTop =
+        offset.dy + (parentBox.size.height - trackHeight) / 2;
+    final double trackWidth = parentBox.size.width - (thumbRadius * 2);
+    return Rect.fromLTWH(trackLeft, trackTop, trackWidth, trackHeight);
+  }
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset offset, {
+    required RenderBox parentBox,
+    required SliderThemeData sliderTheme,
+    required Animation<double> enableAnimation,
+    required Offset startThumbCenter,
+    required Offset endThumbCenter,
+    bool isEnabled = false,
+    bool isDiscrete = false,
+    required TextDirection textDirection,
+  }) {
+    final Canvas canvas = context.canvas;
+    final double trackHeight = sliderTheme.trackHeight ?? 4.0;
+    final double trackTop =
+        offset.dy + (parentBox.size.height - trackHeight) / 2;
+    final Rect fullTrackRect = Rect.fromLTWH(
+      offset.dx,
+      trackTop,
+      parentBox.size.width,
+      trackHeight,
+    );
+
+    final Paint inactivePaint = Paint()
+      ..color = sliderTheme.inactiveTrackColor ?? const Color(0xFFECECEF)
+      ..style = PaintingStyle.fill;
+
+    final Paint activePaint = Paint()
+      ..color = sliderTheme.activeTrackColor ?? const Color(0xFF4C6FFF)
+      ..style = PaintingStyle.fill;
+
+    // Draw full width inactive track with rounded corners
+    final RRect fullRRect = RRect.fromRectAndRadius(
+      fullTrackRect,
+      Radius.circular(trackHeight / 2),
+    );
+    canvas.drawRRect(fullRRect, inactivePaint);
+
+    // Draw active track between thumbs with rounded corners
+    final Rect activeTrackRect = Rect.fromLTRB(
+      startThumbCenter.dx,
+      trackTop,
+      endThumbCenter.dx,
+      trackTop + trackHeight,
+    );
+    final RRect activeRRect = RRect.fromRectAndRadius(
+      activeTrackRect,
+      Radius.circular(trackHeight / 2),
+    );
+    canvas.drawRRect(activeRRect, activePaint);
+  }
+}
+
+class _CustomRangeSliderThumbShape extends RangeSliderThumbShape {
+  final double enabledThumbRadius;
+
+  const _CustomRangeSliderThumbShape({this.enabledThumbRadius = 12.0});
+
+  @override
+  Size getPreferredSize(bool isEnabled, bool isDiscrete) {
+    return Size.fromRadius(enabledThumbRadius);
+  }
+
+  @override
+  void paint(
+    PaintingContext context,
+    Offset center, {
+    required Animation<double> activationAnimation,
+    required Animation<double> enableAnimation,
+    bool isDiscrete = false,
+    bool isEnabled = false,
+    bool? isOnTop,
+    required SliderThemeData sliderTheme,
+    TextDirection textDirection = TextDirection.ltr,
+    Thumb thumb = Thumb.start,
+    bool isPressed = false,
+  }) {
+    final Canvas canvas = context.canvas;
+
+    // Draw shadow: X=0, Y=1, Blur=6 (sigma=3.0), Color=#000000 at 25% opacity
+    final Paint shadowPaint = Paint()
+      ..color = const Color(0xFF000000).withValues(alpha: 0.25)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0);
+    canvas.drawCircle(
+      center + const Offset(0, 1),
+      enabledThumbRadius,
+      shadowPaint,
+    );
+
+    // Draw white thumb circle (24x24)
+    final Paint thumbPaint = Paint()
+      ..color = Colors.white
+      ..style = PaintingStyle.fill;
+    canvas.drawCircle(center, enabledThumbRadius, thumbPaint);
   }
 }

@@ -10,6 +10,7 @@ import 'package:cell_it/features/search/presentation/bloc/search_state.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
 import 'package:cell_it/features/home/presentation/widgets/feed_product_card.dart';
 import 'package:cell_it/features/search/presentation/widgets/sort_by_bottom_sheet.dart';
+import 'package:cell_it/features/search/presentation/widgets/search_shimmer_grid.dart';
 import 'package:cell_it/features/search/data/repository/search_repository.dart';
 import 'package:cell_it/features/search/presentation/pages/filter_screen.dart';
 
@@ -33,6 +34,7 @@ class _SearchScreenState extends State<SearchScreen> {
     super.initState();
     _searchBloc = SearchBloc(repository: SearchRepository());
     if (widget.initialCategory != null) {
+      _searchController.text = widget.initialCategory!;
       _searchBloc.add(
         SearchFilterApplied({'category': widget.initialCategory}),
       );
@@ -72,45 +74,45 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return BlocProvider.value(
       value: _searchBloc,
       child: GestureDetector(
         onTap: () => FocusScope.of(context).unfocus(),
         child: Scaffold(
           backgroundColor: AppColors.bgColor,
-        appBar: AppBar(
-          backgroundColor: AppColors.bgColor,
-          elevation: 0,
-          leading: IconButton(
-            icon: Image.asset(
-              AppImages.arrowleft,
-              width: 24.w,
-              height: 24.h,
-              color: AppColors.titleTextColor,
+          appBar: AppBar(
+            titleSpacing: 0,
+            backgroundColor: AppColors.whiteColor,
+            elevation: 0,
+            leading: IconButton(
+              icon: Image.asset(
+                AppImages.arrowleft,
+                width: 24.w,
+                height: 24.h,
+                color: AppColors.titleTextColor,
+              ),
+              onPressed: () => Navigator.of(context).pop(),
             ),
-            onPressed: () => Navigator.of(context).pop(),
-          ),
-          title: Text(
-            'Search',
-            style: AppTextStyles.title2.copyWith(
-              color: AppColors.titleTextColor,
+            title: Text(
+              'Search',
+              style: AppTextStyles.labelText1.copyWith(
+                color: AppColors.blackTextColor,
+                fontWeight: FontWeight.w500,
+              ),
             ),
+            centerTitle: false,
           ),
-          centerTitle: true,
-        ),
-        body: Column(
-          children: [
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-              child: BlocBuilder<SearchBloc, SearchState>(
-                builder: (context, state) {
-                  Widget? suffixIcon;
-                  List<Widget> suffixActions = [];
-
-                  if (_searchController.text.isNotEmpty) {
-                    suffixActions.add(
-                      IconButton(
+          body: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                child: BlocBuilder<SearchBloc, SearchState>(
+                  builder: (context, state) {
+                    Widget? suffixIcon;
+                    if (_searchController.text.isNotEmpty) {
+                      suffixIcon = IconButton(
                         icon: Icon(
                           Icons.close,
                           color: AppColors.titleTextColor,
@@ -120,127 +122,131 @@ class _SearchScreenState extends State<SearchScreen> {
                           _searchController.clear();
                           _focusNode.requestFocus();
                         },
-                      ),
-                    );
-                  }
+                      );
+                    }
 
-                  suffixActions.add(
-                    Padding(
-                      padding: EdgeInsets.only(
-                        right: isLandscape ? 8 : 8.w,
-                        left: suffixActions.isNotEmpty ? 0 : (isLandscape ? 8 : 8.w),
-                      ),
-                      child: GestureDetector(
-                        onTap: () async {
-                          await Navigator.of(context, rootNavigator: true).push(
-                            MaterialPageRoute(
-                              builder: (context) => BlocProvider.value(
-                                value: _searchBloc,
-                                child: const FilterScreen(),
-                              ),
-                            ),
-                          );
-                          // We no longer need to dispatch the event here because FilterScreen will do it directly.
-                        },
-                        child: Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Container(
-                              padding: EdgeInsets.all(isLandscape ? 8 : 8.w),
-                              decoration: BoxDecoration(
-                                color: AppColors.stepperTextColor,
-                                borderRadius: BorderRadius.circular(12.r),
-                              ),
-                                child: Icon(
-                                  Icons.tune,
-                                  color: AppColors.whiteColor,
-                                  size: isLandscape ? 16 : 16.sp,
-                                ),
-                            ),
-                            if (context.read<SearchBloc>().activeFiltersCount >
-                                0)
-                              Positioned(
-                                right: -4,
-                                top: -4,
-                                child: Container(
-                                  padding: EdgeInsets.all(isLandscape ? 4 : 4.w),
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.whiteColor,
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: Text(
-                                    '${context.read<SearchBloc>().activeFiltersCount}',
-                                      style: TextStyle(
-                                        color: AppColors.stepperTextColor,
-                                        fontSize: isLandscape ? 8 : 8.sp,
-                                        fontWeight: FontWeight.w700,
-                                      ),
-                                  ),
-                                ),
-                              ),
-                          ],
+                    return Row(
+                      children: [
+                        Expanded(
+                          child: CustomSearchTextField(
+                            hasShadow: true,
+                            height: 47.h,
+                            fillColor: AppColors.whiteColor,
+                            imagePath: AppImages.searchIcon,
+                            searchController: _searchController,
+                            focusNode: _focusNode,
+                            autofocus: false,
+                            onSubmitted: _onSubmitted,
+                            suffixIcon: suffixIcon,
+                          ),
                         ),
-                      ),
-                    ),
-                  );
-
-                  if (suffixActions.isNotEmpty) {
-                    suffixIcon = Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: suffixActions,
+                        SizedBox(width: 10.w),
+                        GestureDetector(
+                          onTap: () async {
+                            await Navigator.of(
+                              context,
+                              rootNavigator: true,
+                            ).push(
+                              MaterialPageRoute(
+                                builder: (context) => BlocProvider.value(
+                                  value: _searchBloc,
+                                  child: const FilterScreen(),
+                                ),
+                              ),
+                            );
+                            // We no longer need to dispatch the event here because FilterScreen will do it directly.
+                          },
+                          child: Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Container(
+                                height: 44.h,
+                                width: 44.w,
+                                decoration: BoxDecoration(
+                                  color: AppColors.stepperTextColor,
+                                  borderRadius: BorderRadius.circular(14.r),
+                                ),
+                                alignment: Alignment.center,
+                                child: Image.asset(
+                                  AppImages.filtericon,
+                                  width: 19.w,
+                                  height: 19.h,
+                                ),
+                              ),
+                              if (context
+                                      .read<SearchBloc>()
+                                      .activeFiltersCount >
+                                  0)
+                                Positioned(
+                                  right: -4,
+                                  top: -4,
+                                  child: Container(
+                                    height: 18.h,
+                                    width: 18.w,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(
+                                      color: AppColors.whiteColor,
+                                      shape: BoxShape.circle,
+                                      border: Border.all(
+                                        color: AppColors.filtercontainerBgColor,
+                                        width: 2,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      '${context.read<SearchBloc>().activeFiltersCount}',
+                                      style: AppTextStyles.cardText2.copyWith(
+                                        fontSize: 10.sp,
+                                        color: AppColors.stepperTextColor,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
                     );
-                  }
-
-                  return CustomSearchTextField(
-                    imagePath: AppImages.searchIcon,
-                    searchController: _searchController,
-                    focusNode: _focusNode,
-                    autofocus: false,
-                    onSubmitted: _onSubmitted,
-                    suffixIcon: suffixIcon,
-                  );
-                },
+                  },
+                ),
               ),
-            ),
-            Expanded(
-              child: BlocBuilder<SearchBloc, SearchState>(
-                builder: (context, state) {
-                  if (state is SearchInitial) {
-                    return _buildInitialState(context, state);
-                  } else if (state is SearchSuggestionsLoaded) {
-                    return _buildSuggestionsState(context, state);
-                  } else if (state is SearchLoading) {
-                    return Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.stepperTextColor,
-                      ),
-                    );
-                  } else if (state is SearchLoaded) {
-                    return _buildResultsState(context, state);
-                  } else if (state is SearchEmpty) {
-                    return _buildEmptyState(state.query);
-                  } else if (state is SearchError) {
-                    return Center(
-                      child: Text(
-                        state.message,
-                        style: AppTextStyles.descriptions,
-                      ),
-                    );
-                  }
-                  return const SizedBox.shrink();
-                },
+              Expanded(
+                child: BlocBuilder<SearchBloc, SearchState>(
+                  builder: (context, state) {
+                    if (state is SearchInitial) {
+                      return _buildInitialState(context, state);
+                    } else if (state is SearchSuggestionsLoaded) {
+                      if (state.suggestions.isEmpty) {
+                        return _buildEmptyState(state.query);
+                      }
+                      return _buildSuggestionsState(context, state);
+                    } else if (state is SearchLoading) {
+                      return const SearchShimmerGrid();
+                    } else if (state is SearchLoaded) {
+                      return _buildResultsState(context, state);
+                    } else if (state is SearchEmpty) {
+                      return _buildEmptyState(state.query);
+                    } else if (state is SearchError) {
+                      return Center(
+                        child: Text(
+                          state.message,
+                          style: AppTextStyles.descriptions,
+                        ),
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
       ),
     );
   }
 
   Widget _buildInitialState(BuildContext context, SearchInitial state) {
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -251,7 +257,8 @@ class _SearchScreenState extends State<SearchScreen> {
                 Text(
                   'RECENT SEARCH',
                   style: AppTextStyles.descriptions2.copyWith(
-                    color: AppColors.cardLightTextColor,
+                    color: AppColors.recentSearchTextColor,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 GestureDetector(
@@ -259,9 +266,9 @@ class _SearchScreenState extends State<SearchScreen> {
                       context.read<SearchBloc>().add(const SearchClearRecent()),
                   child: Text(
                     'Clear',
-                    style: AppTextStyles.buttonText2.copyWith(
+                    style: AppTextStyles.bodyMedium17.copyWith(
                       color: AppColors.stepperTextColor,
-                      fontSize: 12.sp,
+                      fontSize: 13.sp,
                     ),
                   ),
                 ),
@@ -273,7 +280,7 @@ class _SearchScreenState extends State<SearchScreen> {
               physics: const NeverScrollableScrollPhysics(),
               itemCount: state.recentSearches.length,
               separatorBuilder: (context, index) =>
-                  const Divider(color: AppColors.borderOutlineColor, height: 1),
+                  const Divider(color: AppColors.dividerColor, height: 1),
               itemBuilder: (context, index) {
                 return ListTile(
                   contentPadding: EdgeInsets.zero,
@@ -284,12 +291,15 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                   title: Text(
                     state.recentSearches[index].query,
-                    style: AppTextStyles.title4,
+                    style: AppTextStyles.bodyMedium18.copyWith(
+                      fontSize: 14.sp,
+                      color: AppColors.recentColor,
+                    ),
                   ),
                   trailing: IconButton(
                     icon: Icon(
                       Icons.close,
-                      color: AppColors.titleTextColor,
+                      color: AppColors.blackColor,
                       size: 20.sp,
                     ),
                     onPressed: () {
@@ -298,6 +308,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       );
                     },
                   ),
+
                   onTap: () {
                     _searchController.text = state.recentSearches[index].query;
                     _onSubmitted(state.recentSearches[index].query);
@@ -305,85 +316,87 @@ class _SearchScreenState extends State<SearchScreen> {
                 );
               },
             ),
-            SizedBox(height: 24.h),
+
+            SizedBox(height: 20.h),
           ],
           Text(
             'BROWSE CATEGORIES',
             style: AppTextStyles.descriptions2.copyWith(
-              color: AppColors.cardLightTextColor,
+              color: AppColors.recentSearchTextColor,
+              fontWeight: FontWeight.w700,
             ),
           ),
-          SizedBox(height: 16.h),
-          Container(
-            width: double.infinity,
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 10.h),
-            decoration: BoxDecoration(
-              color: AppColors.whiteColor,
-              borderRadius: BorderRadius.circular(22.r),
-              boxShadow: const [
-                BoxShadow(
-                  color: AppColors.whiteColor,
-                  blurRadius: 24,
-                  spreadRadius: 0,
-                  offset: Offset(0, 8),
-                ),
-              ],
-            ),
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                return SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  child: ConstrainedBox(
-                    constraints: BoxConstraints(
-                      minWidth: constraints.maxWidth,
-                    ),
-                    child: IntrinsicWidth(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _buildCategoryItem('Phones', AppImages.phoneicon),
-                              _buildCategoryItem('Cars', AppImages.carIcon),
-                              _buildCategoryItem(
-                                'Buy\nProperty',
-                                AppImages.buyproperty,
-                              ),
-                              _buildCategoryItem('For\nRent', AppImages.forrent),
-                              _buildCategoryItem('Electronics', AppImages.electronics),
-                              _buildCategoryItem('Bikes', AppImages.bikes),
-                              _buildCategoryItem('Business', AppImages.business, isLast: true),
-                            ],
-                          ),
-                          SizedBox(height: 14.h),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              _buildCategoryItem('Services', AppImages.services),
-                              _buildCategoryItem('Pets', AppImages.pets),
-                              _buildCategoryItem('Furniture', AppImages.furniture),
-                              _buildCategoryItem('Fashion', AppImages.fashion),
-                              _buildCategoryItem('Sports', AppImages.sports),
-                              _buildCategoryItem('Kids', AppImages.kids),
-                              _buildCategoryItem('Other', AppImages.others, isLast: true),
-                            ],
-                          ),
-                        ],
-                      ),
+          SizedBox(height: 15.h),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                physics: const BouncingScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: constraints.maxWidth),
+                  child: IntrinsicWidth(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _buildCategoryItem('Phones', AppImages.phoneicon),
+                            _buildCategoryItem('Cars', AppImages.carIcon),
+                            _buildCategoryItem(
+                              'Buy\nProperty',
+                              AppImages.buyproperty,
+                            ),
+                            _buildCategoryItem('For\nRent', AppImages.forrent),
+                            _buildCategoryItem(
+                              'Electronics',
+                              AppImages.electronics,
+                            ),
+                            _buildCategoryItem('Bikes', AppImages.bikes),
+                            _buildCategoryItem(
+                              'Business',
+                              AppImages.business,
+                              isLast: true,
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 14.h),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            _buildCategoryItem('Services', AppImages.services),
+                            _buildCategoryItem('Pets', AppImages.pets),
+                            _buildCategoryItem(
+                              'Furniture',
+                              AppImages.furniture,
+                            ),
+                            _buildCategoryItem('Fashion', AppImages.fashion),
+                            _buildCategoryItem('Sports', AppImages.sports),
+                            _buildCategoryItem('Kids', AppImages.kids),
+                            _buildCategoryItem(
+                              'Other',
+                              AppImages.others,
+                              isLast: true,
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ),
-                );
-              },
-            ),
+                ),
+              );
+            },
           ),
         ],
       ),
     );
   }
 
-  Widget _buildCategoryItem(String title, String imagePath, {bool isLast = false}) {
+  Widget _buildCategoryItem(
+    String title,
+    String imagePath, {
+    bool isLast = false,
+  }) {
     final categoryName = title.replaceAll('\n', ' ');
     return Padding(
       padding: EdgeInsets.only(right: isLast ? 0 : 12.w),
@@ -435,18 +448,19 @@ class _SearchScreenState extends State<SearchScreen> {
       padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
       itemCount: state.suggestions.length,
       separatorBuilder: (context, index) =>
-          const Divider(color: AppColors.borderOutlineColor, height: 1),
+          const Divider(color: AppColors.dividerColor, height: 1),
       itemBuilder: (context, index) {
         final suggestion = state.suggestions[index];
         return ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: Image.asset(
-            AppImages.searchIcon,
-            width: 20.w,
-            height: 20.w,
-            color: AppColors.titleTextColor,
+          leading: Image.asset(AppImages.searchIcon, width: 16.w, height: 16.h),
+          title: Text(
+            suggestion.title,
+            style: AppTextStyles.title4.copyWith(
+              fontSize: 16.sp,
+              color: AppColors.recentColor,
+            ),
           ),
-          title: Text(suggestion.title, style: AppTextStyles.title4),
           trailing: Icon(
             Icons.arrow_outward,
             color: AppColors.titleTextColor,
@@ -462,28 +476,32 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildResultsState(BuildContext context, SearchLoaded state) {
-    final isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
+    final isLandscape =
+        MediaQuery.of(context).orientation == Orientation.landscape;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: isLandscape ? 8 : 12.h),
+          padding: EdgeInsets.symmetric(
+            horizontal: 16.w,
+            vertical: isLandscape ? 8 : 10.h,
+          ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               RichText(
                 text: TextSpan(
                   text: '${state.results.length} ',
-                  style: AppTextStyles.title4.copyWith(
-                    fontWeight: FontWeight.w700,
-                    fontSize: isLandscape ? 14 : null,
+                  style: AppTextStyles.bodyMedium21.copyWith(
+                    color: AppColors.blackColor,
+                    fontSize: isLandscape ? 14 : 15.sp,
                   ),
                   children: [
                     TextSpan(
                       text: 'results',
-                      style: AppTextStyles.descriptions.copyWith(
-                        color: AppColors.cardLightTextColor,
-                        fontSize: isLandscape ? 12 : null,
+                      style: AppTextStyles.bodyMedium20.copyWith(
+                        color: AppColors.recentSearchTextColor,
+                        fontSize: isLandscape ? 12 : 15.sp,
                       ),
                     ),
                   ],
@@ -500,14 +518,15 @@ class _SearchScreenState extends State<SearchScreen> {
                       state.sortOption,
                       style: AppTextStyles.title4.copyWith(
                         fontWeight: FontWeight.w500,
+                        color: AppColors.recentColor,
                         fontSize: isLandscape ? 14 : null,
                       ),
                     ),
                     SizedBox(width: 4.w),
                     Icon(
                       Icons.keyboard_arrow_down,
-                      color: AppColors.titleTextColor,
-                      size: isLandscape ? 20 : 20.sp,
+                      color: AppColors.blackColor,
+                      size: isLandscape ? 20 : 14.sp,
                     ),
                   ],
                 ),
@@ -522,15 +541,15 @@ class _SearchScreenState extends State<SearchScreen> {
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               crossAxisSpacing: 12.w,
-              mainAxisSpacing: 16.h,
-              childAspectRatio: 0.7,
+              mainAxisSpacing: 12.h,
+              childAspectRatio: 0.64,
             ),
             itemCount:
                 state.results.length +
                 (state.hasReachedMax ? 0 : 2), // Add mock spaces for loading
             itemBuilder: (context, index) {
               if (index >= state.results.length) {
-                return const Center(child: CircularProgressIndicator());
+                return const SearchCardShimmer();
               }
               return FeedProductCard(item: state.results[index]);
             },
@@ -542,25 +561,114 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Widget _buildEmptyState(String query) {
     return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Image.asset(AppImages.notfound, width: 120.w, height: 120.w),
-          SizedBox(height: 16.h),
-          Text(
-            query.isEmpty
-                ? 'No results found'
-                : 'No results found for "$query"',
-            style: AppTextStyles.title2,
-            textAlign: TextAlign.center,
-          ),
-          SizedBox(height: 8.h),
-          Text(
-            'Try checking your spelling or use more general terms',
-            textAlign: TextAlign.center,
-            style: AppTextStyles.descriptions,
-          ),
-        ],
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              alignment: Alignment.center,
+              height: 76.h,
+              width: 76.w,
+              decoration: BoxDecoration(
+                color: AppColors.colorF1F1F3,
+                shape: BoxShape.circle,
+              ),
+              child: Image.asset(
+                AppImages.searchnotfound,
+                width: 32.w,
+                height: 32.w,
+              ),
+            ),
+            SizedBox(height: 10.h),
+            Text(
+              'No results found',
+              style: AppTextStyles.title2.copyWith(
+                fontSize: 19.sp,
+                color: AppColors.recentColor,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 8.h),
+            RichText(
+              textAlign: TextAlign.center,
+              text: TextSpan(
+                style: AppTextStyles.descriptions,
+                children: [
+                  const TextSpan(text: 'No results found for '),
+                  TextSpan(
+                    text: query,
+                    style: AppTextStyles.descriptions.copyWith(
+                      color: AppColors.stepperTextColor,
+                    ),
+                  ),
+                  const TextSpan(
+                    text:
+                        ', try clearing the filters or changing the search term',
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(height: 10.h),
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton(
+                onPressed: () async {
+                  await Navigator.of(context, rootNavigator: true).push(
+                    MaterialPageRoute(
+                      builder: (context) => BlocProvider.value(
+                        value: _searchBloc,
+                        child: const FilterScreen(),
+                      ),
+                    ),
+                  );
+                },
+                style: ElevatedButton.styleFrom(
+                  fixedSize: Size(double.infinity, 47.h),
+                  backgroundColor: AppColors.stepperTextColor,
+                  foregroundColor: AppColors.whiteColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  elevation: 0,
+                ),
+                child: Text(
+                  'Filters',
+                  style: AppTextStyles.buttonText.copyWith(
+                    color: AppColors.whiteColor,
+                    fontSize: 15.sp,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 10.h),
+            SizedBox(
+              width: double.infinity,
+              height: 47.h,
+              child: ElevatedButton(
+                onPressed: () {
+                  _searchController.clear();
+                  _focusNode.requestFocus();
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.containercolor,
+                  foregroundColor: AppColors.stepperTextColor,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8.r),
+                  ),
+                  elevation: 0,
+                ),
+                child: Text(
+                  'Search',
+                  style: AppTextStyles.buttonText.copyWith(
+                    color: AppColors.stepperTextColor,
+                    fontSize: 15.sp,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

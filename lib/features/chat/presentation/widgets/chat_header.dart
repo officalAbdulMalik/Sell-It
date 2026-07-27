@@ -20,8 +20,8 @@ class ChatHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Chats', style: AppTextStyles.title.copyWith(fontSize: 20)),
-          SizedBox(height: 4),
+          Text('Chats', style: AppTextStyles.title.copyWith(fontSize: 20.sp)),
+          // SizedBox(height: 4),
           Text('Good afternoon 👋', style: AppTextStyles.descriptions),
         ],
       ),

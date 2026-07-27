@@ -40,119 +40,141 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
     return GestureDetector(
       onTap: () => FocusScope.of(context).unfocus(),
       child: Scaffold(
-      backgroundColor: AppColors.bgColor,
-      appBar: const AuthBackAppBar(),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('New Password', style: AppTextStyles.title),
-                SizedBox(height: 8.h),
-                Text(
-                  'Create a new secure password',
-                  style: AppTextStyles.description,
-                ),
-                SizedBox(height: 32.h),
-
-                AuthErrorContainer(errorMessage: _errorMessage),
-
-                /// Password
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4.w),
-                  child: Text('New Password', style: AppTextStyles.labelText),
-                ),
-                SizedBox(height: 8.h),
-                CustomTextField(
-                  controller: _passwordController,
-                  hintText: '********',
-                  prefixIcon: Image.asset(AppImages.passwordIcon, width: 24, height: 24),
-                  suffixIcon: Image.asset(AppImages.eyeIcon, width: 24, height: 24),
-                  obscureText: true,
-                ),
-
-                SizedBox(height: 16.h),
-
-                /// Confirm Password
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4.w),
-                  child: Text(
-                    'Confirm New Password',
-                    style: AppTextStyles.labelText,
+        backgroundColor: AppColors.bgColor,
+        appBar: const AuthBackAppBar(),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            child: Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('New Password', style: AppTextStyles.title),
+                  SizedBox(height: 8.h),
+                  Text(
+                    'Create a new secure password',
+                    style: AppTextStyles.description,
                   ),
-                ),
-                SizedBox(height: 8.h),
-                CustomTextField(
-                  controller: _confirmPasswordController,
-                  hintText: '********',
-                  prefixIcon: Image.asset(AppImages.passwordIcon, width: 24, height: 24),
-                  suffixIcon: Image.asset(AppImages.eyeIcon, width: 24, height: 24),
-                  obscureText: true,
-                ),
+                  SizedBox(height: 32.h),
 
-                SizedBox(height: 24.h),
+                  AuthErrorContainer(errorMessage: _errorMessage),
 
-                BlocConsumer<LoginBloc, LoginState>(
-                  listener: (context, state) {
-                    if (state is ResetPasswordLoaded) {
-                      Navigator.pushNamedAndRemoveUntil(
-                        context,
-                        RoutesName.login,
-                        (route) => false,
-                      );
-                    } else if (state is LoginError) {
-                      setState(() => _errorMessage = state.error);
-                    }
-                  },
-                  builder: (context, state) {
-                    return ButtonComponent(
-                      text: 'Reset Password',
-                      width: double.infinity,
-                      showIconLeft: false,
-                      isLoading: state is LoginLoading,
-                      onPressed: () {
-                        final passwordError = ValidationHelper.validatePassword(_passwordController.text);
-                        if (passwordError != null) {
-                          setState(() => _errorMessage = passwordError);
-                          return;
-                        }
-                        // Optional match check if confirm password is provided
-                        if (_confirmPasswordController.text.isNotEmpty &&
-                            _passwordController.text !=
-                                _confirmPasswordController.text) {
-                          setState(
-                            () => _errorMessage = 'Passwords do not match',
-                          );
-                          return;
-                        }
+                  /// Password
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4.w),
+                    child: Text('New Password', style: AppTextStyles.labelText),
+                  ),
+                  SizedBox(height: 8.h),
+                  CustomTextField(
+                    controller: _passwordController,
+                    hintText: '********',
+                    prefixIcon: Image.asset(
+                      AppImages.passwordIcon,
+                      width: 24,
+                      height: 24,
+                    ),
+                    suffixIcon: Image.asset(
+                      AppImages.eyeIcon,
+                      width: 24,
+                      height: 24,
+                    ),
+                    obscureText: true,
+                  ),
 
-                        setState(() => _errorMessage = null);
-                        context.read<LoginBloc>().add(
-                          ResetPasswordRequestEvent(
-                            data: {
-                              'email': widget.email.trim(),
-                              'code': widget.otp,
-                              'newPassword': _passwordController.text,
-                              'confirmNewPassword':
-                                  _confirmPasswordController.text.isEmpty
-                                  ? _passwordController.text
-                                  : _confirmPasswordController.text,
-                            },
-                          ),
+                  SizedBox(height: 16.h),
+
+                  /// Confirm Password
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 4.w),
+                    child: Text(
+                      'Confirm New Password',
+                      style: AppTextStyles.labelText,
+                    ),
+                  ),
+                  SizedBox(height: 8.h),
+                  CustomTextField(
+                    controller: _confirmPasswordController,
+                    hintText: '********',
+                    prefixIcon: Image.asset(
+                      AppImages.passwordIcon,
+                      width: 24,
+                      height: 24,
+                    ),
+                    suffixIcon: Image.asset(
+                      AppImages.eyeIcon,
+                      width: 24,
+                      height: 24,
+                    ),
+                    obscureText: true,
+                  ),
+
+                  SizedBox(height: 24.h),
+
+                  BlocConsumer<LoginBloc, LoginState>(
+                    listener: (context, state) {
+                      if (state is ResetPasswordLoaded) {
+                        Navigator.pushNamedAndRemoveUntil(
+                          context,
+                          RoutesName.login,
+                          (route) => false,
                         );
-                      },
-                      showIcon: false,
-                    );
-                  },
-                ),
-              ],
+                      } else if (state is LoginError) {
+                        setState(() => _errorMessage = state.error);
+                      }
+                    },
+                    builder: (context, state) {
+                      return ButtonComponent(
+                        text: 'Reset Password',
+                        width: double.infinity,
+                        showIconLeft: false,
+                        isLoading: state is LoginLoading,
+                        onPressed: () {
+                          final passwordError =
+                              ValidationHelper.validatePassword(
+                                _passwordController.text,
+                              );
+                          if (passwordError != null) {
+                            setState(() => _errorMessage = passwordError);
+                            return;
+                          }
+                          if (_confirmPasswordController.text.isEmpty) {
+                            setState(
+                              () => _errorMessage =
+                                  'Please confirm your new password',
+                            );
+                            return;
+                          }
+                          if (_passwordController.text !=
+                              _confirmPasswordController.text) {
+                            setState(
+                              () => _errorMessage = 'Passwords do not match',
+                            );
+                            return;
+                          }
+
+                          setState(() => _errorMessage = null);
+                          context.read<LoginBloc>().add(
+                            ResetPasswordRequestEvent(
+                              data: {
+                                'email': widget.email.trim(),
+                                'code': widget.otp,
+                                'newPassword': _passwordController.text,
+                                'confirmNewPassword':
+                                    _confirmPasswordController.text,
+                              },
+                            ),
+                          );
+                        },
+                        showIcon: false,
+                      );
+                    },
+                  ),
+                ],
+              ),
             ),
           ),
         ),
       ),
-    ),
     );
   }
 }

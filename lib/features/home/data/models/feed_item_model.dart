@@ -72,6 +72,8 @@ class FeedItemModel {
   final int chatCount;
   final int engagementScore;
   final String createdAt;
+  final String city;
+  final String address;
 
   const FeedItemModel({
     required this.id,
@@ -86,6 +88,8 @@ class FeedItemModel {
     required this.chatCount,
     required this.engagementScore,
     required this.createdAt,
+    this.city = '',
+    this.address = '',
   });
 
   String get firstImage =>
@@ -100,10 +104,22 @@ class FeedItemModel {
 
   String get category => aiAnalysis.category;
 
+  String get location {
+    if (city.isNotEmpty && address.isNotEmpty) {
+      if (address.toLowerCase().contains(city.toLowerCase())) {
+        return address;
+      }
+      return '$city, $address';
+    }
+    if (city.isNotEmpty) return city;
+    if (address.isNotEmpty) return address;
+    return 'Pakistan';
+  }
+
   String get timeAgo {
-    if (createdAt == null || createdAt!.isEmpty) return '';
+    if (createdAt.isEmpty) return '';
     try {
-      final date = DateTime.parse(createdAt!).toLocal();
+      final date = DateTime.parse(createdAt).toLocal();
       final diff = DateTime.now().difference(date);
       if (diff.inDays > 365) return '${(diff.inDays / 365).floor()}y ago';
       if (diff.inDays > 30) return '${(diff.inDays / 30).floor()}mo ago';
@@ -152,6 +168,8 @@ class FeedItemModel {
       chatCount: (json['chatCount'] as num?)?.toInt() ?? 0,
       engagementScore: (json['engagementScore'] as num?)?.toInt() ?? 0,
       createdAt: json['createdAt'] as String? ?? '',
+      city: json['city'] as String? ?? '',
+      address: json['address'] as String? ?? '',
     );
   }
 
@@ -167,6 +185,8 @@ class FeedItemModel {
     int? chatCount,
     int? engagementScore,
     String? createdAt,
+    String? city,
+    String? address,
   }) {
     return FeedItemModel(
       id: id ?? this.id,
@@ -180,6 +200,8 @@ class FeedItemModel {
       chatCount: chatCount ?? this.chatCount,
       engagementScore: engagementScore ?? this.engagementScore,
       createdAt: createdAt ?? this.createdAt,
+      city: city ?? this.city,
+      address: address ?? this.address,
     );
   }
 }

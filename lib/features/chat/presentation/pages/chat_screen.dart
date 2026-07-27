@@ -72,23 +72,24 @@ class _ChatScreenState extends State<ChatScreen> {
           child: Column(
             children: [
               const ChatHeader(),
+              SizedBox(height: 15.h),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: ChatTabBar(
                   selectedIndex: _selectedTabIndex,
                   onTabChanged: _onTabChanged,
                 ),
               ),
-              SizedBox(height: 16),
+              SizedBox(height: 8.h),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16),
+                padding: EdgeInsets.symmetric(horizontal: 16.w),
                 child: CustomSearchTextField(
                   imagePath: AppImages.searchIcon,
                   searchController: _searchController,
                   hintText: 'Search Conversations',
                 ),
               ),
-              SizedBox(height: 16),
+              SizedBox(height: 10.h),
               BlocProvider.value(
                 value: _inboxBloc,
                 child: BlocBuilder<InboxBloc, InboxState>(
@@ -112,7 +113,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       }
 
                       return ListView.builder(
-                        padding: EdgeInsets.fromLTRB(16, 16, 16, 120),
+                        padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 120.h),
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
                         itemCount: inboxes.length,

@@ -62,8 +62,8 @@ class PublicProfileInfo {
   });
 
   PublicProfileInfo.fromJson(Map<String, dynamic> json) {
-    bio = json['bio'];
-    address = json['address'];
+    bio = json['bio'] ?? json['about'];
+    address = json['address'] ?? json['location'];
     profileImage = json['profileImage'];
     id = json['_id'];
     name = json['name'];

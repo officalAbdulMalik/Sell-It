@@ -27,119 +27,120 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     return BlocConsumer<ProfileBloc, ProfileState>(
       listener: (context, state) {
         if (state is ProfileChangePasswordSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message)));
           Navigator.popUntil(context, (route) => route.isFirst);
         } else if (state is ProfileChangePasswordError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
       builder: (context, state) {
         return Scaffold(
-      backgroundColor: AppColors.bgColor,
-      appBar: AppBar(
-        backgroundColor: AppColors.whiteColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Change Password',
-          style: AppTextStyles.labelText1.copyWith(
-            color: AppColors.blackTextColor,
-            fontWeight: FontWeight.w500,
+          backgroundColor: AppColors.bgColor,
+          appBar: AppBar(
+            backgroundColor: AppColors.whiteColor,
+            elevation: 0,
+            leading: IconButton(
+              icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
+              onPressed: () => Navigator.pop(context),
+            ),
+            title: Text(
+              'Change Password',
+              style: AppTextStyles.labelText1.copyWith(
+                color: AppColors.blackTextColor,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            centerTitle: false,
           ),
-        ),
-        centerTitle: false,
-      ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(16.w, 16.w, 16.w, 100.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _buildTextField(
-              'Old Password',
-              'Enter old password',
-              _oldPasswordController,
-            ),
-            _buildTextField(
-              'New Password',
-              'Enter new password',
-              _newPasswordController,
-            ),
-            _buildTextField(
-              'Confirm Password',
-              'Enter new password again',
-              _confirmPasswordController,
-            ),
+          body: SingleChildScrollView(
+            padding: EdgeInsets.fromLTRB(16.w, 16.w, 16.w, 100.h),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildTextField(
+                  'Old Password',
+                  'Enter old password',
+                  _oldPasswordController,
+                ),
+                _buildTextField(
+                  'New Password',
+                  'Enter new password',
+                  _newPasswordController,
+                ),
+                _buildTextField(
+                  'Confirm Password',
+                  'Enter new password again',
+                  _confirmPasswordController,
+                ),
 
-            Container(
-              padding: EdgeInsets.all(16.w),
-              decoration: BoxDecoration(
-                color: AppColors.whiteColor,
-                borderRadius: BorderRadius.circular(16.r),
-                border: Border.all(color: AppColors.borderOutlineColor),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildRequirementItem('Must have at least 8 characters'),
-                  _buildRequirementItem('Must have at least 1 number'),
-                  _buildRequirementItem('Must have at least 1 letter'),
-                  _buildRequirementItem(
-                    'Must have at least 1 special character (@,#,\$,%,etc)',
+                Container(
+                  padding: EdgeInsets.all(16.w),
+                  decoration: BoxDecoration(
+                    color: AppColors.whiteColor,
+                    borderRadius: BorderRadius.circular(16.r),
+                    border: Border.all(color: AppColors.borderOutlineColor),
                   ),
-                ],
-              ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildRequirementItem('Must have at least 8 characters'),
+                      _buildRequirementItem('Must have at least 1 number'),
+                      _buildRequirementItem('Must have at least 1 letter'),
+                      _buildRequirementItem(
+                        'Must have at least 1 special character (@,#,\$,%,etc)',
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-      bottomNavigationBar: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.only(
-            left: 16.w,
-            right: 16.w,
-            top: 16.w,
-            bottom: 16.w + 80.h, // Extra space for persistent bottom bar
           ),
-          child: ButtonComponent(
-            text: 'Save',
-            showIconLeft: false,
-            showIcon: false,
-            borderRadius: 12.r,
-            height: 52.h,
-            isLoading: state is ProfileChangePasswordLoading,
-            onPressed: () {
-              if (_newPasswordController.text.isEmpty ||
-                  _oldPasswordController.text.isEmpty) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Please fill all fields')),
-                );
-                return;
-              }
-              if (_newPasswordController.text !=
-                  _confirmPasswordController.text) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(content: Text('Passwords do not match')),
-                );
-                return;
-              }
-              context.read<ProfileBloc>().add(
+          bottomNavigationBar: SafeArea(
+            child: Padding(
+              padding: EdgeInsets.only(
+                left: 16.w,
+                right: 16.w,
+                top: 16.w,
+                bottom: 16.w + 80.h, // Extra space for persistent bottom bar
+              ),
+              child: ButtonComponent(
+                text: 'Save',
+                showIconLeft: false,
+                showIcon: false,
+                borderRadius: 12.r,
+                height: 52.h,
+                isLoading: state is ProfileChangePasswordLoading,
+                onPressed: () {
+                  if (_newPasswordController.text.isEmpty ||
+                      _oldPasswordController.text.isEmpty ||
+                      _confirmPasswordController.text.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Please fill all fields')),
+                    );
+                    return;
+                  }
+                  if (_newPasswordController.text !=
+                      _confirmPasswordController.text) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Passwords do not match')),
+                    );
+                    return;
+                  }
+                  context.read<ProfileBloc>().add(
                     ChangePasswordEvent(
                       oldPassword: _oldPasswordController.text,
                       newPassword: _newPasswordController.text,
                     ),
                   );
-            },
+                },
+              ),
+            ),
           ),
-        ),
-      ),
-    );
+        );
       },
     );
   }

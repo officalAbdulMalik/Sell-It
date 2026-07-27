@@ -8,10 +8,12 @@ class HomeProductData {
   final String imageUrl;
   final String? videoUrl;
   final String sellerId;
+  final String address;
 
   const HomeProductData({
     this.id = '',
     this.sellerId = '',
+    this.address = '',
     required this.title,
     required this.price,
     required this.location,
@@ -20,4 +22,16 @@ class HomeProductData {
     required this.imageUrl,
     this.videoUrl,
   });
+
+  String get displayLocation {
+    if (location.isNotEmpty && address.isNotEmpty) {
+      if (address.toLowerCase().contains(location.toLowerCase())) {
+        return address;
+      }
+      return '$location, $address';
+    }
+    if (location.isNotEmpty) return location;
+    if (address.isNotEmpty) return address;
+    return 'Pakistan';
+  }
 }

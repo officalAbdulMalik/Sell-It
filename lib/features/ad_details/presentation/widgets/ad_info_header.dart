@@ -1,11 +1,6 @@
-import 'dart:developer';
-
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/core/widgets/bottom_sheets/map_action_bottom_sheet.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
 import 'package:flutter/material.dart';
@@ -80,7 +75,7 @@ class AdInfoHeader extends StatelessWidget {
               children: [
                 Image.asset(AppImages.locationIcon, height: 18.h, width: 18.w),
                 SizedBox(width: 4.w),
-                Text(product.location, style: AppTextStyles.cardText3),
+                Text(product.displayLocation, style: AppTextStyles.cardText3),
                 Icon(
                   Icons.chevron_right_rounded,
                   color: AppColors.stepperTextColor,

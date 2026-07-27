@@ -510,13 +510,13 @@ class _ConversationScreenState extends State<ConversationScreen> {
         children: [
           CircleAvatar(
             backgroundColor: AppColors.intigoColor,
-            radius: 20,
+            radius: 20.r,
             child: Text(
               initials.isNotEmpty ? initials : 'S',
-              style: AppTextStyles.title4.copyWith(color: AppColors.whiteColor),
+              style: AppTextStyles.title8.copyWith(color: AppColors.whiteColor),
             ),
           ),
-          SizedBox(width: 10),
+          SizedBox(width: 10.w),
           Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -531,8 +531,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Container(
-                      width: 8,
-                      height: 8,
+                      width: 8.w,
+                      height: 8.h,
                       decoration: const BoxDecoration(
                         color: AppColors.liveColor,
                         shape: BoxShape.circle,
@@ -542,6 +542,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     Text(
                       'Online now',
                       style: AppTextStyles.descriptions.copyWith(
+                        fontWeight: FontWeight.w400,
                         color: AppColors.liveColor,
                       ),
                     ),

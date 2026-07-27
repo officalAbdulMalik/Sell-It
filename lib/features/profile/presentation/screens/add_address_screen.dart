@@ -46,6 +46,7 @@ class _AddAddressScreenState extends State<AddAddressScreen> {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
       appBar: AppBar(
+        titleSpacing: 0,
         backgroundColor: AppColors.whiteColor,
         elevation: 0,
         leading: IconButton(

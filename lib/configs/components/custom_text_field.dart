@@ -58,10 +58,10 @@ class _CustomTextFieldState extends State<CustomTextField> {
         onTap: () => setState(() => _isObscured = !_isObscured),
         child: Icon(
           _isObscured
-              ? Icons.visibility_off_outlined
-              : Icons.visibility_outlined,
+              ? Icons.visibility_outlined
+              : Icons.visibility_off_outlined,
           size: 24,
-          color: colorScheme.onSurface.withOpacity(0.5),
+          color: AppColors.TextFieldHintColor,
         ),
       );
     } else {

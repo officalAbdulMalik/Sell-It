@@ -85,7 +85,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         handleAndroidBackButtonPress: true,
         resizeToAvoidBottomInset: false,
         hideNavigationBarWhenKeyboardAppears: true,
-        navBarHeight: 98, // Increased from 68 to accommodate the Sell button's hit area
+        navBarHeight:
+            98, // Increased from 68 to accommodate the Sell button's hit area
         // confineToSafeArea: false prevents the package from adding an extra
         // safe-area gap (device bottom inset) on top of navBarHeight, which
         // was causing an empty strip below the bar.

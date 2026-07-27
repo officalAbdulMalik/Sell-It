@@ -1,4 +1,8 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AuthErrorContainer extends StatelessWidget {
   final String? errorMessage;
@@ -13,25 +17,20 @@ class AuthErrorContainer extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
       margin: const EdgeInsets.only(bottom: 24.0),
       decoration: BoxDecoration(
-        color: const Color(0xffFEF2F2),
+        color: AppColors.errorBgColor,
         borderRadius: BorderRadius.circular(12.0),
-        border: Border.all(color: const Color(0xffFEE2E2)),
+        border: Border.all(color: AppColors.errorborderColor),
       ),
       child: Row(
         children: [
-          const Icon(
-            Icons.error_outline,
-            color: const Color(0xffEF4444),
-            size: 20.0,
-          ),
+          Image.asset(AppImages.authinfo, height: 16.h, width: 16.w),
           const SizedBox(width: 8.0),
           Expanded(
             child: Text(
               errorMessage!,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: const Color(0xffB91C1C),
-                fontSize: 14.0,
-                fontWeight: FontWeight.w500,
+              style: AppTextStyles.descriptions.copyWith(
+                fontSize: 14.sp,
+                color: AppColors.errorTextColor,
               ),
             ),
           ),

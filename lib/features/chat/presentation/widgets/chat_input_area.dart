@@ -460,17 +460,17 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               ),
               SizedBox(height: 24.h),
               _buildAttachmentOption(
-                Icons.camera_alt_outlined,
+                AppImages.camera,
                 'Camera',
                 () => _pickImage(ImageSource.camera, context),
               ),
               _buildAttachmentOption(
-                Icons.photo_outlined,
+                AppImages.gallery,
                 'Photos',
                 () => _pickImage(ImageSource.gallery, context),
               ),
               _buildAttachmentOption(
-                Icons.location_on_outlined,
+                AppImages.locationIcon,
                 'Location',
                 () => _openLocation(context),
               ),
@@ -556,18 +556,18 @@ class _ChatInputAreaState extends State<ChatInputArea> {
   }
 
   Widget _buildAttachmentOption(
-    IconData icon,
+    String ImagePath,
     String title,
     VoidCallback onTap,
   ) {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
+        padding: EdgeInsets.symmetric(horizontal: 42.w, vertical: 16.h),
         child: Row(
           children: [
-            Icon(icon, color: AppColors.stepperTextColor, size: 24.sp),
-            SizedBox(width: 24.w),
+            Image.asset(ImagePath, height: 17.h, width: 17.w),
+            SizedBox(width: 11.w),
             Text(
               title,
               style: AppTextStyles.bodyMedium19.copyWith(

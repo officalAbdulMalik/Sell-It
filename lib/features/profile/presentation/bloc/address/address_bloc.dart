@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/profile/data/repository/address_repository.dart';
+import 'package:cell_it/features/profile/data/models/address_model.dart';
 import 'address_event.dart';
 import 'address_state.dart';
 
@@ -14,14 +15,38 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     on<ClearAddresses>((event, emit) => emit(const AddressState()));
   }
 
+  List<AddressModel> _enforceSingleDefault(List<AddressModel> addresses) {
+    if (addresses.isEmpty) return addresses;
+    int defaultIndex = addresses.lastIndexWhere((a) => a.isDefault);
+    if (defaultIndex == -1) {
+      defaultIndex = addresses.length - 1;
+    }
+    return [
+      for (int i = 0; i < addresses.length; i++)
+        if (i == defaultIndex && !addresses[i].isDefault)
+          addresses[i].copyWith(isDefault: true)
+        else if (i != defaultIndex && addresses[i].isDefault)
+          addresses[i].copyWith(isDefault: false)
+        else
+          addresses[i],
+    ];
+  }
+
   Future<void> _onLoadAddresses(
     LoadAddresses event,
     Emitter<AddressState> emit,
   ) async {
     emit(state.copyWith(status: AddressStatus.loading, isActionSuccess: false));
     try {
-      final addresses = await addressRepository.getAddresses(query: event.query);
-      emit(state.copyWith(status: AddressStatus.success, addresses: addresses));
+      final addresses = await addressRepository.getAddresses(
+        query: event.query,
+      );
+      emit(
+        state.copyWith(
+          status: AddressStatus.success,
+          addresses: _enforceSingleDefault(addresses),
+        ),
+      );
     } catch (e) {
       emit(
         state.copyWith(status: AddressStatus.error, errorMessage: e.toString()),
@@ -45,7 +70,7 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
       emit(
         state.copyWith(
           status: AddressStatus.success,
-          addresses: updatedAddresses,
+          addresses: _enforceSingleDefault(updatedAddresses),
           isActionSuccess: true,
         ),
       );
@@ -80,7 +105,7 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
       emit(
         state.copyWith(
           status: AddressStatus.success,
-          addresses: updatedList,
+          addresses: _enforceSingleDefault(updatedList),
           isActionSuccess: true,
         ),
       );
@@ -113,7 +138,7 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
       emit(
         state.copyWith(
           status: AddressStatus.success,
-          addresses: updatedList,
+          addresses: _enforceSingleDefault(updatedList),
           isActionSuccess: true,
         ),
       );

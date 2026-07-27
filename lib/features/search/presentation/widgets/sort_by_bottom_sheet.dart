@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -16,6 +17,7 @@ class SortByBottomSheet extends StatelessWidget {
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.whiteColor,
+      useRootNavigator: true,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
       ),
@@ -44,13 +46,13 @@ class SortByBottomSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(height: 12.h),
+          SizedBox(height: 5.h),
           Container(
-            width: 40.w,
-            height: 4.h,
+            width: 36.w,
+            height: 5.h,
             decoration: BoxDecoration(
-              color: AppColors.borderOutlineColor,
-              borderRadius: BorderRadius.circular(4.r),
+              color: AppColors.ScrollColor,
+              borderRadius: BorderRadius.circular(100.r),
             ),
           ),
           SizedBox(height: 16.h),
@@ -58,23 +60,16 @@ class SortByBottomSheet extends StatelessWidget {
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Row(
               children: [
-                IconButton(
-                  icon: Icon(
-                    Icons.arrow_back,
-                    color: AppColors.titleTextColor,
-                    size: 24.sp,
-                  ),
-                  onPressed: () => Navigator.pop(context),
-                  padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
-                ),
-                SizedBox(width: 16.w),
-                Text(
-                  'Sort by',
-                  style: AppTextStyles.title2.copyWith(
-                    color: AppColors.titleTextColor,
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Image.asset(
+                    AppImages.arrowleft,
+                    width: 24.w,
+                    height: 24.h,
                   ),
                 ),
+                SizedBox(width: 9.w),
+                Text('Sort by', style: AppTextStyles.headerText),
               ],
             ),
           ),
@@ -90,40 +85,54 @@ class SortByBottomSheet extends StatelessWidget {
                     Navigator.pop(context);
                   },
                   child: Container(
+                    height: 40.h,
                     padding: EdgeInsets.symmetric(
                       vertical: 12.h,
                       horizontal: 16.w,
                     ),
-                    margin: EdgeInsets.only(bottom: 8.h),
+                    margin: EdgeInsets.only(bottom: 10.h),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? const Color(0xFFF4F6FF)
+                          ? AppColors.stepperTextColor.withValues(alpha: 0.07)
                           : Colors.transparent,
-                      borderRadius: BorderRadius.circular(12.r),
+                      borderRadius: BorderRadius.circular(10.r),
                     ),
                     child: Row(
                       children: [
                         Container(
-                          width: 20.w,
-                          height: 20.w,
+                          width: 18.w,
+                          height: 18.w,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            border: Border.all(
-                              color: isSelected
-                                  ? AppColors.stepperTextColor
-                                  : AppColors.cardLightTextColor,
-                              width: isSelected ? 6.w : 1.w,
-                            ),
+                            color: isSelected
+                                ? AppColors.stepperTextColor
+                                : Colors.transparent,
+                            border: isSelected
+                                ? null
+                                : Border.all(
+                                    color: AppColors.cardLightTextColor
+                                        .withValues(alpha: 0.60),
+                                    width: 2,
+                                  ),
                           ),
+                          child: isSelected
+                              ? Center(
+                                  child: Container(
+                                    width: 7.w,
+                                    height: 7.w,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: AppColors.whiteColor,
+                                    ),
+                                  ),
+                                )
+                              : null,
                         ),
-                        SizedBox(width: 12.w),
+                        SizedBox(width: 11.w),
                         Text(
                           option,
-                          style: AppTextStyles.title4.copyWith(
-                            color: AppColors.titleTextColor,
-                            fontWeight: isSelected
-                                ? FontWeight.w600
-                                : FontWeight.w400,
+                          style: AppTextStyles.bodyMedium19.copyWith(
+                            color: AppColors.blackTextColor,
                           ),
                         ),
                       ],

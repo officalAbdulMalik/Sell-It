@@ -72,50 +72,50 @@ class ChatItemWidget extends StatelessWidget {
       },
       child: Container(
         margin: EdgeInsets.only(bottom: 12),
-        padding: EdgeInsets.all(12),
+        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 14.h),
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20.r),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             // Product Image
             ClipRRect(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(10.r),
               child: data.imageUrl.startsWith('http')
                   ? CachedNetworkImage(
                       imageUrl: data.imageUrl,
-                      width: 70,
-                      height: 70,
+                      width: 62.w,
+                      height: 62.h,
                       fit: BoxFit.cover,
                       placeholder: (context, url) => Container(
-                        width: 70,
-                        height: 70,
+                        width: 62.w,
+                        height: 62.h,
                         color: AppColors.ScrollColor,
                       ),
                       errorWidget: (context, url, error) => Image.asset(
                         AppImages.appIcon,
-                        width: 70,
-                        height: 70,
+                        width: 62.w,
+                        height: 62.h,
                         fit: BoxFit.cover,
                       ),
                     )
                   : Image.asset(
                       data.imageUrl.isEmpty ? AppImages.appIcon : data.imageUrl,
-                      width: 70,
-                      height: 70,
+                      width: 62.w,
+                      height: 62.h,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) {
                         return Container(
-                          width: 70,
-                          height: 70,
+                          width: 62.w,
+                          height: 62.h,
                           color: AppColors.ScrollColor,
                         );
                       },
                     ),
             ),
-            SizedBox(width: 14),
+            SizedBox(width: 10.w),
             // Content
             Expanded(
               child: Column(
@@ -130,60 +130,62 @@ class ChatItemWidget extends StatelessWidget {
                         child: Text(
                           data.title,
                           style: AppTextStyles.title2.copyWith(
-                            fontSize: 15,
+                            fontSize: 13.sp,
                             overflow: TextOverflow.ellipsis,
                           ),
                           maxLines: 1,
                         ),
                       ),
-                      SizedBox(width: 8),
+                      // SizedBox(width: 8),
                       Text(
                         data.time,
-                        style: AppTextStyles.descriptions.copyWith(
-                          color: const Color(
-                            0xFFA1A1AA,
-                          ), // A slightly lighter grey for time
-                          fontSize: 11,
+                        style: AppTextStyles.title5.copyWith(
+                          color: AppColors.timeTextColor,
+                          fontSize: 11.sp,
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 6),
+                  SizedBox(height: 4.h),
                   // Price and Category
                   Row(
                     children: [
                       Text(
                         data.price,
-                        style: AppTextStyles.title3.copyWith(fontSize: 14),
+                        style: AppTextStyles.title3.copyWith(
+                          fontSize: 13.sp,
+                          color: AppColors.stepperTextColor,
+                        ),
                       ),
-                      SizedBox(width: 10),
+                      SizedBox(width: 8.w),
                       Container(
                         padding: EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 2,
+                          horizontal: 8.w,
+                          vertical: 2.h,
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.colorWith10Opacity,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(12.r),
                         ),
                         child: Text(
                           data.category,
                           style: AppTextStyles.title3.copyWith(
-                            fontSize: 10,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 10.sp,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.stepperTextColor,
                           ),
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 10),
+                  SizedBox(height: 7.h),
                   // User Info and Badge
                   Row(
                     children: [
                       // Avatar
                       Container(
-                        width: 20,
-                        height: 20,
+                        width: 18.w,
+                        height: 18.h,
                         decoration: BoxDecoration(
                           color: data.avatarColor,
                           shape: BoxShape.circle,
@@ -192,28 +194,29 @@ class ChatItemWidget extends StatelessWidget {
                         child: Text(
                           data.userInitials,
                           style: AppTextStyles.title1.copyWith(
-                            fontSize: 8,
+                            fontSize: 6.sp,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                      SizedBox(width: 6),
+                      SizedBox(width: 6.w),
                       // Name
                       Text(
                         data.userName,
-                        style: AppTextStyles.description.copyWith(
-                          fontSize: 12,
-                          color: AppColors.titleTextColor,
+                        style: AppTextStyles.title3.copyWith(
+                          fontSize: 12.sp,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.dotsColor,
                         ),
                       ),
-                      SizedBox(width: 4),
+                      SizedBox(width: 4.w),
                       // Online Dot
                       if (data.isOnline)
                         Container(
-                          width: 6,
-                          height: 6,
-                          decoration: const BoxDecoration(
-                            color: Color(0xFF10B981), // Green color
+                          width: 6.w,
+                          height: 6.h,
+                          decoration: BoxDecoration(
+                            color: Color(0xFF22C55E), // Green color
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -221,7 +224,7 @@ class ChatItemWidget extends StatelessWidget {
                       // Unread Badge
                       if (data.unreadCount > 0)
                         Container(
-                          padding: EdgeInsets.all(6),
+                          //padding: EdgeInsets.all(6),
                           decoration: BoxDecoration(
                             color: AppColors.stepperTextColor,
                             shape: BoxShape.circle,
@@ -229,7 +232,9 @@ class ChatItemWidget extends StatelessWidget {
                           alignment: Alignment.center,
                           child: Text(
                             data.unreadCount.toString(),
-                            style: AppTextStyles.title1.copyWith(fontSize: 10),
+                            style: AppTextStyles.title1.copyWith(
+                              fontSize: 11.sp,
+                            ),
                           ),
                         ),
                     ],

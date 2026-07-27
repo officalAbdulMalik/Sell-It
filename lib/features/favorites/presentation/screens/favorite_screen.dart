@@ -33,7 +33,9 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
   void _onSearchChanged() {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     _debounce = Timer(const Duration(milliseconds: 500), () {
-      context.read<FavoriteBloc>().add(LoadFavorites(query: searchController.text));
+      context.read<FavoriteBloc>().add(
+        LoadFavorites(query: searchController.text),
+      );
     });
   }
 
@@ -49,6 +51,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
       appBar: AppBar(
+        titleSpacing: 0,
         backgroundColor: AppColors.whiteColor,
         elevation: 0,
         leading: IconButton(

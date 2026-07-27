@@ -1,4 +1,3 @@
-import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -18,8 +17,7 @@ class FavoriteAdCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
+        Navigator.of(context, rootNavigator: true).push(
           MaterialPageRoute(
             builder: (_) => FeedAdDetailScreen(id: item.id, previewItem: item),
           ),
@@ -119,7 +117,7 @@ class FavoriteAdCard extends StatelessWidget {
                       ),
                       SizedBox(width: 2.w),
                       Text(
-                        item.user.name,
+                        item.location,
                         style: AppTextStyles.bodyMedium20.copyWith(
                           fontSize: 11.6.sp,
                           color: AppColors.cardLightTextColor,

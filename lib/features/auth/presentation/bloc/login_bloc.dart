@@ -19,6 +19,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     on<LoginRequestEvent>(_onLoginRequest);
     on<ForgotPasswordRequestEvent>(_onForgotPassword);
     on<VerifyEmailRequestEvent>(_onVerifyEmail);
+    on<VerifyResetOtpRequestEvent>(_onVerifyResetOtp);
     on<LogoutRequestEvent>(_onLogout);
     on<ResetPasswordRequestEvent>(_onResetPassword);
     on<SocialLoginRequestEvent>(_onSocialLogin);
@@ -81,6 +82,26 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         LoginError(
           error: AuthErrorMapper.mapError(
             response.message ?? 'Verification failed. Please try again.',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onVerifyResetOtp(
+    VerifyResetOtpRequestEvent event,
+    Emitter<LoginState> emit,
+  ) async {
+    emit(LoginLoading());
+    final ForgotPasswordResponseModel response = await loginRepository
+        .verifyResetOtp(data: event.data);
+    if (response.status == true) {
+      emit(VerifyResetOtpLoaded(responseModel: response));
+    } else {
+      emit(
+        LoginError(
+          error: AuthErrorMapper.mapError(
+            response.msg ?? 'Invalid or expired password reset OTP',
           ),
         ),
       );

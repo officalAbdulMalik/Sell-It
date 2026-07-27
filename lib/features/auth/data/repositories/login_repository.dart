@@ -85,6 +85,20 @@ class LoginRepository {
     }
   }
 
+  Future<ForgotPasswordResponseModel> verifyResetOtp({
+    required Map<String, String> data,
+  }) async {
+    try {
+      final dynamic response = await apiService.postApiWithBody(
+        ApiUrl.verifyResetOtp,
+        data,
+      );
+      return ForgotPasswordResponseModel.fromJson(response);
+    } catch (e) {
+      return ForgotPasswordResponseModel(success: false, message: e.toString());
+    }
+  }
+
   Future<ForgotPasswordResponseModel> resetPassword({
     required Map<String, String> data,
   }) async {

@@ -22,9 +22,11 @@ class UserProfileScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
       appBar: AppBar(
+        titleSpacing: 0,
         backgroundColor: AppColors.bgColor,
         elevation: 0,
         leading: IconButton(
+          padding: EdgeInsets.only(left: 18.w),
           icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
           onPressed: () => Navigator.pop(context),
         ),
@@ -54,8 +56,7 @@ class UserProfileScreen extends StatelessWidget {
                   title: 'Edit Profile',
                   subtitle: 'Edit your profile & contact details',
                   onTap: () {
-                    Navigator.push(
-                      context,
+                    Navigator.of(context, rootNavigator: true).push(
                       MaterialPageRoute(
                         builder: (context) => const EditProfileScreen(),
                       ),
@@ -72,8 +73,7 @@ class UserProfileScreen extends StatelessWidget {
                     if (profileState is ProfileLoaded) {
                       final userId = profileState.profileData.id;
                       if (userId != null) {
-                        Navigator.push(
-                          context,
+                        Navigator.of(context, rootNavigator: true).push(
                           MaterialPageRoute(
                             builder: (context) => BlocProvider(
                               create: (context) =>
