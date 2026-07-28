@@ -72,7 +72,7 @@ class IncreaseAdLimitScreen extends StatelessWidget {
         ),
         child: SafeArea(
           child: ButtonComponent(
-            text: 'Buy 10 More Ads - \$1000',
+            text: 'Buy 10 More Ads - Rs 1000',
             backgroundColor: AppColors.stepperTextColor,
             textColor: Colors.white,
             showIconLeft: false,

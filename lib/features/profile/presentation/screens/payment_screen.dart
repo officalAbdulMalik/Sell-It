@@ -79,7 +79,7 @@ class PaymentScreen extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      '\$1,000',
+                      'Rs 1,000',
                       style: AppTextStyles.title9.copyWith(fontSize: 14.sp),
                     ),
                   ],

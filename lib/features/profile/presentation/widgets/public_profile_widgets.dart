@@ -678,7 +678,7 @@ class ListingsGrid extends StatelessWidget {
           product: HomeProductData(
             id: item.id ?? '',
             title: item.aiAnalysis?.suggestedTitle ?? 'No Title',
-            price: '\$${item.aiAnalysis?.estimatedMarketPrice ?? 0}',
+            price: 'Rs ${item.aiAnalysis?.estimatedMarketPrice ?? 0}',
             location: address,
             timeAgo: item.createdAt != null ? 'Recently' : '',
             tag: tag,

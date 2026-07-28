@@ -136,8 +136,8 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                                 SizedBox(width: 4.w),
                                 Text(
                                   '👋',
-                                  style: TextStyle(
-                                    fontSize: isLandscape ? 10.sp : 13.sp,
+                                  style: AppTextStyles.descriptions.copyWith(
+                                    fontSize: isLandscape ? 10.sp : null,
                                   ),
                                 ),
                               ],
@@ -190,7 +190,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                         insets: EdgeInsets.symmetric(horizontal: -4.w),
                       ),
                       labelColor: AppColors.stepperTextColor,
-                      unselectedLabelColor: AppColors.cardLightTextColor,
+                      unselectedLabelColor: AppColors.TabColor,
                       labelStyle: AppTextStyles.title1.copyWith(
                         color: AppColors.stepperTextColor,
                         fontSize: isLandscape ? 10.sp : 11.sp,
@@ -218,7 +218,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                   child: Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.w),
                     child: Container(
-                      height: isLandscape ? 44 : 44.h,
+                      height: isLandscape ? 44 : 48.h,
                       decoration: BoxDecoration(
                         color: AppColors.whiteColor,
                         borderRadius: BorderRadius.circular(8.r),
@@ -231,6 +231,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                             color: AppColors.titleTextColor.withValues(
                               alpha: 0.04,
                             ),
+                            spreadRadius: 0,
                             blurRadius: 2,
                             offset: const Offset(0, 1),
                           ),

@@ -152,7 +152,7 @@ class _FilterScreenState extends State<FilterScreen> {
                     child: Row(
                       children: [
                         Text(
-                          'Min - \$',
+                          'Min - Rs',
                           style: AppTextStyles.bodyMedium18.copyWith(
                             fontSize: 14.sp,
                             color: AppColors.recentColor,
@@ -201,7 +201,7 @@ class _FilterScreenState extends State<FilterScreen> {
                       children: [
                         Text(
                           _maxPriceController.text.isNotEmpty
-                              ? 'Max - \$'
+                              ? 'Max - Rs'
                               : 'Max - ',
                           style: AppTextStyles.bodyMedium18.copyWith(
                             fontSize: 14.sp,

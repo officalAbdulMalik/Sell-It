@@ -24,7 +24,7 @@ class ConditionBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(20.r),
       ),
       child: Text(
-        condition,
+        condition.toUpperCase(),
         style: AppTextStyles.cardText1.copyWith(
           color: AppColors.whiteColor,
           fontSize: 10.sp,

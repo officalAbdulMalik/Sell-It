@@ -106,7 +106,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     controller: emailController,
                     hintText: 'alex@example.com',
                     keyboardType: TextInputType.emailAddress,
-                    prefixIcon: Image.asset(AppImages.emailIcon, width: 24.r, height: 24.r),
+                    prefixIcon: Image.asset(
+                      AppImages.emailIcon,
+                      width: 24.r,
+                      height: 24.r,
+                    ),
                     onChanged: (value) {
                       if (_errorMessage != null) {
                         setState(() => _errorMessage = null);
@@ -158,7 +162,9 @@ class _LoginScreenState extends State<LoginScreen> {
                   BlocConsumer<LoginBloc, LoginState>(
                     listener: (context, state) {
                       if (state is LoginLoaded) {
-                        context.read<ProfileBloc>().add(FetchUserProfileEvent());
+                        context.read<ProfileBloc>().add(
+                          FetchUserProfileEvent(),
+                        );
                         Navigator.pushReplacementNamed(
                           context,
                           RoutesName.home,

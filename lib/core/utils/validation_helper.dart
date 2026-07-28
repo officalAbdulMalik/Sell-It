@@ -3,14 +3,14 @@ class ValidationHelper {
     if (value == null || value.trim().isEmpty) {
       return 'Please enter your email';
     }
-    
+
     final email = value.trim();
-    
+
     // Robust email regex requiring a TLD
     final emailRegex = RegExp(
       r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$",
     );
-    
+
     if (!emailRegex.hasMatch(email)) {
       return 'Please enter a valid email address';
     }
@@ -27,20 +27,26 @@ class ValidationHelper {
   static String? _detectEmailTypo(String email) {
     final parts = email.split('@');
     if (parts.length != 2) return null;
-    
+
     final domain = parts[1].toLowerCase();
-    
+
     // Gmail typos
     const gmailTypos = [
-      'gnail.com', 'gamil.com', 'gmial.com', 'gmaill.com', 
-      'gmal.com', 'gmai.com', 'gimail.com', 'googlmail.com'
+      'gnail.com',
+      'gamil.com',
+      'gmial.com',
+      'gmaill.com',
+      'gmal.com',
+      'gmai.com',
+      'gimail.com',
+      'googlmail.com',
     ];
     if (gmailTypos.contains(domain)) return 'gmail.com';
-    
+
     // Yahoo typos
     const yahooTypos = ['yaho.com', 'yahooo.com', 'yhoo.com'];
     if (yahooTypos.contains(domain)) return 'yahoo.com';
-    
+
     // Outlook/Hotmail typos
     const outlookTypos = ['outlok.com', 'hotmal.com', 'hotmial.com'];
     if (outlookTypos.contains(domain)) return 'outlook.com';

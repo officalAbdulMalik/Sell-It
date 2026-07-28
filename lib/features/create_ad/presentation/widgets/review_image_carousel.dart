@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/core/services/image_upload_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -73,7 +75,10 @@ class _ReviewImageCarouselState extends State<ReviewImageCarousel> {
 
     // Upload silently in the background — no spinner shown.
     try {
-      final url = await ImageUploadService.upload(File(picked.path), filename: picked.name);
+      final url = await ImageUploadService.upload(
+        File(picked.path),
+        filename: picked.name,
+      );
       if (!mounted) return;
       setState(() => slot.remoteUrl = url);
     } catch (e) {
@@ -130,17 +135,17 @@ class _ImageTile extends StatelessWidget {
     final isNetworkUrl = slot.localPath.startsWith('http');
 
     return Container(
-      width: 120.w,
-      height: 120.h,
-      margin: EdgeInsets.only(right: 12.w),
+      width: 150.w,
+      height: 150.h,
+      margin: EdgeInsets.only(right: 7.w),
       child: Stack(
         children: [
           // Image (local or network)
           ClipRRect(
-            borderRadius: BorderRadius.circular(12.r),
+            borderRadius: BorderRadius.circular(10.r),
             child: SizedBox(
-              width: 120.w,
-              height: 120.h,
+              width: 150.w,
+              height: 150.h,
               child: isNetworkUrl
                   ? Image.network(
                       slot.localPath,
@@ -177,18 +182,10 @@ class _ImageTile extends StatelessWidget {
             right: 6.w,
             child: GestureDetector(
               onTap: onDelete,
-              child: Container(
-                width: 22.w,
-                height: 22.w,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFC24E39),
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.close_rounded,
-                  color: Colors.white,
-                  size: 13.sp,
-                ),
+              child: Image.asset(
+                AppImages.deleteIcon,
+                height: 25.h,
+                width: 25.w,
               ),
             ),
           ),
@@ -215,9 +212,10 @@ class _AddImageTile extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 120.w,
-        height: 120.h,
-        margin: EdgeInsets.only(right: 12.w),
+        width: 150.w,
+        height: 150.h,
+        color: Color(0xffEDF1FF),
+        margin: EdgeInsets.only(right: 7.w),
         child: CustomPaint(
           painter: _DashedBorderPainter(
             borderRadius: 12.r,
@@ -228,13 +226,13 @@ class _AddImageTile extends StatelessWidget {
           ),
           child: Center(
             child: Container(
-              width: 42.w,
-              height: 42.w,
+              width: 50.w,
+              height: 50.w,
               decoration: const BoxDecoration(
                 color: Color(0xFF4C6FFF),
                 shape: BoxShape.circle,
               ),
-              child: Icon(Icons.add_rounded, color: Colors.white, size: 24.sp),
+              child: Icon(Icons.add_rounded, color: Colors.white, size: 28.sp),
             ),
           ),
         ),

@@ -152,7 +152,7 @@ class MyAdItemModel {
     return MyAdModel(
       id: id,
       title: aiAnalysis.suggestedTitle.isNotEmpty ? aiAnalysis.suggestedTitle : 'No Title',
-      price: '\$${aiAnalysis.estimatedMarketPrice.toStringAsFixed(0)}', // Modify formatting if needed
+      price: 'Rs ${aiAnalysis.estimatedMarketPrice.toStringAsFixed(0)}', // Modify formatting if needed
       location: '', // The API doesn't provide location yet
       date: formattedDate,
       category: aiAnalysis.category.isNotEmpty ? aiAnalysis.category : 'Uncategorized',

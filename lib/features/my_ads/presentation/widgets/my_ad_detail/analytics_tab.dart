@@ -25,48 +25,42 @@ class AnalyticsTab extends StatelessWidget {
       final a = detailResponse!.analytics!;
       displayStats = [
         StatData(
-          icon: Icons.remove_red_eye_outlined,
-          iconColor: const Color(0xFF4C6FFF),
+          imagePath: AppImages.view,
           value: a.clickCount.toString(),
           label: 'Total Views',
           change: '-',
           isPositive: true,
         ),
         StatData(
-          icon: Icons.ads_click_outlined,
-          iconColor: const Color(0xFF00B8D9),
+          imagePath: AppImages.click,
           value: a.clickCount.toString(),
           label: 'Total Clicks',
           change: '-',
           isPositive: true,
         ),
         StatData(
-          icon: Icons.favorite_outline,
-          iconColor: const Color(0xFFFF3B30),
+          imagePath: AppImages.saves,
           value: a.shareCount.toString(),
           label: 'Total Shares',
           change: '-',
           isPositive: true,
         ),
         StatData(
-          icon: Icons.chat_bubble_outline,
-          iconColor: const Color(0xFF34C98A),
+          imagePath: AppImages.chats,
           value: a.chatCount.toString(),
           label: 'Total Chats',
           change: '-',
           isPositive: true,
         ),
         StatData(
-          icon: Icons.send_outlined,
-          iconColor: const Color(0xFF8B5CF6),
+          imagePath: AppImages.leads,
           value: a.totalLeads.toString(),
           label: 'Total Leads',
           change: '-',
           isPositive: true,
         ),
         StatData(
-          icon: Icons.bar_chart_outlined,
-          iconColor: const Color(0xFFFF9500),
+          imagePath: AppImages.rate,
           value: a.conversionRate,
           label: 'Conv. Rate',
           change: '-',
@@ -76,12 +70,13 @@ class AnalyticsTab extends StatelessWidget {
     }
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 0),
+      padding: EdgeInsets.fromLTRB(16.w, 0.h, 16.w, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // ── 3-col stats grid ────────────────────────────────────────
           GridView.builder(
+            padding: EdgeInsets.zero,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             itemCount: displayStats.length,
@@ -97,17 +92,44 @@ class AnalyticsTab extends StatelessWidget {
           SizedBox(height: 24.h),
 
           // ── View this week ──────────────────────────────────────────
+          Container(
+            height: 183.h,
+            width: double.infinity,
+            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 8.h),
+            decoration: BoxDecoration(
+              color: AppColors.whiteColor,
+              borderRadius: BorderRadius.circular(16.r),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'View this week',
+                  style: AppTextStyles.title2.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontSize: 16.sp,
+                    letterSpacing: -0.78,
+                    height: 26 / 16,
+                    color: AppColors.titleTextColor,
+                  ),
+                ),
+                SizedBox(height: 12.h),
+                Expanded(
+                  child: WeeklyChart(data: weeklyData, labels: weekDays),
+                ),
+              ],
+            ),
+          ),
+          SizedBox(height: 30.h),
           Text(
             'View this week',
             style: AppTextStyles.title2.copyWith(
               fontWeight: FontWeight.w700,
-              color: AppColors.titleTextColor,
+              fontSize: 16.sp,
+              letterSpacing: -0.78,
+              height: 26 / 16,
+              color: AppColors.blackTextColor,
             ),
-          ),
-          SizedBox(height: 16.h),
-          SizedBox(
-            height: 160.h,
-            child: WeeklyChart(data: weeklyData, labels: weekDays),
           ),
         ],
       ),
@@ -149,16 +171,18 @@ class AnalyticCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
+                height: 20.h,
+                width: 20.w,
                 padding: EdgeInsets.all(5.w),
                 decoration: BoxDecoration(
                   color: AppColors.containercolor, // #D5E9FF
                   borderRadius: BorderRadius.circular(7.r),
                 ),
-                child: Icon(
-                  data.icon,
-                  size: 14.sp,
+                child: Image.asset(
+                  data.imagePath,
                   color: AppColors.stepperTextColor,
-                ), // #4C6FFF
+                  fit: BoxFit.contain,
+                ),
               ),
               const Spacer(),
               Container(
@@ -242,25 +266,7 @@ class LinePainter extends CustomPainter {
       points.add(Offset(x, y));
     }
 
-    // ── Gradient fill ────────────────────────────────────────────────
-    final path = Path();
-    path.moveTo(points.first.dx, size.height - labelHeight);
-    for (final pt in points) {
-      path.lineTo(pt.dx, pt.dy);
-    }
-    path.lineTo(points.last.dx, size.height - labelHeight);
-    path.close();
-
-    final fillPaint = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.topCenter,
-        end: Alignment.bottomCenter,
-        colors: [
-          const Color(0xFF4C6FFF).withValues(alpha: 0.15),
-          const Color(0xFF4C6FFF).withValues(alpha: 0.00),
-        ],
-      ).createShader(Rect.fromLTWH(0, 0, size.width, size.height));
-    canvas.drawPath(path, fillPaint);
+    // ── Gradient fill removed as per design ──────────────────────────
 
     // ── Line ─────────────────────────────────────────────────────────
     final linePaint = Paint()
@@ -273,10 +279,7 @@ class LinePainter extends CustomPainter {
     final linePath = Path();
     linePath.moveTo(points.first.dx, points.first.dy);
     for (int i = 1; i < points.length; i++) {
-      final prev = points[i - 1];
-      final curr = points[i];
-      final cpX = (prev.dx + curr.dx) / 2;
-      linePath.cubicTo(cpX, prev.dy, cpX, curr.dy, curr.dx, curr.dy);
+      linePath.lineTo(points[i].dx, points[i].dy);
     }
     canvas.drawPath(linePath, linePaint);
 
@@ -284,53 +287,65 @@ class LinePainter extends CustomPainter {
     final maxIndex = data.indexOf(maxVal);
     final maxPt = points[maxIndex];
 
-    // Dot
-    canvas.drawCircle(maxPt, 5, Paint()..color = const Color(0xFF4C6FFF));
-    canvas.drawCircle(
-      maxPt,
-      8,
-      Paint()
-        ..color = const Color(0xFF4C6FFF).withValues(alpha: 0.20)
-        ..style = PaintingStyle.fill,
-    );
-
     // Tooltip bubble
-    const tooltipText = '500';
+    final tooltipText = maxVal.toInt().toString();
     final tpStyle = TextStyle(
-      color: const Color(0xFF4C6FFF),
-      fontSize: 11,
-      fontWeight: FontWeight.w700,
+      color: AppColors.stepperTextColor,
+      fontSize: 10.sp,
+      fontWeight: FontWeight.w600,
       fontFamily: 'PlusJakartaSans',
+      letterSpacing: 0.18,
+      height: 1.0,
     );
     final tpPainter = TextPainter(
       text: TextSpan(text: tooltipText, style: tpStyle),
       textDirection: TextDirection.ltr,
     )..layout();
 
-    final tpW = tpPainter.width + 16;
-    final tpH = tpPainter.height + 8;
+    final tpW = 52.w;
+    final tpH = 30.h;
     final tpLeft = (maxPt.dx - tpW / 2).clamp(0.0, size.width - tpW);
-    final tpTop = maxPt.dy - tpH - 10;
+    final tpTop = maxPt.dy - tpH - 10.h;
 
-    final tpBgColor = const Color(0xFF4C6FFF).withValues(alpha: 0.15);
+    final tpBgColor = AppColors.containercolor;
 
     final tpRect = RRect.fromRectAndRadius(
       Rect.fromLTWH(tpLeft.toDouble(), tpTop, tpW, tpH),
-      const Radius.circular(6),
+      Radius.circular(6.r),
     );
 
-    // Bubble body
-    canvas.drawRRect(tpRect, Paint()..color = tpBgColor);
-
-    // Arrow pointing down
     final arrowPath = Path();
-    arrowPath.moveTo(maxPt.dx - 5, tpTop + tpH);
-    arrowPath.lineTo(maxPt.dx + 5, tpTop + tpH);
-    arrowPath.lineTo(maxPt.dx, tpTop + tpH + 5);
+    arrowPath.moveTo(maxPt.dx - 6.w, tpTop + tpH);
+    arrowPath.lineTo(maxPt.dx + 6.w, tpTop + tpH);
+    arrowPath.lineTo(maxPt.dx, tpTop + tpH + 6.h);
     arrowPath.close();
-    canvas.drawPath(arrowPath, Paint()..color = tpBgColor);
 
-    tpPainter.paint(canvas, Offset(tpLeft + 8, tpTop + 4));
+    final fullTooltipPath = Path()
+      ..addRRect(tpRect)
+      ..addPath(arrowPath, Offset.zero);
+
+    // Shadow
+    canvas.drawPath(
+      fullTooltipPath.shift(const Offset(0, 2)),
+      Paint()
+        ..color = const Color(0xFF040622).withValues(alpha: 0.0566)
+        ..maskFilter = const MaskFilter.blur(
+          BlurStyle.normal,
+          5,
+        ), // sigma approx blurRadius / 2
+    );
+
+    // Bubble and arrow body
+    canvas.drawPath(fullTooltipPath, Paint()..color = tpBgColor);
+
+    // Text centered in the bubble
+    tpPainter.paint(
+      canvas,
+      Offset(
+        tpLeft + (tpW - tpPainter.width) / 2,
+        tpTop + (tpH - tpPainter.height) / 2,
+      ),
+    );
 
     // ── X-axis labels ─────────────────────────────────────────────────
     final labelStyle = TextStyle(

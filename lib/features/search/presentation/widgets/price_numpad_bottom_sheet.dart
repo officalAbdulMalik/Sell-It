@@ -126,7 +126,7 @@ class _PriceNumpadBottomSheetState extends State<PriceNumpadBottomSheet> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    '\$ ',
+                    'Rs ',
                     style: AppTextStyles.labelText1.copyWith(
                       color: AppColors.stepperTextColor,
                       fontSize: 26.sp,

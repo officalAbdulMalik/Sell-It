@@ -27,6 +27,8 @@ class AppImages {
   static const String banner = 'assets/home_images/banner.png';
   static const String info = 'assets/home_images/info.png';
   static const String locationIcon = 'assets/home_images/location.png';
+  static const String categoryIcon = 'assets/home_images/category.png';
+
   static const String carIcon = 'assets/home_images/car.png';
   static const String gradientCar = 'assets/home_images/gradientCar.png';
   static const String see = 'assets/home_images/see.png';
@@ -59,6 +61,8 @@ class AppImages {
   static const String mapImage = 'assets/home_images/map.png';
 
   static const String danger = 'assets/home_images/danger.png';
+  static const String threedots = 'assets/home_images/threedots.png';
+
   static const String checked = 'assets/home_images/checked.png';
   static const String attach = 'assets/home_images/attach.png';
   static const String share = 'assets/home_images/share.png';

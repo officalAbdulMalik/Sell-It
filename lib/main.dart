@@ -20,6 +20,10 @@ import 'package:cell_it/features/profile/presentation/bloc/address/address_bloc.
 import 'package:cell_it/features/profile/presentation/bloc/address/address_event.dart';
 import 'package:cell_it/features/notifications/presentation/bloc/notification_bloc.dart';
 import 'package:cell_it/features/notifications/presentation/bloc/notification_event.dart';
+import 'package:cell_it/features/chat/presentation/bloc/room_bloc/room_bloc.dart';
+import 'package:cell_it/features/home/presentation/bloc/feed_ad_bloc.dart';
+import 'package:cell_it/features/report/presentation/bloc/report_bloc.dart';
+import 'package:cell_it/features/report/data/repository/report_repository.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:cell_it/l10n/app_localizations.dart';
@@ -75,6 +79,15 @@ class MyApp extends StatelessWidget {
             ),
             BlocProvider(
               create: (_) => NotificationBloc()..add(FetchNotifications()),
+            ),
+            BlocProvider(
+              create: (_) => RoomBloc(),
+            ),
+            BlocProvider(
+              create: (_) => FeedAdBloc(),
+            ),
+            BlocProvider(
+              create: (_) => ReportBloc(repository: ReportRepository()),
             ),
           ],
           child: MaterialApp(

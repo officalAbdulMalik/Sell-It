@@ -157,18 +157,20 @@ class _DetailRow extends StatelessWidget {
                 child: Text(
                   label,
                   style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
                     fontSize: 13.sp,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.black87,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.blackTextColor,
                   ),
                 ),
               ),
               Text(
                 value,
                 style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
                   fontSize: 13.sp,
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF4C6FFF),
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.stepperTextColor,
                 ),
               ),
             ],

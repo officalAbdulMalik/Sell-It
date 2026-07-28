@@ -25,6 +25,7 @@ class MyAdDetailDataModel {
   final AiAnalysisModel aiAnalysis;
   final AdUserModel? user;
   final String? videoUrl;
+  final String location;
   final List<String> extractedImages;
   final List<dynamic> additionalFields;
   final String status;
@@ -40,6 +41,7 @@ class MyAdDetailDataModel {
     required this.aiAnalysis,
     this.user,
     this.videoUrl,
+    this.location = 'No locations',
     required this.extractedImages,
     required this.additionalFields,
     required this.status,
@@ -59,6 +61,7 @@ class MyAdDetailDataModel {
           ? AdUserModel.fromJson(json['userId'])
           : null,
       videoUrl: json['videoUrl'],
+      location: json['location'] ?? 'No locations',
       extractedImages: List<String>.from(json['extractedImages'] ?? []),
       additionalFields:
           json['additionalFields'] ??
@@ -81,14 +84,24 @@ class AdUserModel {
   final String id;
   final String name;
   final String email;
+  final String createdAt;
+  final int adsCount;
 
-  AdUserModel({required this.id, required this.name, required this.email});
+  AdUserModel({
+    required this.id,
+    required this.name,
+    required this.email,
+    this.createdAt = '2022-01-01T00:00:00.000Z',
+    this.adsCount = 0,
+  });
 
   factory AdUserModel.fromJson(Map<String, dynamic> json) {
     return AdUserModel(
       id: json['_id'] ?? '',
       name: json['name'] ?? '',
       email: json['email'] ?? '',
+      createdAt: json['createdAt'] ?? '2022-01-01T00:00:00.000Z',
+      adsCount: json['adsCount'] ?? 0,
     );
   }
 }

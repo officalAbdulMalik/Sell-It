@@ -112,18 +112,22 @@ class _EditAdPreviewScreenState extends State<EditAdPreviewScreen> {
               BlocBuilder<EditAdBloc, EditAdState>(
                 builder: (context, state) {
                   final isLoading = state is EditAdLoading;
-                  return ReviewBottomButton(
-                    label: isLoading ? 'Saving...' : 'Save',
-                    onPressed: isLoading
-                        ? () {}
-                        : () {
-                            context.read<EditAdBloc>().add(
-                              EditAdSubmitted(
-                                adId: widget.adId,
-                                data: widget.payload,
-                              ),
-                            );
-                          },
+                  return Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    child: ReviewBottomButton(
+                      label: isLoading ? 'Saving...' : 'Save',
+                      isFixed: false,
+                      onPressed: isLoading
+                          ? () {}
+                          : () {
+                              context.read<EditAdBloc>().add(
+                                EditAdSubmitted(
+                                  adId: widget.adId,
+                                  data: widget.payload,
+                                ),
+                              );
+                            },
+                    ),
                   );
                 },
               ),

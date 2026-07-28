@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -29,10 +30,7 @@ class StatusBasedLayout extends StatelessWidget {
   Widget _buildRejectedTabBody(int index, MyAdModel ad) {
     switch (index) {
       case 0:
-        return RejectedOverviewTab(
-          key: const ValueKey('overview_rej'),
-          ad: ad,
-        );
+        return RejectedOverviewTab(key: const ValueKey('overview_rej'), ad: ad);
       case 1:
         return DetailsTab(key: const ValueKey('details_rej'), ad: ad);
       case 2:
@@ -63,8 +61,8 @@ class StatusBasedLayout extends StatelessWidget {
           ),
           actions: [
             AppBarAction(
-              icon: Icons.edit_outlined,
-              color: const Color(0xFF4C6FFF),
+              imagePath: AppImages.editAd,
+
               bg: AppColors.containercolor, // #D5E9FF
               isBgSolid: true,
               onTap: () {},
@@ -72,8 +70,8 @@ class StatusBasedLayout extends StatelessWidget {
             if (ad.status == 'pending') ...[
               SizedBox(width: 8.w),
               AppBarAction(
-                icon: Icons.close,
-                color: AppColors.redColor1,
+                imagePath: AppImages.click,
+
                 bg: AppColors.bannerColor1, // #FFDFDB
                 isBgSolid: true,
                 onTap: () {},

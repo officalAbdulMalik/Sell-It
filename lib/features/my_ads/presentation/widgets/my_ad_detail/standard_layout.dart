@@ -214,30 +214,30 @@ class StandardLayout extends StatelessWidget {
                   ),
                   actions: [
                     AppBarAction(
-                      icon: Icons.rocket_launch_outlined,
-                      color: const Color(0xFFFF9500),
+                      imagePath: AppImages.editAd,
+
                       bg: const Color(0xFFFF9500),
                       onTap: () {},
                     ),
                     SizedBox(width: 8.w),
                     AppBarAction(
-                      icon: Icons.edit_outlined,
-                      color: const Color(0xFF4C6FFF),
+                      imagePath: AppImages.editAd,
+
                       bg: const Color(0xFF4C6FFF),
                       onTap: () {},
                     ),
                     SizedBox(width: 8.w),
                     AppBarAction(
-                      icon: Icons.upload_outlined,
-                      color: AppColors.whiteColor,
+                      imagePath: AppImages.upload,
+
                       bg: AppColors.titleTextColor,
                       isBgSolid: true,
                       onTap: () {},
                     ),
                     SizedBox(width: 8.w),
                     AppBarAction(
-                      icon: Icons.more_vert,
-                      color: AppColors.whiteColor,
+                      imagePath: AppImages.threedots,
+
                       bg: const Color(0xFF8B8E97),
                       isBgSolid: true,
                       onTap: () {

@@ -1,6 +1,7 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/widgets/bottom_sheets/help_center_bottom_sheet.dart';
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_event.dart';
@@ -61,6 +62,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
   String _processor = '';
   String _memory = '';
   String _storage = '';
+  String _location = '';
   List<dynamic> _additionalFields = [];
   List<String> _images = [];
 
@@ -84,6 +86,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
     _storage = data.aiAnalysis.storage;
     _additionalFields = List.from(data.additionalFields);
     _images = List<String>.from(data.extractedImages);
+    _location = data.location;
 
     _initialized = true;
   }
@@ -115,10 +118,14 @@ class _EditAdScreenState extends State<EditAdScreen> {
       processor: _processor,
       memory: _memory,
       storage: _storage,
-      additionalFields: _additionalFields.map((e) => AnalyzeVideoAdditionalField(
-        label: e['label'] ?? '', 
-        value: e['value'] ?? '',
-      )).toList(),
+      additionalFields: _additionalFields
+          .map(
+            (e) => AnalyzeVideoAdditionalField(
+              label: e['label'] ?? '',
+              value: e['value'] ?? '',
+            ),
+          )
+          .toList(),
       extractedImages: _images,
       status: 'pending',
       createdAt: '',
@@ -370,17 +377,16 @@ class _EditAdScreenState extends State<EditAdScreen> {
           appBar: AppBar(
             backgroundColor: AppColors.whiteColor,
             elevation: 0,
-            leading: IconButton(
-              icon: Icon(
-                Icons.arrow_back,
-                color: AppColors.blackColor,
-                size: 20.sp,
-              ),
-              onPressed: () => Navigator.of(context).pop(),
+            leading: Padding(
+              padding: EdgeInsets.only(left: 32.w),
+              child: const BackIconWidget(),
             ),
             title: Text(
               'Edit Ad',
-              style: AppTextStyles.title.copyWith(fontSize: 16.sp),
+              style: AppTextStyles.description.copyWith(
+                fontSize: 18.sp,
+                color: AppColors.blackTextColor,
+              ),
             ),
             centerTitle: false,
           ),
@@ -400,210 +406,253 @@ class _EditAdScreenState extends State<EditAdScreen> {
                 _initializeData(state);
 
                 return SingleChildScrollView(
-                  padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 32.h),
+                  padding: EdgeInsets.fromLTRB(16.w, 19.h, 16.w, 32.h),
                   child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          ReviewImageCarousel(
-                            images: _images,
-                            onImagesChanged: (updated) =>
-                                setState(() => _images = List.from(updated)),
-                          ),
-                          SizedBox(height: 16.h),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      ReviewImageCarousel(
+                        images: _images,
+                        onImagesChanged: (updated) =>
+                            setState(() => _images = List.from(updated)),
+                      ),
+                      SizedBox(height: 10.h),
 
-                          // TITLE Card
-                          _ReviewCard(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const _SectionLabel('TITLE'),
-                                SizedBox(height: 4.h),
-                                TextFormField(
-                                  initialValue: _title,
-                                  onChanged: (val) => _title = val,
-                                  style: AppTextStyles.title.copyWith(fontSize: 16.sp),
-                                  decoration: InputDecoration(
-                                    border: InputBorder.none,
-                                    isDense: true,
-                                    contentPadding: EdgeInsets.zero,
-                                    hintText: 'Enter Title',
-                                    hintStyle: AppTextStyles.title.copyWith(
-                                      fontSize: 16.sp,
-                                      color: AppColors.TextFieldHintColor,
+                      // TITLE Card
+                      _ReviewCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const _SectionLabel('TITLE'),
+                            SizedBox(height: 4.h),
+                            TextFormField(
+                              initialValue: _title,
+                              onChanged: (val) => _title = val,
+                              style: AppTextStyles.description.copyWith(
+                                fontSize: 13.sp,
+                                color: AppColors.blackTextColor,
+                              ),
+                              decoration: InputDecoration(
+                                border: InputBorder.none,
+                                isDense: true,
+                                contentPadding: EdgeInsets.zero,
+                                hintText: 'Enter Title',
+                                hintStyle: AppTextStyles.description.copyWith(
+                                  fontSize: 13.sp,
+                                  color: AppColors.TextFieldHintColor,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // PRICE and CONDITION Cards
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _ReviewCard(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const _SectionLabel('PRICE'),
+                                  SizedBox(height: 4.h),
+                                  Text(
+                                    'Rs $_price',
+                                    style: AppTextStyles.description.copyWith(
+                                      fontSize: 22.sp,
+                                      color: AppColors.blackTextColor,
                                     ),
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
                           ),
-
-                          // PRICE and CONDITION Cards
-                          Row(
-                            children: [
-                              Expanded(
-                                child: _ReviewCard(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const _SectionLabel('PRICE'),
-                                      SizedBox(height: 4.h),
-                                      Text(
-                                        '\$$_price',
-                                        style: AppTextStyles.title.copyWith(
-                                          fontSize: 20.sp,
-                                        ),
+                          SizedBox(width: 8.w),
+                          Expanded(
+                            child: _ReviewCard(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const _SectionLabel('CONDITION'),
+                                  SizedBox(height: 8.h),
+                                  Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 12.w,
+                                      vertical: 4.h,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.stepperTextColor
+                                          .withValues(alpha: 0.10),
+                                      borderRadius: BorderRadius.circular(
+                                        999.r,
                                       ),
-                                    ],
-                                  ),
-                                ),
-                              ),
-                              SizedBox(width: 12.w),
-                              Expanded(
-                                child: _ReviewCard(
-                                  child: Column(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      const _SectionLabel('CONDITION'),
-                                      SizedBox(height: 8.h),
-                                      Container(
-                                        padding: EdgeInsets.symmetric(
-                                          horizontal: 12.w,
-                                          vertical: 4.h,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: AppColors.stepperTextColor
-                                              .withValues(alpha: 0.1),
-                                          borderRadius: BorderRadius.circular(
-                                            20.r,
-                                          ),
-                                        ),
-                                        child: Text(
-                                          _condition.isNotEmpty
-                                              ? _condition
-                                              : 'Unknown',
-                                          style: AppTextStyles.buttonText2
-                                              .copyWith(
-                                                color:
-                                                    AppColors.stepperTextColor,
-                                                fontSize: 12.sp,
-                                              ),
-                                        ),
+                                    ),
+                                    child: Text(
+                                      _condition.isNotEmpty
+                                          ? _condition
+                                          : 'Unknown',
+                                      style: AppTextStyles.buttonText2.copyWith(
+                                        color: AppColors.stepperTextColor,
+                                        fontSize: 11.sp,
                                       ),
-                                    ],
+                                    ),
                                   ),
-                                ),
+                                ],
                               ),
-                            ],
+                            ),
                           ),
+                        ],
+                      ),
 
-                          // CATEGORY Card
-                          _ReviewCard(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
+                      // CATEGORY Card
+                      _ReviewCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const _SectionLabel('CATEGORY'),
+                            SizedBox(height: 4.h),
+                            TextFormField(
+                              initialValue: _category,
+                              onChanged: (val) => _category = val,
+                              style: AppTextStyles.description.copyWith(
+                                fontSize: 13.sp,
+                                color: AppColors.blackTextColor,
+                              ),
+                              decoration: InputDecoration(
+                                border: InputBorder.none,
+                                isDense: true,
+                                contentPadding: EdgeInsets.zero,
+                                hintText: 'Enter Category',
+                                hintStyle: AppTextStyles.description.copyWith(
+                                  fontSize: 13.sp,
+                                  color: AppColors.TextFieldHintColor,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // DESCRIPTION Card
+                      _ReviewCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const _SectionLabel('DESCRIPTION'),
+                            SizedBox(height: 4.h),
+                            TextFormField(
+                              initialValue: _description,
+                              onChanged: (val) => _description = val,
+                              maxLines: null,
+                              style: AppTextStyles.description.copyWith(
+                                color: AppColors.blackTextColor,
+                                fontSize: 13.sp,
+                              ),
+                              decoration: InputDecoration(
+                                border: InputBorder.none,
+                                isDense: true,
+                                contentPadding: EdgeInsets.zero,
+                                hintText: 'Enter Description',
+                                hintStyle: AppTextStyles.description.copyWith(
+                                  fontSize: 13.sp,
+                                  color: AppColors.TextFieldHintColor,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      // LOCATION Card
+                      _ReviewCard(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const _SectionLabel('LOCATION'),
+                            SizedBox(height: 8.h),
+                            Row(
                               children: [
-                                const _SectionLabel('CATEGORY'),
-                                SizedBox(height: 4.h),
-                                TextFormField(
-                                  initialValue: _category,
-                                  onChanged: (val) => _category = val,
-                                  style: AppTextStyles.description1.copyWith(
-                                    color: AppColors.titleTextColor,
+                                Icon(
+                                  Icons.location_on,
+                                  color: AppColors.stepperTextColor,
+                                  size: 20.sp,
+                                ),
+                                SizedBox(width: 8.w),
+                                Text(
+                                  _location.isNotEmpty
+                                      ? _location
+                                      : 'No locations',
+                                  style: TextStyle(
+                                    fontFamily: 'PlusJakartaSans',
+                                    fontSize: 15.sp,
+                                    color: AppColors.blackTextColor,
                                     fontWeight: FontWeight.w500,
                                   ),
-                                  decoration: InputDecoration(
-                                    border: InputBorder.none,
-                                    isDense: true,
-                                    contentPadding: EdgeInsets.zero,
-                                    hintText: 'Enter Category',
-                                    hintStyle: AppTextStyles.description1.copyWith(
-                                      color: AppColors.TextFieldHintColor,
-                                    ),
-                                  ),
                                 ),
                               ],
                             ),
-                          ),
+                          ],
+                        ),
+                      ),
 
-                          // DESCRIPTION Card
-                          _ReviewCard(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const _SectionLabel('DESCRIPTION'),
-                                SizedBox(height: 4.h),
-                                TextFormField(
-                                  initialValue: _description,
-                                  onChanged: (val) => _description = val,
-                                  maxLines: null,
-                                  style: AppTextStyles.description1.copyWith(
-                                    color: AppColors.blackTextColor,
-                                    fontSize: 12.sp,
-                                  ),
-                                  decoration: InputDecoration(
-                                    border: InputBorder.none,
-                                    isDense: true,
-                                    contentPadding: EdgeInsets.zero,
-                                    hintText: 'Enter Description',
-                                    hintStyle: AppTextStyles.description1.copyWith(
-                                      color: AppColors.TextFieldHintColor,
-                                      fontSize: 12.sp,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                      // DETAILS Card
+                      _ReviewCard(
+                        padding: EdgeInsets.only(top: 11.h, bottom: 10.h),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 14.w),
+                              child: const _SectionLabel('DETAILS'),
                             ),
-                          ),
+                            SizedBox(height: 12.h),
 
-                          // DETAILS Card
-                          _ReviewCard(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const _SectionLabel('DETAILS'),
-                                SizedBox(height: 12.h),
+                            ..._buildDetailsList(),
 
-                                ..._buildDetailsList(),
-
-                                SizedBox(height: 12.h),
-                                Center(
-                                  child: TextButton.icon(
-                                    onPressed: _addNewField,
-                                    icon: Icon(
+                            SizedBox(height: 12.h),
+                            Center(
+                              child: GestureDetector(
+                                onTap: _addNewField,
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
                                       Icons.add,
                                       color: AppColors.stepperTextColor,
                                       size: 18.sp,
                                     ),
-                                    label: Text(
+                                    SizedBox(width: 4.w),
+                                    Text(
                                       'Add new field',
-                                      style: AppTextStyles.buttonText2.copyWith(
+                                      style: TextStyle(
+                                        fontFamily: 'PlusJakartaSans',
                                         color: AppColors.stepperTextColor,
-                                        fontSize: 10.sp,
+                                        fontSize: 14.sp,
+                                        fontWeight: FontWeight.w600,
                                       ),
                                     ),
-                                  ),
+                                  ],
                                 ),
-                                const Divider(
-                                  color: AppColors.ScrollColor,
-                                  height: 1,
-                                ),
-                              ],
+                              ),
                             ),
-                          ),
-                          SizedBox(height: 24.h),
-                          BlocBuilder<EditAdBloc, EditAdState>(
-                            builder: (context, editState) {
-                              final isSubmitting = editState is EditAdLoading;
-                              return ReviewBottomButton(
-                                label: 'Preview Listing',
-                                onPressed: isSubmitting ? () {} : _previewEdit,
-                              );
-                            },
-                          ),
-                        ],
+                            SizedBox(height: 4.h),
+                          ],
+                        ),
                       ),
-                    );
+                      SizedBox(height: 24.h),
+                      BlocBuilder<EditAdBloc, EditAdState>(
+                        builder: (context, editState) {
+                          final isSubmitting = editState is EditAdLoading;
+                          return ReviewBottomButton(
+                            label: 'Preview Listing',
+                            isFixed: false,
+                            onPressed: isSubmitting ? () {} : _previewEdit,
+                          );
+                        },
+                      ),
+                    ],
+                  ),
+                );
               }
               return const SizedBox.shrink();
             },
@@ -618,18 +667,21 @@ class _EditAdScreenState extends State<EditAdScreen> {
 
 class _ReviewCard extends StatelessWidget {
   final Widget child;
+  final EdgeInsetsGeometry? padding;
 
-  const _ReviewCard({required this.child});
+  const _ReviewCard({required this.child, this.padding});
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
       margin: EdgeInsets.only(bottom: 12.h),
-      padding: EdgeInsets.only(top: 16, left: 16.w, right: 16.w, bottom: 5.h),
+      padding:
+          padding ??
+          EdgeInsets.only(top: 11.h, left: 14.w, right: 14.w, bottom: 10.h),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(10.r),
       ),
       child: child,
     );
@@ -645,12 +697,7 @@ class _SectionLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       text,
-      style: AppTextStyles.description1.copyWith(
-        fontSize: 10.sp,
-        fontWeight: FontWeight.w600,
-        color: AppColors.TextFieldHintColor,
-        letterSpacing: 0.5,
-      ),
+      style: AppTextStyles.title3.copyWith(color: AppColors.cardLightTextColor),
     );
   }
 }
@@ -673,15 +720,17 @@ class _ReviewDetailRow extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.symmetric(vertical: 16.h),
+          padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 14.w),
           child: Row(
             children: [
               Expanded(
                 child: Text(
                   label,
-                  style: AppTextStyles.description1.copyWith(
-                    color: AppColors.titleTextColor,
-                    fontWeight: FontWeight.w600,
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    color: AppColors.blackTextColor,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 13.sp,
                   ),
                 ),
               ),
@@ -690,29 +739,34 @@ class _ReviewDetailRow extends StatelessWidget {
                 child: TextFormField(
                   initialValue: value == 'Not Detected' ? '' : value,
                   onChanged: onChanged,
-                  style: AppTextStyles.description1.copyWith(
-                    color: AppColors.blackTextColor,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    color: AppColors.stepperTextColor,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 13.sp,
                   ),
                   decoration: InputDecoration(
                     border: InputBorder.none,
                     isDense: true,
                     contentPadding: EdgeInsets.zero,
                     hintText: 'Enter $label',
-                    hintStyle: AppTextStyles.description1.copyWith(
+                    hintStyle: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
                       color: AppColors.TextFieldHintColor,
+                      fontSize: 13.sp,
                     ),
                   ),
                 ),
               ),
-              SizedBox(width: 8.w),
+              SizedBox(width: 12.w),
               if (onDelete != null)
                 GestureDetector(
                   onTap: onDelete,
                   child: Image.asset(
-                    AppImages.delete,
-                    height: 15.h,
-                    width: 15.w,
-                    color: AppColors.redColor,
+                    AppImages.deleteIcon,
+                    height: 18.h,
+                    width: 18.w,
                   ),
                 ),
             ],

@@ -268,7 +268,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                               const _SectionLabel('PRICE'),
                               SizedBox(height: 4.h),
                               Text(
-                                '\$$_estimatedMarketPrice',
+                                'Rs $_estimatedMarketPrice',
                                 style: AppTextStyles.title.copyWith(
                                   fontSize: 20.sp,
                                 ),

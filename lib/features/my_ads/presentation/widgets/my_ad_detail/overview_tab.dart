@@ -12,24 +12,55 @@ class OverviewTab extends StatelessWidget {
   final MyAdDetailResponseModel? detailResponse;
   const OverviewTab({super.key, required this.ad, this.detailResponse});
 
+  String _formatDate(String? isoString) {
+    if (isoString == null || isoString.isEmpty) return 'Jan 2022';
+    try {
+      final date = DateTime.parse(isoString);
+      const months = [
+        'Jan',
+        'Feb',
+        'Mar',
+        'Apr',
+        'May',
+        'Jun',
+        'Jul',
+        'Aug',
+        'Sep',
+        'Oct',
+        'Nov',
+        'Dec',
+      ];
+      return '${months[date.month - 1]} ${date.year}';
+    } catch (_) {
+      return 'Jan 2022';
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    final description = detailResponse?.data?.aiAnalysis?.description ?? '';
+
     return Padding(
       padding: EdgeInsets.all(16.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _DescriptionCard(
-            description:
-                detailResponse?.data?.aiAnalysis?.description ??
-                'Selling my personal MacBook Pro 16" with M3 Pro chip — purchased directly from Apple in December 2023. My daily driver for video editing and software development, performing flawlessly.',
+            description: description.isNotEmpty
+                ? description
+                : 'No description provided.',
           ),
           SizedBox(height: 16.h),
           SellerProfileCard(
             userName: detailResponse?.data?.user?.name ?? 'Unknown User',
+            memberSince: _formatDate(detailResponse?.data?.user?.createdAt),
+            listingCount: detailResponse?.data?.user?.adsCount ?? 0,
           ),
           SizedBox(height: 16.h),
-          SafetyTipsCard(reportedUserId: detailResponse?.data?.user?.id ?? ''),
+          SafetyTipsCard(
+            reportedUserId: detailResponse?.data?.user?.id ?? '',
+            showReportAd: false,
+          ),
         ],
       ),
     );

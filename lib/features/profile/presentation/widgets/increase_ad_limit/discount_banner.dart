@@ -24,7 +24,7 @@ class DiscountBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Only \$100 per additional ad',
+                  'Only Rs 100 per additional ad',
                   style: AppTextStyles.title8.copyWith(
                     fontSize: 14.sp,
                     color: AppColors.limitColor,

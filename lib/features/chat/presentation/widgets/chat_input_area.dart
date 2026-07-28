@@ -10,6 +10,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:record/record.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cell_it/features/chat/presentation/widgets/offer_bottom_sheet.dart';
 
 class ChatInputArea extends StatefulWidget {
   final void Function(
@@ -23,6 +24,7 @@ class ChatInputArea extends StatefulWidget {
   final Function(String filePath, String messageType)? onSendMedia;
   final Function(String)? onSendMessage;
   final bool isSending;
+  final bool isChatEmpty;
 
   const ChatInputArea({
     super.key,
@@ -31,6 +33,7 @@ class ChatInputArea extends StatefulWidget {
     this.onSendMedia,
     this.onSendMessage,
     this.isSending = false,
+    this.isChatEmpty = false,
   });
 
   @override
@@ -164,13 +167,17 @@ class _ChatInputAreaState extends State<ChatInputArea> {
     return Container(
       color: AppColors.whiteColor,
       padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).padding.bottom + (isLandscape ? 4 : 13),
+        bottom:
+            (keyboardOpen
+                ? MediaQuery.of(context).viewInsets.bottom
+                : MediaQuery.of(context).padding.bottom) +
+            (isLandscape ? 4 : 13),
         top: isLandscape ? 4 : 12,
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (!keyboardOpen) ...[
+          if (!keyboardOpen && widget.isChatEmpty) ...[
             _buildQuickReplies(),
             SizedBox(height: isLandscape ? 4 : 8),
           ],
@@ -285,16 +292,16 @@ class _ChatInputAreaState extends State<ChatInputArea> {
           behavior: HitTestBehavior.opaque,
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-            child: Icon(Icons.add, color: AppColors.secondaryColor, size: 28),
+            child: Icon(Icons.add, color: AppColors.dotsColor, size: 20.sp),
           ),
         ),
-        SizedBox(width: 8),
+        SizedBox(width: 9.w),
         Expanded(
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 16),
+            padding: EdgeInsets.symmetric(horizontal: 14.w),
             decoration: BoxDecoration(
               color: AppColors.bgColor,
-              borderRadius: BorderRadius.circular(22),
+              borderRadius: BorderRadius.circular(22.r),
             ),
             child: TextField(
               controller: _controller,
@@ -310,24 +317,27 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                 ),
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.symmetric(
-                  vertical: isLandscape ? 8 : 12,
+                  vertical: isLandscape ? 8 : 14.h,
                 ),
                 isDense: true,
               ),
             ),
           ),
         ),
-        SizedBox(width: 9),
+        SizedBox(width: 9.w),
         GestureDetector(
           onTap: () => _showOfferBottomSheet(context),
           behavior: HitTestBehavior.opaque,
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            height: 30.h,
+            alignment: Alignment.center,
+            padding: EdgeInsets.symmetric(horizontal: 7.w),
             decoration: BoxDecoration(
-              color: AppColors.stepperTextColor.withOpacity(0.2),
-              borderRadius: BorderRadius.circular(20),
+              color: AppColors.stepperTextColor.withValues(alpha: 0.08),
+              borderRadius: BorderRadius.circular(18.r),
               border: Border.all(
-                color: AppColors.stepperTextColor.withOpacity(0.4),
+                width: 1.5,
+                color: AppColors.stepperTextColor.withValues(alpha: 0.19),
               ),
             ),
             child: Text(
@@ -338,7 +348,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             ),
           ),
         ),
-        SizedBox(width: 9),
+        SizedBox(width: 9.w),
         GestureDetector(
           onTap: () {
             if (widget.isSending) return;
@@ -354,8 +364,8 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             }
           },
           child: Container(
-            height: 44,
-            width: 44,
+            height: 30.h,
+            width: 30.w,
             decoration: BoxDecoration(
               color: AppColors.stepperTextColor,
               shape: BoxShape.circle,
@@ -363,8 +373,8 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             alignment: Alignment.center,
             child: widget.isSending
                 ? SizedBox(
-                    height: 20,
-                    width: 20,
+                    height: 20.h,
+                    width: 20.w,
                     child: const CircularProgressIndicator(
                       color: AppColors.whiteColor,
                       strokeWidth: 2.5,
@@ -372,12 +382,12 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                   )
                 : Image.asset(
                     _isTyping ? AppImages.chatsend : AppImages.mic,
-                    height: 20,
-                    width: 20,
+                    height: 20.h,
+                    width: 20.w,
                   ),
           ),
         ),
-        SizedBox(width: 9),
+        SizedBox(width: 9.w),
       ],
     );
   }
@@ -393,7 +403,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.symmetric(horizontal: 14),
+      padding: EdgeInsets.symmetric(horizontal: 16.w),
       child: Row(
         children: replies.asMap().entries.map((entry) {
           final index = entry.key;
@@ -409,12 +419,12 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               },
               child: Container(
                 padding: EdgeInsets.symmetric(
-                  horizontal: 12,
+                  horizontal: 13.w,
                   vertical: isLandscape ? 3 : 5,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.whiteColor,
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(20.r),
                   border: Border.all(color: Color(0xffE7E5E0)),
                 ),
                 child: Text(
@@ -592,277 +602,9 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             MediaQuery.of(context).size.height * (isLandscape ? 0.92 : 0.85),
       ),
       builder: (context) {
-        return _OfferBottomSheet(onSendOffer: widget.onSendOffer);
+        return OfferBottomSheet(onSendOffer: widget.onSendOffer);
       },
     );
   }
 }
 
-class _OfferBottomSheet extends StatefulWidget {
-  final void Function(
-    String amount,
-    String original,
-    String percent,
-    void Function(bool success) onComplete,
-  )?
-  onSendOffer;
-
-  const _OfferBottomSheet({super.key, this.onSendOffer});
-
-  @override
-  State<_OfferBottomSheet> createState() => _OfferBottomSheetState();
-}
-
-class _OfferBottomSheetState extends State<_OfferBottomSheet> {
-  int _selectedOfferIndex = 0;
-  bool _isLoading = false;
-  final List<Map<String, dynamic>> _offers = [
-    {'amount': '765', 'percentage': '90%', 'label': 'Best Chance'},
-    {'amount': '723', 'percentage': '85%', 'label': 'Fair Offer'},
-    {'amount': '680', 'percentage': '80%', 'label': 'Low Offer'},
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
-      ),
-      child: SingleChildScrollView(
-        padding: EdgeInsets.only(
-          top: 12.h,
-          bottom: MediaQuery.of(context).padding.bottom + 16.h,
-          left: 20.w,
-          right: 20.w,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40.w,
-                height: 4.h,
-                decoration: BoxDecoration(
-                  color: AppColors.ScrollColor,
-                  borderRadius: BorderRadius.circular(4.r),
-                ),
-              ),
-            ),
-            SizedBox(height: isLandscape ? 10.h : 24.h),
-            Row(
-              children: [
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  behavior: HitTestBehavior.opaque,
-                  child: Image.asset(
-                    AppImages.arrowleft,
-                    height: 24.h,
-                    width: 24.w,
-                  ),
-                ),
-                SizedBox(width: 4.w),
-                Text(
-                  'Make an Offer',
-                  style: AppTextStyles.headerText.copyWith(),
-                ),
-              ],
-            ),
-            SizedBox(height: isLandscape ? 10.h : 20.h),
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(
-                horizontal: 20.w,
-                vertical: isLandscape ? 8.h : 16.h,
-              ),
-              decoration: BoxDecoration(
-                color: AppColors.bgColor,
-                borderRadius: BorderRadius.circular(14.r),
-              ),
-              child: Row(
-                children: [
-                  Text('\$', style: AppTextStyles.bodyMedium15),
-                  SizedBox(width: 8.w),
-                  Text(
-                    _offers[_selectedOfferIndex]['amount'],
-                    style: AppTextStyles.descriptions2.copyWith(
-                      fontSize: 22.sp,
-                      color: AppColors.chatIconColor,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: isLandscape ? 8.h : 15.h),
-            Row(
-              children: List.generate(_offers.length, (index) {
-                final isSelected = _selectedOfferIndex == index;
-                final offer = _offers[index];
-                return Expanded(
-                  child: GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        _selectedOfferIndex = index;
-                      });
-                    },
-                    child: Container(
-                      margin: EdgeInsets.only(
-                        left: index == 0 ? 0 : 6.w,
-                        right: index == _offers.length - 1 ? 0 : 6.w,
-                      ),
-                      padding: EdgeInsets.symmetric(
-                        vertical: isLandscape ? 5.h : 8.h,
-                        horizontal: 10.w,
-                      ),
-                      decoration: BoxDecoration(
-                        color: isSelected
-                            ? AppColors.stepperTextColor.withValues(alpha: 0.1)
-                            : AppColors.bgColor,
-                        borderRadius: BorderRadius.circular(16.r),
-                        border: Border.all(
-                          color: isSelected
-                              ? AppColors.stepperTextColor
-                              : AppColors.bgColor,
-                          width: 2,
-                        ),
-                      ),
-                      child: Column(
-                        children: [
-                          Text(
-                            '\$${offer['amount']}',
-                            style: AppTextStyles.title9.copyWith(
-                              color: isSelected
-                                  ? AppColors.stepperTextColor
-                                  : AppColors.chatIconColor,
-                            ),
-                          ),
-                          SizedBox(height: 2.h),
-                          Text(
-                            '${offer['percentage']} · ${offer['label']}',
-                            style: AppTextStyles.bodyMedium20.copyWith(
-                              color: isSelected
-                                  ? AppColors.stepperTextColor
-                                  : AppColors.chatIconColor,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                );
-              }),
-            ),
-            SizedBox(height: isLandscape ? 12.h : 23.h),
-            GestureDetector(
-              onTap: () {
-                if (_isLoading) return;
-                if (widget.onSendOffer != null) {
-                  setState(() {
-                    _isLoading = true;
-                  });
-                  widget.onSendOffer!(
-                    _offers[_selectedOfferIndex]['amount'],
-                    '\$450',
-                    _offers[_selectedOfferIndex]['percentage'],
-                    (success) {
-                      if (mounted) {
-                        setState(() {
-                          _isLoading = false;
-                        });
-                        Navigator.pop(context);
-                        if (!success) {
-                          debugPrint('Offer failed or encountered an issue.');
-                        }
-                      }
-                    },
-                  );
-                } else {
-                  Navigator.pop(context);
-                }
-              },
-              child: Container(
-                width: double.infinity,
-                padding: EdgeInsets.symmetric(
-                  vertical: isLandscape ? 10.h : 14.h,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.stepperTextColor,
-                  borderRadius: BorderRadius.circular(8.r),
-                ),
-                alignment: Alignment.center,
-                child: _isLoading
-                    ? const _ThreeDotsLoading()
-                    : Text(
-                        'Send Offer . \$${_offers[_selectedOfferIndex]['amount']}',
-                        style: AppTextStyles.buttonText.copyWith(
-                          color: AppColors.whiteColor,
-                          fontSize: 15.sp,
-                        ),
-                      ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// ─── Animated 3-dot loading ───────────────────────────────────────────────────
-
-class _ThreeDotsLoading extends StatefulWidget {
-  const _ThreeDotsLoading();
-
-  @override
-  State<_ThreeDotsLoading> createState() => _ThreeDotsLoadingState();
-}
-
-class _ThreeDotsLoadingState extends State<_ThreeDotsLoading>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 800),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: List.generate(3, (i) {
-        return AnimatedBuilder(
-          animation: _controller,
-          builder: (_, __) {
-            final offset = (_controller.value + i / 3) % 1.0;
-            final dy = math.sin(offset * 2 * math.pi) * 3;
-            return Container(
-              margin: EdgeInsets.symmetric(horizontal: 1.5.w),
-              transform: Matrix4.translationValues(0, dy * 2, 0),
-              width: 6.w,
-              height: 6.w,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
-              ),
-            );
-          },
-        );
-      }),
-    );
-  }
-}

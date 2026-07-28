@@ -56,7 +56,7 @@ class AdRecommendedSection extends StatelessWidget {
               title: ad.aiAnalysis.suggestedTitle.isNotEmpty
                   ? ad.aiAnalysis.suggestedTitle
                   : 'No Title',
-              price: '\$${ad.aiAnalysis.estimatedMarketPrice}',
+              price: 'Rs ${ad.aiAnalysis.estimatedMarketPrice}',
               location: ad.location,
               address: ad.address,
               timeAgo: ad.timeAgo,

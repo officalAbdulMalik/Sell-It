@@ -82,7 +82,12 @@ class _MyAdCardState extends State<MyAdCard> {
           ],
         ),
         child: Padding(
-          padding: EdgeInsets.all(12.w),
+          padding: EdgeInsets.only(
+            left: 16.w,
+            top: 19.h,
+            right: 22.w,
+            bottom: 14.h,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -130,7 +135,7 @@ class _MyAdCardState extends State<MyAdCard> {
                     ],
                   ),
 
-                  SizedBox(width: 12.w),
+                  SizedBox(width: 16.w),
 
                   // Ad info
                   Expanded(
@@ -154,27 +159,28 @@ class _MyAdCardState extends State<MyAdCard> {
                             _StatusBadge(status: ad.status),
                           ],
                         ),
-                        SizedBox(height: 4.h),
+                        SizedBox(height: 3.h),
                         // Title
                         Text(
                           ad.title,
-                          style: AppTextStyles.descriptions2.copyWith(
-                            fontSize: isLandscape ? 11.sp : null,
+                          style: AppTextStyles.cardText2.copyWith(
+                            fontSize: isLandscape ? 11.sp : 14.sp,
                             color: AppColors.blackColor,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        SizedBox(height: 6.h),
+                        SizedBox(height: 3.h),
                         // Location
                         Row(
                           children: [
-                            Icon(
-                              Icons.location_on_outlined,
-                              size: isLandscape ? 10.sp : 12.sp,
+                            Image.asset(
                               color: AppColors.cardLightTextColor,
+                              AppImages.locationIcon,
+                              height: 12.h,
+                              width: 12.w,
                             ),
-                            SizedBox(width: 2.w),
+                            SizedBox(width: 1.w),
                             Text(
                               ad.location,
                               style: AppTextStyles.bodyMedium20.copyWith(
@@ -186,27 +192,28 @@ class _MyAdCardState extends State<MyAdCard> {
                             Text(
                               "• " + ad.date,
                               style: AppTextStyles.bodyMedium20.copyWith(
-                                fontSize: isLandscape ? 10.sp : null,
+                                fontSize: isLandscape ? 10.sp : 11.sp,
                                 color: AppColors.cardLightTextColor,
                               ),
                             ),
                           ],
                         ),
-                        SizedBox(height: 4.h),
+                        SizedBox(height: 6.h),
                         // Category & ad number
                         Row(
                           children: [
-                            Icon(
-                              Icons.label_outline,
-                              size: isLandscape ? 10.sp : 12.sp,
+                            Image.asset(
                               color: AppColors.cardLightTextColor,
+                              AppImages.categoryIcon,
+                              height: 12.h,
+                              width: 12.w,
                             ),
                             SizedBox(width: 2.w),
                             Expanded(
                               child: Text(
                                 '${ad.category}  ·  ${ad.adNumber}',
                                 style: AppTextStyles.bodyMedium20.copyWith(
-                                  fontSize: isLandscape ? 10.sp : null,
+                                  fontSize: isLandscape ? 10.sp : 11.sp,
                                   color: AppColors.cardLightTextColor,
                                 ),
                                 overflow: TextOverflow.ellipsis,
@@ -347,7 +354,7 @@ class _MyAdCardState extends State<MyAdCard> {
                       width: 95.w,
                       imagePath: AppImages.dublicate,
                       label: 'Duplicate',
-                      color: AppColors.titleTextColor,
+                      color: AppColors.stepperTextColor,
                       containercolor: AppColors.containercolor,
                       isOutlined: true,
                       onTap: () async {
@@ -400,7 +407,7 @@ class _MyAdCardState extends State<MyAdCard> {
                       width: 95.w,
                       imagePath: AppImages.deleteAd,
                       label: 'Delete',
-                      color: AppColors.redColor,
+                      color: AppColors.redColor1,
                       containercolor: AppColors.bannerColor1,
                       onTap: () async {
                         if (_isDeleting) return;
@@ -760,16 +767,16 @@ class _StatusBadge extends StatelessWidget {
     }
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.5.h),
       decoration: BoxDecoration(
         color: bg,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(999.r),
       ),
       child: Text(
         status.toUpperCase(),
         style: AppTextStyles.cardText1.copyWith(
           color: text,
-          fontSize: 9.sp,
+          fontSize: 8.sp,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -787,8 +794,8 @@ class _StatItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Image.asset(imagePath, height: 9.50, width: 9.78),
-        SizedBox(width: 3.w),
+        Image.asset(imagePath, height: 14.h, width: 13.w),
+        SizedBox(width: 2.w),
         Text(
           value,
           style: AppTextStyles.bodyMedium20.copyWith(
@@ -956,7 +963,7 @@ class _InactiveButton extends StatelessWidget {
               height: isLandscape ? 12 : 13.h,
               width: isLandscape ? 12 : 13.w,
             ),
-            SizedBox(width: 1.w),
+            SizedBox(width: 4.w),
             Text(
               label,
               style: AppTextStyles.bodyMedium22.copyWith(

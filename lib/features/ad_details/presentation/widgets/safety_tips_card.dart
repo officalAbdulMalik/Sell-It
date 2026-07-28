@@ -7,8 +7,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class SafetyTipsCard extends StatelessWidget {
   final String reportedUserId;
+  final bool showReportAd;
 
-  const SafetyTipsCard({super.key, required this.reportedUserId});
+  const SafetyTipsCard({
+    super.key,
+    required this.reportedUserId,
+    this.showReportAd = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -42,45 +47,46 @@ class SafetyTipsCard extends StatelessWidget {
           _buildTip('Never pay without seeing the item first.'),
           SizedBox(height: 4.h),
           _buildTip('Avoid wire transfers — use secure payment.'),
-          SizedBox(height: 10.h),
-          GestureDetector(
-            onTap: () {
-              showModalBottomSheet(
-                context: context,
-                isScrollControlled: true,
-
-                backgroundColor: Colors.transparent,
-                builder: (context) =>
-                    ReportAdBottomSheet(reportedUserId: reportedUserId),
-              );
-            },
-            child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
-              decoration: BoxDecoration(
-                color: AppColors.reportTextColor.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(8.r),
-                border: Border.all(
+          if (showReportAd) ...[
+            SizedBox(height: 10.h),
+            GestureDetector(
+              onTap: () {
+                showModalBottomSheet(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) =>
+                      ReportAdBottomSheet(reportedUserId: reportedUserId),
+                );
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                decoration: BoxDecoration(
                   color: AppColors.reportTextColor.withValues(alpha: 0.10),
+                  borderRadius: BorderRadius.circular(8.r),
+                  border: Border.all(
+                    color: AppColors.reportTextColor.withValues(alpha: 0.10),
+                  ),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Image.asset(AppImages.infos, height: 10.h, width: 10.w),
+                    SizedBox(width: 6.w),
+                    Text(
+                      'Report Ad',
+                      style: TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 10.sp,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.reportTextColor,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Image.asset(AppImages.infos, height: 10.h, width: 10.w),
-                  SizedBox(width: 6.w),
-                  Text(
-                    'Report Ad',
-                    style: TextStyle(
-                      fontFamily: 'PlusJakartaSans',
-                      fontSize: 10.sp,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.reportTextColor,
-                    ),
-                  ),
-                ],
-              ),
             ),
-          ),
+          ],
         ],
       ),
     );

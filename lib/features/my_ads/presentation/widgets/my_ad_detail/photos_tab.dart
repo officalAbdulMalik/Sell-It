@@ -9,7 +9,7 @@ import 'package:cell_it/core/constants/api_url.dart';
 import 'package:video_player/video_player.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_recommended_section.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/stat_data.dart';
-
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/full_screen_image_viewer.dart';
 
 class PhotosTab extends StatelessWidget {
   final MyAdModel ad;
@@ -38,61 +38,82 @@ class PhotosTab extends StatelessWidget {
     }
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 0),
+      padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Text(
-                'Photos',
-                style: AppTextStyles.title2.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(width: 8.w),
-              Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
-                decoration: BoxDecoration(
-                  color: AppColors.stepperTextColor.withValues(alpha: 0.10),
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
-                child: Text(
-                  '${images.length}',
-                  style: AppTextStyles.cardText.copyWith(
-                    color: AppColors.stepperTextColor,
-                    fontWeight: FontWeight.w600,
+          if (images.isNotEmpty)
+            GestureDetector(
+              onTap: () {
+                Navigator.of(context, rootNavigator: true).push(
+                  PageRouteBuilder(
+                    opaque: false,
+                    pageBuilder: (context, _, __) =>
+                        FullScreenImageViewer(images: images, initialIndex: 0),
                   ),
-                ),
-              ),
-            ],
-          ),
-          SizedBox(height: 14.h),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: images.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
-              crossAxisSpacing: 8.w,
-              mainAxisSpacing: 8.h,
-              childAspectRatio: 1.0,
-            ),
-            itemBuilder: (_, i) => ClipRRect(
-              borderRadius: BorderRadius.circular(10.r),
-              child: Image.network(
-                images[i],
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) => Container(
-                  color: AppColors.borderOutlineColor,
-                  child: Icon(
-                    Icons.image_outlined,
-                    color: AppColors.cardLightTextColor,
+                );
+              },
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(12.r),
+                child: AspectRatio(
+                  aspectRatio: 16 / 10,
+                  child: Image.network(
+                    images[0],
+                    width: double.infinity,
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      color: AppColors.borderOutlineColor,
+                      child: Icon(
+                        Icons.image_outlined,
+                        color: AppColors.cardLightTextColor,
+                      ),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
+          if (images.length > 1) ...[
+            SizedBox(height: 12.h),
+            GridView.builder(
+              padding: EdgeInsets.zero,
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: images.length - 1,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 12.w,
+                mainAxisSpacing: 12.h,
+                childAspectRatio: 4 / 3,
+              ),
+              itemBuilder: (_, i) => GestureDetector(
+                onTap: () {
+                  Navigator.of(context, rootNavigator: true).push(
+                    PageRouteBuilder(
+                      opaque: false,
+                      pageBuilder: (context, _, __) => FullScreenImageViewer(
+                        images: images,
+                        initialIndex: i + 1,
+                      ),
+                    ),
+                  );
+                },
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(12.r),
+                  child: Image.network(
+                    images[i + 1],
+                    fit: BoxFit.cover,
+                    errorBuilder: (_, __, ___) => Container(
+                      color: AppColors.borderOutlineColor,
+                      child: Icon(
+                        Icons.image_outlined,
+                        color: AppColors.cardLightTextColor,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

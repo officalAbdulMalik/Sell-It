@@ -171,8 +171,8 @@ class _OverviewCard extends StatelessWidget {
         ? const Color(0xFF22C55E)
         : const Color(0xffEF4444);
     final changeBg = data.isPositive
-        ? const Color(0xFF22A96E).withValues(alpha: 0.10)
-        : AppColors.redColor.withValues(alpha: 0.10);
+        ? AppColors.reactoveColor
+        : AppColors.bannerColor1;
 
     return Container(
       decoration: BoxDecoration(
@@ -186,7 +186,7 @@ class _OverviewCard extends StatelessWidget {
           ),
         ],
       ),
-      padding: EdgeInsets.all(10.w),
+      padding: EdgeInsets.all(10.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -196,16 +196,21 @@ class _OverviewCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
+                height: 20.h,
+                width: 20.w,
+                alignment: Alignment.center,
+                //  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
                 decoration: BoxDecoration(
                   color: AppColors.containercolor,
                   borderRadius: BorderRadius.circular(5.r),
                 ),
-                child: Image.asset(data.imagePath, height: 12.h, width: 12.w),
+                child: Image.asset(data.imagePath, height: 13.h, width: 13.w),
               ),
               const Spacer(),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 2.h),
+                height: 14.h,
+                alignment: Alignment.center,
+                padding: EdgeInsets.symmetric(horizontal: 7.w),
                 decoration: BoxDecoration(
                   color: changeBg,
                   borderRadius: BorderRadius.circular(5.r),
@@ -220,7 +225,7 @@ class _OverviewCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 6.h),
+          SizedBox(height: 11.h),
           // Value
           Text(
             data.value,

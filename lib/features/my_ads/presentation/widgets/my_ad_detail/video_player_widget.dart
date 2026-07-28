@@ -10,7 +10,6 @@ import 'package:video_player/video_player.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_recommended_section.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/stat_data.dart';
 
-
 class VideoPlayerWidget extends StatefulWidget {
   final String videoUrl;
   const VideoPlayerWidget({required this.videoUrl});
@@ -76,9 +75,15 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
       child: Stack(
         alignment: Alignment.center,
         children: [
-          AspectRatio(
-            aspectRatio: _controller.value.aspectRatio,
-            child: VideoPlayer(_controller),
+          SizedBox.expand(
+            child: FittedBox(
+              fit: BoxFit.cover,
+              child: SizedBox(
+                width: _controller.value.size.width,
+                height: _controller.value.size.height,
+                child: VideoPlayer(_controller),
+              ),
+            ),
           ),
           Positioned.fill(
             child: GestureDetector(
@@ -118,18 +123,34 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
           ),
           if (!_controller.value.isPlaying)
             IgnorePointer(
-              child: Container(
-                width: 52.w,
-                height: 52.w,
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.25),
-                  shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: 2),
-                ),
-                child: Icon(
-                  Icons.play_arrow_rounded,
-                  color: Colors.white,
-                  size: 30.sp,
+              child: Padding(
+                padding: EdgeInsets.only(bottom: 40.h),
+                child: Container(
+                  width: 52.w,
+                  height: 52.w,
+                  decoration: BoxDecoration(
+                    color: AppColors.whiteColor.withValues(alpha: 0.10),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: AppColors.whiteColor.withValues(alpha: 0.22),
+                      width: 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.playShadowColor.withValues(
+                          alpha: 0.35,
+                        ),
+                        blurRadius: 32,
+                        spreadRadius: 0,
+                        offset: const Offset(0, 0),
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    Icons.play_arrow_rounded,
+                    color: AppColors.whiteColor,
+                    size: 30.sp,
+                  ),
                 ),
               ),
             ),
@@ -141,93 +162,121 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(
-                  height: 16.h,
-                  child: VideoProgressIndicator(
-                    _controller,
-                    allowScrubbing: true,
-                    padding: EdgeInsets.symmetric(vertical: 6.h),
-                    colors: VideoProgressColors(
-                      playedColor: AppColors.stepperTextColor,
-                      bufferedColor: Colors.grey.withValues(alpha: 0.5),
-                      backgroundColor: Colors.white.withValues(alpha: 0.4),
+                Padding(
+                  padding: EdgeInsets.symmetric(
+                    vertical: 6.h,
+                    horizontal: 13.w,
+                  ),
+                  child: SizedBox(
+                    height: 16.h,
+                    child: SliderTheme(
+                      data: SliderTheme.of(context).copyWith(
+                        trackHeight: 2.h,
+                        thumbShape: RoundSliderThumbShape(
+                          enabledThumbRadius: 5.r,
+                          elevation: 0,
+                        ),
+                        overlayShape: RoundSliderOverlayShape(
+                          overlayRadius: 10.r,
+                        ),
+                        activeTrackColor: AppColors.stepperTextColor,
+                        inactiveTrackColor: AppColors.whiteColor.withValues(
+                          alpha: 0.18,
+                        ),
+                        thumbColor: AppColors.whiteColor,
+                      ),
+                      child: Slider(
+                        value: position.inMilliseconds.toDouble().clamp(
+                          0.0,
+                          duration.inMilliseconds.toDouble() > 0
+                              ? duration.inMilliseconds.toDouble()
+                              : 1.0,
+                        ),
+                        min: 0.0,
+                        max: duration.inMilliseconds.toDouble() > 0
+                            ? duration.inMilliseconds.toDouble()
+                            : 1.0,
+                        onChanged: (value) {
+                          _controller.seekTo(
+                            Duration(milliseconds: value.toInt()),
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
-                SizedBox(height: 2.h),
-                Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () {
-                        _controller.value.isPlaying
-                            ? _controller.pause()
-                            : _controller.play();
-                      },
-                      child: Icon(
-                        _controller.value.isPlaying
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        color: Colors.white,
-                        size: 16.sp,
+                SizedBox(height: 7.h),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 10.w),
+                  child: Row(
+                    children: [
+                      GestureDetector(
+                        onTap: () {
+                          _controller.value.isPlaying
+                              ? _controller.pause()
+                              : _controller.play();
+                        },
+                        child: Icon(
+                          _controller.value.isPlaying
+                              ? Icons.pause_rounded
+                              : Icons.play_arrow_rounded,
+                          color: Colors.white,
+                          size: 22.sp,
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 10.w),
-                    GestureDetector(
-                      onTap: () {
-                        _controller.setVolume(
-                          _controller.value.volume > 0 ? 0 : 1,
-                        );
-                      },
-                      child: Icon(
-                        _controller.value.volume > 0
-                            ? Icons.volume_up_rounded
-                            : Icons.volume_off_rounded,
-                        color: Colors.white,
-                        size: 16.sp,
+                      SizedBox(width: 9.w),
+                      GestureDetector(
+                        onTap: () {
+                          _controller.setVolume(
+                            _controller.value.volume > 0 ? 0 : 1,
+                          );
+                        },
+                        child: Icon(
+                          _controller.value.volume > 0
+                              ? Icons.volume_up_rounded
+                              : Icons.volume_off_rounded,
+                          color: Colors.white,
+                          size: 22.sp,
+                        ),
                       ),
-                    ),
-                    SizedBox(width: 8.w),
-                    Text(
-                      '${_formatDuration(position)} / ${_formatDuration(duration)}',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 10.sp,
-                        fontWeight: FontWeight.w500,
-                        fontFamily: 'PlusJakartaSans',
+                      SizedBox(width: 9.w),
+                      Text(
+                        '${_formatDuration(position)} / ${_formatDuration(duration)}',
+                        style: AppTextStyles.cardText.copyWith(
+                          color: Colors.white,
+                          fontSize: 12.sp,
+                        ),
                       ),
-                    ),
-                    const Spacer(),
-                    GestureDetector(
-                      onTap: () async {
-                        // Pause inline player before going fullscreen.
-                        final positionBeforeFullscreen =
-                            _controller.value.position;
-                        _controller.pause();
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: () async {
+                          // Pause inline player before going fullscreen.
+                          final positionBeforeFullscreen =
+                              _controller.value.position;
+                          _controller.pause();
 
-                        // rootNavigator: true pushes ABOVE the tab bar
-                        // (escapes the nested PersistentTabView navigator).
-                        await Navigator.of(
-                          context,
-                          rootNavigator: true,
-                        ).push(
-                          MaterialPageRoute(
-                            builder: (_) => _FullscreenVideoPage(
-                              videoUrl: widget.videoUrl,
-                              startPosition: positionBeforeFullscreen,
+                          // rootNavigator: true pushes ABOVE the tab bar
+                          // (escapes the nested PersistentTabView navigator).
+                          await Navigator.of(context, rootNavigator: true).push(
+                            MaterialPageRoute(
+                              builder: (_) => _FullscreenVideoPage(
+                                videoUrl: widget.videoUrl,
+                                startPosition: positionBeforeFullscreen,
+                              ),
                             ),
-                          ),
-                        );
+                          );
 
-                        // Resume inline player from where fullscreen left off.
-                        _controller.seekTo(positionBeforeFullscreen);
-                      },
-                      child: Icon(
-                        Icons.fullscreen_rounded,
-                        color: Colors.white,
-                        size: 16.sp,
+                          // Resume inline player from where fullscreen left off.
+                          _controller.seekTo(positionBeforeFullscreen);
+                        },
+                        child: Icon(
+                          Icons.fullscreen_rounded,
+                          color: Colors.white,
+                          size: 22.sp,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -329,8 +378,7 @@ class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
                       colors: VideoProgressColors(
                         playedColor: AppColors.stepperTextColor,
                         bufferedColor: Colors.grey.withValues(alpha: 0.5),
-                        backgroundColor:
-                            Colors.white.withValues(alpha: 0.4),
+                        backgroundColor: Colors.white.withValues(alpha: 0.4),
                       ),
                     ),
                     const SizedBox(height: 4),

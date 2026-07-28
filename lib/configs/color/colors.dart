@@ -11,6 +11,10 @@ class AppColors {
   static const Color titleTextColor = Color(0xFF030712);
   static const Color limitColor = Color(0xff111827);
   static const Color adsTextColor = Color(0xff9CA3AF);
+  static const Color deleteMessageTextColor = Color(0xff343A40);
+  static const Color deletecontentTextColor = Color(0xff6C6C6C);
+
+  static const Color offerContainerColor = Color(0xffEFEFEF);
 
   static const Color subtitleTextColor = Color(0xFF6B7280);
   static const Color attachColor = Color(0xff333333);
@@ -83,4 +87,5 @@ class AppColors {
   static const Color activeStatusColor = Color(0xFF34C98A);
   static const Color reactoveColor = Color(0xFFCDFAD8);
   static const Color boosterColor = Color(0xFFFFE4CA);
+  static const Color playShadowColor = Color(0xFF7C5CF5);
 }

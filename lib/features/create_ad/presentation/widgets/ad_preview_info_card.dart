@@ -26,7 +26,7 @@ class AdPreviewInfoCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '\$${data.estimatedMarketPrice}',
+                'Rs ${data.estimatedMarketPrice}',
                 style: AppTextStyles.title.copyWith(
                   fontSize: 24.sp,
                   fontWeight: FontWeight.w700,

@@ -47,7 +47,7 @@ class _AdPreviewDetailsTabState extends State<AdPreviewDetailsTab> {
     list.add(
       _DetailRow(
         label: 'Retail Price',
-        value: '\$${widget.data.estimatedMarketPrice}',
+        value: 'Rs ${widget.data.estimatedMarketPrice}',
       ),
     );
 
@@ -57,7 +57,13 @@ class _AdPreviewDetailsTabState extends State<AdPreviewDetailsTab> {
     for (int i = 0; i < visibleList.length; i++) {
       result.add(visibleList[i]);
       if (i < visibleList.length - 1) {
-        result.add(const Divider(color: AppColors.ScrollColor, height: 1));
+        result.add(
+          Divider(
+            color: Colors.grey.withValues(alpha: 0.2),
+            height: 1,
+            thickness: 1,
+          ),
+        );
       }
     }
     return result;
@@ -84,7 +90,7 @@ class _AdPreviewDetailsTabState extends State<AdPreviewDetailsTab> {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(vertical: 8.h),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(12.r),
@@ -142,24 +148,32 @@ class _DetailRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 12.h),
+      padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            label,
-            style: AppTextStyles.description1.copyWith(
-              color: AppColors.titleTextColor,
-              fontWeight: FontWeight.w600,
-              fontSize: 12.sp,
+          Expanded(
+            child: Text(
+              label,
+              style: TextStyle(
+                fontFamily: 'PlusJakartaSans',
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w700,
+                color: AppColors.blackTextColor,
+              ),
             ),
           ),
-          Text(
-            value,
-            style: AppTextStyles.description1.copyWith(
-              color: AppColors.stepperTextColor,
-              fontWeight: FontWeight.w500,
-              fontSize: 12.sp,
+          Expanded(
+            flex: 2,
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontFamily: 'PlusJakartaSans',
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w600,
+                color: AppColors.stepperTextColor,
+              ),
             ),
           ),
         ],
