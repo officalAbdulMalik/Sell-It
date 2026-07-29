@@ -21,9 +21,9 @@ class ReviewBottomButton extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget content = Container(
       padding: EdgeInsets.fromLTRB(
-        0.w,
+        16.w,
         16.h,
-        0.w,
+        16.w,
         MediaQuery.of(context).padding.bottom + 16.h,
       ),
       decoration: BoxDecoration(

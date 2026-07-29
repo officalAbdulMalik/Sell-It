@@ -1,9 +1,15 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'package:cell_it/core/constants/api_url.dart';
+import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
+import 'package:cell_it/core/services/location_service.dart';
 
 class LocationsBottomSheet extends StatefulWidget {
   const LocationsBottomSheet({super.key});
@@ -14,19 +20,98 @@ class LocationsBottomSheet extends StatefulWidget {
 
 class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
   final TextEditingController _searchController = TextEditingController();
+  Timer? _debounce;
+  bool _isLoading = false;
+  List<dynamic> _searchResults = [];
+  bool _isSearching = false;
+  String _currentLocation = 'Detecting location...';
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchCurrentLocation();
+  }
+
+  Future<void> _fetchCurrentLocation() async {
+    final loc = await LocationService.getCurrentLocation();
+    if (mounted) {
+      setState(() {
+        _currentLocation = loc;
+      });
+    }
+  }
 
   @override
   void dispose() {
     _searchController.dispose();
+    _debounce?.cancel();
     super.dispose();
+  }
+
+  void _onSearchChanged(String query) {
+    if (_debounce?.isActive ?? false) _debounce!.cancel();
+    final trimmedQuery = query.trim();
+    
+    if (trimmedQuery.isEmpty) {
+      setState(() {
+        _isSearching = false;
+        _searchResults = [];
+      });
+      return;
+    }
+
+    setState(() {
+      _isSearching = true;
+      _isLoading = true;
+    });
+
+    _debounce = Timer(const Duration(milliseconds: 500), () {
+      _searchPlaces(trimmedQuery);
+    });
+  }
+
+  Future<void> _searchPlaces(String query) async {
+    try {
+      final token = TokenManager.instance.getToken();
+      final url = ApiUrl.searchPlaces(query);
+      final headers = <String, String>{
+        'Content-Type': 'application/json',
+        if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
+      };
+      
+      final response = await http.get(Uri.parse(url), headers: headers);
+      if (response.statusCode == 200) {
+        final jsonMap = jsonDecode(response.body);
+        if (jsonMap['success'] == true && jsonMap['data'] != null) {
+          if (mounted) {
+            setState(() {
+              _searchResults = jsonMap['data'];
+            });
+          }
+        }
+      }
+    } catch (e) {
+      // Ignore network errors for search
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(top: 100.h),
-      child: Container(
-        height: MediaQuery.of(context).size.height * 0.9,
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Navigator.pop(context),
+      child: Padding(
+        padding: EdgeInsets.only(top: 100.h),
+        child: GestureDetector(
+          onTap: () {},
+          child: Container(
+            height: MediaQuery.of(context).size.height * 0.9,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
@@ -41,6 +126,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                 searchController: _searchController,
                 hintText: 'Search City',
                 fillColor: AppColors.bgColor,
+                onChanged: _onSearchChanged,
                 onSubmitted: (value) {
                   if (value.trim().isNotEmpty) {
                     Navigator.pop(context, value.trim());
@@ -50,32 +136,32 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
             ),
             SizedBox(height: 16.h),
             Expanded(
-              child: ListView(
-                padding: EdgeInsets.zero,
-                children: [
-                  _buildCurrentLocationTile(),
-                  SizedBox(height: 13.h),
-                  _buildSectionHeader('RECENT'),
-                  _buildRecentLocationTile(
-                    'Brooklyn, New York',
-                    'New York, USA',
-                  ),
-                  // _buildDivider(),
-                  _buildRecentLocationTile('Downtown Dubai', 'Dubai, UAE'),
-                  // _buildDivider(),
-                  _buildRecentLocationTile('Austin, Texas', 'Texas, USA'),
-                  // _buildDivider(),
-                  SizedBox(height: 13.h),
-                  _buildSectionHeader('POPULAR CITIES'),
-
-                  _buildPopularCitiesGrid(),
-                  SizedBox(height: 100.h),
-                ],
-              ),
+              child: _isSearching
+                  ? _buildSearchResults()
+                  : ListView(
+                      padding: EdgeInsets.zero,
+                      children: [
+                        _buildCurrentLocationTile(),
+                        SizedBox(height: 13.h),
+                        _buildSectionHeader('RECENT'),
+                        _buildRecentLocationTile(
+                          'Brooklyn, New York',
+                          'New York, USA',
+                        ),
+                        _buildRecentLocationTile('Downtown Dubai', 'Dubai, UAE'),
+                        _buildRecentLocationTile('Austin, Texas', 'Texas, USA'),
+                        SizedBox(height: 13.h),
+                        _buildSectionHeader('POPULAR CITIES'),
+                        _buildPopularCitiesGrid(),
+                        SizedBox(height: 100.h),
+                      ],
+                    ),
             ),
           ],
         ),
       ),
+    ),
+    ),
     );
   }
 
@@ -113,61 +199,72 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
   }
 
   Widget _buildCurrentLocationTile() {
-    return Container(
-      decoration: BoxDecoration(
-        border: Border.symmetric(
-          horizontal: BorderSide(
-            color: AppColors.locationBorderColor,
-            width: 1.w,
+    return InkWell(
+      onTap: () async {
+        if (_currentLocation == 'Detecting location...') return;
+        if (_currentLocation.contains('Disabled') || _currentLocation.contains('Denied')) {
+          _fetchCurrentLocation();
+          return;
+        }
+        final city = _currentLocation.split(',').first.trim();
+        Navigator.pop(context, city);
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          border: Border.symmetric(
+            horizontal: BorderSide(
+              color: AppColors.locationBorderColor,
+              width: 1.w,
+            ),
           ),
         ),
-      ),
-      child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
-        child: Row(
-          children: [
-            Container(
-              width: 48.w,
-              height: 48.w,
-              decoration: const BoxDecoration(
-                color: Color(0xFFE8F0FF),
-                shape: BoxShape.circle,
+        child: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+          child: Row(
+            children: [
+              Container(
+                width: 48.w,
+                height: 48.w,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFE8F0FF),
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Image.asset(
+                  AppImages.currentlocation,
+                  width: 20.w,
+                  height: 20.h,
+                ),
               ),
-              alignment: Alignment.center,
-              child: Image.asset(
-                AppImages.currentlocation,
-                width: 20.w,
-                height: 20.h,
-              ),
-            ),
-            SizedBox(width: 16.w),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Use my current location',
-                    style: AppTextStyles.buttonText3.copyWith(
-                      color: AppColors.blackTextColor,
+              SizedBox(width: 16.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Use my current location',
+                      style: AppTextStyles.buttonText3.copyWith(
+                        color: AppColors.blackTextColor,
+                      ),
                     ),
-                  ),
-                  SizedBox(height: 4.h),
-                  Text(
-                    'Detected: Brooklyn, New York',
-                    style: AppTextStyles.bodyMedium20.copyWith(
-                      fontSize: 11.sp,
-                      color: AppColors.cardLightTextColor,
+                    SizedBox(height: 4.h),
+                    Text(
+                      'Detected: $_currentLocation',
+                      style: AppTextStyles.bodyMedium20.copyWith(
+                        fontSize: 11.sp,
+                        color: AppColors.cardLightTextColor,
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: AppColors.stepperTextColor,
-              size: 24.sp,
-            ),
-          ],
+              Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.stepperTextColor,
+                size: 24.sp,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -254,12 +351,12 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
 
   Widget _buildPopularCitiesGrid() {
     final List<Map<String, String>> popularCities = [
-      {'city': 'New York', 'country': 'USA'},
-      {'city': 'Dubai', 'country': 'UAE'},
-      {'city': 'London', 'country': 'UK'},
-      {'city': 'Toronto', 'country': 'Canada'},
-      {'city': 'Sydney', 'country': 'Australia'},
-      {'city': 'Singapore', 'country': 'SG'},
+      {'city': 'Karachi', 'country': 'Pakistan'},
+      {'city': 'Lahore', 'country': 'Pakistan'},
+      {'city': 'Islamabad', 'country': 'Pakistan'},
+      {'city': 'Rawalpindi', 'country': 'Pakistan'},
+      {'city': 'Peshawar', 'country': 'Pakistan'},
+      {'city': 'Multan', 'country': 'Pakistan'},
     ];
 
     return Padding(
@@ -325,6 +422,95 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
           );
         },
       ),
+    );
+  }
+
+  Widget _buildSearchResults() {
+    if (_isLoading) {
+      return Center(
+        child: CircularProgressIndicator(color: AppColors.stepperTextColor),
+      );
+    }
+
+    if (_searchResults.isEmpty) {
+      return Center(
+        child: Text(
+          'No places found',
+          style: AppTextStyles.bodyMedium20.copyWith(
+            color: AppColors.cardLightTextColor,
+          ),
+        ),
+      );
+    }
+
+    return ListView.builder(
+      padding: EdgeInsets.zero,
+      itemCount: _searchResults.length,
+      itemBuilder: (context, index) {
+        final place = _searchResults[index];
+        final city = place['city'] ?? '';
+        final adminName = place['admin_name'] ?? '';
+        
+        return InkWell(
+          onTap: () => Navigator.pop(context, city),
+          child: Container(
+            decoration: BoxDecoration(
+              border: Border(
+                bottom: BorderSide(
+                  color: AppColors.locationBorderColor,
+                  width: 1.w,
+                ),
+              ),
+            ),
+            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+            child: Row(
+              children: [
+                Container(
+                  width: 48.w,
+                  height: 48.w,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFF5F6F8),
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Image.asset(
+                    AppImages.greylocation,
+                    width: 20.w,
+                    height: 20.h,
+                  ),
+                ),
+                SizedBox(width: 16.w),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        city,
+                        style: AppTextStyles.buttonText3.copyWith(
+                          color: AppColors.blackTextColor,
+                        ),
+                      ),
+                      SizedBox(height: 4.h),
+                      Text(
+                        adminName,
+                        style: AppTextStyles.bodyMedium20.copyWith(
+                          fontSize: 11.sp,
+                          color: AppColors.cardLightTextColor,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.stepperTextColor,
+                  size: 24.sp,
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     );
   }
 }

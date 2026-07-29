@@ -43,6 +43,7 @@ class _HomeLocationRowState extends State<HomeLocationRow> {
           context: context,
           isScrollControlled: true,
           backgroundColor: Colors.transparent,
+          useRootNavigator: true,
           builder: (context) => const LocationsBottomSheet(),
         );
 

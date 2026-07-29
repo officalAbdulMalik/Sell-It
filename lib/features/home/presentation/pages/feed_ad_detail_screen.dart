@@ -1,5 +1,6 @@
 import 'dart:developer';
 import 'package:cell_it/core/widgets/bottom_sheets/map_action_bottom_sheet.dart';
+import 'package:cell_it/core/utils/auth_gate.dart';
 
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
@@ -141,7 +142,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
       actions: [
         Builder(
           builder: (innerContext) => GestureDetector(
-            onTap: () => _shareAd(innerContext),
+            onTap: () => AuthGate.check(innerContext, () => _shareAd(innerContext)),
             child: Container(
               height: 34.h,
               width: 34.w,
@@ -161,7 +162,9 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
             final isFav = favState.isFavorite(widget.id);
             return GestureDetector(
               onTap: () {
-                context.read<FavoriteBloc>().add(ToggleFavorite(widget.id));
+                AuthGate.check(context, () {
+                  context.read<FavoriteBloc>().add(ToggleFavorite(widget.id));
+                });
               },
               child: Container(
                 height: 34.h,
@@ -441,20 +444,24 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
   }
 
   void _onChatTapped(BuildContext context) {
-    context.read<CreateRoomBloc>().add(CreateRoomRequested(adId: widget.id));
+    AuthGate.check(context, () {
+      context.read<CreateRoomBloc>().add(CreateRoomRequested(adId: widget.id));
+    });
   }
 
   Future<void> _onCallTapped() async {
-    final Uri phoneUri = Uri(scheme: 'tel', path: '+1234567890');
-    if (await canLaunchUrl(phoneUri)) {
-      await launchUrl(phoneUri);
-    } else {
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not launch phone dialer')),
-        );
+    AuthGate.check(context, () async {
+      final Uri phoneUri = Uri(scheme: 'tel', path: '+1234567890');
+      if (await canLaunchUrl(phoneUri)) {
+        await launchUrl(phoneUri);
+      } else {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Could not launch phone dialer')),
+          );
+        }
       }
-    }
+    });
   }
 
   // ── Helpers ────────────────────────────────────────────────────────────────
@@ -574,7 +581,7 @@ class _InfoCard extends StatelessWidget {
                     context: context,
                     isScrollControlled: true,
                     backgroundColor: Colors.transparent,
-                    builder: (context) => const MapActionBottomSheet(),
+                    builder: (context) => MapActionBottomSheet(location: ad.location),
                   );
                 },
                 behavior: HitTestBehavior.opaque,

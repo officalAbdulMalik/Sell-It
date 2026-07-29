@@ -4,6 +4,11 @@ import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:cell_it/core/utils/auth_gate.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_state.dart';
 
 class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
   final HomeProductData product;
@@ -28,9 +33,11 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         GestureDetector(
           onTap: () {
-            Share.share(
-              'Check out this amazing product: ${product.title} for ${product.price} on Cell It!',
-            );
+            AuthGate.check(context, () {
+              Share.share(
+                'Check out this amazing product: ${product.title} for ${product.price} on Cell It!',
+              );
+            });
           },
           child: Container(
             width: isLandscape ? 36 : 36.w,
@@ -44,19 +51,31 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
           ),
         ),
         SizedBox(width: 8.w),
-        Container(
-          width: isLandscape ? 36 : 36.w,
-          height: isLandscape ? 36 : 36.w,
-          decoration: const BoxDecoration(
-            color: Color(0xFFE0E7FF), // Light indigo circle
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: Icon(
-            Icons.favorite_rounded,
-            color: const Color(0xFF6366F1),
-            size: isLandscape ? 18 : 18.sp,
-          ), // Indigo heart
+        BlocBuilder<FavoriteBloc, FavoriteState>(
+          builder: (context, favState) {
+            final isFav = favState.isFavorite(product.id);
+            return GestureDetector(
+              onTap: () {
+                AuthGate.check(context, () {
+                  context.read<FavoriteBloc>().add(ToggleFavorite(product.id));
+                });
+              },
+              child: Container(
+                width: isLandscape ? 36 : 36.w,
+                height: isLandscape ? 36 : 36.w,
+                decoration: const BoxDecoration(
+                  color: Color(0xFFE0E7FF), // Light indigo circle
+                  shape: BoxShape.circle,
+                ),
+                alignment: Alignment.center,
+                child: Icon(
+                  isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  color: const Color(0xFF6366F1),
+                  size: isLandscape ? 18 : 18.sp,
+                ), // Indigo heart
+              ),
+            );
+          },
         ),
         SizedBox(width: 16.w),
       ],

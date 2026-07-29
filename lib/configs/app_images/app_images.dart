@@ -11,6 +11,9 @@ class AppImages {
   static const String personIcon = 'assets/auth_images/personIcon.png';
   static const String logoutIcon = 'assets/log-out.png';
   static const String authinfo = 'assets/auth_images/authinfo.png';
+  static const String version = 'assets/auth_images/version.png';
+  static const String help = 'assets/auth_images/help.png';
+  static const String invitefriend = 'assets/auth_images/invitefriend.png';
 
   /////////////////////// home images ////////////////////////////////////////////////
   static const String homeicon = 'assets/home_images/home.png';
@@ -71,6 +74,8 @@ class AppImages {
 
   static const String infos = 'assets/home_images/infos.png';
   static const String chats = 'assets/home_images/chats.png';
+  static const String chatbuttonicon = 'assets/home_images/chatbuttonicon.png';
+
   static const String mic = 'assets/home_images/mic.png';
   static const String chatsend = 'assets/home_images/chatsend.png';
   static const String kids = 'assets/home_images/kids.png';
@@ -155,4 +160,8 @@ class AppImages {
   static const String promoteAd = 'assets/myads_images/promote_ad.png';
   static const String editAd = 'assets/myads_images/edit_ad.png';
   static const String pauseAd = 'assets/myads_images/pause_ad.png';
+  static const String spotlight = 'assets/myads_images/spotlight.png';
+  static const String standardboost = 'assets/myads_images/standardboost.png';
+  static const String featurelisting = 'assets/myads_images/featurelisting.png';
+  static const String basicboot = 'assets/myads_images/basicboot.png';
 }

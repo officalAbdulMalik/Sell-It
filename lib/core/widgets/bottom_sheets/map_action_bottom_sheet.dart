@@ -3,9 +3,12 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/configs/components/button_component.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class MapActionBottomSheet extends StatefulWidget {
-  const MapActionBottomSheet({super.key});
+  final String location;
+  const MapActionBottomSheet({super.key, required this.location});
 
   @override
   State<MapActionBottomSheet> createState() => _MapActionBottomSheetState();
@@ -43,6 +46,35 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
               }),
             ),
           ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            child: ButtonComponent(
+              text: 'Continue',
+              height: 47.h,
+              showIconLeft: false,
+              showIcon: false,
+              backgroundColor: AppColors.stepperTextColor,
+              onPressed: () async {
+                Navigator.pop(context);
+                final location = widget.location;
+                if (location.isEmpty) return;
+
+                if (_selectedOptionIndex == 0) {
+                  // Open in Maps (Apple Maps)
+                  final url = Uri.parse('https://maps.apple.com/?q=${Uri.encodeComponent(location)}');
+                  if (await canLaunchUrl(url)) {
+                    await launchUrl(url);
+                  }
+                } else if (_selectedOptionIndex == 1) {
+                  // Open in Google Maps
+                  final url = Uri.parse('https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(location)}');
+                  if (await canLaunchUrl(url)) {
+                    await launchUrl(url);
+                  }
+                }
+              },
+            ),
+          ),
           SizedBox(height: MediaQuery.of(context).padding.bottom + 20.h),
         ],
       ),
@@ -74,7 +106,7 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
                 ),
               ),
               SizedBox(width: 25.w),
-              Text('Locations', style: AppTextStyles.labelText1),
+              Text('Location', style: AppTextStyles.labelText1),
             ],
           ),
         ],

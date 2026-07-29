@@ -28,6 +28,11 @@ class FeedProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final screenWidth = MediaQuery.of(context).size.width;
+    final cardWidth =
+        screenWidth *
+        0.40; // Exactly 40% shows 2 full cards and a peek of the 3rd
+
     return GestureDetector(
       onTap:
           onTap ??
@@ -38,7 +43,7 @@ class FeedProductCard extends StatelessWidget {
             ),
           ),
       child: Container(
-        width: 173.w,
+        width: cardWidth,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(20.r),
@@ -61,7 +66,8 @@ class FeedProductCard extends StatelessWidget {
                     top: Radius.circular(18.r),
                   ),
                   child: SizedBox(
-                    height: 130.h,
+                    height: 120.h,
+
                     width: double.infinity,
                     child: Stack(
                       fit: StackFit.expand,

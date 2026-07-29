@@ -10,6 +10,7 @@ import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/my_ad_detail_screen.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_screen.dart';
+import 'package:cell_it/features/my_ads/presentation/pages/promote_ad_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/review_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -495,7 +496,14 @@ class _MyAdCardState extends State<MyAdCard> {
                         containerColor: const Color(0xFFFFE4CA),
                         textColor: const Color(0xFFED6F21),
                         label: 'Promote',
-                        onTap: () {},
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => PromoteAdScreen(ad: ad),
+                            ),
+                          );
+                        },
                         isOutlined: false,
                       ),
                       SizedBox(width: 10.w),

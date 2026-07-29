@@ -1,5 +1,6 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/components/custom_app_bar.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/profile/presentation/widgets/payment_screen_widgets.dart';
 import 'package:flutter/material.dart';
@@ -12,43 +13,45 @@ class PaymentScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
-      appBar: AppBar(
-        backgroundColor: AppColors.whiteColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Payment',
-          style: AppTextStyles.labelText1.copyWith(
-            color: AppColors.blackTextColor,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        centerTitle: false,
-      ),
+      appBar: CustomAppBar(title: 'Payment'),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+          padding: EdgeInsets.symmetric(horizontal: 16.w),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              SizedBox(height: 19.h),
               // Order Info Card
               Container(
-                padding: EdgeInsets.all(16.w),
+                padding: EdgeInsets.only(
+                  left: 16.w,
+                  right: 16.w,
+                  top: 22.h,
+                  bottom: 22.h,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.whiteColor,
                   borderRadius: BorderRadius.circular(20.r),
-                  border: Border.all(color: AppColors.borderOutlineColor),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.blackColor.withValues(alpha: 0.07),
+                      blurRadius: 10.r,
+                      spreadRadius: 0,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                  // border: Border.all(color: AppColors.borderOutlineColor),
                 ),
                 child: Row(
                   children: [
                     Container(
-                      padding: EdgeInsets.all(12.w),
+                      alignment: Alignment.center,
+                      height: 45.h,
+                      width: 45.w,
+                      //  padding: EdgeInsets.all(12.w),
                       decoration: BoxDecoration(
                         color: AppColors.containercolor,
-                        borderRadius: BorderRadius.circular(12.r),
+                        borderRadius: BorderRadius.circular(10.r),
                       ),
                       child: Image.asset(
                         AppImages.increaseLimit,
@@ -62,14 +65,14 @@ class PaymentScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Increase Ad Limit',
+                            'Standard Boost',
                             style: AppTextStyles.title8.copyWith(
                               fontSize: 13.sp,
                             ),
                           ),
                           SizedBox(height: 4.h),
                           Text(
-                            'Add 10 more ads to your  account',
+                            'iPhone 14 Pro 256GB',
                             style: AppTextStyles.bodyMedium15.copyWith(
                               fontSize: 11.sp,
                               color: AppColors.profileSubtitleColor,
@@ -121,7 +124,7 @@ class PaymentScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: 28.h),
+              SizedBox(height: 10.h),
 
               // In-App Payment Card
               const InAppPaymentCard(),

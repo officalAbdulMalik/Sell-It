@@ -5,6 +5,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_event.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_screen.dart';
+import 'package:cell_it/features/my_ads/presentation/pages/promote_ad_screen.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/analytics_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/app_bar_action.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/bottom_sheet_option.dart';
@@ -148,9 +149,13 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                   actions: [
                     AppBarAction(
                       imagePath: AppImages.boster,
-
                       bg: AppColors.boosterColor,
-                      onTap: () {},
+                      onTap: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => PromoteAdScreen(ad: ad),
+                        ),
+                      ),
                     ),
                     SizedBox(width: 8.w),
                     AppBarAction(
@@ -465,7 +470,15 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                     BottomSheetOption(
                       imagePath: AppImages.promoteAd,
                       label: 'Promote Ad',
-                      onTap: () => Navigator.pop(context),
+                      onTap: () {
+                        Navigator.pop(context);
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => PromoteAdScreen(ad: widget.ad),
+                          ),
+                        );
+                      },
                     ),
                     BottomSheetOption(
                       imagePath: AppImages.pauseAd,

@@ -105,7 +105,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 left: 16.w,
                 right: 16.w,
                 top: 16.w,
-                bottom: 16.w + 80.h, // Extra space for persistent bottom bar
+                bottom: 10.h,
               ),
               child: ButtonComponent(
                 text: 'Save',

@@ -531,11 +531,23 @@ class ProfileSkeleton extends StatelessWidget {
               children: [
                 ProfileShimmer(width: 120.w, height: 20.h),
                 SizedBox(height: 16.h),
-                ProfileShimmer(width: double.infinity, height: 50.h, radius: 12.r),
+                ProfileShimmer(
+                  width: double.infinity,
+                  height: 50.h,
+                  radius: 12.r,
+                ),
                 SizedBox(height: 12.h),
-                ProfileShimmer(width: double.infinity, height: 50.h, radius: 12.r),
+                ProfileShimmer(
+                  width: double.infinity,
+                  height: 50.h,
+                  radius: 12.r,
+                ),
                 SizedBox(height: 12.h),
-                ProfileShimmer(width: double.infinity, height: 50.h, radius: 12.r),
+                ProfileShimmer(
+                  width: double.infinity,
+                  height: 50.h,
+                  radius: 12.r,
+                ),
               ],
             ),
           ),

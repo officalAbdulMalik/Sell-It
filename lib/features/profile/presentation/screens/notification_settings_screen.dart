@@ -110,7 +110,7 @@ class _NotificationSettingsScreenState
           left: 16.w,
           right: 16.w,
           top: 16.h,
-          bottom: 96.h, // Extra space for persistent bottom bar
+          bottom: 10.h,
         ),
         child: ButtonComponent(
           text: 'Go to Settings',

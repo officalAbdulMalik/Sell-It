@@ -116,13 +116,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
   }
 
   void _onBackPressed() {
-    showDialog(
-      context: context,
-      builder: (context) => LeaveAdCreationDialog(
-        data: widget.data,
-        videoPath: widget.videoPath,
-      ),
-    );
+    Navigator.pop(context);
   }
 
   List<Widget> _buildDetailsList() {
@@ -207,10 +201,11 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return WillPopScope(
-      onWillPop: () async {
+    return PopScope(
+      canPop: true,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
         _onBackPressed();
-        return false;
       },
       child: Scaffold(
         backgroundColor: AppColors.bgColor,

@@ -84,8 +84,13 @@ class AppColors {
   static const Color activeColor = Color(0xff424242);
 
   static const Color containerColor = Color(0xff161722);
+  static const Color boostColor = Color(0xffFFE4C9);
   static const Color activeStatusColor = Color(0xFF34C98A);
   static const Color reactoveColor = Color(0xFFCDFAD8);
   static const Color boosterColor = Color(0xFFFFE4CA);
+  static const Color boostBorderColor = Color(0xffED6E12);
+
   static const Color playShadowColor = Color(0xFF7C5CF5);
+  static const Color spotlightColor = Color(0xFFEDE1FF);
+  static const Color spotlightBorderColor = Color(0xff6F41C1);
 }

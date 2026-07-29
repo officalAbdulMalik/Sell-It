@@ -10,6 +10,7 @@ class ProfileItemWidget extends StatelessWidget {
   final Widget? trailing;
   final VoidCallback? onTap;
   final bool showBottomBorder;
+  final double? iconSize;
 
   const ProfileItemWidget({
     super.key,
@@ -19,6 +20,7 @@ class ProfileItemWidget extends StatelessWidget {
     this.trailing,
     this.onTap,
     this.showBottomBorder = true,
+    this.iconSize,
   });
 
   @override
@@ -30,19 +32,24 @@ class ProfileItemWidget extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: showBottomBorder
-                ? const BorderSide(color: AppColors.borderOutlineColor, width: 1)
+                ? const BorderSide(
+                    color: AppColors.borderOutlineColor,
+                    width: 1,
+                  )
                 : BorderSide.none,
           ),
         ),
         child: Row(
           children: [
             Container(
-              padding: EdgeInsets.all(4.h),
+              height: 24.h,
+              width: 24.w,
+              alignment: Alignment.center,
               decoration: const BoxDecoration(
                 color: AppColors.bgColor,
                 shape: BoxShape.circle, // Makes the container circular
               ),
-              child: Image.asset(iconPath, width: 16.w, height: 16.w),
+              child: Image.asset(iconPath, width: iconSize ?? 16.w, height: iconSize ?? 16.w),
             ),
             SizedBox(width: 10.w),
             Expanded(

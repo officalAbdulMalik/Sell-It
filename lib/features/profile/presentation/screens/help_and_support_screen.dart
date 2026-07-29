@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/components/custom_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';
@@ -15,17 +16,22 @@ class HelpAndSupportScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
       appBar: AppBar(
-        backgroundColor: AppColors.whiteColor,
+        titleSpacing: 0,
+        backgroundColor: AppColors.bgColor,
         elevation: 0,
         leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
+          padding: EdgeInsets.only(left: 32.w),
+          icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          'Help & Support',
-          style: AppTextStyles.labelText1.copyWith(
-            color: AppColors.blackTextColor,
-            fontWeight: FontWeight.w500,
+        title: Padding(
+          padding: EdgeInsets.only(left: 10.w),
+          child: Text(
+            'Help & Support',
+            style: AppTextStyles.labelText1.copyWith(
+              color: AppColors.blackTextColor,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
         centerTitle: false,
@@ -34,48 +40,50 @@ class HelpAndSupportScreen extends StatelessWidget {
         child: SingleChildScrollView(
           child: Padding(
             padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 100.h),
-          child: Container(
-            decoration: BoxDecoration(
-              color: AppColors.whiteColor,
-              borderRadius: BorderRadius.circular(12.r),
-              border: Border.all(color: AppColors.borderOutlineColor),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                ProfileItemWidget(
-                  iconPath: AppImages.helpsupport, 
-                  title: 'Help Center',
-                  subtitle: 'See FAQ and Contact Support',
-                  onTap: () {
-                    showModalBottomSheet(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (context) => const HelpCenterBottomSheet(),
-                    );
-                  },
-                ),
-                ProfileItemWidget(
-                  iconPath: AppImages.accountIcon, 
-                  title: 'Invite friends',
-                  subtitle: 'Invite your friends to buy and sell',
-                  onTap: () {
-                    Share.share('Check out Cell IT app! Invite your friends to buy and sell.');
-                  },
-                ),
-                ProfileItemWidget(
-                  iconPath: AppImages.info,
-                  title: 'Version',
-                  subtitle: '1.0.0+3',
-                  trailing: const SizedBox.shrink(), // Hides the arrow
-                  showBottomBorder: false,
-                  onTap: () {},
-                ),
-              ],
+            child: Container(
+              decoration: BoxDecoration(
+                color: AppColors.whiteColor,
+                borderRadius: BorderRadius.circular(12.r),
+                border: Border.all(color: AppColors.borderOutlineColor),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ProfileItemWidget(
+                    iconPath: AppImages.help,
+                    title: 'Help Center',
+                    subtitle: 'See FAQ and Contact Support',
+                    onTap: () {
+                      showModalBottomSheet(
+                        context: context,
+                        isScrollControlled: true,
+                        backgroundColor: Colors.transparent,
+                        builder: (context) => const HelpCenterBottomSheet(),
+                      );
+                    },
+                  ),
+                  ProfileItemWidget(
+                    iconPath: AppImages.invitefriend,
+                    title: 'Invite friends',
+                    subtitle: 'Invite your friends to buy and sell',
+                    onTap: () {
+                      Share.share(
+                        'Check out Cell IT app! Invite your friends to buy and sell.',
+                      );
+                    },
+                  ),
+                  ProfileItemWidget(
+                    iconPath: AppImages.version,
+                    title: 'Version',
+                    subtitle: '1.0.0+3',
+                    trailing: const SizedBox.shrink(), // Hides the arrow
+                    showBottomBorder: false,
+                    onTap: () {},
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
         ),
       ),
     );

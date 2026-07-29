@@ -125,18 +125,22 @@ class _CategoryItem extends StatelessWidget {
             SizedBox(height: 6.h),
             Container(
               height: 28.h,
+              width: 50.w,
               alignment: Alignment.topCenter,
-              child: Text(
-                category.label,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 9.5.sp,
-                  fontWeight: FontWeight.w700,
-                  height: 1.2,
-                  color: const Color(0xFF8B8E97),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: Alignment.topCenter,
+                child: Text(
+                  category.label,
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 9.5.sp,
+                    fontWeight: FontWeight.w700,
+                    height: 1.2,
+                    color: const Color(0xFF8B8E97),
+                  ),
                 ),
               ),
             ),

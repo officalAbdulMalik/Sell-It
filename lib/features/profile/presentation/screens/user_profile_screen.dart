@@ -26,15 +26,18 @@ class UserProfileScreen extends StatelessWidget {
         backgroundColor: AppColors.bgColor,
         elevation: 0,
         leading: IconButton(
-          padding: EdgeInsets.only(left: 18.w),
+          padding: EdgeInsets.only(left: 32.w),
           icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          'Profile',
-          style: AppTextStyles.labelText1.copyWith(
-            color: AppColors.blackTextColor,
-            fontWeight: FontWeight.w500,
+        title: Padding(
+          padding: EdgeInsets.only(left: 10.w),
+          child: Text(
+            'Profile',
+            style: AppTextStyles.labelText1.copyWith(
+              color: AppColors.blackTextColor,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
         centerTitle: false,

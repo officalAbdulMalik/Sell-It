@@ -87,6 +87,7 @@ class _SearchScreenState extends State<SearchScreen> {
             backgroundColor: AppColors.whiteColor,
             elevation: 0,
             leading: IconButton(
+              padding: EdgeInsets.only(left: 32.w),
               icon: Image.asset(
                 AppImages.arrowleft,
                 width: 24.w,
@@ -95,11 +96,14 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
               onPressed: () => Navigator.of(context).pop(),
             ),
-            title: Text(
-              'Search',
-              style: AppTextStyles.labelText1.copyWith(
-                color: AppColors.blackTextColor,
-                fontWeight: FontWeight.w500,
+            title: Padding(
+              padding: EdgeInsets.only(left: 10.w),
+              child: Text(
+                'Search',
+                style: AppTextStyles.labelText1.copyWith(
+                  color: AppColors.blackTextColor,
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ),
             centerTitle: false,

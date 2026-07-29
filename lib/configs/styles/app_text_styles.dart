@@ -56,6 +56,13 @@ class AppTextStyles {
     fontWeight: FontWeight.w600,
     color: AppColors.titleTextColor,
   );
+  //Header text style
+  static TextStyle get headerTextstyle => TextStyle(
+    fontFamily: 'PlusJakartaSans',
+    fontSize: 18.sp,
+    fontWeight: FontWeight.w500,
+    color: AppColors.blackTextColor,
+  );
   // 16sp | w700
   static TextStyle get title2 => TextStyle(
     fontFamily: 'PlusJakartaSans',

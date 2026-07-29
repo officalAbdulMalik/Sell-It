@@ -18,6 +18,7 @@ import 'package:cell_it/features/profile/presentation/screens/help_and_support_s
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
@@ -49,6 +50,7 @@ class ProfileScreen extends StatelessWidget {
   void _showLogoutBottomSheet(BuildContext context) {
     showModalBottomSheet(
       context: context,
+      useRootNavigator: true,
       backgroundColor: AppColors.whiteColor,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
@@ -107,7 +109,6 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: 90.h), // Extra space for persistent bottom bar
             ],
           ),
         );
@@ -248,12 +249,12 @@ class ProfileScreen extends StatelessWidget {
                       iconPath: AppImages.adslimit, // Placeholder from line 73
                       title: 'Increase Ad Limit',
                       subtitle: 'Increase your ad limit to post more',
+                      iconSize: 22.w, // Enlarged due to asset padding
                       onTap: () {
-                        Navigator.push(
+                        PersistentNavBarNavigator.pushNewScreen(
                           context,
-                          MaterialPageRoute(
-                            builder: (context) => const IncreaseAdLimitScreen(),
-                          ),
+                          screen: const IncreaseAdLimitScreen(),
+                          withNavBar: false,
                         );
                       },
                     ),
@@ -270,30 +271,28 @@ class ProfileScreen extends StatelessWidget {
                         );
                       },
                     ),
-                    ProfileItemWidget(
-                      iconPath: AppImages.mappin, // Placeholder from line 75
-                      title: 'Payment Options',
-                      subtitle: 'Manage payment methods and transactions',
-                      onTap: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => const PaymentScreen(),
-                          ),
-                        );
-                      },
-                    ),
+                    // ProfileItemWidget(
+                    //   iconPath: AppImages.mappin, // Placeholder from line 75
+                    //   title: 'Payment Options',
+                    //   subtitle: 'Manage payment methods and transactions',
+                    //   onTap: () {
+                    //     PersistentNavBarNavigator.pushNewScreen(
+                    //       context,
+                    //       screen: const PaymentScreen(),
+                    //       withNavBar: false,
+                    //     );
+                    //   },
+                    // ),
                     ProfileItemWidget(
                       iconPath: AppImages.mappin, // Placeholder from line 76
                       title: 'Addresses',
                       subtitle: 'Address and billing info',
                       onTap: () {
                         AuthGate.check(context, () {
-                          Navigator.push(
+                          PersistentNavBarNavigator.pushNewScreen(
                             context,
-                            MaterialPageRoute(
-                              builder: (context) => MyAddressesScreen(),
-                            ),
+                            screen: MyAddressesScreen(),
+                            withNavBar: false,
                           );
                         });
                       },
@@ -320,6 +319,7 @@ class ProfileScreen extends StatelessWidget {
                           context: context,
                           isScrollControlled: true,
                           backgroundColor: Colors.transparent,
+                          useRootNavigator: true,
                           builder: (context) => const FeedbackBottomSheet(),
                         );
                       },

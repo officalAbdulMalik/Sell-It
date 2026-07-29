@@ -261,7 +261,11 @@ class PublicProfileScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: ButtonComponent(
+                  height: 44.h,
                   text: 'Call',
+                  borderRadius: 13.r,
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w700,
                   backgroundColor: Colors.black,
                   textColor: Colors.white,
                   iconcolor: Colors.white,
@@ -274,11 +278,15 @@ class PublicProfileScreen extends StatelessWidget {
               SizedBox(width: 12.w),
               Expanded(
                 child: ButtonComponent(
+                  height: 44.h,
+                  borderRadius: 13.r,
+                  fontSize: 13.sp,
+                  fontWeight: FontWeight.w700,
                   text: 'Chat',
                   backgroundColor: AppColors.stepperTextColor,
                   textColor: Colors.white,
                   iconcolor: Colors.white,
-                  iconPath: AppImages.chats,
+                  iconPath: AppImages.chatbuttonicon,
                   showIcon: false,
                   showIconLeft: true,
                   onPressed: () {},

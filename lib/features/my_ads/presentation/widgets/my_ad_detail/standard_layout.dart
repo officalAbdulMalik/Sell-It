@@ -21,6 +21,7 @@ import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/detail
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/photos_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/bottom_sheet_option.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_screen.dart';
+import 'package:cell_it/features/my_ads/presentation/pages/promote_ad_screen.dart';
 
 class StandardLayout extends StatelessWidget {
   final MyAdModel ad;
@@ -130,7 +131,15 @@ class StandardLayout extends StatelessWidget {
                   BottomSheetOption(
                     imagePath: AppImages.promoteAd,
                     label: 'Promote Ad',
-                    onTap: () => Navigator.pop(context),
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => PromoteAdScreen(ad: ad),
+                        ),
+                      );
+                    },
                   ),
                   BottomSheetOption(
                     imagePath: AppImages.pauseAd,

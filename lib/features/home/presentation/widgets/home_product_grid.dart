@@ -6,11 +6,13 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 class HomeProductGrid extends StatelessWidget {
   final List<HomeProductData> products;
   final String visibilityKeyPrefix;
+  final bool requireAuthOnTap;
 
   const HomeProductGrid({
     super.key, 
     required this.products,
     this.visibilityKeyPrefix = 'product-card-',
+    this.requireAuthOnTap = false,
   });
 
   @override
@@ -30,6 +32,7 @@ class HomeProductGrid extends StatelessWidget {
           HomeProductCard(
             product: products[index],
             visibilityKeyPrefix: '$visibilityKeyPrefix$index-',
+            requireAuthOnTap: requireAuthOnTap,
           ),
     );
   }

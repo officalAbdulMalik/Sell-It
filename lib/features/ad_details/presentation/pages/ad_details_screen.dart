@@ -93,7 +93,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                           context: context,
                           isScrollControlled: true,
                           backgroundColor: Colors.transparent,
-                          builder: (context) => const MapActionBottomSheet(),
+                          builder: (context) => MapActionBottomSheet(location: widget.product.location),
                         );
                       },
                       product: widget.product,

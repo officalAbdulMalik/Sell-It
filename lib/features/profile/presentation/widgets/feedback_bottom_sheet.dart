@@ -24,16 +24,16 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     // We can use Padding to avoid keyboard overlapping if needed
-    return Padding(
+    return Container(
       padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
+        bottom: bottomInset,
       ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: AppColors.whiteColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-        ),
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+      ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -48,7 +48,7 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
               ),
             ),
             SizedBox(height: 24.h),
-            
+
             // Scrollable Content
             Flexible(
               child: SingleChildScrollView(
@@ -58,21 +58,19 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                   children: [
                     Text(
                       'Help Us Improve!',
-                      style: AppTextStyles.title2.copyWith(
-                        fontSize: 20.sp,
-                      ),
+                      style: AppTextStyles.title2.copyWith(fontSize: 20.sp),
                     ),
                     SizedBox(height: 12.h),
                     Text(
                       'Your opinion matters. Share your feedback to\nhelp us improve.',
                       textAlign: TextAlign.center,
                       style: AppTextStyles.description.copyWith(
-                        fontSize: 12.sp, // Match design subtitle size 
+                        fontSize: 12.sp, // Match design subtitle size
                         color: AppColors.blackTextColor,
                       ),
                     ),
                     SizedBox(height: 24.h),
-                    
+
                     // Rating Stars
                     FittedBox(
                       fit: BoxFit.scaleDown,
@@ -88,52 +86,53 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                             child: Padding(
                               padding: EdgeInsets.symmetric(horizontal: 4.w),
                               child: Icon(
-                                index < _rating ? Icons.star : Icons.star_border,
+                                index < _rating
+                                    ? Icons.star
+                                    : Icons.star_border,
                                 size: 40.sp,
-                                color: index < _rating ? Colors.amber : AppColors.cardLightTextColor,
+                                color: index < _rating
+                                    ? Colors.amber
+                                    : AppColors.cardLightTextColor,
                               ),
                             ),
                           );
                         }),
                       ),
                     ),
-                    
-                    if (_rating > 0) ...[
-                      SizedBox(height: 24.h),
-                      CustomTextField(
-                        controller: _feedbackController,
-                        hintText: 'Share your experience',
-                        maxLines: 5,
-                      ),
-                    ],
+
+                    SizedBox(height: 24.h),
+                    CustomTextField(
+                      controller: _feedbackController,
+                      hintText: 'Share your experience',
+                      maxLines: 5,
+                    ),
                     SizedBox(height: 24.h),
                   ],
                 ),
               ),
             ),
-            
+
             // Fixed Submit Button
             Padding(
               padding: EdgeInsets.only(
                 left: 24.w, 
                 right: 24.w, 
-                bottom: 24.h,
+                bottom: bottomInset > 0 ? 12.h : 44.h,
               ),
               child: ButtonComponent(
                 text: 'Submit',
                 showIconLeft: false,
                 showIcon: false,
-                backgroundColor: AppColors.stepperTextColor, // matching confirm button color
+                backgroundColor:
+                    AppColors.stepperTextColor, // matching confirm button color
                 onPressed: () {
                   // Handle submit logic here
                   Navigator.pop(context);
                 },
               ),
             ),
-            SizedBox(height: 80.h),
           ],
         ),
-      ),
-    );
+      );
   }
 }

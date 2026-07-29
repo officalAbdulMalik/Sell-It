@@ -14,6 +14,7 @@ import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/features/auth/presentation/pages/login_page/login_page.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 
 class ManageAccountScreen extends StatefulWidget {
   const ManageAccountScreen({super.key});
@@ -123,12 +124,10 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
                           size: 20.sp,
                         ),
                         onTap: () {
-                          Navigator.push(
+                          PersistentNavBarNavigator.pushNewScreen(
                             context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  const ChangePasswordScreen(),
-                            ),
+                            screen: const ChangePasswordScreen(),
+                            withNavBar: false,
                           );
                         },
                       ),

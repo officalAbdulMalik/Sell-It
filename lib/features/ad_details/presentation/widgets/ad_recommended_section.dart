@@ -78,6 +78,7 @@ class AdRecommendedSection extends StatelessWidget {
               HomeProductGrid(
                 products: recommendedProducts,
                 visibilityKeyPrefix: 'recommended-ad-',
+                requireAuthOnTap: true,
               ),
             ],
           );

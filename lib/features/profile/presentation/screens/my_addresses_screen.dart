@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/components/button_component.dart';
+import 'package:cell_it/configs/components/custom_app_bar.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/chat/presentation/widgets/chat_message_widget.dart';
 import 'package:cell_it/features/profile/presentation/widgets/address_card.dart';
@@ -68,22 +69,9 @@ class _MyAddressesScreenState extends State<MyAddressesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
-      appBar: AppBar(
-        titleSpacing: 0,
-        backgroundColor: AppColors.whiteColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'My Addresses',
-          style: AppTextStyles.labelText1.copyWith(
-            color: AppColors.blackTextColor,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        centerTitle: false,
+      appBar: CustomAppBar(
+        title: 'My Addresses',
+        titleStyle: AppTextStyles.headerTextstyle,
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w),

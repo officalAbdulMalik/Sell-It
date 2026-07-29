@@ -17,6 +17,7 @@ class ApiUrl {
   static const String clearRecentSearches = '$baseUrl/search/recent/clear';
   static const String searchSuggestions = '$baseUrl/search/suggestions';
   static String deleteRecentSearch(String id) => '$baseUrl/search/recent/$id';
+  static String searchPlaces(String query) => '$baseUrl/places/search?q=$query';
   // repair section
   static const String myBookings = '$baseUrl/user/booking/my-bookings?status=';
   static const String getCategories = '$baseUrl/user/catelog/get-categories';

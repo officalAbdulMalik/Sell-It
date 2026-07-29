@@ -5,6 +5,7 @@ import 'package:cell_it/features/profile/presentation/screens/notification_setti
 import 'package:cell_it/features/profile/presentation/screens/manage_account_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -14,17 +15,22 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
       appBar: AppBar(
-        backgroundColor: AppColors.whiteColor,
+        titleSpacing: 0,
+        backgroundColor: AppColors.bgColor,
         elevation: 0,
         leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
+          padding: EdgeInsets.only(left: 32.w),
+          icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          'Settings',
-          style: AppTextStyles.labelText1.copyWith(
-            color: AppColors.blackTextColor,
-            fontWeight: FontWeight.w500,
+        title: Padding(
+          padding: EdgeInsets.only(left: 10.w),
+          child: Text(
+            'Settings',
+            style: AppTextStyles.labelText1.copyWith(
+              color: AppColors.blackTextColor,
+              fontWeight: FontWeight.w500,
+            ),
           ),
         ),
         centerTitle: false,
@@ -46,11 +52,10 @@ class SettingsScreen extends StatelessWidget {
                 title: 'Notification Settings',
                 subtitle: 'Recommendations and special communication',
                 onTap: () {
-                  Navigator.push(
+                  PersistentNavBarNavigator.pushNewScreen(
                     context,
-                    MaterialPageRoute(
-                      builder: (context) => const NotificationSettingsScreen(),
-                    ),
+                    screen: const NotificationSettingsScreen(),
+                    withNavBar: false,
                   );
                 },
               ),

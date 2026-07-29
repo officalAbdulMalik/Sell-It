@@ -187,7 +187,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   ) async {
     final success = await repository.deleteRecentSearch(event.id);
     if (success) {
-      _recentSearches.removeWhere((item) => item.id == event.id);
+      _recentSearches = List.from(_recentSearches)..removeWhere((item) => item.id == event.id);
       if (state is SearchInitial) {
         emit(SearchInitial(recentSearches: _recentSearches));
       }

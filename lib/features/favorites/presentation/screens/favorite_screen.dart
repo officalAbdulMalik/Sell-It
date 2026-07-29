@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/components/custom_app_bar.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/favorites/presentation/widgets/favorite_ad_card.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
@@ -50,22 +51,12 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
-      appBar: AppBar(
-        titleSpacing: 0,
-        backgroundColor: AppColors.whiteColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
-          onPressed: () => Navigator.pop(context),
+      appBar: CustomAppBar(
+        title: 'Favourite',
+        titleStyle: AppTextStyles.labelText1.copyWith(
+          color: AppColors.blackTextColor,
+          fontWeight: FontWeight.w500,
         ),
-        title: Text(
-          'Favourites',
-          style: AppTextStyles.labelText1.copyWith(
-            color: AppColors.blackTextColor,
-            fontWeight: FontWeight.w500,
-          ),
-        ),
-        centerTitle: false,
       ),
       body: Padding(
         padding: EdgeInsets.symmetric(horizontal: 20.w),
@@ -120,6 +111,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                 },
               ),
             ),
+            SizedBox(height: 70.h),
           ],
         ),
       ),

@@ -2,7 +2,7 @@ import 'package:cell_it/core/widgets/auto_play_video_preview.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
-import 'package:cell_it/features/ad_details/presentation/pages/ad_details_screen.dart';
+import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -12,22 +12,34 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 class HomeProductCard extends StatelessWidget {
   final HomeProductData product;
   final String visibilityKeyPrefix;
+  final bool requireAuthOnTap;
 
   const HomeProductCard({
     super.key,
     required this.product,
     this.visibilityKeyPrefix = 'product-card-',
+    this.requireAuthOnTap = false,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.of(context, rootNavigator: true).push(
-          MaterialPageRoute(
-            builder: (_) => SpecificAdsScreen(product: product),
-          ),
-        );
+        if (requireAuthOnTap) {
+          AuthGate.check(context, () {
+            Navigator.of(context, rootNavigator: true).push(
+              MaterialPageRoute(
+                builder: (_) => FeedAdDetailScreen(id: product.id),
+              ),
+            );
+          });
+        } else {
+          Navigator.of(context, rootNavigator: true).push(
+            MaterialPageRoute(
+              builder: (_) => FeedAdDetailScreen(id: product.id),
+            ),
+          );
+        }
       },
       child: Container(
         decoration: BoxDecoration(

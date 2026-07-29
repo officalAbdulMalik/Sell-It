@@ -15,7 +15,7 @@ class WebPaymentCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(18.r),
+        borderRadius: BorderRadius.circular(16.r),
         border: Border.all(color: AppColors.borderOutlineColor, width: 2),
       ),
       child: Column(
@@ -172,8 +172,8 @@ class WebPaymentCard extends StatelessWidget {
                   children: [
                     Image.asset(
                       AppImages.paymentLock,
-                      width: 18.w,
-                      height: 18.h,
+                      width: 11.w,
+                      height: 11.h,
                     ),
                     SizedBox(width: 4.w),
                     Text(
@@ -200,7 +200,7 @@ class InAppPaymentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.all(14.w),
+      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 13.h),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
