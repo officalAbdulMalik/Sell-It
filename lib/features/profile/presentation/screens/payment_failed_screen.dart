@@ -34,7 +34,9 @@ class PaymentFailedScreen extends StatelessWidget {
                                 width: 80.w,
                                 height: 80.w,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFEF4444).withValues(alpha: 0.15),
+                                  color: const Color(
+                                    0xFFEF4444,
+                                  ).withValues(alpha: 0.15),
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -140,7 +142,11 @@ class PaymentFailedScreen extends StatelessWidget {
                 onTap: () {
                   Navigator.pop(context);
                 },
-                child: Icon(Icons.close, color: AppColors.titleTextColor, size: 24.sp),
+                child: Icon(
+                  Icons.close,
+                  color: AppColors.titleTextColor,
+                  size: 24.sp,
+                ),
               ),
             ),
           ],

@@ -3,12 +3,14 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
 
 class ExtraAdPackCard extends StatelessWidget {
   const ExtraAdPackCard({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
@@ -29,7 +31,7 @@ class ExtraAdPackCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Extra Ad Pack',
+                l10n.extraAdPack,
                 style: AppTextStyles.profileTitle.copyWith(
                   fontWeight: FontWeight.w700,
                   color: AppColors.limitColor,
@@ -41,7 +43,7 @@ class ExtraAdPackCard extends StatelessWidget {
           ),
           SizedBox(height: 5.h),
           Text(
-            'Add 10 more ads to your account',
+            l10n.addMoreAdsSubtitle,
             style: AppTextStyles.profileSubtitle.copyWith(
               color: AppColors.subtitleTextColor,
             ),
@@ -50,7 +52,7 @@ class ExtraAdPackCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Rs 1,000',
+                '\$1,000',
                 style: AppTextStyles.profileTitle.copyWith(
                   fontSize: 25.sp,
                   fontWeight: FontWeight.w700,
@@ -65,7 +67,7 @@ class ExtraAdPackCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(7.r),
                 ),
                 child: Text(
-                  'One-time',
+                  l10n.oneTime,
                   style: AppTextStyles.cardText3.copyWith(
                     fontWeight: FontWeight.w600,
                     color: const Color(0xff17B26A),
@@ -76,7 +78,7 @@ class ExtraAdPackCard extends StatelessWidget {
           ),
           SizedBox(height: 7.h),
           Text(
-            'Lifetime validity · no recurring charges',
+            l10n.lifetimeValidity,
             style: AppTextStyles.profileSubtitle.copyWith(
               color: AppColors.adsTextColor,
             ),
@@ -91,9 +93,9 @@ class ExtraAdPackCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildCheckItem('+10 Additional Ads'),
+                    _buildCheckItem(l10n.additionalAdsCheck1),
                     SizedBox(height: 8.h),
-                    _buildCheckItem('No expiry — use anytime'),
+                    _buildCheckItem(l10n.additionalAdsCheck2),
                   ],
                 ),
               ),
@@ -101,9 +103,9 @@ class ExtraAdPackCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildCheckItem('Instant activation'),
+                    _buildCheckItem(l10n.additionalAdsCheck3),
                     SizedBox(height: 8.h),
-                    _buildCheckItem('Priority listing eligibility'),
+                    _buildCheckItem(l10n.additionalAdsCheck4),
                   ],
                 ),
               ),

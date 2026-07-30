@@ -8,6 +8,7 @@ import 'package:cell_it/features/profile/data/models/public_profile_model.dart';
 import 'package:cell_it/features/chat/presentation/widgets/chat_message_widget.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
 
 // -- User Info Card -------------------------------------------------------------
 
@@ -18,6 +19,7 @@ class UserInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
@@ -31,7 +33,7 @@ class UserInfoCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                profile?.name ?? 'Unknown User',
+                profile?.name ?? l10n.unknownUser,
                 style: AppTextStyles.profileTitle.copyWith(
                   fontSize: 15.sp,
                   fontWeight: FontWeight.w700,
@@ -59,7 +61,7 @@ class UserInfoCard extends StatelessWidget {
                       child: Text(
                         profile?.address != null && profile!.address!.isNotEmpty
                             ? profile!.address!
-                            : 'No Location',
+                            : l10n.noLocation,
                         style: AppTextStyles.cardText3,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -71,7 +73,7 @@ class UserInfoCard extends StatelessWidget {
               SizedBox(width: 8.w),
               Text(
                 profile?.createdAt != null
-                    ? 'Member since ${profile!.createdAt!.substring(0, 4)}'
+                    ? l10n.memberSince(profile!.createdAt!.substring(0, 4))
                     : '',
                 style: AppTextStyles.cardText3,
               ),
@@ -90,7 +92,7 @@ class UserInfoCard extends StatelessWidget {
               ),
               SizedBox(width: 5.w),
               Text(
-                'Active now',
+                l10n.activeNow,
                 style: AppTextStyles.descriptions2.copyWith(
                   fontSize: 10.sp,
                   color: AppColors.greenCheckColor,
@@ -113,6 +115,7 @@ class PerformanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
@@ -124,7 +127,7 @@ class PerformanceCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Performance',
+            l10n.performance,
             style: AppTextStyles.profileTitle.copyWith(
               fontSize: 13.sp,
               fontWeight: FontWeight.w700,
@@ -135,22 +138,22 @@ class PerformanceCard extends StatelessWidget {
           _buildPerformanceItem(
             imagPath: AppImages.increaseLimit,
             iconColor: AppColors.stepperTextColor,
-            title: 'Avg. Response Time',
-            subtitle: performance.avgResponseTime ?? 'N/A',
+            title: l10n.avgResponseTime,
+            subtitle: performance.avgResponseTime ?? l10n.notAvailable,
           ),
           SizedBox(height: 12.h),
           _buildPerformanceItem(
             imagPath: AppImages.responseRate,
             iconColor: AppColors.liveColor,
-            title: 'Response Rate',
-            subtitle: '${performance.responseRate ?? 0}% of messages',
+            title: l10n.responseRate,
+            subtitle: l10n.ofMessages(performance.responseRate ?? 0),
           ),
           SizedBox(height: 12.h),
           _buildPerformanceItem(
             imagPath: AppImages.recently,
             iconColor: AppColors.intigoColor,
-            title: 'Last Responded',
-            subtitle: performance.lastResponded != null ? 'Recently' : 'N/A',
+            title: l10n.lastResponded,
+            subtitle: performance.lastResponded != null ? l10n.recently : l10n.notAvailable,
           ),
         ],
       ),
@@ -223,6 +226,7 @@ class _AboutCardState extends State<AboutCard> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
@@ -234,7 +238,7 @@ class _AboutCardState extends State<AboutCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'About',
+            l10n.aboutLabel,
             style: AppTextStyles.profileTitle.copyWith(
               fontSize: 16.sp,
               fontWeight: FontWeight.w700,
@@ -263,7 +267,7 @@ class _AboutCardState extends State<AboutCard> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  _isExpanded ? 'Read less' : 'Read more',
+                  _isExpanded ? l10n.readLess : l10n.readMore,
                   style: AppTextStyles.profileTitle.copyWith(
                     fontSize: 14.sp,
                     fontWeight: FontWeight.w500,
@@ -294,6 +298,7 @@ class SafetyTipsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
@@ -313,7 +318,7 @@ class SafetyTipsCard extends StatelessWidget {
               ),
               SizedBox(width: 6.w),
               Text(
-                'SAFETY TIPS',
+                l10n.safetyTipsTitle,
                 style: AppTextStyles.profileTitle.copyWith(
                   fontSize: 10.sp,
                   fontWeight: FontWeight.w700,
@@ -324,10 +329,10 @@ class SafetyTipsCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: 12.h),
-          _buildBulletPoint('Meet in a safe, public place to inspect.'),
-          _buildBulletPoint('Never go alone to meet a buyer / seller.'),
-          _buildBulletPoint('Never pay without seeing the item first.'),
-          _buildBulletPoint('Avoid wire transfers — use secure payment.'),
+          _buildBulletPoint(l10n.safetyTip1),
+          _buildBulletPoint(l10n.safetyTip2),
+          _buildBulletPoint(l10n.safetyTip3),
+          _buildBulletPoint(l10n.safetyTip4),
         ],
       ),
     );
@@ -371,6 +376,7 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: EdgeInsets.only(
         top: 12.h,
@@ -409,7 +415,7 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: 16.w),
-                Text('Options', style: AppTextStyles.headerText),
+                Text(l10n.options, style: AppTextStyles.headerText),
               ],
             ),
           ),
@@ -417,7 +423,7 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
           _buildOptionItem(
             context: context,
             imagePath: AppImages.reportuser,
-            label: 'Report User',
+            label: l10n.reportUser,
             color: AppColors.blackTextColor,
             onTap: () {
               Navigator.pop(context);
@@ -432,15 +438,15 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
           _buildOptionItem(
             context: context,
             imagePath: AppImages.blockuser,
-            label: 'Block User',
+            label: l10n.blockUser,
             color: AppColors.blackTextColor,
             onTap: () {
               Navigator.pop(context);
               showDialog(
                 context: context,
                 builder: (context) => ActionConfirmationDialog(
-                  title: 'Block User',
-                  subtitle: 'Are you sure you want to block this\nUser?',
+                  title: l10n.blockUser,
+                  subtitle: l10n.blockUserConfirm,
                   isDestructive: true,
                   onYes: () {
                     Navigator.pop(context);
@@ -531,23 +537,11 @@ class ProfileSkeleton extends StatelessWidget {
               children: [
                 ProfileShimmer(width: 120.w, height: 20.h),
                 SizedBox(height: 16.h),
-                ProfileShimmer(
-                  width: double.infinity,
-                  height: 50.h,
-                  radius: 12.r,
-                ),
+                ProfileShimmer(width: double.infinity, height: 50.h, radius: 12.r),
                 SizedBox(height: 12.h),
-                ProfileShimmer(
-                  width: double.infinity,
-                  height: 50.h,
-                  radius: 12.r,
-                ),
+                ProfileShimmer(width: double.infinity, height: 50.h, radius: 12.r),
                 SizedBox(height: 12.h),
-                ProfileShimmer(
-                  width: double.infinity,
-                  height: 50.h,
-                  radius: 12.r,
-                ),
+                ProfileShimmer(width: double.infinity, height: 50.h, radius: 12.r),
               ],
             ),
           ),
@@ -672,6 +666,7 @@ class ListingsGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     if (items.isEmpty) return Text(emptyText);
 
     return GridView.builder(
@@ -689,10 +684,10 @@ class ListingsGrid extends StatelessWidget {
         return HomeProductCard(
           product: HomeProductData(
             id: item.id ?? '',
-            title: item.aiAnalysis?.suggestedTitle ?? 'No Title',
-            price: 'Rs ${item.aiAnalysis?.estimatedMarketPrice ?? 0}',
+            title: item.aiAnalysis?.suggestedTitle ?? l10n.noTitle,
+            price: '\$${item.aiAnalysis?.estimatedMarketPrice ?? 0}',
             location: address,
-            timeAgo: item.createdAt != null ? 'Recently' : '',
+            timeAgo: item.createdAt != null ? l10n.recently : '',
             tag: tag,
             imageUrl: item.extractedImages?.isNotEmpty == true
                 ? ApiUrl.resolveUrl(item.extractedImages!.first)

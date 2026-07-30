@@ -8,6 +8,8 @@ import 'package:cell_it/features/home/presentation/widgets/section_header.dart';
 import 'package:cell_it/features/search/presentation/pages/search_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
+import 'package:cell_it/core/utils/category_l10n_helper.dart';
 
 class FeedContent extends StatelessWidget {
   final HomeFeedLoaded state;
@@ -54,8 +56,8 @@ class FeedContent extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           state.searchQuery.isNotEmpty
-              ? 'No products found for "${state.searchQuery}"'
-              : 'No products available at the moment',
+              ? AppLocalizations.of(context)!.noProductsFoundFor(state.searchQuery)
+              : AppLocalizations.of(context)!.noProductsAvailable,
           style: AppTextStyles.descriptions.copyWith(
             fontSize: 14.sp,
             color: AppColors.cardLightTextColor,
@@ -69,7 +71,7 @@ class FeedContent extends StatelessWidget {
       children: [
         // Recently Viewed
         if (state.recentlyViewed.isNotEmpty) ...[
-          SectionHeader(title: 'Recently Viewed'),
+          SectionHeader(title: AppLocalizations.of(context)!.recentlyViewed),
           SizedBox(height: 10.h),
           FeedHorizontalList(items: state.recentlyViewed),
           SizedBox(height: 20.h),
@@ -77,7 +79,7 @@ class FeedContent extends StatelessWidget {
 
         // Popular Products
         if (state.popularProducts.isNotEmpty) ...[
-          SectionHeader(title: 'Popular Products'),
+          SectionHeader(title: AppLocalizations.of(context)!.popularProducts),
           SizedBox(height: 12.h),
           FeedHorizontalList(items: state.popularProducts),
           SizedBox(height: 20.h),
@@ -94,7 +96,7 @@ class FeedContent extends StatelessWidget {
         // ── Remaining / "Other" categories at the very end ─────────────────
         if (state.otherCategories.isNotEmpty) ...[
           Text(
-            'Other Categories',
+            AppLocalizations.of(context)!.otherCategories,
             style: AppTextStyles.title2.copyWith(fontWeight: FontWeight.w700),
           ),
           SizedBox(height: 16.h),
@@ -126,7 +128,7 @@ class FeedContent extends StatelessWidget {
         Container(
           key: key,
           child: SectionHeader(
-            title: entry.key,
+            title: CategoryL10nHelper.getLocalizedCategory(context, entry.key),
             onSeeAll: () => _goToCategory(context, entry.key, entry.value),
           ),
         ),

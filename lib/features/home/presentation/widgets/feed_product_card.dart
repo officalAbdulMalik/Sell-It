@@ -11,6 +11,7 @@ import 'package:cell_it/features/favorites/presentation/bloc/favorite_state.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
 
 /// A compact horizontal card used in "Recently Viewed" and "Popular Products"
 /// horizontal scroll lists.
@@ -28,11 +29,6 @@ class FeedProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final screenWidth = MediaQuery.of(context).size.width;
-    final cardWidth =
-        screenWidth *
-        0.40; // Exactly 40% shows 2 full cards and a peek of the 3rd
-
     return GestureDetector(
       onTap:
           onTap ??
@@ -43,7 +39,7 @@ class FeedProductCard extends StatelessWidget {
             ),
           ),
       child: Container(
-        width: cardWidth,
+        width: 173.w,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(20.r),
@@ -66,8 +62,7 @@ class FeedProductCard extends StatelessWidget {
                     top: Radius.circular(18.r),
                   ),
                   child: SizedBox(
-                    height: 120.h,
-
+                    height: 130.h,
                     width: double.infinity,
                     child: Stack(
                       fit: StackFit.expand,
@@ -139,8 +134,10 @@ class FeedProductCard extends StatelessWidget {
                     ),
                     child: Text(
                       item.aiAnalysis.detectedCondition.isNotEmpty
-                          ? item.aiAnalysis.detectedCondition.toUpperCase()
-                          : 'USED',
+                          ? (item.aiAnalysis.detectedCondition.toUpperCase() == 'NEW' 
+                              ? AppLocalizations.of(context)!.conditionNew 
+                              : AppLocalizations.of(context)!.conditionUsed)
+                          : AppLocalizations.of(context)!.conditionUsed,
                       style: AppTextStyles.buttonText.copyWith(
                         fontSize: 8.sp,
                         fontWeight: FontWeight.w700,
@@ -198,7 +195,7 @@ class FeedProductCard extends StatelessWidget {
                   ),
                   SizedBox(height: 3.h),
                   Text(
-                    item.timeAgo.isNotEmpty ? item.timeAgo : 'Just now',
+                    item.timeAgo.isNotEmpty ? item.timeAgo : AppLocalizations.of(context)!.justNow,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.bodyMedium19.copyWith(
                       fontSize: 11.6.sp,

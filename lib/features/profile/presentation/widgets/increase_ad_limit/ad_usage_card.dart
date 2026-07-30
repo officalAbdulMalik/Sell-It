@@ -2,12 +2,14 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
 
 class AdUsageCard extends StatelessWidget {
   const AdUsageCard({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
@@ -29,7 +31,7 @@ class AdUsageCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Your ad usage',
+                l10n.adUsageTitle,
                 style: AppTextStyles.buttonText.copyWith(
                   fontSize: 13.sp,
                   color: AppColors.subtitleTextColor,
@@ -53,7 +55,7 @@ class AdUsageCard extends StatelessWidget {
                     ),
                     SizedBox(width: 4.w),
                     Text(
-                      'Limit reached',
+                      l10n.limitReached,
                       style: AppTextStyles.title4.copyWith(
                         fontSize: 11.sp,
                         color: AppColors.redColor1,
@@ -70,12 +72,12 @@ class AdUsageCard extends StatelessWidget {
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text('10', style: AppTextStyles.title11),
-              Text(' / 10 ads used', style: AppTextStyles.bodyMedium21),
+              Text(l10n.outOfTenAdsUsed, style: AppTextStyles.bodyMedium21),
             ],
           ),
           SizedBox(height: 4.h),
           Text(
-            '0 ads remaining',
+            l10n.zeroAdsRemaining,
             style: AppTextStyles.bodyMedium21.copyWith(
               fontSize: 13.sp,
               color: AppColors.redColor1,

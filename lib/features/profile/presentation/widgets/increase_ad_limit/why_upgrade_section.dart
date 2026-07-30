@@ -3,17 +3,19 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
 
 class WhyUpgradeSection extends StatelessWidget {
   const WhyUpgradeSection({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Why upgrade',
+          l10n.whyUpgradeTitle,
           style: AppTextStyles.profileTitle.copyWith(
             fontSize: 14.sp,
             fontWeight: FontWeight.w700,
@@ -32,26 +34,26 @@ class WhyUpgradeSection extends StatelessWidget {
             _buildGridItem(
               imagePath: AppImages.moreBuyer,
               bgColor: const Color(0xFFFFF3ED),
-              title: 'Reach more buyers',
-              subtitle: 'Get in front of more shoppers',
+              title: l10n.reachMoreBuyers,
+              subtitle: l10n.getInFrontOfShoppers,
             ),
             _buildGridItem(
               imagePath: AppImages.grow,
               bgColor: AppColors.containercolor,
-              title: 'Grow your presence',
-              subtitle: 'Build a bigger store front',
+              title: l10n.growPresence,
+              subtitle: l10n.buildBiggerStore,
             ),
             _buildGridItem(
               imagePath: AppImages.moreSales,
               bgColor: const Color(0xFFECFDF5),
-              title: 'More sales chances',
-              subtitle: 'Every listing is an opportunity',
+              title: l10n.moreSalesChances,
+              subtitle: l10n.listingOpportunity,
             ),
             _buildGridItem(
               imagePath: AppImages.waitingLimits,
               bgColor: const Color(0xFFEDE1FF),
-              title: 'No waiting limits',
-              subtitle: 'Post instantly, anytime',
+              title: l10n.noWaitingLimits,
+              subtitle: l10n.postInstantly,
             ),
           ],
         ),

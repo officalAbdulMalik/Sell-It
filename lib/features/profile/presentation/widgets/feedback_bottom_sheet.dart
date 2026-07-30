@@ -24,16 +24,16 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
     // We can use Padding to avoid keyboard overlapping if needed
-    return Container(
+    return Padding(
       padding: EdgeInsets.only(
-        bottom: bottomInset,
+        bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-      ),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.whiteColor,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -100,12 +100,14 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                       ),
                     ),
 
-                    SizedBox(height: 24.h),
-                    CustomTextField(
-                      controller: _feedbackController,
-                      hintText: 'Share your experience',
-                      maxLines: 5,
-                    ),
+                    if (_rating > 0) ...[
+                      SizedBox(height: 24.h),
+                      CustomTextField(
+                        controller: _feedbackController,
+                        hintText: 'Share your experience',
+                        maxLines: 5,
+                      ),
+                    ],
                     SizedBox(height: 24.h),
                   ],
                 ),
@@ -114,11 +116,7 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
 
             // Fixed Submit Button
             Padding(
-              padding: EdgeInsets.only(
-                left: 24.w, 
-                right: 24.w, 
-                bottom: bottomInset > 0 ? 12.h : 44.h,
-              ),
+              padding: EdgeInsets.only(left: 24.w, right: 24.w, bottom: 24.h),
               child: ButtonComponent(
                 text: 'Submit',
                 showIconLeft: false,
@@ -131,8 +129,10 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                 },
               ),
             ),
+            //  SizedBox(height: 10.h),
           ],
         ),
-      );
+      ),
+    );
   }
 }

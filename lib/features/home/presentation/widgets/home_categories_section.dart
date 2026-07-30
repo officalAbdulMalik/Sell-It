@@ -3,6 +3,8 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
+import 'package:cell_it/core/utils/category_l10n_helper.dart';
 
 class HomeCategoriesSection extends StatelessWidget {
   final Function(String) onCategoryTapped;
@@ -15,7 +17,7 @@ class HomeCategoriesSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Categories',
+          AppLocalizations.of(context)!.categories,
           style: AppTextStyles.title.copyWith(fontSize: 16.sp),
         ),
         SizedBox(height: 10.h),
@@ -125,22 +127,18 @@ class _CategoryItem extends StatelessWidget {
             SizedBox(height: 6.h),
             Container(
               height: 28.h,
-              width: 50.w,
               alignment: Alignment.topCenter,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: Alignment.topCenter,
-                child: Text(
-                  category.label,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  style: TextStyle(
-                    fontFamily: 'PlusJakartaSans',
-                    fontSize: 9.5.sp,
-                    fontWeight: FontWeight.w700,
-                    height: 1.2,
-                    color: const Color(0xFF8B8E97),
-                  ),
+              child: Text(
+                CategoryL10nHelper.getLocalizedCategory(context, category.label),
+                textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 9.5.sp,
+                  fontWeight: FontWeight.w700,
+                  height: 1.2,
+                  color: const Color(0xFF8B8E97),
                 ),
               ),
             ),

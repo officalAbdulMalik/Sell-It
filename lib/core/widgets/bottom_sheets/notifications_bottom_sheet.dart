@@ -150,14 +150,15 @@ class _NotificationsBottomSheetView extends StatelessWidget {
         children: [
           Icon(
             Icons.notifications_off_outlined,
-            size: 64.sp,
+            size: 50.sp,
             color: AppColors.cardLightTextColor,
           ),
           SizedBox(height: 16.h),
           Text(
             'No notifications yet',
             style: AppTextStyles.title.copyWith(
-              color: AppColors.titleTextColor,
+              fontSize: 22.sp,
+              color: AppColors.blackTextColor,
             ),
           ),
           SizedBox(height: 8.h),
@@ -311,10 +312,7 @@ class _NotificationsBottomSheetView extends StatelessWidget {
   }
 
   Widget _buildDivider() {
-    return Padding(
-      padding: EdgeInsets.only(left: 80.w),
-      child: Divider(height: 1, thickness: 1, color: const Color(0xFFF1F5F9)),
-    );
+    return Divider(height: 1, thickness: 1, color: const Color(0xFFECEDF0));
   }
 
   Widget _buildNotificationItem(BuildContext context, NotificationModel item) {
@@ -354,15 +352,22 @@ class _NotificationsBottomSheetView extends StatelessWidget {
                 alignment: Alignment.center,
                 child: item.iconType == NotificationIconType.text
                     ? Text(
-                        item.iconText!,
+                        item.iconText ?? '',
                         style: TextStyle(
                           fontFamily: 'PlusJakartaSans',
-                          fontSize: 16.sp,
+                          fontSize: 13.sp,
                           fontWeight: FontWeight.w700,
                           color: item.iconColor,
                         ),
                       )
-                    : Icon(item.iconData, color: item.iconColor, size: 22.sp),
+                    : item.iconType == NotificationIconType.image && item.imagePath != null
+                        ? Image.asset(
+                            item.imagePath!,
+                            color: item.iconColor,
+                            width: 22.sp,
+                            height: 22.sp,
+                          )
+                        : Icon(item.iconData, color: item.iconColor, size: 22.sp),
               ),
               SizedBox(width: 12.w),
               Expanded(
@@ -373,18 +378,19 @@ class _NotificationsBottomSheetView extends StatelessWidget {
                     Text(
                       item.title,
                       style: AppTextStyles.title2.copyWith(
-                        fontSize: 15.sp,
-                        fontWeight: item.isUnread
-                            ? FontWeight.w800
-                            : FontWeight.w600,
+                        fontSize: 14.sp,
+                        color: AppColors.blackTextColor,
+                        // fontWeight: item.isUnread
+                        //     ? FontWeight.w800
+                        //     : FontWeight.w600,
                       ),
                     ),
                     SizedBox(height: 4.h),
                     Text(
                       item.subtitle,
-                      style: AppTextStyles.description.copyWith(
-                        fontSize: 13.sp,
-                        color: const Color(0xFF64748B),
+                      style: AppTextStyles.bodyMedium19.copyWith(
+                        fontSize: 11.7.sp,
+
                         fontWeight: item.isUnread
                             ? FontWeight.w600
                             : FontWeight.w400,
@@ -402,11 +408,9 @@ class _NotificationsBottomSheetView extends StatelessWidget {
                   SizedBox(height: 6.h),
                   Text(
                     _formatTime(item.createdAt),
-                    style: TextStyle(
-                      fontFamily: 'PlusJakartaSans',
-                      fontSize: 12.sp,
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF94A3B8),
+                    style: AppTextStyles.bodyMedium19.copyWith(
+                      fontSize: 11.7.sp,
+                      color: AppColors.cardLightTextColor,
                     ),
                   ),
                   if (item.isUnread) ...[

@@ -3,12 +3,14 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
 
 class DiscountBanner extends StatelessWidget {
   const DiscountBanner({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: EdgeInsets.all(14.w),
       decoration: BoxDecoration(
@@ -24,7 +26,7 @@ class DiscountBanner extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Only Rs 100 per additional ad',
+                  l10n.discountBannerTitle,
                   style: AppTextStyles.title8.copyWith(
                     fontSize: 14.sp,
                     color: AppColors.limitColor,
@@ -32,7 +34,7 @@ class DiscountBanner extends StatelessWidget {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  'Transparent flat pricing — no surprises',
+                  l10n.discountBannerSubtitle,
                   style: AppTextStyles.bodyMedium19.copyWith(
                     color: AppColors.subtitleTextColor,
                   ),

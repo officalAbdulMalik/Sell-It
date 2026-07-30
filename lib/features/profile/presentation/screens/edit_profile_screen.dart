@@ -20,6 +20,7 @@ import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
 import 'package:cell_it/features/profile/presentation/widgets/field_label_widget.dart';
 import 'package:cell_it/features/profile/presentation/widgets/linked_account_card.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -127,7 +128,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       setState(() => _isUploading = false);
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
+      ).showSnackBar(SnackBar(content: Text('${AppLocalizations.of(context)!.errorPrefix}${e.toString()}')));
     }
   }
 
@@ -183,6 +184,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Scaffold(
       backgroundColor: AppColors.bgColor,
       appBar: AppBar(
@@ -194,7 +196,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Edit Profile',
+          l10n.editProfile,
           style: AppTextStyles.labelText1.copyWith(
             color: AppColors.blackTextColor,
             fontWeight: FontWeight.w500,
@@ -207,7 +209,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           if (state is ProfileUpdateSuccess) {
             setState(() => _isUploading = false);
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Profile updated successfully')),
+              SnackBar(content: Text(l10n.profileUpdated)),
             );
             Navigator.pop(context);
           } else if (state is ProfileError) {
@@ -283,37 +285,37 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         SizedBox(height: 8.h),
 
                         // Full Name
-                        const FieldLabelWidget(label: 'Full Name'),
+                        FieldLabelWidget(label: l10n.fullNameLabel),
                         CustomTextField(
                           controller: _fullNameController,
-                          hintText: 'Enter full name',
+                          hintText: l10n.enterFullNameHint,
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Full name is required';
+                              return l10n.fullNameRequired;
                             }
                             return null;
                           },
                         ),
 
                         // About
-                        const FieldLabelWidget(label: 'About'),
+                        FieldLabelWidget(label: l10n.aboutLabel),
                         CustomTextField(
                           controller: _aboutController,
-                          hintText: 'Tell something about yourself',
+                          hintText: l10n.tellAboutYourselfHint,
                           maxLines: 4,
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'About section cannot be empty';
+                              return l10n.aboutEmpty;
                             }
                             return null;
                           },
                         ),
 
                         // Gender
-                        const FieldLabelWidget(label: 'Gender'),
+                        FieldLabelWidget(label: l10n.genderLabel),
                         CustomTextField(
                           controller: _genderController,
-                          hintText: 'Select gender',
+                          hintText: l10n.selectGenderHint,
                           readOnly: true,
                           suffixIcon: const Icon(
                             Icons.keyboard_arrow_down,
@@ -324,64 +326,64 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           },
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Please select a gender';
+                              return l10n.genderRequired;
                             }
                             return null;
                           },
                         ),
 
                         // Date of birth
-                        const FieldLabelWidget(label: 'Date of birth'),
+                        FieldLabelWidget(label: l10n.dobLabel),
                         CustomTextField(
                           controller: _dobController,
-                          hintText: 'DD/MM/YYYY',
+                          hintText: l10n.dobHint,
                           readOnly: true,
                           onTap: () {
                             _showDatePickerBottomSheet();
                           },
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Date of birth is required';
+                              return l10n.dobRequired;
                             }
                             return null;
                           },
                         ),
 
                         // Phone No.
-                        const FieldLabelWidget(label: 'Phone No.'),
+                        FieldLabelWidget(label: l10n.phoneLabel),
                         PhoneField(
                           phoneController: _phoneController,
                           initialCountryCode: 'PK',
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Phone number is required';
+                              return l10n.phoneRequired;
                             }
                             return null;
                           },
                         ),
 
                         // Email
-                        const FieldLabelWidget(label: 'Email'),
+                        FieldLabelWidget(label: l10n.emailLabel),
                         CustomTextField(
                           controller: _emailController,
-                          hintText: 'Enter email address',
+                          hintText: l10n.enterEmailAddressHint,
                           readOnly: true,
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Email is required';
+                              return l10n.emailRequired;
                             }
                             final emailRegex = RegExp(
                               r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
                             );
                             if (!emailRegex.hasMatch(value)) {
-                              return 'Please enter a valid email';
+                              return l10n.emailInvalid;
                             }
                             return null;
                           },
                         ),
 
                         // Linked Accounts
-                        const FieldLabelWidget(label: 'Linked Accounts'),
+                        FieldLabelWidget(label: l10n.linkedAccountsLabel),
                         Container(
                           padding: EdgeInsets.all(16.w),
                           decoration: BoxDecoration(
@@ -398,17 +400,16 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 title: 'Google',
                                 subtitle: _emailController.text.isNotEmpty
                                     ? _emailController.text
-                                    : 'Not connected',
-                                buttonText: 'Disconnect',
+                                    : l10n.notConnected,
+                                buttonText: l10n.disconnect,
                                 onButtonTap: () {},
                               ),
                               if (Platform.isIOS || !Platform.isAndroid)
                                 LinkedAccountCard(
                                   iconPath: AppImages.appleIcon,
                                   title: 'Apple',
-                                  subtitle:
-                                      'Connect your account to your apple account for simplicity and ease',
-                                  buttonText: 'Connect',
+                                  subtitle: l10n.appleConnectSubtitle,
+                                  buttonText: l10n.connect,
                                   onButtonTap: () {},
                                 ),
                             ],
@@ -424,7 +425,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               Padding(
                 padding: EdgeInsets.all(16.w),
                 child: ButtonComponent(
-                  text: 'Save',
+                  text: l10n.saveButton,
                   showIconLeft: false,
                   showIcon: false,
                   isLoading: _isUploading,

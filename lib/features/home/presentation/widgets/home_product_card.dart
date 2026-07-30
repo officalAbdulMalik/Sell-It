@@ -2,12 +2,13 @@ import 'package:cell_it/core/widgets/auto_play_video_preview.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
-import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
+import 'package:cell_it/features/ad_details/presentation/pages/ad_details_screen.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
 
 class HomeProductCard extends StatelessWidget {
   final HomeProductData product;
@@ -25,20 +26,18 @@ class HomeProductCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        if (requireAuthOnTap) {
-          AuthGate.check(context, () {
-            Navigator.of(context, rootNavigator: true).push(
-              MaterialPageRoute(
-                builder: (_) => FeedAdDetailScreen(id: product.id),
-              ),
-            );
-          });
-        } else {
+        void navigate() {
           Navigator.of(context, rootNavigator: true).push(
             MaterialPageRoute(
-              builder: (_) => FeedAdDetailScreen(id: product.id),
+              builder: (_) => SpecificAdsScreen(product: product),
             ),
           );
+        }
+
+        if (requireAuthOnTap) {
+          AuthGate.check(context, navigate);
+        } else {
+          navigate();
         }
       },
       child: Container(
@@ -133,7 +132,13 @@ class HomeProductCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(999.r),
                         ),
                         child: Text(
-                          product.tag.toUpperCase(),
+                          product.tag.toUpperCase() == 'NEW'
+                              ? AppLocalizations.of(context)!.conditionNew
+                              : (product.tag.toUpperCase() == 'USED'
+                                    ? AppLocalizations.of(
+                                        context,
+                                      )!.conditionUsed
+                                    : product.tag.toUpperCase()),
                           style: AppTextStyles.title1.copyWith(
                             fontSize: 8.sp,
                             color: AppColors.whiteColor,
@@ -182,7 +187,9 @@ class HomeProductCard extends StatelessWidget {
                   ),
                   SizedBox(height: 2.h),
                   Text(
-                    product.timeAgo,
+                    product.timeAgo.isNotEmpty
+                        ? product.timeAgo
+                        : AppLocalizations.of(context)!.justNow,
                     style: AppTextStyles.bodyMedium20.copyWith(
                       fontSize: 11.sp,
                       color: AppColors.cardLightTextColor,

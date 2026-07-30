@@ -3,12 +3,14 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
 
 class ChecklistSection extends StatelessWidget {
   const ChecklistSection({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
@@ -18,13 +20,13 @@ class ChecklistSection extends StatelessWidget {
       ),
       child: Column(
         children: [
-          _buildListItem(AppImages.securePayment, 'Secure payment'),
+          _buildListItem(AppImages.securePayment, l10n.securePayment),
           Divider(color: AppColors.borderOutlineColor, height: 24.h),
-          _buildListItem(AppImages.instantActivation, 'Instant activation'),
+          _buildListItem(AppImages.instantActivation, l10n.instantActivationCheck),
           Divider(color: AppColors.borderOutlineColor, height: 24.h),
-          _buildListItem(AppImages.hidden, 'No hidden charges'),
+          _buildListItem(AppImages.hidden, l10n.noHiddenCharges),
           Divider(color: AppColors.borderOutlineColor, height: 24.h),
-          _buildListItem(AppImages.verified, 'Verified marketplace'),
+          _buildListItem(AppImages.verified, l10n.verifiedMarketplace),
         ],
       ),
     );

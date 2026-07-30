@@ -14,12 +14,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
 
 class PublicProfileScreen extends StatelessWidget {
   const PublicProfileScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
     return Scaffold(
@@ -39,7 +41,7 @@ class PublicProfileScreen extends StatelessWidget {
           ),
         ),
         title: Text(
-          'Public Profile',
+          l10n.publicProfileTitle,
           style: AppTextStyles.profileTitle.copyWith(
             fontSize: 18.sp,
             fontWeight: FontWeight.w500,
@@ -58,19 +60,18 @@ class PublicProfileScreen extends StatelessWidget {
                     final state = context.read<PublicProfileBloc>().state;
                     if (state is PublicProfileLoaded) {
                       final profile = state.profileData.profile;
-                      final name = profile?.name ?? "this user's";
+                      final name = profile?.name ?? l10n.unknownUser;
                       final url =
                           'https://cellit.app/profile/${profile?.id ?? ''}';
                       SharePlus.instance.share(
                         ShareParams(
-                          text: 'Check out $name profile on Cell It! $url',
+                          text: '${l10n.shareProfilePrefix}$name${l10n.shareProfileSuffix}$url',
                         ),
                       );
                     } else {
                       SharePlus.instance.share(
                         ShareParams(
-                          text:
-                              'Check out this profile on Cell It! https://cellit.app',
+                          text: l10n.shareProfileFallback,
                         ),
                       );
                     }
@@ -178,15 +179,15 @@ class PublicProfileScreen extends StatelessWidget {
 
                     // Published Listing Header
                     SectionHeader(
-                      title: 'Published Listing',
+                      title: l10n.publishedListings,
                       countLabel:
-                          'See All (${data.publishedListings?.count ?? 0})',
+                          l10n.seeAllCount(data.publishedListings?.count ?? 0),
                       onSeeAll: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) => AllListingsScreen(
-                              title: 'Published Listings',
+                              title: l10n.publishedListings,
                               listings: listings,
                               address: profile?.address ?? '',
                             ),
@@ -201,20 +202,20 @@ class PublicProfileScreen extends StatelessWidget {
                       items: listings,
                       tag: 'NEW',
                       address: profile?.address ?? '',
-                      emptyText: 'No published listings',
+                      emptyText: l10n.noPublishedListings,
                     ),
                     SizedBox(height: 24.h),
 
                     // Sold Ads Header
                     SectionHeader(
-                      title: 'Sold Ads',
-                      countLabel: 'See All (${data.soldAds?.count ?? 0})',
+                      title: l10n.soldAdsTitle,
+                      countLabel: l10n.seeAllCount(data.soldAds?.count ?? 0),
                       onSeeAll: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (context) => AllListingsScreen(
-                              title: 'Sold Ads',
+                              title: l10n.soldAdsTitle,
                               listings: soldAds,
                               address: profile?.address ?? '',
                             ),
@@ -229,7 +230,7 @@ class PublicProfileScreen extends StatelessWidget {
                       items: soldAds,
                       tag: 'SOLD',
                       address: profile?.address ?? '',
-                      emptyText: 'No sold ads',
+                      emptyText: l10n.noSoldAds,
                     ),
                     SizedBox(height: 24.h),
 
@@ -261,11 +262,7 @@ class PublicProfileScreen extends StatelessWidget {
             children: [
               Expanded(
                 child: ButtonComponent(
-                  height: 44.h,
-                  text: 'Call',
-                  borderRadius: 13.r,
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w700,
+                  text: l10n.callBtn,
                   backgroundColor: Colors.black,
                   textColor: Colors.white,
                   iconcolor: Colors.white,
@@ -278,15 +275,11 @@ class PublicProfileScreen extends StatelessWidget {
               SizedBox(width: 12.w),
               Expanded(
                 child: ButtonComponent(
-                  height: 44.h,
-                  borderRadius: 13.r,
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w700,
-                  text: 'Chat',
+                  text: l10n.chatBtn,
                   backgroundColor: AppColors.stepperTextColor,
                   textColor: Colors.white,
                   iconcolor: Colors.white,
-                  iconPath: AppImages.chatbuttonicon,
+                  iconPath: AppImages.chats,
                   showIcon: false,
                   showIconLeft: true,
                   onPressed: () {},
