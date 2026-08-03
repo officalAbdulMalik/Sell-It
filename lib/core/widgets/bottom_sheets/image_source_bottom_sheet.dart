@@ -3,13 +3,14 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class ImageSourceBottomSheet {
   static void show({
     required BuildContext context,
     required Function(ImageSource) onImageSourceSelected,
   }) {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       backgroundColor: Colors.transparent,
       builder: (BuildContext ctx) {

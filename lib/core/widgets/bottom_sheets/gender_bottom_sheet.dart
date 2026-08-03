@@ -4,6 +4,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/components/button_component.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class GenderBottomSheet {
   static void show({
@@ -11,7 +12,7 @@ class GenderBottomSheet {
     required String initialGender,
     required Function(String) onGenderSelected,
   }) {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

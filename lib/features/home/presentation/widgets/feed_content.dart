@@ -56,7 +56,9 @@ class FeedContent extends StatelessWidget {
         alignment: Alignment.center,
         child: Text(
           state.searchQuery.isNotEmpty
-              ? AppLocalizations.of(context)!.noProductsFoundFor(state.searchQuery)
+              ? AppLocalizations.of(
+                  context,
+                )!.noProductsFoundFor(state.searchQuery)
               : AppLocalizations.of(context)!.noProductsAvailable,
           style: AppTextStyles.descriptions.copyWith(
             fontSize: 14.sp,
@@ -95,17 +97,28 @@ class FeedContent extends StatelessWidget {
 
         // ── Remaining / "Other" categories at the very end ─────────────────
         if (state.otherCategories.isNotEmpty) ...[
-          Text(
-            AppLocalizations.of(context)!.otherCategories,
-            style: AppTextStyles.title2.copyWith(fontWeight: FontWeight.w700),
+          SectionHeader(
+            title: AppLocalizations.of(context)!.otherCategories,
+            onSeeAll: () {
+              final allOtherItems = state.otherCategories.values
+                  .expand((e) => e)
+                  .toList();
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => CategoryProductsScreen(
+                    categoryName: AppLocalizations.of(context)!.otherCategories,
+                    items: allOtherItems,
+                  ),
+                ),
+              );
+            },
           ),
-          SizedBox(height: 16.h),
-          ..._buildSectionList(
-            context,
-            state.otherCategories,
-            isOther: true,
-            keys: categoryKeys,
+          SizedBox(height: 10.h),
+          FeedHorizontalList(
+            items: state.otherCategories.values.expand((e) => e).toList(),
           ),
+          SizedBox(height: 20.h),
         ],
       ],
     );

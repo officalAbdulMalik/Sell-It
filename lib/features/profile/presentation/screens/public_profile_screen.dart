@@ -1,10 +1,9 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/configs/components/button_component.dart';
+
 import 'package:cell_it/core/constants/api_url.dart';
-import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
-import 'package:cell_it/features/home/presentation/widgets/home_product_card.dart';
+
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_state.dart';
 import 'package:cell_it/features/profile/presentation/screens/all_listings_screen.dart';
@@ -15,6 +14,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:cell_it/l10n/app_localizations.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+
 
 class PublicProfileScreen extends StatelessWidget {
   const PublicProfileScreen({super.key});
@@ -25,12 +26,13 @@ class PublicProfileScreen extends StatelessWidget {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
     return Scaffold(
-      backgroundColor: AppColors.bgColor,
+        backgroundColor: AppColors.bgColor,
       appBar: AppBar(
         backgroundColor: AppColors.whiteColor,
         elevation: 0,
+        leadingWidth: 70.w, // Increase leading width so the icon has room to move without shrinking
         leading: Padding(
-          padding: EdgeInsets.only(left: 10.w),
+          padding: EdgeInsets.only(left: 15.w), // Apply padding to the IconButton, not the icon itself
           child: IconButton(
             icon: Image.asset(
               AppImages.arrowleft,
@@ -65,14 +67,13 @@ class PublicProfileScreen extends StatelessWidget {
                           'https://cellit.app/profile/${profile?.id ?? ''}';
                       SharePlus.instance.share(
                         ShareParams(
-                          text: '${l10n.shareProfilePrefix}$name${l10n.shareProfileSuffix}$url',
+                          text:
+                              '${l10n.shareProfilePrefix}$name${l10n.shareProfileSuffix}$url',
                         ),
                       );
                     } else {
                       SharePlus.instance.share(
-                        ShareParams(
-                          text: l10n.shareProfileFallback,
-                        ),
+                        ShareParams(text: l10n.shareProfileFallback),
                       );
                     }
                   },
@@ -94,7 +95,7 @@ class PublicProfileScreen extends StatelessWidget {
                 SizedBox(width: 10.w),
                 InkWell(
                   onTap: () {
-                    showModalBottomSheet(
+                    AppBottomSheet.show(
                       context: context,
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
@@ -180,8 +181,9 @@ class PublicProfileScreen extends StatelessWidget {
                     // Published Listing Header
                     SectionHeader(
                       title: l10n.publishedListings,
-                      countLabel:
-                          l10n.seeAllCount(data.publishedListings?.count ?? 0),
+                      countLabel: l10n.seeAllCount(
+                        data.publishedListings?.count ?? 0,
+                      ),
                       onSeeAll: () {
                         Navigator.push(
                           context,
@@ -243,50 +245,6 @@ class PublicProfileScreen extends StatelessWidget {
             }
             return const SizedBox.shrink();
           },
-        ),
-      ),
-      bottomNavigationBar: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-        decoration: BoxDecoration(
-          color: AppColors.whiteColor,
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.05),
-              offset: const Offset(0, -4),
-              blurRadius: 10,
-            ),
-          ],
-        ),
-        child: SafeArea(
-          child: Row(
-            children: [
-              Expanded(
-                child: ButtonComponent(
-                  text: l10n.callBtn,
-                  backgroundColor: Colors.black,
-                  textColor: Colors.white,
-                  iconcolor: Colors.white,
-                  iconPath: AppImages.phone,
-                  showIcon: false,
-                  showIconLeft: true,
-                  onPressed: () {},
-                ),
-              ),
-              SizedBox(width: 12.w),
-              Expanded(
-                child: ButtonComponent(
-                  text: l10n.chatBtn,
-                  backgroundColor: AppColors.stepperTextColor,
-                  textColor: Colors.white,
-                  iconcolor: Colors.white,
-                  iconPath: AppImages.chats,
-                  showIcon: false,
-                  showIconLeft: true,
-                  onPressed: () {},
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );

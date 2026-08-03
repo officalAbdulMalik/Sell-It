@@ -110,7 +110,7 @@ class ApiUrl {
   static String deleteMessage(String messageId) =>
       '$baseUrl/chat/message/$messageId';
   static String getRoomMessages(String roomId) =>
-      '$baseUrl/chat/messages/$roomId';
+      '$baseUrl/chat/history/$roomId';
   static const String getInbox = '$baseUrl/chat/inbox';
 
   // ads

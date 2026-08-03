@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 
@@ -10,6 +8,10 @@ import 'package:cell_it/features/home/presentation/widgets/home_banner_carousel.
 import 'package:cell_it/features/home/presentation/widgets/home_categories_section.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_location_row.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_top_bar.dart';
+import 'package:cell_it/features/home/presentation/widgets/tablet_navigation_bar.dart';
+import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/utils/auth_gate.dart';
+import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -20,7 +22,9 @@ import 'package:cell_it/features/home/presentation/widgets/feed_skeleton.dart';
 import 'package:cell_it/features/home/presentation/widgets/feed_error.dart';
 
 class HomeScreen extends StatefulWidget {
-  const HomeScreen({super.key});
+  final void Function(int)? onNavigateTab;
+
+  const HomeScreen({super.key, this.onNavigateTab});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -61,7 +65,9 @@ class _HomeScreenState extends State<HomeScreen> {
           },
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsets.fromLTRB(16.w, 17.h, 16.w, 130.h),
+            padding: Responsive.isTablet(context)
+                ? EdgeInsets.fromLTRB(33.w, 17.h, 34.w, 130.h)
+                : EdgeInsets.fromLTRB(16.w, 17.h, 16.w, 130.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -78,45 +84,65 @@ class _HomeScreenState extends State<HomeScreen> {
                   },
                 ),
                 SizedBox(height: 15.h),
-                const HomeLocationRow(),
-                SizedBox(height: 15.h),
+                if (Responsive.isTablet(context)) ...[
+                  TabletNavigationBar(
+                    onHomeTap: () => widget.onNavigateTab?.call(0),
+                    onChatTap: () => widget.onNavigateTab?.call(1),
+                    onMyAdsTap: () => widget.onNavigateTab?.call(3),
+                    onSellTap: () {
+                      AuthGate.check(context, () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const CreateListingScreen(),
+                          ),
+                        );
+                      });
+                    },
+                  ),
+                  SizedBox(height: 15.h),
+                ],
+                if (!Responsive.isTablet(context)) ...[
+                  const HomeLocationRow(),
+                  SizedBox(height: 15.h),
+                ],
                 HomeBannerCarousel(),
-                HomeCategoriesSection(
-                  onCategoryTapped: (categoryName) {
-                    final key = _categoryKeys[categoryName];
-                    if (key != null && key.currentContext != null) {
-                      Scrollable.ensureVisible(
-                        key.currentContext!,
-                        duration: const Duration(milliseconds: 500),
-                        curve: Curves.easeInOut,
-                        alignment: 0.05,
-                      );
-                    }
-                  },
-                ),
+                  HomeCategoriesSection(
+                    onCategoryTapped: (categoryName) {
+                      final key = _categoryKeys[categoryName];
+                      if (key != null && key.currentContext != null) {
+                        Scrollable.ensureVisible(
+                          key.currentContext!,
+                          duration: const Duration(milliseconds: 500),
+                          curve: Curves.easeInOut,
+                          alignment: 0.05,
+                        );
+                      }
+                    },
+                  ),
 
-                BlocBuilder<HomeFeedBloc, HomeFeedState>(
-                  builder: (context, state) {
-                    if (state is HomeFeedLoading) {
-                      return const FeedSkeleton();
-                    }
-                    if (state is HomeFeedError) {
-                      return FeedError(
-                        message: state.message,
-                        onRetry: () =>
-                            _bloc.add(const HomeFeedFetchRequested()),
-                      );
-                    }
-                    if (state is HomeFeedLoaded) {
-                      return FeedContent(
-                        state: state,
-                        categoryKeys: _categoryKeys,
-                      );
-                    }
-                    return const SizedBox.shrink();
-                  },
-                ),
-              ],
+                  BlocBuilder<HomeFeedBloc, HomeFeedState>(
+                    builder: (context, state) {
+                      if (state is HomeFeedLoading) {
+                        return const FeedSkeleton();
+                      }
+                      if (state is HomeFeedError) {
+                        return FeedError(
+                          message: state.message,
+                          onRetry: () =>
+                              _bloc.add(const HomeFeedFetchRequested()),
+                        );
+                      }
+                      if (state is HomeFeedLoaded) {
+                        return FeedContent(
+                          state: state,
+                          categoryKeys: _categoryKeys,
+                        );
+                      }
+                      return const SizedBox.shrink();
+                    },
+                  ),
+                ],
             ),
           ),
         ),

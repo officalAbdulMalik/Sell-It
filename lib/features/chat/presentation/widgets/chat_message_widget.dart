@@ -4,6 +4,7 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/report/presentation/bloc/report_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -120,7 +121,9 @@ class ChatMessageWidget extends StatelessWidget {
           margin: EdgeInsets.only(bottom: 12.h, left: 15.w, right: 15.w),
           padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
           constraints: BoxConstraints(
-            maxWidth: MediaQuery.of(context).size.width * 0.75,
+            maxWidth: Responsive.isTablet(context)
+                ? 452.w * 0.75
+                : MediaQuery.of(context).size.width * 0.75,
           ),
           decoration: BoxDecoration(
             color: message.isOffer
@@ -564,16 +567,32 @@ class ActionConfirmationDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
     return Dialog(
+      insetPadding: isTablet
+          ? EdgeInsets.symmetric(horizontal: 167.w)
+          : EdgeInsets.symmetric(horizontal: 40.0),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
       backgroundColor: AppColors.whiteColor,
       child: SingleChildScrollView(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 28.h),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 28.h),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                if (isDestructive)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: 20.h),
+                    child: Image.asset(
+                      AppImages.danger,
+                      width: 120.w,
+                      height: 120.h,
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                Text(
                 title,
                 style: AppTextStyles.title.copyWith(
                   fontSize: 24.sp,
@@ -708,6 +727,10 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
       builder: (context, reportState) {
         final isLoading = reportState.status == ReportStatus.loading;
         return Container(
+          width: double.infinity,
+          margin: Responsive.isTablet(context)
+              ? EdgeInsets.only(left: 490.w, right: 176.w)
+              : EdgeInsets.zero,
           padding: EdgeInsets.only(
             top: 12.h,
             bottom:
@@ -717,7 +740,9 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
           ),
           decoration: BoxDecoration(
             color: AppColors.whiteColor,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+            borderRadius: Responsive.isTablet(context)
+                ? BorderRadius.circular(32.r)
+                : BorderRadius.vertical(top: Radius.circular(32.r)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,

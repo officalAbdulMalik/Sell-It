@@ -40,6 +40,7 @@ class ChatItemWidget extends StatelessWidget {
   final String adId;
   final String? roomId;
   final String? otherUserId;
+  final Function(String adId, String sellerName, String? roomId, String? otherUserId)? onChatSelected;
 
   const ChatItemWidget({
     super.key,
@@ -47,28 +48,33 @@ class ChatItemWidget extends StatelessWidget {
     required this.adId,
     this.roomId,
     this.otherUserId,
+    this.onChatSelected,
   });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.of(context, rootNavigator: true)
-            .push(
-              MaterialPageRoute(
-                builder: (context) => ConversationScreen(
-                  adId: adId,
-                  sellerName: data.userName,
-                  roomId: roomId,
-                  otherUserId: otherUserId,
+        if (onChatSelected != null) {
+          onChatSelected!(adId, data.userName, roomId, otherUserId);
+        } else {
+          Navigator.of(context, rootNavigator: true)
+              .push(
+                MaterialPageRoute(
+                  builder: (context) => ConversationScreen(
+                    adId: adId,
+                    sellerName: data.userName,
+                    roomId: roomId,
+                    otherUserId: otherUserId,
+                  ),
                 ),
-              ),
-            )
-            .then((_) {
-              if (context.mounted) {
-                context.read<InboxBloc>().add(GetInboxRequested());
-              }
-            });
+              )
+              .then((_) {
+                if (context.mounted) {
+                  context.read<InboxBloc>().add(GetInboxRequested());
+                }
+              });
+        }
       },
       child: Container(
         margin: EdgeInsets.only(bottom: 12),

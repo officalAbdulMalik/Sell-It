@@ -3,7 +3,6 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/help_center_bottom_sheet.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/notifications_bottom_sheet.dart';
-import 'package:cell_it/core/widgets/custom_searchable_bottom_sheet.dart';
 import 'package:cell_it/features/notifications/presentation/bloc/notification_event.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -12,6 +11,9 @@ import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
 import 'package:cell_it/features/notifications/presentation/bloc/notification_bloc.dart';
 import 'package:cell_it/features/notifications/presentation/bloc/notification_state.dart';
+import 'package:cell_it/features/home/presentation/widgets/home_location_row.dart';
+import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeTopBar({super.key});
@@ -21,9 +23,13 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
     return SafeArea(
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        padding: isTablet
+            ? EdgeInsets.only(left: 33.w, right: 34.w)
+            : EdgeInsets.symmetric(horizontal: 16.w),
         color: AppColors.whiteColor,
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -62,9 +68,13 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                     ],
                   ),
                 ),
+                if (isTablet) ...[
+                  const HomeLocationRow(),
+                  SizedBox(width: 24.w),
+                ],
                 GestureDetector(
                   onTap: () {
-                    showModalBottomSheet(
+                    AppBottomSheet.show(
                       context: context,
                       useRootNavigator: true,
                       isScrollControlled: true,
@@ -78,7 +88,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                 GestureDetector(
                   onTap: () {
                     context.read<NotificationBloc>().add(FetchNotifications());
-                    showModalBottomSheet(
+                    AppBottomSheet.show(
                       context: context,
                       isScrollControlled: true,
                       backgroundColor: Colors.transparent,
@@ -97,6 +107,61 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                     },
                   ),
                 ),
+                if (isTablet) ...[
+                  SizedBox(width: 14.w),
+                  BlocBuilder<ProfileBloc, ProfileState>(
+                    builder: (context, state) {
+                      String initials = 'U';
+                      if (state is ProfileLoaded &&
+                          state.profileData.name != null &&
+                          state.profileData.name!.isNotEmpty) {
+                        final parts = state.profileData.name!.trim().split(' ');
+                        if (parts.length > 1 && parts[1].isNotEmpty) {
+                          initials =
+                              '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+                        } else {
+                          initials = parts[0][0].toUpperCase();
+                        }
+                      }
+                      return Stack(
+                        clipBehavior: Clip.none,
+                        children: [
+                          Container(
+                            height: 46.h,
+                            width: 46.w,
+                            decoration: const BoxDecoration(
+                              color: AppColors.primaryColor,
+                              shape: BoxShape.circle,
+                            ),
+                            alignment: Alignment.center,
+                            child: Text(
+                              initials,
+                              style: TextStyle(
+                                color: AppColors.whiteColor,
+                                fontWeight: FontWeight.w600,
+                                fontSize: 16.sp,
+                              ),
+                            ),
+                          ),
+                          Positioned(
+                            right: 0,
+                            bottom: 2.h,
+                            child: Container(
+                              height: 12.h,
+                              width: 12.w,
+                              decoration: BoxDecoration(
+                                color: AppColors.liveColor,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                    color: AppColors.whiteColor, width: 2),
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    },
+                  ),
+                ],
               ],
             ),
           ],

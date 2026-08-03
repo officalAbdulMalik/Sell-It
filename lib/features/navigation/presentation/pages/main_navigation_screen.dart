@@ -6,6 +6,7 @@ import 'package:cell_it/features/profile/presentation/screens/profile_screen.dar
 import 'package:cell_it/features/navigation/presentation/widgets/app_bottom_bar.dart';
 import 'package:cell_it/features/navigation/presentation/widgets/navigation_placeholder.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
@@ -38,8 +39,20 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   }
 
   List<CustomNavBarScreen> _buildScreens() => [
-    CustomNavBarScreen(screen: const HomeScreen()),
-    CustomNavBarScreen(screen: const ChatScreen()),
+    CustomNavBarScreen(
+      screen: HomeScreen(
+        onNavigateTab: (index) {
+          _handleTabSelection(index);
+        },
+      ),
+    ),
+    CustomNavBarScreen(
+      screen: ChatScreen(
+        onNavigateTab: (index) {
+          _handleTabSelection(index);
+        },
+      ),
+    ),
     // Index 2 = Sell button placeholder (the real action is the FAB onSellTap)
     CustomNavBarScreen(
       screen: const NavigationPlaceholder(
@@ -85,8 +98,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         handleAndroidBackButtonPress: true,
         resizeToAvoidBottomInset: false,
         hideNavigationBarWhenKeyboardAppears: true,
-        navBarHeight:
-            98, // Increased from 68 to accommodate the Sell button's hit area
+        navBarHeight: Responsive.isTablet(context)
+            ? 0
+            : 98, // Increased from 68 to accommodate the Sell button's hit area
         // confineToSafeArea: false prevents the package from adding an extra
         // safe-area gap (device bottom inset) on top of navBarHeight, which
         // was causing an empty strip below the bar.
@@ -95,14 +109,16 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         // ── Existing AppBottomBar passed as-is — style completely unchanged ──
         // Material wrapper is required because InkWell (inside BottomBarItem)
         // needs a Material ancestor, which PersistentTabView.custom doesn't provide.
-        customWidget: Material(
-          color: Colors.transparent,
-          child: AppBottomBar(
-            currentIndex: _controller.index,
-            onItemSelected: _handleTabSelection,
-            onSellTap: _handleSellTap,
-          ),
-        ),
+        customWidget: Responsive.isTablet(context)
+            ? const SizedBox.shrink()
+            : Material(
+                color: Colors.transparent,
+                child: AppBottomBar(
+                  currentIndex: _controller.index,
+                  onItemSelected: _handleTabSelection,
+                  onSellTap: _handleSellTap,
+                ),
+              ),
       ),
     );
   }

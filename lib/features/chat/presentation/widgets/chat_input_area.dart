@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
@@ -185,7 +186,9 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             padding: EdgeInsets.only(top: isLandscape ? 4 : 14),
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
-              border: Border(top: BorderSide(color: Color(0xffE7E5E0))),
+              border: Responsive.isTablet(context)
+                  ? null
+                  : Border(top: BorderSide(color: Color(0xffE7E5E0))),
             ),
             child: _isRecording ? _buildRecordingUI() : _buildNormalInputUI(),
           ),
@@ -292,7 +295,11 @@ class _ChatInputAreaState extends State<ChatInputArea> {
           behavior: HitTestBehavior.opaque,
           child: Padding(
             padding: EdgeInsets.symmetric(vertical: 4, horizontal: 4),
-            child: Icon(Icons.add, color: AppColors.dotsColor, size: 20.sp),
+            child: Icon(
+              Icons.add,
+              color: AppColors.dotsColor,
+              size: Responsive.isTablet(context) ? 25.sp : 20.sp,
+            ),
           ),
         ),
         SizedBox(width: 9.w),
@@ -312,7 +319,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               decoration: InputDecoration(
                 hintText: 'Type a message...',
                 hintStyle: AppTextStyles.bodyMedium19.copyWith(
-                  fontSize: 13.sp,
+                  fontSize: Responsive.isTablet(context) ? 14.sp : 13.sp,
                   color: AppColors.timeTextColor,
                 ),
                 border: InputBorder.none,
@@ -329,9 +336,11 @@ class _ChatInputAreaState extends State<ChatInputArea> {
           onTap: () => _showOfferBottomSheet(context),
           behavior: HitTestBehavior.opaque,
           child: Container(
-            height: 30.h,
+            height: Responsive.isTablet(context) ? 36.h : 30.h,
             alignment: Alignment.center,
-            padding: EdgeInsets.symmetric(horizontal: 7.w),
+            padding: EdgeInsets.symmetric(
+              horizontal: Responsive.isTablet(context) ? 12.59.w : 7.w,
+            ),
             decoration: BoxDecoration(
               color: AppColors.stepperTextColor.withValues(alpha: 0.08),
               borderRadius: BorderRadius.circular(18.r),
@@ -344,6 +353,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               'Offer',
               style: AppTextStyles.title3.copyWith(
                 color: AppColors.stepperTextColor,
+                fontSize: Responsive.isTablet(context) ? 13.sp : 12.sp,
               ),
             ),
           ),
@@ -364,8 +374,8 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             }
           },
           child: Container(
-            height: 30.h,
-            width: 30.w,
+            height: Responsive.isTablet(context) ? 35.h : 30.h,
+            width: Responsive.isTablet(context) ? 35.w : 30.w,
             decoration: BoxDecoration(
               color: AppColors.stepperTextColor,
               shape: BoxShape.circle,
@@ -382,8 +392,8 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                   )
                 : Image.asset(
                     _isTyping ? AppImages.chatsend : AppImages.mic,
-                    height: 20.h,
-                    width: 20.w,
+                    height: Responsive.isTablet(context) ? 23.h : 18.h,
+                    width: Responsive.isTablet(context) ? 18.w : 14.w,
                   ),
           ),
         ),
@@ -593,18 +603,32 @@ class _ChatInputAreaState extends State<ChatInputArea> {
   void _showOfferBottomSheet(BuildContext context) {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      constraints: BoxConstraints(
-        maxHeight:
-            MediaQuery.of(context).size.height * (isLandscape ? 0.92 : 0.85),
-      ),
-      builder: (context) {
-        return OfferBottomSheet(onSendOffer: widget.onSendOffer);
-      },
-    );
+    final isTablet = Responsive.isTablet(context);
+
+    if (isTablet) {
+      showDialog(
+        context: context,
+        builder: (context) => Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: EdgeInsets.zero,
+          alignment: Alignment.bottomCenter,
+          child: OfferBottomSheet(onSendOffer: widget.onSendOffer),
+        ),
+      );
+    } else {
+      showModalBottomSheet(
+        context: context,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        constraints: BoxConstraints(
+          maxHeight:
+              MediaQuery.of(context).size.height * (isLandscape ? 0.92 : 0.85),
+        ),
+        builder: (context) {
+          return OfferBottomSheet(onSendOffer: widget.onSendOffer);
+        },
+      );
+    }
   }
 }
-

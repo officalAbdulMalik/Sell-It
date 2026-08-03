@@ -21,12 +21,14 @@ import 'package:cell_it/features/report/presentation/bloc/report_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class ConversationScreen extends StatefulWidget {
   final String adId;
   final String sellerName;
   final String? roomId;
   final String? otherUserId;
+  final bool isEmbedded;
 
   const ConversationScreen({
     super.key,
@@ -34,6 +36,7 @@ class ConversationScreen extends StatefulWidget {
     this.sellerName = 'Seller',
     this.roomId,
     this.otherUserId,
+    this.isEmbedded = false,
   });
 
   @override
@@ -453,13 +456,16 @@ class _ConversationScreenState extends State<ConversationScreen> {
     return AppBar(
       backgroundColor: AppColors.whiteColor,
       elevation: 0,
+      automaticallyImplyLeading: !widget.isEmbedded,
       toolbarHeight: isLandscape ? 72 : kToolbarHeight,
-      leading: IconButton(
-        icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24),
-        onPressed: () {
-          _handleBackNavigation(context);
-        },
-      ),
+      leading: widget.isEmbedded
+          ? null
+          : IconButton(
+              icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24),
+              onPressed: () {
+                _handleBackNavigation(context);
+              },
+            ),
       titleSpacing: 0,
       title: Row(
         children: [
@@ -509,67 +515,235 @@ class _ConversationScreenState extends State<ConversationScreen> {
         ],
       ),
       actions: [
-        IconButton(
-          icon: const Icon(Icons.more_vert, color: AppColors.dotsColor),
-          onPressed: () {
-            final bloc = context.read<RoomBloc>();
-            final roomState = bloc.state;
-            final roomId = roomState is RoomLoaded ? roomState.roomId : '';
+        Responsive.isTablet(context)
+            ? _buildTabletPopupMenu(context)
+            : IconButton(
+                icon: const Icon(Icons.more_vert, color: AppColors.dotsColor),
+                onPressed: () {
+                  final bloc = context.read<RoomBloc>();
+                  final roomState = bloc.state;
+                  final roomId = roomState is RoomLoaded ? roomState.roomId : '';
 
-            final reportBloc = context.read<ReportBloc>();
+                  final reportBloc = context.read<ReportBloc>();
+                  showModalBottomSheet(
+                    context: context,
+                    isScrollControlled: true,
+                    backgroundColor: Colors.transparent,
+                    builder: (sheetCtx) => BlocProvider.value(
+                      value: reportBloc,
+                      child: MessageOptionsBottomSheet(
+                        otherUserId: widget.otherUserId ?? '',
+                        onDeleteChat: () {
+                          if (roomId.isEmpty) return;
+                          bloc.add(
+                            DeleteRoomRequested(
+                              roomId: roomId,
+                              onComplete: (success) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        success
+                                            ? 'Chat deleted.'
+                                            : 'Failed to delete chat.',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          );
+                        },
+                        onBlockUser: (userId) {
+                          bloc.add(
+                            BlockUserRequested(
+                              userIdToBlock: userId,
+                              onComplete: (success) {
+                                if (context.mounted) {
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        success
+                                            ? 'User blocked successfully.'
+                                            : 'Failed to block user.',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                    ), // closes BlocProvider.value
+                  ); // closes showModalBottomSheet
+                },
+              ),
+      ],
+    );
+  }
+
+  Widget _buildTabletPopupMenu(BuildContext context) {
+    return PopupMenuButton<int>(
+      icon: const Icon(Icons.more_vert, color: AppColors.dotsColor),
+      color: AppColors.whiteColor,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      offset: const Offset(0, 48),
+      onSelected: (value) {
+        final bloc = context.read<RoomBloc>();
+        final roomState = bloc.state;
+        final roomId = roomState is RoomLoaded ? roomState.roomId : '';
+        final reportBloc = context.read<ReportBloc>();
+
+        if (value == 0) {
+          showDialog(
+            context: context,
+            builder: (context) => ActionConfirmationDialog(
+              title: 'Delete Chat',
+              subtitle: 'Are you sure you want to delete this\nChat?',
+              isDestructive: true,
+              onYes: () {
+                if (roomId.isEmpty) return;
+                bloc.add(
+                  DeleteRoomRequested(
+                    roomId: roomId,
+                    onComplete: (success) {
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(success ? 'Chat deleted.' : 'Failed to delete chat.'),
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                );
+              },
+            ),
+          );
+        } else if (value == 1) {
+          if (Responsive.isTablet(context)) {
+            showDialog(
+              context: context,
+              builder: (context) => Dialog(
+                backgroundColor: Colors.transparent,
+                elevation: 0,
+                insetPadding: EdgeInsets.zero,
+                child: BlocProvider.value(
+                  value: reportBloc,
+                  child: ReportUserBottomSheet(otherUserId: widget.otherUserId ?? ''),
+                ),
+              ),
+            );
+          } else {
             showModalBottomSheet(
               context: context,
               isScrollControlled: true,
               backgroundColor: Colors.transparent,
-              builder: (sheetCtx) => BlocProvider.value(
+              builder: (context) => BlocProvider.value(
                 value: reportBloc,
-                child: MessageOptionsBottomSheet(
-                  otherUserId: widget.otherUserId ?? '',
-                  onDeleteChat: () {
-                    if (roomId.isEmpty) return;
-                    bloc.add(
-                      DeleteRoomRequested(
-                        roomId: roomId,
-                        onComplete: (success) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  success
-                                      ? 'Chat deleted.'
-                                      : 'Failed to delete chat.',
-                                ),
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                    );
-                  },
-                  onBlockUser: (userId) {
-                    bloc.add(
-                      BlockUserRequested(
-                        userIdToBlock: userId,
-                        onComplete: (success) {
-                          if (context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  success
-                                      ? 'User blocked successfully.'
-                                      : 'Failed to block user.',
-                                ),
-                              ),
-                            );
-                          }
-                        },
-                      ),
-                    );
-                  },
+                child: ReportUserBottomSheet(otherUserId: widget.otherUserId ?? ''),
+              ),
+            );
+          }
+        } else if (value == 2) {
+          showDialog(
+            context: context,
+            builder: (context) => ActionConfirmationDialog(
+              title: 'Block User',
+              subtitle: 'Are you sure you want to block this\nUser?',
+              isDestructive: true,
+              onYes: () {
+                if (widget.otherUserId != null && widget.otherUserId!.isNotEmpty) {
+                  bloc.add(
+                    BlockUserRequested(
+                      userIdToBlock: widget.otherUserId!,
+                      onComplete: (success) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(success ? 'User blocked successfully.' : 'Failed to block user.'),
+                            ),
+                          );
+                        }
+                      },
+                    ),
+                  );
+                }
+              },
+            ),
+          );
+        }
+      },
+      itemBuilder: (context) => [
+        PopupMenuItem(
+          value: 0,
+          child: Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(8.w),
+                decoration: BoxDecoration(
+                  color: AppColors.redColor.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(10.r),
                 ),
-              ), // closes BlocProvider.value
-            ); // closes showModalBottomSheet
-          },
+                child: Image.asset(AppImages.delete, height: 16.h, width: 16.w, color: AppColors.redColor),
+              ),
+              SizedBox(width: 12.w),
+              Text(
+                'Delete Chat',
+                style: AppTextStyles.bodyMedium19.copyWith(
+                  color: AppColors.redColor,
+                  fontSize: 12.sp,
+                ),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 1,
+          child: Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(8.w),
+                decoration: BoxDecoration(
+                  color: AppColors.blackTextColor.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(10.r),
+                ),
+                child: Image.asset(AppImages.reportuser, height: 16.h, width: 16.w),
+              ),
+              SizedBox(width: 12.w),
+              Text(
+                'Report User',
+                style: AppTextStyles.bodyMedium19.copyWith(
+                  color: AppColors.blackTextColor,
+                  fontSize: 12.sp,
+                ),
+              ),
+            ],
+          ),
+        ),
+        PopupMenuItem(
+          value: 2,
+          child: Row(
+            children: [
+              Container(
+                padding: EdgeInsets.all(8.w),
+                decoration: BoxDecoration(
+                  color: AppColors.blackTextColor.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(10.r),
+                ),
+                child: Image.asset(AppImages.blockuser, height: 16.h, width: 16.w),
+              ),
+              SizedBox(width: 12.w),
+              Text(
+                'Block User',
+                style: AppTextStyles.bodyMedium19.copyWith(
+                  color: AppColors.blackTextColor,
+                  fontSize: 12.sp,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );

@@ -170,21 +170,7 @@ class HomeFeedBloc extends Bloc<HomeFeedEvent, HomeFeedState> {
     final currentFetchId = ++_fetchCounter;
     emit(const HomeFeedLoading());
     try {
-      final locStr = await LocationService.getCurrentLocation();
-      String city = '';
-      if (locStr != 'Location Disabled' && 
-          locStr != 'Permission Denied' && 
-          locStr != 'Permission Denied Forever' && 
-          locStr != 'Location Not Available' && 
-          locStr != 'Unknown Location') {
-        if (locStr.contains(',')) {
-          city = locStr.split(',')[0].trim();
-        } else {
-          city = locStr.trim();
-        }
-      }
-
-      final feed = await _repository.getFeed(searchQuery: event.searchQuery, city: city.isNotEmpty ? city : null);
+      final feed = await _repository.getFeed(searchQuery: event.searchQuery);
 
       if (currentFetchId != _fetchCounter) {
         // A newer fetch was requested; ignore this stale response.

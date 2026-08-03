@@ -28,6 +28,7 @@ import 'package:cell_it/features/profile/presentation/bloc/address/address_bloc.
 import 'package:cell_it/features/profile/presentation/bloc/address/address_event.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -48,7 +49,7 @@ class ProfileScreen extends StatelessWidget {
   }
 
   void _showLogoutBottomSheet(BuildContext context) {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       useRootNavigator: true,
       backgroundColor: AppColors.whiteColor,
@@ -315,7 +316,7 @@ class ProfileScreen extends StatelessWidget {
                       title: 'Feedback',
                       subtitle: 'Take a moment to let us know how we\'re doing',
                       onTap: () {
-                        showModalBottomSheet(
+                        AppBottomSheet.show(
                           context: context,
                           isScrollControlled: true,
                           backgroundColor: Colors.transparent,

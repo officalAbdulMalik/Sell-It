@@ -22,6 +22,7 @@ import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/photos
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/bottom_sheet_option.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_screen.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/promote_ad_screen.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class StandardLayout extends StatelessWidget {
   final MyAdModel ad;
@@ -73,7 +74,7 @@ class StandardLayout extends StatelessWidget {
   void _showOptionsBottomSheet(BuildContext context) {
     final bloc = context.read<MyAdDetailBloc>();
     final adId = ad.id;
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       backgroundColor: AppColors.whiteColor,
       isScrollControlled: true,

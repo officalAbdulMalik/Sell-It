@@ -4,12 +4,13 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/logout_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class LogoutBottomSheet extends StatelessWidget {
   const LogoutBottomSheet({super.key});
 
   static void show(BuildContext context) {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       backgroundColor: AppColors.whiteColor,
       shape: RoundedRectangleBorder(

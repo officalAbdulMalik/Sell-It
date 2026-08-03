@@ -51,6 +51,7 @@ class PublicProfileInfo {
   String? id;
   String? name;
   String? createdAt;
+  String? phone;
 
   PublicProfileInfo({
     this.bio,
@@ -59,6 +60,7 @@ class PublicProfileInfo {
     this.id,
     this.name,
     this.createdAt,
+    this.phone,
   });
 
   PublicProfileInfo.fromJson(Map<String, dynamic> json) {
@@ -68,6 +70,7 @@ class PublicProfileInfo {
     id = json['_id'];
     name = json['name'];
     createdAt = json['createdAt'];
+    phone = json['phone'];
   }
 }
 

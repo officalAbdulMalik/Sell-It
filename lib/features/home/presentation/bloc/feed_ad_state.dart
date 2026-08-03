@@ -37,19 +37,27 @@ class FeedAdSeller extends Equatable {
   final String sellerId;
   final String name;
   final String email;
+  final String createdAt;
+  final int listingsCount;
 
   const FeedAdSeller({
     required this.sellerId,
     required this.name,
     required this.email,
+    this.createdAt = '',
+    this.listingsCount = 0,
   });
 
   factory FeedAdSeller.fromJson(Map<String, dynamic> json) => FeedAdSeller(
-        sellerId: json['sellerId'] as String? ?? '',
+        sellerId: json['sellerId'] as String? ?? json['_id'] as String? ?? '',
         name: json['name'] as String? ?? '',
         email: json['email'] as String? ?? '',
+        createdAt: json['createdAt'] as String? ?? '',
+        listingsCount: (json['listingsCount'] as num?)?.toInt() ??
+            (json['adCount'] as num?)?.toInt() ??
+            0,
       );
 
   @override
-  List<Object?> get props => [sellerId, name, email];
+  List<Object?> get props => [sellerId, name, email, createdAt, listingsCount];
 }

@@ -87,10 +87,13 @@ class ProductInfoCard extends StatelessWidget {
                 SizedBox(height: 4),
                 Row(
                   children: [
-                    Text(
-                      price,
-                      style: AppTextStyles.title4.copyWith(
-                        color: AppColors.stepperTextColor,
+                    Flexible(
+                      child: Text(
+                        price,
+                        style: AppTextStyles.title4.copyWith(
+                          color: AppColors.stepperTextColor,
+                        ),
+                        overflow: TextOverflow.ellipsis,
                       ),
                     ),
                     SizedBox(width: 8),

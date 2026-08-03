@@ -1,6 +1,7 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/l10n/app_localizations.dart';
@@ -16,14 +17,22 @@ class HomeCategoriesSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          AppLocalizations.of(context)!.categories,
-          style: AppTextStyles.title.copyWith(fontSize: 16.sp),
-        ),
+        Responsive.isTablet(context)
+            ? SizedBox()
+            : Text(
+                AppLocalizations.of(context)!.categories,
+                style: AppTextStyles.title.copyWith(fontSize: 16.sp),
+              ),
         SizedBox(height: 10.h),
         Container(
           width: double.infinity,
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 26.h),
+          margin: EdgeInsets.symmetric(
+            horizontal: Responsive.isTablet(context) ? 68.w : 0,
+          ),
+          padding: EdgeInsets.symmetric(
+            horizontal: Responsive.isTablet(context) ? 41.5 : 16.w,
+            vertical: 26.h,
+          ),
           decoration: BoxDecoration(
             color: AppColors.whiteColor,
             borderRadius: BorderRadius.circular(20.r),
@@ -67,18 +76,20 @@ class HomeCategoriesSection extends StatelessWidget {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: List.generate(
-                            7,
-                            (index) => Padding(
+                          children: List.generate(7, (index) {
+                            final itemIndex = index + 7;
+                            return Padding(
                               padding: EdgeInsets.only(
                                 right: index == 6 ? 0 : 12.w,
                               ),
-                              child: _CategoryItem(
-                                category: _categories[index + 7],
-                                onTap: onCategoryTapped,
-                              ),
-                            ),
-                          ),
+                              child: itemIndex < _categories.length
+                                  ? _CategoryItem(
+                                      category: _categories[itemIndex],
+                                      onTap: onCategoryTapped,
+                                    )
+                                  : SizedBox(width: 50.w),
+                            );
+                          }),
                         ),
                       ],
                     ),
@@ -115,27 +126,34 @@ class _CategoryItem extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Container(
-              width: 40.w,
-              height: 40.w,
+              width: Responsive.isTablet(context) ? 60.w : 40.w,
+              height: Responsive.isTablet(context) ? 60.w : 40.w,
               decoration: BoxDecoration(
                 color: AppColors.colorWith10Opacity,
                 borderRadius: BorderRadius.circular(10.r),
               ),
               alignment: Alignment.center,
-              child: Image.asset(category.imagePath, height: 19.h, width: 19.w),
+              child: Image.asset(
+                category.imagePath,
+                height: Responsive.isTablet(context) ? 30.h : 19.h,
+                width: Responsive.isTablet(context) ? 30.w : 19.w,
+              ),
             ),
             SizedBox(height: 6.h),
             Container(
               height: 28.h,
               alignment: Alignment.topCenter,
               child: Text(
-                CategoryL10nHelper.getLocalizedCategory(context, category.label),
+                CategoryL10nHelper.getLocalizedCategory(
+                  context,
+                  category.label,
+                ),
                 textAlign: TextAlign.center,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
-                  fontSize: 9.5.sp,
+                  fontSize: Responsive.isTablet(context) ? 12.sp : 9.5.sp,
                   fontWeight: FontWeight.w700,
                   height: 1.2,
                   color: const Color(0xFF8B8E97),
@@ -170,5 +188,4 @@ List<_CategoryData> _categories = [
   _CategoryData(label: 'Fashion', imagePath: AppImages.fashion),
   _CategoryData(label: 'Sports', imagePath: AppImages.sports),
   _CategoryData(label: 'Kids', imagePath: AppImages.kids),
-  _CategoryData(label: 'Other', imagePath: AppImages.others),
 ];

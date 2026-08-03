@@ -4,6 +4,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class CitySearchBottomSheet extends StatefulWidget {
   final ValueChanged<String> onCitySelected;
@@ -14,7 +15,7 @@ class CitySearchBottomSheet extends StatefulWidget {
     BuildContext context, {
     required ValueChanged<String> onCitySelected,
   }) {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.whiteColor,

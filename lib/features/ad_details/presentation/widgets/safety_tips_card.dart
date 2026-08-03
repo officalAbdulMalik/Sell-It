@@ -4,6 +4,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/report_ad_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class SafetyTipsCard extends StatelessWidget {
   final String reportedUserId;
@@ -51,7 +52,7 @@ class SafetyTipsCard extends StatelessWidget {
             SizedBox(height: 10.h),
             GestureDetector(
               onTap: () {
-                showModalBottomSheet(
+                AppBottomSheet.show(
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,

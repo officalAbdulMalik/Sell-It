@@ -1,6 +1,7 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class DatePickerBottomSheet {
   static void show({
@@ -10,7 +11,7 @@ class DatePickerBottomSheet {
   }) {
     DateTime tempPickedDate = initialDate;
 
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

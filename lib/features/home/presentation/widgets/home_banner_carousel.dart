@@ -4,6 +4,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class HomeBannerCarousel extends StatefulWidget {
   const HomeBannerCarousel({super.key});
@@ -51,7 +52,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
     return Column(
       children: [
         SizedBox(
-          height: 200.h,
+          height: Responsive.isTablet(context) ? 293.h : 189.h,
           width: double.infinity,
           child: PageView.builder(
             controller: _pageController,
@@ -87,7 +88,10 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                     left: 22.w,
                     top: 50.h,
                     child: Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 8.w,
+                        vertical: 4.h,
+                      ),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8.r),
                         border: Border.all(
@@ -97,8 +101,12 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                       child: Text(
                         'Start now',
                         style: AppTextStyles.buttonText.copyWith(
-                          fontSize: 10.sp,
-                          fontWeight: FontWeight.w500,
+                          fontSize: Responsive.isTablet(context)
+                              ? 13.5.sp
+                              : 10.sp,
+                          fontWeight: Responsive.isTablet(context)
+                              ? FontWeight.w600
+                              : FontWeight.w500,
                           color: AppColors.whiteColor,
                         ),
                       ),
@@ -109,7 +117,9 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                     top: 75.h,
                     child: Text(
                       'Advertise Your\nCompany\nOn Sell It',
-                      style: AppTextStyles.title1,
+                      style: AppTextStyles.title1.copyWith(
+                        fontSize: Responsive.isTablet(context) ? 40.sp : 24.sp,
+                      ),
                     ),
                   ),
                 ],
@@ -117,7 +127,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
             },
           ),
         ),
-        SizedBox(height: 12.h),
+        SizedBox(height: 10.h),
         Container(
           padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
           decoration: BoxDecoration(
@@ -159,7 +169,12 @@ class _BannerSellerIllustration extends StatelessWidget {
     return SizedBox(
       width: double.infinity,
       height: double.infinity,
-      child: Image.asset(AppImages.banner, fit: BoxFit.fill),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(
+          Responsive.isTablet(context) ? 24.r : 12.r,
+        ),
+        child: Image.asset(AppImages.banner, fit: BoxFit.fill),
+      ),
     );
   }
 }

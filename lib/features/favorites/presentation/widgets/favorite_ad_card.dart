@@ -116,14 +116,16 @@ class FavoriteAdCard extends StatelessWidget {
                         size: 14.sp,
                       ),
                       SizedBox(width: 2.w),
-                      Text(
-                        item.location,
-                        style: AppTextStyles.bodyMedium20.copyWith(
-                          fontSize: 11.6.sp,
-                          color: AppColors.cardLightTextColor,
+                      Expanded(
+                        child: Text(
+                          item.location,
+                          style: AppTextStyles.bodyMedium20.copyWith(
+                            fontSize: 11.6.sp,
+                            color: AppColors.cardLightTextColor,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
                       ),
                     ],
                   ),

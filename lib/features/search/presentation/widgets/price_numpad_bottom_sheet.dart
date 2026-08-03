@@ -2,6 +2,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class PriceNumpadBottomSheet extends StatefulWidget {
   final String title;
@@ -18,7 +19,7 @@ class PriceNumpadBottomSheet extends StatefulWidget {
     required String title,
     required int initialValue,
   }) {
-    return showModalBottomSheet<int>(
+    return AppBottomSheet.show<int>(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.whiteColor,

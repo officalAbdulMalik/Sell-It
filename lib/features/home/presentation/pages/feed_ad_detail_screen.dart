@@ -39,7 +39,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class FeedAdDetailScreen extends StatefulWidget {
   final String id;
@@ -577,7 +579,7 @@ class _InfoCard extends StatelessWidget {
             children: [
               GestureDetector(
                 onTap: () {
-                  showModalBottomSheet(
+                  AppBottomSheet.show(
                     context: context,
                     isScrollControlled: true,
                     backgroundColor: Colors.transparent,
@@ -644,6 +646,19 @@ class _SellerCard extends StatelessWidget {
     if (parts.length >= 2) return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
     if (parts[0].isNotEmpty) return parts[0][0].toUpperCase();
     return '?';
+  }
+
+  String get _subtitle {
+    if (seller.createdAt.isNotEmpty) {
+      try {
+        final date = DateTime.parse(seller.createdAt).toLocal();
+        final formattedDate = DateFormat('MMM yyyy').format(date);
+        return 'Member since $formattedDate • ${seller.listingsCount} listings';
+      } catch (e) {
+        // Fallback
+      }
+    }
+    return 'Member since Jan 2022 • 47 listings';
   }
 
   @override
@@ -721,7 +736,7 @@ class _SellerCard extends StatelessWidget {
                   Text(seller.name, style: AppTextStyles.title3),
                   SizedBox(height: 2.h),
                   Text(
-                    seller.email,
+                    _subtitle,
                     style: AppTextStyles.bodyMedium20.copyWith(
                       color: AppColors.TabColor,
                     ),

@@ -1,6 +1,7 @@
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class BottomSheetItem {
   final String title;
@@ -31,7 +32,7 @@ class CustomSearchableBottomSheet extends StatefulWidget {
     required String sectionHeader,
     required List<BottomSheetItem> items,
   }) {
-    return showModalBottomSheet<void>(
+    return AppBottomSheet.show<void>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,

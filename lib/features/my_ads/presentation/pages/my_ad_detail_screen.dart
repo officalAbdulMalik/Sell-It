@@ -25,6 +25,7 @@ import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.
 import 'package:cell_it/features/ad_details/presentation/bloc/recommended_ads_bloc/recommended_ads_bloc.dart';
 import 'package:cell_it/features/ad_details/presentation/bloc/recommended_ads_bloc/recommended_ads_event.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_recommended_section.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 // ── Stat data ─────────────────────────────────────────────────────────────────
 
 // Weekly chart data (Mon–Sun)
@@ -411,7 +412,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
   void _showOptionsBottomSheet(BuildContext context) {
     final bloc = context.read<MyAdDetailBloc>();
     final adId = widget.ad.id;
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       useRootNavigator: true,
       backgroundColor: AppColors.whiteColor,

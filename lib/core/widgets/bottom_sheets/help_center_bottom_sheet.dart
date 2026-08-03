@@ -7,6 +7,7 @@ import 'package:cell_it/core/widgets/bottom_sheets/contact_support_bottom_sheet.
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class HelpCenterBottomSheet extends StatefulWidget {
   const HelpCenterBottomSheet({super.key});
@@ -228,7 +229,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
             onPressed: () {
               Navigator.pop(context);
               AuthGate.check(context, () {
-                showModalBottomSheet(
+                AppBottomSheet.show(
                   useRootNavigator: true,
                   context: context,
                   isScrollControlled: true,
@@ -264,7 +265,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
             onPressed: () {
               Navigator.pop(context);
               AuthGate.check(context, () {
-                showModalBottomSheet(
+                AppBottomSheet.show(
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,

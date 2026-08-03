@@ -7,6 +7,7 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/features/profile/presentation/widgets/profile_item_widget.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/help_center_bottom_sheet.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class HelpAndSupportScreen extends StatelessWidget {
   const HelpAndSupportScreen({super.key});
@@ -54,7 +55,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                     title: 'Help Center',
                     subtitle: 'See FAQ and Contact Support',
                     onTap: () {
-                      showModalBottomSheet(
+                      AppBottomSheet.show(
                         context: context,
                         isScrollControlled: true,
                         backgroundColor: Colors.transparent,

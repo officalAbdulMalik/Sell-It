@@ -29,6 +29,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class SpecificAdsScreen extends StatefulWidget {
   final HomeProductData product;
@@ -89,7 +90,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                     SizedBox(height: 16.h),
                     AdInfoHeader(
                       ontap: () {
-                        showModalBottomSheet(
+                        AppBottomSheet.show(
                           context: context,
                           isScrollControlled: true,
                           backgroundColor: Colors.transparent,

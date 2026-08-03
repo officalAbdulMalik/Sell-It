@@ -1,5 +1,6 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/components/custom_app_bar.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/configs/components/button_component.dart';
 import 'package:cell_it/features/profile/presentation/screens/payment_success_screen.dart';
@@ -19,22 +20,9 @@ class IncreaseAdLimitScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
-      appBar: AppBar(
-        backgroundColor: AppColors.whiteColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
-          onPressed: () => Navigator.pop(context),
-        ),
-        title: Text(
-          'Increase Ad Limit',
-          style: AppTextStyles.profileTitle.copyWith(
-            fontSize: 18.sp,
-            fontWeight: FontWeight.w600,
-            color: AppColors.titleTextColor,
-          ),
-        ),
-        centerTitle: false,
+      appBar: CustomAppBar(
+        title: "Increase Ad Limit",
+        titleStyle: AppTextStyles.headerTextstyle,
       ),
       body: SafeArea(
         child: SingleChildScrollView(

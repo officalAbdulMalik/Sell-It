@@ -1,6 +1,7 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/components/button_component.dart';
+import 'package:cell_it/configs/components/custom_app_bar.dart';
 import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -40,21 +41,9 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
       builder: (context, state) {
         return Scaffold(
           backgroundColor: AppColors.bgColor,
-          appBar: AppBar(
-            backgroundColor: AppColors.whiteColor,
-            elevation: 0,
-            leading: IconButton(
-              icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
-              onPressed: () => Navigator.pop(context),
-            ),
-            title: Text(
-              'Change Password',
-              style: AppTextStyles.labelText1.copyWith(
-                color: AppColors.blackTextColor,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            centerTitle: false,
+          appBar: CustomAppBar(
+            title: "Change Password",
+            titleStyle: AppTextStyles.headerTextstyle,
           ),
           body: SingleChildScrollView(
             padding: EdgeInsets.fromLTRB(16.w, 16.w, 16.w, 100.h),

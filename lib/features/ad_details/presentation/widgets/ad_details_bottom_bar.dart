@@ -55,8 +55,8 @@ class AdDetailsBottomBar extends StatelessWidget {
                 ),
                 icon: Image.asset(
                   AppImages.phone,
-                  height: isLandscape ? 13 : 9.63.h,
-                  width: isLandscape ? 13 : 9.63.w,
+                  height: isLandscape ? 13 : 14.h,
+                  width: isLandscape ? 13 : 14.w,
                 ),
                 label: Text(
                   'Call',
@@ -95,9 +95,9 @@ class AdDetailsBottomBar extends StatelessWidget {
                         ),
                       )
                     : Image.asset(
-                        AppImages.chats,
-                        height: isLandscape ? 13 : 9.63.h,
-                        width: isLandscape ? 13 : 9.63.w,
+                        AppImages.chatbuttonicon,
+                        height: isLandscape ? 13 : 14.63.h,
+                        width: isLandscape ? 13 : 14.63.w,
                       ),
                 label: Text(
                   'Chat',

@@ -1,5 +1,6 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/components/custom_app_bar.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/chat/presentation/widgets/chat_message_widget.dart';
 import 'package:cell_it/features/profile/presentation/screens/change_password_screen.dart';
@@ -48,21 +49,9 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
       builder: (context, state) {
         return Scaffold(
           backgroundColor: AppColors.bgColor,
-          appBar: AppBar(
-            backgroundColor: AppColors.whiteColor,
-            elevation: 0,
-            leading: IconButton(
-              icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
-              onPressed: () => Navigator.pop(context),
-            ),
-            title: Text(
-              'Manage Account',
-              style: AppTextStyles.labelText1.copyWith(
-                color: AppColors.blackTextColor,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-            centerTitle: false,
+          appBar: CustomAppBar(
+            title: "Manage Account",
+            titleStyle: AppTextStyles.headerTextstyle,
           ),
           body: SingleChildScrollView(
             padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),

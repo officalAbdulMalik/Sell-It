@@ -18,12 +18,13 @@ import 'package:cell_it/features/auth/presentation/widgets/auth_footer_link.dart
 import 'package:cell_it/core/utils/validation_helper.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/auth_signup_bottom_sheet.dart';
 import 'package:cell_it/core/di/injection_container.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class AuthLoginBottomSheet extends StatefulWidget {
   const AuthLoginBottomSheet({super.key});
 
   static Future<void> show(BuildContext context) {
-    return showModalBottomSheet(
+    return AppBottomSheet.show(
       context: context,
       backgroundColor: Colors.transparent,
       isScrollControlled: true,

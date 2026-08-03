@@ -1,4 +1,5 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/core/widgets/auto_play_video_preview.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
@@ -39,7 +40,7 @@ class FeedProductCard extends StatelessWidget {
             ),
           ),
       child: Container(
-        width: 173.w,
+        width: MediaQuery.of(context).size.width * 0.41,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(20.r),
@@ -62,7 +63,7 @@ class FeedProductCard extends StatelessWidget {
                     top: Radius.circular(18.r),
                   ),
                   child: SizedBox(
-                    height: 130.h,
+                    height: Responsive.isTablet(context) ? 188.h : 130.h,
                     width: double.infinity,
                     child: Stack(
                       fit: StackFit.expand,
@@ -125,8 +126,8 @@ class FeedProductCard extends StatelessWidget {
                   left: 7.w,
                   child: Container(
                     padding: EdgeInsets.symmetric(
-                      horizontal: 8.5.w,
-                      vertical: 4.5.h,
+                      horizontal: Responsive.isTablet(context) ? 16.5 : 8.5.w,
+                      vertical: Responsive.isTablet(context) ? 6 : 4.5.h,
                     ),
                     decoration: BoxDecoration(
                       color: AppColors.stepperTextColor,
@@ -134,12 +135,13 @@ class FeedProductCard extends StatelessWidget {
                     ),
                     child: Text(
                       item.aiAnalysis.detectedCondition.isNotEmpty
-                          ? (item.aiAnalysis.detectedCondition.toUpperCase() == 'NEW' 
-                              ? AppLocalizations.of(context)!.conditionNew 
-                              : AppLocalizations.of(context)!.conditionUsed)
+                          ? (item.aiAnalysis.detectedCondition.toUpperCase() ==
+                                    'NEW'
+                                ? AppLocalizations.of(context)!.conditionNew
+                                : AppLocalizations.of(context)!.conditionUsed)
                           : AppLocalizations.of(context)!.conditionUsed,
                       style: AppTextStyles.buttonText.copyWith(
-                        fontSize: 8.sp,
+                        fontSize: Responsive.isTablet(context) ? 10 : 8.sp,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
                         letterSpacing: 0.8,
@@ -152,7 +154,7 @@ class FeedProductCard extends StatelessWidget {
 
             // ── Info ───────────────────────────────────────────────────
             Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 7.h, 10.w, 0.h),
+              padding: EdgeInsets.fromLTRB(16.w, 7.h, 16.w, 0.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -160,18 +162,20 @@ class FeedProductCard extends StatelessWidget {
                     item.displayPrice,
                     style: AppTextStyles.title2.copyWith(
                       color: AppColors.blackTextColor,
+                      fontSize: Responsive.isTablet(context) ? 22 : 16.sp,
                     ),
                   ),
-                  SizedBox(height: 2.h),
+                  SizedBox(height: Responsive.isTablet(context) ? 5 : 2.h),
                   Text(
                     item.displayTitle,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.descriptions2.copyWith(
+                      fontSize: Responsive.isTablet(context) ? 15.sp : 12,
                       color: AppColors.blackTextColor,
                     ),
                   ),
-                  SizedBox(height: 4.h),
+                  SizedBox(height: Responsive.isTablet(context) ? 22 : 6.h),
                   Row(
                     children: [
                       Image.asset(
@@ -186,7 +190,9 @@ class FeedProductCard extends StatelessWidget {
 
                           overflow: TextOverflow.ellipsis,
                           style: AppTextStyles.bodyMedium19.copyWith(
-                            fontSize: 11.6.sp,
+                            fontSize: Responsive.isTablet(context)
+                                ? 12.5.sp
+                                : 11.6.sp,
                             color: AppColors.cardLightTextColor,
                           ),
                         ),
@@ -195,10 +201,14 @@ class FeedProductCard extends StatelessWidget {
                   ),
                   SizedBox(height: 3.h),
                   Text(
-                    item.timeAgo.isNotEmpty ? item.timeAgo : AppLocalizations.of(context)!.justNow,
+                    item.timeAgo.isNotEmpty
+                        ? item.timeAgo
+                        : AppLocalizations.of(context)!.justNow,
                     overflow: TextOverflow.ellipsis,
                     style: AppTextStyles.bodyMedium19.copyWith(
-                      fontSize: 11.6.sp,
+                      fontSize: Responsive.isTablet(context)
+                          ? 12.5.sp
+                          : 11.6.sp,
                       color: AppColors.cardLightTextColor,
                     ),
                   ),

@@ -4,6 +4,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class OfferBottomSheet extends StatefulWidget {
   final void Function(
@@ -33,10 +34,17 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
   Widget build(BuildContext context) {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
+    final isTablet = Responsive.isTablet(context);
     return Container(
+      width: double.infinity,
+      margin: isTablet
+          ? EdgeInsets.only(left: 434.w, right: 120.w, bottom: 100.h)
+          : EdgeInsets.zero,
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+        borderRadius: isTablet
+            ? BorderRadius.circular(32.r)
+            : BorderRadius.vertical(top: Radius.circular(32.r)),
       ),
       child: SingleChildScrollView(
         padding: EdgeInsets.only(
@@ -49,29 +57,32 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 36.w,
-                height: 5.h,
-                decoration: BoxDecoration(
-                  color: AppColors.ScrollColor,
-                  borderRadius: BorderRadius.circular(100.r),
+            if (!isTablet)
+              Center(
+                child: Container(
+                  width: 36.w,
+                  height: 5.h,
+                  decoration: BoxDecoration(
+                    color: AppColors.ScrollColor,
+                    borderRadius: BorderRadius.circular(100.r),
+                  ),
                 ),
               ),
-            ),
             SizedBox(height: isLandscape ? 10.h : 18.h),
             Row(
               children: [
-                GestureDetector(
-                  onTap: () => Navigator.pop(context),
-                  behavior: HitTestBehavior.opaque,
-                  child: Image.asset(
-                    AppImages.arrowleft,
-                    height: 24.h,
-                    width: 24.w,
+                if (!isTablet) ...[
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    behavior: HitTestBehavior.opaque,
+                    child: Image.asset(
+                      AppImages.arrowleft,
+                      height: 24.h,
+                      width: 24.w,
+                    ),
                   ),
-                ),
-                SizedBox(width: 3.w),
+                  SizedBox(width: 3.w),
+                ],
                 Text('Make an Offer', style: AppTextStyles.headerText),
               ],
             ),
@@ -113,18 +124,18 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
                       });
                     },
                     child: Container(
-                      height: 57.5.h,
+                      height: isTablet ? 50.h : 57.5.h,
                       margin: EdgeInsets.only(
                         left: index == 0 ? 0 : 6.w,
                         right: index == _offers.length - 1 ? 0 : 6.w,
                       ),
                       padding: EdgeInsets.symmetric(
-                        vertical: isLandscape ? 5.h : 8.h,
-                        horizontal: 10.w,
+                        vertical: isTablet ? 2.h : (isLandscape ? 5.h : 8.h),
+                        horizontal: 2.w,
                       ),
                       decoration: BoxDecoration(
                         color: isSelected
-                            ? AppColors.stepperTextColor.withValues(alpha: 0.8)
+                            ? AppColors.stepperTextColor.withValues(alpha: 0.08)
                             : AppColors.bgColor,
                         borderRadius: BorderRadius.circular(14.r),
                         border: Border.all(
@@ -135,10 +146,12 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
                         ),
                       ),
                       child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
                             'Rs ${offer['amount']}',
                             style: AppTextStyles.title9.copyWith(
+                              fontSize: isTablet ? 13.sp : 15.sp,
                               color: isSelected
                                   ? AppColors.stepperTextColor
                                   : AppColors.chatIconColor,
@@ -148,6 +161,7 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
                           Text(
                             '${offer['percentage']} · ${offer['label']}',
                             style: AppTextStyles.bodyMedium20.copyWith(
+                              fontSize: isTablet ? 8.sp : 10.sp,
                               color: isSelected
                                   ? AppColors.stepperTextColor
                                   : AppColors.chatIconColor,
@@ -190,9 +204,7 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
               },
               child: Container(
                 width: double.infinity,
-                padding: EdgeInsets.symmetric(
-                  vertical: isLandscape ? 10.h : 14.h,
-                ),
+                height: isTablet ? 44.h : 47.h,
                 decoration: BoxDecoration(
                   color: AppColors.stepperTextColor,
                   borderRadius: BorderRadius.circular(8.r),

@@ -30,11 +30,9 @@ import 'package:cell_it/l10n/app_localizations.dart';
 
 import 'package:cell_it/core/services/notification_service.dart';
 import 'firebase_options.dart';
-import 'package:flutter_dotenv/flutter_dotenv.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await dotenv.load(fileName: ".env");
   // Allow app to rotate freely in both portrait and landscape modes
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,

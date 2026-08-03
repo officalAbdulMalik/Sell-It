@@ -6,6 +6,7 @@ import 'package:cell_it/features/report/presentation/bloc/report_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class ReportAdBottomSheet extends StatelessWidget {
   /// The ID of the user who owns the reported ad.
@@ -109,10 +110,16 @@ class _ReportAdViewState extends State<_ReportAdView> {
         }
       },
       child: Container(
+        width: double.infinity,
+        margin: EdgeInsets.symmetric(
+          horizontal: Responsive.isTablet(context) ? 142.w : 0,
+        ),
         height: MediaQuery.of(context).size.height - 152.h,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+          borderRadius: Responsive.isTablet(context) 
+              ? BorderRadius.circular(32.r)
+              : BorderRadius.vertical(top: Radius.circular(32.r)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

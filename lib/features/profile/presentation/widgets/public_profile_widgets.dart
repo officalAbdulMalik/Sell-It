@@ -9,6 +9,7 @@ import 'package:cell_it/features/chat/presentation/widgets/chat_message_widget.d
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/l10n/app_localizations.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 // -- User Info Card -------------------------------------------------------------
 
@@ -117,11 +118,11 @@ class PerformanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(12.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderOutlineColor),
+        borderRadius: BorderRadius.circular(10.r),
+        //  border: Border.all(color: AppColors.borderOutlineColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,7 +135,7 @@ class PerformanceCard extends StatelessWidget {
               color: AppColors.limitColor,
             ),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 8.h),
           _buildPerformanceItem(
             imagPath: AppImages.increaseLimit,
             iconColor: AppColors.stepperTextColor,
@@ -153,7 +154,9 @@ class PerformanceCard extends StatelessWidget {
             imagPath: AppImages.recently,
             iconColor: AppColors.intigoColor,
             title: l10n.lastResponded,
-            subtitle: performance.lastResponded != null ? l10n.recently : l10n.notAvailable,
+            subtitle: performance.lastResponded != null
+                ? l10n.recently
+                : l10n.notAvailable,
           ),
         ],
       ),
@@ -167,17 +170,20 @@ class PerformanceCard extends StatelessWidget {
     required String subtitle,
   }) {
     return Container(
-      padding: EdgeInsets.all(12.w),
+      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
+
       decoration: BoxDecoration(
         color: AppColors.bgColor,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(10.r),
       ),
       child: Row(
         children: [
           Container(
-            padding: EdgeInsets.all(8.w),
-            decoration: const BoxDecoration(
-              color: AppColors.whiteColor,
+            height: 36.h,
+            width: 36.w,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: AppColors.whiteColor.withValues(alpha: 0.70),
               shape: BoxShape.circle,
             ),
             child: Image.asset(imagPath, height: 18.h, width: 14.w),
@@ -423,11 +429,11 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
           _buildOptionItem(
             context: context,
             imagePath: AppImages.reportuser,
-            label: l10n.reportUser,
+            label: "Report User",
             color: AppColors.blackTextColor,
             onTap: () {
               Navigator.pop(context);
-              showModalBottomSheet(
+              AppBottomSheet.show(
                 context: context,
                 isScrollControlled: true,
                 backgroundColor: Colors.transparent,
@@ -438,7 +444,7 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
           _buildOptionItem(
             context: context,
             imagePath: AppImages.blockuser,
-            label: l10n.blockUser,
+            label: "Block User",
             color: AppColors.blackTextColor,
             onTap: () {
               Navigator.pop(context);
@@ -471,12 +477,15 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
+        padding: EdgeInsets.symmetric(horizontal: 42.w, vertical: 16.h),
         child: Row(
           children: [
             Image.asset(imagePath, height: 17.h, width: 17.w),
-            SizedBox(width: 28.w),
-            Text(label, style: AppTextStyles.title9.copyWith(color: color)),
+            SizedBox(width: 11.w),
+            Text(
+              label,
+              style: AppTextStyles.bodyMedium19.copyWith(color: color),
+            ),
           ],
         ),
       ),
@@ -537,11 +546,23 @@ class ProfileSkeleton extends StatelessWidget {
               children: [
                 ProfileShimmer(width: 120.w, height: 20.h),
                 SizedBox(height: 16.h),
-                ProfileShimmer(width: double.infinity, height: 50.h, radius: 12.r),
+                ProfileShimmer(
+                  width: double.infinity,
+                  height: 50.h,
+                  radius: 12.r,
+                ),
                 SizedBox(height: 12.h),
-                ProfileShimmer(width: double.infinity, height: 50.h, radius: 12.r),
+                ProfileShimmer(
+                  width: double.infinity,
+                  height: 50.h,
+                  radius: 12.r,
+                ),
                 SizedBox(height: 12.h),
-                ProfileShimmer(width: double.infinity, height: 50.h, radius: 12.r),
+                ProfileShimmer(
+                  width: double.infinity,
+                  height: 50.h,
+                  radius: 12.r,
+                ),
               ],
             ),
           ),

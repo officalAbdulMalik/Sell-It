@@ -6,6 +6,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/search/presentation/bloc/search_bloc.dart';
 import 'package:cell_it/features/search/presentation/bloc/search_event.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 class SortByBottomSheet extends StatelessWidget {
   final String currentSort;
@@ -13,7 +14,7 @@ class SortByBottomSheet extends StatelessWidget {
   const SortByBottomSheet({super.key, required this.currentSort});
 
   static void show(BuildContext context, String currentSort) {
-    showModalBottomSheet(
+    AppBottomSheet.show(
       context: context,
       isScrollControlled: true,
       backgroundColor: AppColors.whiteColor,

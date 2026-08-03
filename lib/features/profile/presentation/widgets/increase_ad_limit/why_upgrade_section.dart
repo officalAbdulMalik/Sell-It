@@ -78,14 +78,17 @@ class WhyUpgradeSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            padding: EdgeInsets.all(9.w),
+            height: 40.h,
+            width: 40.w,
+            alignment: Alignment.center,
+            //  padding: EdgeInsets.symmetric(vertical: 14.w, horizontal: 14.h),
             decoration: BoxDecoration(
               color: bgColor,
               borderRadius: BorderRadius.circular(11.r),
             ),
             child: Image.asset(imagePath, height: 22.w, width: 22.w),
           ),
-          const Spacer(),
+          SizedBox(height: 10.h),
           Text(
             title,
             style: AppTextStyles.profileTitle.copyWith(
