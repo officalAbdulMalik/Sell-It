@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'package:intl/intl.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/core/utils/dismiss_keyboard.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/widgets/dialogs/action_confirmation_dialog.dart';
 import 'package:cell_it/features/chat/presentation/widgets/chat_message_widget.dart';
 import 'package:cell_it/features/chat/presentation/widgets/product_info_card.dart';
 import 'package:cell_it/features/chat/presentation/widgets/chat_input_area.dart';
@@ -52,7 +54,11 @@ class _ConversationScreenState extends State<ConversationScreen> {
     super.initState();
     _loadUser();
     context.read<RoomBloc>().add(
-      InitRoomRequested(adId: widget.adId, roomId: widget.roomId),
+      InitRoomRequested(
+        adId: widget.adId,
+        roomId: widget.roomId,
+        otherUserId: widget.otherUserId,
+      ),
     );
     context.read<FeedAdBloc>().add(FeedAdFetchRequested(widget.adId));
   }
@@ -173,17 +179,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             context.read<RoomBloc>().add(
                               UnblockUserRequested(
                                 userIdToUnblock: widget.otherUserId!,
-                                onComplete: (success) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        success
-                                            ? 'User unblocked successfully.'
-                                            : 'Failed to unblock user.',
-                                      ),
-                                    ),
-                                  );
-                                },
+                                onComplete: (success) {},
                               ),
                             );
                           }
@@ -384,21 +380,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                   context.read<RoomBloc>().add(
                                     BlockUserRequested(
                                       userIdToBlock: userId,
-                                      onComplete: (success) {
-                                        if (context.mounted) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            SnackBar(
-                                              content: Text(
-                                                success
-                                                    ? 'User blocked successfully.'
-                                                    : 'Failed to block user.',
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      },
+                                      onComplete: (success) {},
                                     ),
                                   );
                                 },
@@ -488,26 +470,71 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.title8,
                 ),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 8.w,
-                      height: 8.h,
-                      decoration: const BoxDecoration(
-                        color: AppColors.liveColor,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    SizedBox(width: 4),
-                    Text(
-                      'Online now',
-                      style: AppTextStyles.descriptions.copyWith(
-                        fontWeight: FontWeight.w400,
-                        color: AppColors.liveColor,
-                      ),
-                    ),
-                  ],
+                BlocBuilder<RoomBloc, RoomState>(
+                  builder: (context, state) {
+                    bool isOnline = false;
+                    String? lastSeen;
+                    if (state is RoomLoaded) {
+                      isOnline = state.isOnline;
+                      lastSeen = state.lastSeen;
+                    }
+                    if (isOnline) {
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8.w,
+                            height: 8.h,
+                            decoration: const BoxDecoration(
+                              color: AppColors.liveColor,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          SizedBox(width: 4),
+                          Text(
+                            'Online now',
+                            style: AppTextStyles.descriptions.copyWith(
+                              fontWeight: FontWeight.w400,
+                              color: AppColors.liveColor,
+                            ),
+                          ),
+                        ],
+                      );
+                    } else {
+                      String formattedLastSeen = 'Offline';
+                      if (lastSeen != null) {
+                        try {
+                          final date = DateTime.parse(lastSeen).toLocal();
+                          formattedLastSeen =
+                              'Last seen at ${DateFormat.jm().format(date)}';
+                        } catch (_) {
+                          formattedLastSeen = 'Last seen $lastSeen';
+                        }
+                      }
+
+                      return Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 8.w,
+                            height: 8.h,
+                            decoration: const BoxDecoration(
+                              color: Colors.grey,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          SizedBox(width: 4),
+                          Text(
+                            formattedLastSeen,
+                            style: AppTextStyles.descriptions.copyWith(
+                              fontWeight: FontWeight.w400,
+                              color: Colors.grey,
+                            ),
+                          ),
+                        ],
+                      );
+                    }
+                  },
                 ),
               ],
             ),
@@ -522,7 +549,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 onPressed: () {
                   final bloc = context.read<RoomBloc>();
                   final roomState = bloc.state;
-                  final roomId = roomState is RoomLoaded ? roomState.roomId : '';
+                  final roomId = roomState is RoomLoaded
+                      ? roomState.roomId
+                      : '';
 
                   final reportBloc = context.read<ReportBloc>();
                   showModalBottomSheet(
@@ -539,14 +568,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             DeleteRoomRequested(
                               roomId: roomId,
                               onComplete: (success) {
-                                if (context.mounted) {
+                                if (success && context.mounted) {
+                                  Navigator.pop(context);
+                                } else if (!success && context.mounted) {
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        success
-                                            ? 'Chat deleted.'
-                                            : 'Failed to delete chat.',
-                                      ),
+                                    const SnackBar(
+                                      content: Text('Failed to delete chat.'),
                                     ),
                                   );
                                 }
@@ -558,19 +585,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                           bloc.add(
                             BlockUserRequested(
                               userIdToBlock: userId,
-                              onComplete: (success) {
-                                if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      content: Text(
-                                        success
-                                            ? 'User blocked successfully.'
-                                            : 'Failed to block user.',
-                                      ),
-                                    ),
-                                  );
-                                }
-                              },
+                              onComplete: (success) {},
                             ),
                           );
                         },
@@ -608,10 +623,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   DeleteRoomRequested(
                     roomId: roomId,
                     onComplete: (success) {
-                      if (context.mounted) {
+                      if (success && context.mounted) {
+                        Navigator.pop(context);
+                      } else if (!success && context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text(success ? 'Chat deleted.' : 'Failed to delete chat.'),
+                          const SnackBar(
+                            content: Text('Failed to delete chat.'),
                           ),
                         );
                       }
@@ -631,7 +648,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
                 insetPadding: EdgeInsets.zero,
                 child: BlocProvider.value(
                   value: reportBloc,
-                  child: ReportUserBottomSheet(otherUserId: widget.otherUserId ?? ''),
+                  child: ReportUserBottomSheet(
+                    otherUserId: widget.otherUserId ?? '',
+                  ),
                 ),
               ),
             );
@@ -642,7 +661,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
               backgroundColor: Colors.transparent,
               builder: (context) => BlocProvider.value(
                 value: reportBloc,
-                child: ReportUserBottomSheet(otherUserId: widget.otherUserId ?? ''),
+                child: ReportUserBottomSheet(
+                  otherUserId: widget.otherUserId ?? '',
+                ),
               ),
             );
           }
@@ -654,19 +675,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
               subtitle: 'Are you sure you want to block this\nUser?',
               isDestructive: true,
               onYes: () {
-                if (widget.otherUserId != null && widget.otherUserId!.isNotEmpty) {
+                if (widget.otherUserId != null &&
+                    widget.otherUserId!.isNotEmpty) {
                   bloc.add(
                     BlockUserRequested(
                       userIdToBlock: widget.otherUserId!,
-                      onComplete: (success) {
-                        if (context.mounted) {
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text(success ? 'User blocked successfully.' : 'Failed to block user.'),
-                            ),
-                          );
-                        }
-                      },
+                      onComplete: (success) {},
                     ),
                   );
                 }
@@ -686,7 +700,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   color: AppColors.redColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10.r),
                 ),
-                child: Image.asset(AppImages.delete, height: 16.h, width: 16.w, color: AppColors.redColor),
+                child: Image.asset(
+                  AppImages.delete,
+                  height: 16.h,
+                  width: 16.w,
+                  color: AppColors.redColor,
+                ),
               ),
               SizedBox(width: 12.w),
               Text(
@@ -709,7 +728,11 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   color: AppColors.blackTextColor.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(10.r),
                 ),
-                child: Image.asset(AppImages.reportuser, height: 16.h, width: 16.w),
+                child: Image.asset(
+                  AppImages.reportuser,
+                  height: 16.h,
+                  width: 16.w,
+                ),
               ),
               SizedBox(width: 12.w),
               Text(
@@ -732,7 +755,11 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   color: AppColors.blackTextColor.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(10.r),
                 ),
-                child: Image.asset(AppImages.blockuser, height: 16.h, width: 16.w),
+                child: Image.asset(
+                  AppImages.blockuser,
+                  height: 16.h,
+                  width: 16.w,
+                ),
               ),
               SizedBox(width: 12.w),
               Text(

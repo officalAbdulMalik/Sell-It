@@ -95,7 +95,7 @@ class FeedProductCard extends StatelessWidget {
                         onTap: () {
                           AuthGate.check(context, () {
                             context.read<FavoriteBloc>().add(
-                              ToggleFavorite(item.id),
+                              ToggleFavorite(item.id, optimisticItem: item),
                             );
                           });
                         },

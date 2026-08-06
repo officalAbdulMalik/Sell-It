@@ -4,6 +4,10 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/features/ad_details/presentation/pages/ad_details_screen.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
+import 'package:cell_it/features/favorites/presentation/bloc/favorite_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
@@ -99,23 +103,35 @@ class HomeProductCard extends StatelessWidget {
                       alignment: Alignment.topRight,
                       child: Padding(
                         padding: EdgeInsets.all(10.w),
-                        child: GestureDetector(
-                          onTap: () => AuthGate.check(context, () {
-                            // TODO: wire to FavoriteBloc when HomeProductCard gets bloc support
-                          }),
-                          child: Container(
-                            width: 36.w,
-                            height: 36.w,
-                            decoration: const BoxDecoration(
-                              color: AppColors.whiteColor,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.favorite_border_rounded,
-                              size: 17.sp,
-                              color: AppColors.stepperTextColor,
-                            ),
-                          ),
+                        child: BlocBuilder<FavoriteBloc, FavoriteState>(
+                          builder: (context, favState) {
+                            final isFav = favState.isFavorite(product.id);
+                            return GestureDetector(
+                              onTap: () => AuthGate.check(context, () {
+                                context.read<FavoriteBloc>().add(
+                                  ToggleFavorite(
+                                    product.id,
+                                    optimisticItem: product,
+                                  ),
+                                );
+                              }),
+                              child: Container(
+                                width: 36.w,
+                                height: 36.w,
+                                decoration: const BoxDecoration(
+                                  color: AppColors.whiteColor,
+                                  shape: BoxShape.circle,
+                                ),
+                                child: Icon(
+                                  isFav
+                                      ? Icons.favorite_rounded
+                                      : Icons.favorite_border_rounded,
+                                  size: 17.sp,
+                                  color: AppColors.stepperTextColor,
+                                ),
+                              ),
+                            );
+                          },
                         ),
                       ),
                     ),

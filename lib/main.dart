@@ -22,6 +22,8 @@ import 'package:cell_it/features/notifications/presentation/bloc/notification_bl
 import 'package:cell_it/features/notifications/presentation/bloc/notification_event.dart';
 import 'package:cell_it/features/chat/presentation/bloc/room_bloc/room_bloc.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_bloc.dart';
+import 'package:cell_it/features/ad_details/presentation/bloc/recommended_ads_bloc/recommended_ads_bloc.dart';
+import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_bloc.dart';
 import 'package:cell_it/features/report/presentation/bloc/report_bloc.dart';
 import 'package:cell_it/features/report/data/repository/report_repository.dart';
 import 'package:firebase_core/firebase_core.dart';
@@ -29,7 +31,10 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:cell_it/l10n/app_localizations.dart';
 
 import 'package:cell_it/core/services/notification_service.dart';
+import 'package:cell_it/core/services/deep_link_service.dart';
 import 'firebase_options.dart';
+
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -47,6 +52,9 @@ void main() async {
 
   await SharedPref.instance.init();
   await TokenManager.instance.init();
+
+  // Initialize DeepLinkService so it starts listening for URIs
+  DeepLinkService().init(navigatorKey);
 
   runApp(
     DevicePreview(enabled: kDebugMode, builder: (context) => const MyApp()),
@@ -80,17 +88,16 @@ class MyApp extends StatelessWidget {
             BlocProvider(
               create: (_) => NotificationBloc()..add(FetchNotifications()),
             ),
-            BlocProvider(
-              create: (_) => RoomBloc(),
-            ),
-            BlocProvider(
-              create: (_) => FeedAdBloc(),
-            ),
+            BlocProvider(create: (_) => RoomBloc()),
+            BlocProvider(create: (_) => FeedAdBloc()),
+            BlocProvider(create: (_) => RecommendedAdsBloc()),
+            BlocProvider(create: (_) => CreateRoomBloc()),
             BlocProvider(
               create: (_) => ReportBloc(repository: ReportRepository()),
             ),
           ],
           child: MaterialApp(
+            navigatorKey: navigatorKey,
             title: 'Sell it',
             debugShowCheckedModeBanner: false,
             theme: ThemeData(

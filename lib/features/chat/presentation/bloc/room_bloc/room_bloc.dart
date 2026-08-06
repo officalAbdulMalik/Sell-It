@@ -1,9 +1,13 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
+import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:cell_it/core/constants/api_url.dart';
+
 import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/chat/data/models/chat_message_model.dart';
 import 'room_event.dart';
@@ -11,6 +15,7 @@ import 'room_state.dart';
 
 class RoomBloc extends Bloc<RoomEvent, RoomState> {
   io.Socket? _socket;
+  String? _currentRoomId;
 
   RoomBloc() : super(RoomInitial()) {
     on<InitRoomRequested>(_onInitRoom);
@@ -23,6 +28,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     on<BlockUserRequested>(_onBlockUser);
     on<UnblockUserRequested>(_onUnblockUser);
     on<MessageReceived>(_onMessageReceived);
+    on<OnlineUsersListReceived>(_onOnlineUsersListReceived);
+    on<UserStatusChanged>(_onUserStatusChanged);
     on<CloseRoom>(_onCloseRoom);
   }
 
@@ -51,15 +58,19 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
           uploadFilename = 'voice_note.mp3'; // Force the extension to .mp3
         } else if (event.messageType == 'image') {
           final ext = event.filePath.split('.').last.toLowerCase();
-          if (ext == 'png') mimeType = 'image/png';
-          else if (ext == 'gif') mimeType = 'image/gif';
-          else if (ext == 'webp') mimeType = 'image/webp';
-          else mimeType = 'image/jpeg';
+          if (ext == 'png')
+            mimeType = 'image/png';
+          else if (ext == 'gif')
+            mimeType = 'image/gif';
+          else if (ext == 'webp')
+            mimeType = 'image/webp';
+          else
+            mimeType = 'image/jpeg';
         }
 
         request.files.add(
           await http.MultipartFile.fromPath(
-            'file', 
+            'media',
             event.filePath,
             filename: uploadFilename,
             contentType: MediaType.parse(mimeType),
@@ -68,13 +79,27 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
 
         final streamedResponse = await request.send();
         final response = await http.Response.fromStream(streamedResponse);
-        
+
         print('API RESPONSE [sendRoomMediaMessage]: ${response.body}');
-        
+
         if (response.statusCode >= 200 && response.statusCode < 300) {
           final jsonMap = jsonDecode(response.body);
           if (jsonMap['success'] == true) {
-            add(LoadRoomHistory(roomId: currentState.roomId));
+            if (jsonMap['data'] != null) {
+              try {
+                final data = jsonMap['data'];
+                final messageData =
+                    data is Map<String, dynamic> && data.containsKey('message')
+                    ? data['message']
+                    : data;
+                final message = ChatMessageModel.fromJson(messageData);
+                add(MessageReceived(message: message));
+              } catch (e) {
+                add(LoadRoomHistory(roomId: currentState.roomId));
+              }
+            } else {
+              add(LoadRoomHistory(roomId: currentState.roomId));
+            }
           }
         }
         emit(currentState.copyWith(isSending: false));
@@ -92,7 +117,12 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     emit(RoomLoading());
     try {
       if (event.roomId != null && event.roomId!.isNotEmpty) {
-        add(LoadRoomHistory(roomId: event.roomId!));
+        add(
+          LoadRoomHistory(
+            roomId: event.roomId!,
+            otherUserId: event.otherUserId,
+          ),
+        );
         return;
       }
       final token = TokenManager.instance.getToken() ?? '';
@@ -116,7 +146,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         final roomId = data['_id'];
 
         // Next step is to load the history for this room
-        add(LoadRoomHistory(roomId: roomId));
+        add(LoadRoomHistory(roomId: roomId, otherUserId: event.otherUserId));
       } else {
         final errorMsg = jsonMap['message'] ?? 'Failed to initialize room';
         emit(RoomFailure(message: errorMsg));
@@ -156,9 +186,35 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         // If API returns newest first, depends on UI setup. Usually list views in chat are reversed.
         // We'll pass it exactly as is for now.
 
-        // Initialize socket only if not already connected to this room
-        if (_socket == null || !_socket!.connected) {
-          _initSocket(event.roomId);
+        String currentUserId = '';
+        final userStr = SharedPref.instance.getUser();
+        if (userStr != null && userStr.isNotEmpty) {
+          try {
+            final map = jsonDecode(userStr);
+            currentUserId = map['_id'] ?? map['id'] ?? '';
+          } catch (_) {}
+        }
+
+        String? otherId = event.otherUserId;
+        if (otherId == null) {
+          for (var msg in messages) {
+            if (msg.senderId != currentUserId) {
+              otherId = msg.senderId;
+              break;
+            }
+          }
+        }
+
+        final isBlockedLocal = otherId != null
+            ? SharedPref.instance.isUserBlockedLocal(otherId)
+            : false;
+
+        bool previousIsOnline = false;
+        String? previousLastSeen;
+
+        if (state is RoomLoaded) {
+          previousIsOnline = (state as RoomLoaded).isOnline;
+          previousLastSeen = (state as RoomLoaded).lastSeen;
         }
 
         emit(
@@ -167,8 +223,15 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
             roomId: event.roomId,
             adId:
                 '', // Ad ID could be passed down, but not strictly needed for UI here
+            otherUserId: otherId,
+            isBlocked: isBlockedLocal,
+            isOnline: previousIsOnline,
+            lastSeen: previousLastSeen,
           ),
         );
+
+        // Initialize socket AFTER state is RoomLoaded, so socket events aren't ignored
+        _initSocket(event.roomId);
       } else {
         final errorMsg = jsonMap['message'] ?? 'Failed to load messages';
         emit(RoomFailure(message: errorMsg));
@@ -206,7 +269,21 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         if (response.statusCode >= 200 &&
             response.statusCode < 300 &&
             jsonMap['success'] == true) {
-          add(LoadRoomHistory(roomId: currentState.roomId));
+          if (jsonMap['data'] != null) {
+            try {
+              final data = jsonMap['data'];
+              final messageData =
+                  data is Map<String, dynamic> && data.containsKey('message')
+                  ? data['message']
+                  : data;
+              final message = ChatMessageModel.fromJson(messageData);
+              add(MessageReceived(message: message));
+            } catch (e) {
+              add(LoadRoomHistory(roomId: currentState.roomId));
+            }
+          } else {
+            add(LoadRoomHistory(roomId: currentState.roomId));
+          }
           emit(currentState.copyWith(isSending: false));
         } else {
           emit(currentState.copyWith(isSending: false));
@@ -245,7 +322,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         print('havemessage offer api ------------ ${response.body}');
         if (response.statusCode >= 200 && response.statusCode < 300) {
           // Send manual offer message to render the white container
-          await http.post(
+          final msgResponse = await http.post(
             Uri.parse(ApiUrl.sendRoomMessage),
             headers: {
               'Authorization': 'Bearer $token',
@@ -259,7 +336,27 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
             }),
           );
 
-          add(LoadRoomHistory(roomId: currentState.roomId));
+          if (msgResponse.statusCode >= 200 && msgResponse.statusCode < 300) {
+            final msgJson = jsonDecode(msgResponse.body);
+            if (msgJson['success'] == true && msgJson['data'] != null) {
+              try {
+                final data = msgJson['data'];
+                final messageData =
+                    data is Map<String, dynamic> && data.containsKey('message')
+                    ? data['message']
+                    : data;
+                final message = ChatMessageModel.fromJson(messageData);
+                add(MessageReceived(message: message));
+              } catch (e) {
+                add(LoadRoomHistory(roomId: currentState.roomId));
+              }
+            } else {
+              add(LoadRoomHistory(roomId: currentState.roomId));
+            }
+          } else {
+            add(LoadRoomHistory(roomId: currentState.roomId));
+          }
+
           emit(currentState.copyWith(isSending: false));
           event.onComplete?.call(true);
         } else {
@@ -286,7 +383,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     try {
       final token = TokenManager.instance.getToken() ?? '';
       final response = await http.delete(
-        Uri.parse(ApiUrl.deleteRoom(event.roomId)),
+        Uri.parse(ApiUrl.deleteAllMessages(event.roomId)),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
@@ -323,42 +420,55 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   ) async {
     if (state is RoomLoaded) {
       final currentState = state as RoomLoaded;
-      
+
       // 1. Add messageId to deletingMessageIds to trigger shimmer
-      final newDeletingIds = Set<String>.from(currentState.deletingMessageIds)..add(event.messageId);
+      final newDeletingIds = Set<String>.from(currentState.deletingMessageIds)
+        ..add(event.messageId);
       emit(currentState.copyWith(deletingMessageIds: newDeletingIds));
 
       try {
         final token = TokenManager.instance.getToken() ?? '';
         final response = await http.delete(
-          Uri.parse(ApiUrl.deleteMessage(event.messageId)),
+          Uri.parse(ApiUrl.deleteSingleMessage(event.messageId)),
           headers: {
             'Authorization': 'Bearer $token',
             'Content-Type': 'application/json',
           },
         );
 
-        print('API RESPONSE [deleteMessage]: Status Code: ${response.statusCode}, Body: ${response.body}');
+        print(
+          'API RESPONSE [deleteMessage]: Status Code: ${response.statusCode}, Body: ${response.body}',
+        );
 
         if (response.statusCode >= 200 && response.statusCode < 300) {
           // 2. Instantly remove message from the list without fetching history again
-          final updatedMessages = currentState.messages.where((m) => m.id != event.messageId).toList();
-          final updatedDeletingIds = Set<String>.from(currentState.deletingMessageIds)..remove(event.messageId);
-          
-          emit(currentState.copyWith(
-            messages: updatedMessages,
-            deletingMessageIds: updatedDeletingIds,
-          ));
+          final updatedMessages = currentState.messages
+              .where((m) => m.id != event.messageId)
+              .toList();
+          final updatedDeletingIds = Set<String>.from(
+            currentState.deletingMessageIds,
+          )..remove(event.messageId);
+
+          emit(
+            currentState.copyWith(
+              messages: updatedMessages,
+              deletingMessageIds: updatedDeletingIds,
+            ),
+          );
           event.onComplete?.call(true);
         } else {
           // If fail, remove from deleting set but keep message
-          final updatedDeletingIds = Set<String>.from(currentState.deletingMessageIds)..remove(event.messageId);
+          final updatedDeletingIds = Set<String>.from(
+            currentState.deletingMessageIds,
+          )..remove(event.messageId);
           emit(currentState.copyWith(deletingMessageIds: updatedDeletingIds));
           event.onComplete?.call(false);
         }
       } catch (e) {
         print("Error deleting message: $e");
-        final updatedDeletingIds = Set<String>.from(currentState.deletingMessageIds)..remove(event.messageId);
+        final updatedDeletingIds = Set<String>.from(
+          currentState.deletingMessageIds,
+        )..remove(event.messageId);
         emit(currentState.copyWith(deletingMessageIds: updatedDeletingIds));
         event.onComplete?.call(false);
       }
@@ -398,6 +508,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         if (state is RoomLoaded) {
           emit((state as RoomLoaded).copyWith(isBlocked: true));
         }
+        await SharedPref.instance.blockUserLocal(event.userIdToBlock);
         event.onComplete?.call(true);
       } else {
         event.onComplete?.call(false);
@@ -444,6 +555,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         if (state is RoomLoaded) {
           emit((state as RoomLoaded).copyWith(isBlocked: false));
         }
+        await SharedPref.instance.unblockUserLocal(event.userIdToUnblock);
         event.onComplete?.call(true);
       } else {
         event.onComplete?.call(false);
@@ -465,7 +577,28 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         final updatedMessages = List<ChatMessageModel>.from(
           currentState.messages,
         )..add(event.message);
-        emit(currentState.copyWith(messages: updatedMessages));
+
+        String? newOtherId = currentState.otherUserId;
+        if (newOtherId == null) {
+          String currentUserId = '';
+          final userStr = SharedPref.instance.getUser();
+          if (userStr != null && userStr.isNotEmpty) {
+            try {
+              final map = jsonDecode(userStr);
+              currentUserId = map['_id'] ?? map['id'] ?? '';
+            } catch (_) {}
+          }
+          if (event.message.senderId != currentUserId) {
+            newOtherId = event.message.senderId;
+          }
+        }
+
+        emit(
+          currentState.copyWith(
+            messages: updatedMessages,
+            otherUserId: newOtherId,
+          ),
+        );
       }
     }
   }
@@ -473,31 +606,109 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   // ignore: unused_element
   void _initSocket(String roomId) {
     if (_socket != null) {
-      if (_socket!.connected) return; // already connected
+      if (_currentRoomId == roomId && _socket!.connected)
+        return; // already connected to THIS room
       _socket?.disconnect();
+      _socket?.dispose();
+      _socket = null;
     }
 
+    _currentRoomId = roomId;
+
     final token = TokenManager.instance.getToken() ?? '';
+
+    String userId = '';
+    final userStr = SharedPref.instance.getUser();
+    if (userStr != null && userStr.isNotEmpty) {
+      try {
+        final userMap = jsonDecode(userStr);
+        userId = userMap['id'] ?? userMap['_id'] ?? '';
+      } catch (e) {
+        print('Error parsing user data: $e');
+      }
+    }
+
     _socket = io.io(ApiUrl.chatSocketUrl, <String, dynamic>{
       'transports': ['websocket'],
       'autoConnect': false,
+      'forceNew': true,
+      'query': {'userId': userId},
+      'auth': {'userId': userId}, // Required by backend
       'extraHeaders': {'Authorization': 'Bearer $token'},
     });
 
-    _socket?.connect();
-
     _socket?.onConnect((_) {
-      print('Socket Connected');
+      print('=== SOCKET CONNECTED ===');
+      log("Socket connected-------------->");
+      // 1. Join Personal Room (for global inbox counts)
+      if (userId.isNotEmpty) {
+        print('=== SOCKET EMITTING: join_personal_room -> $userId ===');
+        _socket?.emit('join_personal_room', userId);
+      }
+
+      // 2. Join Conversation (specific chat)
+      print('=== SOCKET EMITTING: join_conversation -> $roomId ===');
+      _socket?.emit('join_conversation', {'conversationId': roomId});
+
+      // 3. Legacy join_room (as requested by backend spec)
+      print('=== SOCKET EMITTING: join_room -> $roomId ===');
       _socket?.emit('join_room', roomId);
-      _socket?.emit('joinRoom', roomId);
-      _socket?.emit('join', roomId);
+
+      // 4. Ask for online users (Payload is None per backend spec)
+      print('=== SOCKET EMITTING: get_online_users ===');
+      _socket?.emit('get_online_users');
     });
 
-    _socket?.onConnectError((err) => print('Socket connect error: $err'));
-    _socket?.onError((err) => print('Socket error: $err'));
+    _socket?.on('online_users_list', (data) {
+      print(
+        '=== SOCKET EVENT [online_users_list] Received raw data: $data ===',
+      );
+      if (data is List) {
+        final onlineUserIds = data.map((e) => e.toString()).toList();
+        print(
+          '=== SOCKET EVENT [online_users_list] Parsed IDs: $onlineUserIds ===',
+        );
+        add(OnlineUsersListReceived(onlineUserIds: onlineUserIds));
+      } else {
+        print(
+          '=== SOCKET EVENT [online_users_list] Expected List, but got: ${data.runtimeType} ===',
+        );
+      }
+    });
+
+    _socket?.on('user_status_change', (data) {
+      print(
+        '=== SOCKET EVENT [user_status_change] Received raw data: $data ===',
+      );
+      if (data is Map<String, dynamic>) {
+        final userId = data['userId']?.toString() ?? '';
+        final isOnline = data['isOnline'] == true;
+        final lastSeen = data['lastSeen']?.toString();
+        print(
+          '=== SOCKET EVENT [user_status_change] Parsed -> userId: $userId, isOnline: $isOnline, lastSeen: $lastSeen ===',
+        );
+        add(
+          UserStatusChanged(
+            userId: userId,
+            isOnline: isOnline,
+            lastSeen: lastSeen,
+          ),
+        );
+      } else {
+        print(
+          '=== SOCKET EVENT [user_status_change] Expected Map<String, dynamic>, but got: ${data.runtimeType} ===',
+        );
+      }
+    });
+
+    _socket?.onConnectError(
+      (err) => print('=== Socket connect error: $err ==='),
+    );
+    _socket?.onError((err) => print('=== Socket error: $err ==='));
+    _socket?.onDisconnect((_) => print('=== Socket Disconnected ==='));
 
     void handleMessage(dynamic data) {
-      print('Socket received message data: $data');
+      print('=== Socket received message data: $data ===');
 
       try {
         if (data is Map<String, dynamic>) {
@@ -512,7 +723,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
           return;
         }
       } catch (e) {
-        print('Error parsing socket message: $e');
+        print('=== Error parsing socket message: $e ===');
       }
 
       // Fallback: wait a bit for DB to save, then reload history
@@ -526,6 +737,9 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     _socket?.on('new_message', handleMessage);
     _socket?.on('newMessage', handleMessage);
     _socket?.on('message', handleMessage);
+
+    print('=== CALLING SOCKET CONNECT() NOW ===');
+    _socket?.connect();
   }
 
   void _onCloseRoom(CloseRoom event, Emitter<RoomState> emit) {
@@ -534,8 +748,89 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     _socket = null;
   }
 
+  void _onOnlineUsersListReceived(
+    OnlineUsersListReceived event,
+    Emitter<RoomState> emit,
+  ) {
+    if (state is RoomLoaded) {
+      final currentState = state as RoomLoaded;
+      if (currentState.otherUserId != null) {
+        final isOnline = event.onlineUserIds.contains(currentState.otherUserId);
+        emit(currentState.copyWith(isOnline: isOnline));
+      } else {
+        // If otherUserId is null, try finding from messages
+        final token = TokenManager.instance.getToken();
+        String currentUserId = '';
+        if (token != null && token.isNotEmpty) {
+          final userStr = SharedPref.instance.getUser();
+          if (userStr != null && userStr.isNotEmpty) {
+            try {
+              final map = jsonDecode(userStr);
+              currentUserId = map['_id'] ?? map['id'] ?? '';
+            } catch (_) {}
+          }
+        }
+
+        String? otherId;
+        for (var msg in currentState.messages) {
+          if (msg.senderId != currentUserId) {
+            otherId = msg.senderId;
+            break;
+          }
+        }
+        if (otherId != null) {
+          final isOnline = event.onlineUserIds.contains(otherId);
+          emit(currentState.copyWith(isOnline: isOnline, otherUserId: otherId));
+        }
+      }
+    }
+  }
+
+  void _onUserStatusChanged(UserStatusChanged event, Emitter<RoomState> emit) {
+    if (state is RoomLoaded) {
+      final currentState = state as RoomLoaded;
+      if (currentState.otherUserId != null &&
+          currentState.otherUserId == event.userId) {
+        emit(
+          currentState.copyWith(
+            isOnline: event.isOnline,
+            lastSeen: event.lastSeen,
+          ),
+        );
+      } else if (currentState.otherUserId == null) {
+        // Same fallback check
+        String currentUserId = '';
+        final userStr = SharedPref.instance.getUser();
+        if (userStr != null && userStr.isNotEmpty) {
+          try {
+            final map = jsonDecode(userStr);
+            currentUserId = map['_id'] ?? map['id'] ?? '';
+          } catch (_) {}
+        }
+        String? otherId;
+        for (var msg in currentState.messages) {
+          if (msg.senderId != currentUserId) {
+            otherId = msg.senderId;
+            break;
+          }
+        }
+        if (otherId != null && otherId == event.userId) {
+          emit(
+            currentState.copyWith(
+              isOnline: event.isOnline,
+              lastSeen: event.lastSeen,
+              otherUserId: otherId,
+            ),
+          );
+        }
+      }
+    }
+  }
+
   @override
   Future<void> close() {
+    print('SOCKET EMITTING: set_offline');
+    _socket?.emit('set_offline');
     _socket?.disconnect();
     _socket?.dispose();
     return super.close();

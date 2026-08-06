@@ -98,11 +98,11 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
               );
             },
           ),
-          if (!_showAll && allFieldsData.length > 7)
+          if (allFieldsData.length > 7)
             GestureDetector(
               onTap: () {
                 setState(() {
-                  _showAll = true;
+                  _showAll = !_showAll;
                 });
               },
               child: Padding(
@@ -111,7 +111,7 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'Show all ${allFieldsData.length} fields',
+                      _showAll ? 'Show less' : 'Show all ${allFieldsData.length} fields',
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 10.sp,
@@ -121,7 +121,7 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
                     ),
                     SizedBox(width: 4.w),
                     Icon(
-                      Icons.keyboard_arrow_down_rounded,
+                      _showAll ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
                       color: AppColors.stepperTextColor,
                       size: 19.sp,
                     ),

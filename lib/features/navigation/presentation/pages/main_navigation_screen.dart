@@ -60,7 +60,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         subtitle: 'Create a new listing from this action.',
       ),
     ),
-    CustomNavBarScreen(screen: const MyAdsScreen()),
+    CustomNavBarScreen(
+      screen: MyAdsScreen(
+        onNavigateTab: (index) {
+          _handleTabSelection(index);
+        },
+      ),
+    ),
     CustomNavBarScreen(screen: const ProfileScreen()),
   ];
 

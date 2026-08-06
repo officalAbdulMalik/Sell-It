@@ -112,13 +112,15 @@ class _ReportAdViewState extends State<_ReportAdView> {
       child: Container(
         width: double.infinity,
         margin: EdgeInsets.symmetric(
-          horizontal: Responsive.isTablet(context) ? 142.w : 0,
+          horizontal: Responsive.isTablet(context)
+              ? 0
+              : 0, // Handled by AppBottomSheet insetPadding
         ),
         height: MediaQuery.of(context).size.height - 152.h,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
-          borderRadius: Responsive.isTablet(context) 
-              ? BorderRadius.circular(32.r)
+          borderRadius: Responsive.isTablet(context)
+              ? BorderRadius.circular(16.r)
               : BorderRadius.vertical(top: Radius.circular(32.r)),
         ),
         child: Column(

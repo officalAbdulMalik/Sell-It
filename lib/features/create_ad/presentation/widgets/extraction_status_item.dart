@@ -2,6 +2,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shimmer/shimmer.dart';
 
 enum ExtractionStatus { done, working, skeleton }
 
@@ -54,29 +55,27 @@ class ExtractionStatusItem extends StatelessWidget {
             Icons.check,
             color: const Color(0xFF137333),
             size: 12.sp,
-          ), // Green check
+          ),
         );
       case ExtractionStatus.working:
         return Container(
           padding: EdgeInsets.all(4.w),
-          child: SizedBox(
-            width: 12.sp,
-            height: 12.sp,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                AppColors.stepperTextColor,
-              ),
-            ),
+          child: _SpinningSyncIcon(
+            color: AppColors.stepperTextColor,
+            size: 14.sp,
           ),
         );
       case ExtractionStatus.skeleton:
         return Container(
-          width: 20.w,
-          height: 20.w,
-          decoration: const BoxDecoration(
+          margin: EdgeInsets.all(4.w),
+          width: 14.sp,
+          height: 14.sp,
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: AppColors.ScrollColor, // Light grey for skeleton
+            border: Border.all(
+              color: AppColors.TextFieldHintColor.withOpacity(0.5),
+              width: 1.5,
+            ),
           ),
         );
     }
@@ -86,43 +85,88 @@ class ExtractionStatusItem extends StatelessWidget {
     switch (status) {
       case ExtractionStatus.done:
         return Container(
-          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
           decoration: BoxDecoration(
             color: const Color(0xFFE6F4EA), // Light green
-            borderRadius: BorderRadius.circular(4.r),
+            borderRadius: BorderRadius.circular(12.r),
           ),
           child: Text(
             'Done',
             style: AppTextStyles.buttonText2.copyWith(
               fontSize: 10.sp,
               color: const Color(0xFF137333),
+              fontWeight: FontWeight.w600,
             ),
           ),
         );
       case ExtractionStatus.working:
         return Container(
-          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
           decoration: BoxDecoration(
             color: AppColors.stepperTextColor.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(4.r),
+            borderRadius: BorderRadius.circular(12.r),
           ),
           child: Text(
             'Working',
             style: AppTextStyles.buttonText2.copyWith(
               fontSize: 10.sp,
               color: AppColors.stepperTextColor,
+              fontWeight: FontWeight.w600,
             ),
           ),
         );
       case ExtractionStatus.skeleton:
-        return Container(
-          width: 40.w,
-          height: 20.h,
-          decoration: BoxDecoration(
-            color: AppColors.ScrollColor,
-            borderRadius: BorderRadius.circular(4.r),
+        return Shimmer.fromColors(
+          baseColor: AppColors.colorF1F1F3,
+          highlightColor: AppColors.whiteColor,
+          child: Container(
+            width: 45.w,
+            height: 22.h,
+            decoration: BoxDecoration(
+              color: AppColors.colorF1F1F3,
+              borderRadius: BorderRadius.circular(12.r),
+            ),
           ),
         );
     }
   }
 }
+
+class _SpinningSyncIcon extends StatefulWidget {
+  final Color color;
+  final double size;
+
+  const _SpinningSyncIcon({required this.color, required this.size});
+
+  @override
+  State<_SpinningSyncIcon> createState() => _SpinningSyncIconState();
+}
+
+class _SpinningSyncIconState extends State<_SpinningSyncIcon>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return RotationTransition(
+      turns: _controller,
+      child: Icon(Icons.sync, color: widget.color, size: widget.size),
+    );
+  }
+}
+

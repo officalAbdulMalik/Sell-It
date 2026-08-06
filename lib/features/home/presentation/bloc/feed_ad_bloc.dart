@@ -26,9 +26,14 @@ class FeedAdBloc extends Bloc<FeedAdEvent, FeedAdState> {
       final json = response as Map<String, dynamic>;
       if (json['success'] == true && json['data'] != null) {
         final data = json['data'] as Map<String, dynamic>;
-        final ad = FeedItemModel.fromJson(data['ad'] as Map<String, dynamic>);
-        final seller = FeedAdSeller.fromJson(
-            data['seller'] as Map<String, dynamic>);
+        final adData = data['ad'] != null
+            ? data['ad'] as Map<String, dynamic>
+            : data;
+        final ad = FeedItemModel.fromJson(adData);
+        final sellerData = data['seller'] ?? adData['seller'];
+        final seller = sellerData != null
+            ? FeedAdSeller.fromJson(sellerData as Map<String, dynamic>)
+            : const FeedAdSeller(sellerId: '', name: 'Unknown', email: '');
         emit(FeedAdLoaded(ad: ad, seller: seller));
       } else {
         emit(FeedAdError(json['message']?.toString() ?? 'Failed to load ad'));

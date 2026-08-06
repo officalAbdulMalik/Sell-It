@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 
 class AdPreviewDetailsTab extends StatefulWidget {
-  final AnalyzeVideoResponseModel data;
+  final BuybackAnalyzeResponseModel data;
 
   const AdPreviewDetailsTab({super.key, required this.data});
 
@@ -16,48 +16,62 @@ class AdPreviewDetailsTab extends StatefulWidget {
 class _AdPreviewDetailsTabState extends State<AdPreviewDetailsTab> {
   bool _showAll = false;
 
-  List<Widget> _buildFields() {
+  List<Widget> _getRawFields() {
     final List<Widget> list = [];
+    final d = widget.data.details;
 
-    if (widget.data.brand.isNotEmpty) {
-      list.add(_DetailRow(label: 'Brand', value: widget.data.brand));
+    if (d.brand.isNotEmpty) {
+      list.add(_DetailRow(label: 'Brand', value: d.brand));
     }
-    if (widget.data.model.isNotEmpty) {
-      list.add(_DetailRow(label: 'Model', value: widget.data.model));
+    if (d.model.isNotEmpty) {
+      list.add(_DetailRow(label: 'Model', value: d.model));
     }
-    if (widget.data.year.isNotEmpty) {
-      list.add(_DetailRow(label: 'Year', value: widget.data.year));
+    if (d.year.isNotEmpty) {
+      list.add(_DetailRow(label: 'Year', value: d.year));
     }
-    if (widget.data.processor.isNotEmpty) {
-      list.add(_DetailRow(label: 'Processor', value: widget.data.processor));
+    if (d.processor.isNotEmpty) {
+      list.add(_DetailRow(label: 'Processor', value: d.processor));
     }
-    if (widget.data.memory.isNotEmpty) {
-      list.add(_DetailRow(label: 'Memory', value: widget.data.memory));
+    if (d.memory.isNotEmpty) {
+      list.add(_DetailRow(label: 'Memory', value: d.memory));
     }
-    if (widget.data.storage.isNotEmpty) {
-      list.add(_DetailRow(label: 'Storage', value: widget.data.storage));
+    if (d.storage.isNotEmpty) {
+      list.add(_DetailRow(label: 'Storage', value: d.storage));
+    }
+    if (d.screenCondition.isNotEmpty) {
+      list.add(_DetailRow(label: 'Screen Condition', value: d.screenCondition));
+    }
+    if (d.bodyCondition.isNotEmpty) {
+      list.add(_DetailRow(label: 'Body Condition', value: d.bodyCondition));
     }
 
-    for (var f in widget.data.additionalFields) {
-      if (f.label.isNotEmpty && f.value.isNotEmpty) {
-        list.add(_DetailRow(label: f.label, value: f.value));
+    for (final field in widget.data.additionalFields) {
+      if (field.label.isNotEmpty && field.value.isNotEmpty) {
+        list.add(_DetailRow(label: field.label, value: field.value));
       }
     }
 
     list.add(
       _DetailRow(
-        label: 'Retail Price',
-        value: 'Rs ${widget.data.estimatedMarketPrice}',
+        label: 'Suggested Price',
+        value: 'Rs ${widget.data.suggestedPrice}',
       ),
     );
+    return list;
+  }
 
-    final List<Widget> visibleList = _showAll ? list : list.take(5).toList();
+  @override
+  Widget build(BuildContext context) {
+    final rawFields = _getRawFields();
+    final totalCount = rawFields.length;
+    
+    final List<Widget> visibleList = _showAll ? rawFields : rawFields.take(5).toList();
 
-    final List<Widget> result = [];
+    final List<Widget> fields = [];
     for (int i = 0; i < visibleList.length; i++) {
-      result.add(visibleList[i]);
+      fields.add(visibleList[i]);
       if (i < visibleList.length - 1) {
-        result.add(
+        fields.add(
           Divider(
             color: Colors.grey.withValues(alpha: 0.2),
             height: 1,
@@ -66,27 +80,6 @@ class _AdPreviewDetailsTabState extends State<AdPreviewDetailsTab> {
         );
       }
     }
-    return result;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final fields = _buildFields();
-
-    final List<Widget> allFieldsList = [];
-    if (widget.data.brand.isNotEmpty) allFieldsList.add(const SizedBox());
-    if (widget.data.model.isNotEmpty) allFieldsList.add(const SizedBox());
-    if (widget.data.year.isNotEmpty) allFieldsList.add(const SizedBox());
-    if (widget.data.processor.isNotEmpty) allFieldsList.add(const SizedBox());
-    if (widget.data.memory.isNotEmpty) allFieldsList.add(const SizedBox());
-    if (widget.data.storage.isNotEmpty) allFieldsList.add(const SizedBox());
-    for (var f in widget.data.additionalFields) {
-      if (f.label.isNotEmpty && f.value.isNotEmpty) {
-        allFieldsList.add(const SizedBox());
-      }
-    }
-    allFieldsList.add(const SizedBox()); // Retail Price
-    final int totalFieldsCount = allFieldsList.length;
 
     return Container(
       width: double.infinity,
@@ -99,7 +92,7 @@ class _AdPreviewDetailsTabState extends State<AdPreviewDetailsTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           ...fields,
-          if (totalFieldsCount > 5) ...[
+          if (totalCount > 5) ...[
             SizedBox(height: 12.h),
             GestureDetector(
               onTap: () {
@@ -112,9 +105,7 @@ class _AdPreviewDetailsTabState extends State<AdPreviewDetailsTab> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      _showAll
-                          ? 'Show less'
-                          : 'Show all $totalFieldsCount fields',
+                      _showAll ? 'Show less' : 'Show all $totalCount fields',
                       style: AppTextStyles.buttonText2.copyWith(
                         color: AppColors.stepperTextColor,
                         fontSize: 12.sp,

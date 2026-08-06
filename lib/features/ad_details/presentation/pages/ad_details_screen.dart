@@ -1,9 +1,15 @@
 import 'dart:developer';
 
 import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/map_action_bottom_sheet.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_description.dart';
+import 'package:cell_it/features/home/presentation/widgets/home_top_bar.dart';
+import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
+import 'package:cell_it/features/home/presentation/widgets/tablet_navigation_bar.dart';
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_app_bar.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_bottom_bar.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_section.dart';
@@ -46,119 +52,388 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
   @override
   Widget build(BuildContext context) {
     print("speicif ads------------------------");
+    final isTablet = Responsive.isTablet(context);
     return MultiBlocProvider(
       providers: [
         BlocProvider(
           create: (context) {
             final id = widget.product.id.isNotEmpty
                 ? widget.product.id
-                : ''; // fallback to user's specified ID if empty for testing
+                : '';
             return AdDetailsBloc()
               ..add(GetAdDetailsRequested(assessmentId: id));
           },
         ),
         BlocProvider(
           create: (context) {
-            final id = widget.product.id.isNotEmpty ? widget.product.id : '';
-            print("id is---------------------->$id");
+            final id = widget.product.id.isNotEmpty
+                ? widget.product.id
+                : '';
             return RecommendedAdsBloc()..add(FetchRecommendedAds(id));
           },
         ),
         BlocProvider(create: (_) => CreateRoomBloc()),
       ],
-      child: Scaffold(
-        backgroundColor: AppColors.bgColor,
-        appBar: AdDetailsAppBar(product: widget.product),
-        body: BlocBuilder<AdDetailsBloc, AdDetailsState>(
-          builder: (context, state) {
-            if (state is AdDetailsLoading || state is AdDetailsInitial) {
-              return const Center(child: CircularProgressIndicator());
-            } else if (state is AdDetailsFailure) {
-              return Center(child: Text(state.message));
-            } else if (state is AdDetailsLoaded) {
-              final data = state.data;
-              return SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AdMediaCarousel(
-                      imageUrl: data.extractedImages.isNotEmpty
-                          ? data.extractedImages[0]
-                          : widget.product.imageUrl,
-                    ),
-                    SizedBox(height: 16.h),
-                    AdInfoHeader(
-                      ontap: () {
-                        AppBottomSheet.show(
-                          context: context,
-                          isScrollControlled: true,
-                          backgroundColor: Colors.transparent,
-                          builder: (context) => MapActionBottomSheet(location: widget.product.location),
-                        );
-                      },
-                      product: widget.product,
-                      data: data,
-                    ),
-                    SizedBox(height: 16.h),
-                    AdTabs(
-                      selectedIndex: _selectedTabIndex,
-                      onTabChanged: (index) {
-                        setState(() {
-                          _selectedTabIndex = index;
-                        });
-                      },
-                    ),
-                    SizedBox(height: 10.h),
-                    _buildTabContent(context, data),
-                    if (_selectedTabIndex == 0) ...[
-                      SizedBox(height: 10.h),
-                      const SellerProfileCard(userName: "James Mitchell"),
-                      SizedBox(height: 10.h),
-                      SafetyTipsCard(reportedUserId: widget.product.sellerId),
-                    ],
-                    SizedBox(height: 10.h),
+      child: BlocListener<CreateRoomBloc, CreateRoomState>(
+        listener: (context, state) {
+          if (state is CreateRoomSuccess) {
+            final adDetailsState = context.read<AdDetailsBloc>().state;
+            String sellerName = "Seller";
+            String? otherUserId = widget.product.sellerId.isNotEmpty ? widget.product.sellerId : null;
+            
+            if (adDetailsState is AdDetailsLoaded) {
+              sellerName = adDetailsState.data.seller?.name ?? "Seller";
+              otherUserId = adDetailsState.data.seller?.id ?? otherUserId;
+            }
 
-                    AdRecommendedSection(adId: widget.product.id),
-                    SizedBox(height: 30.h),
-                    // Adding a bottom spacer so content isn't hidden behind the fixed bottom bar
-                    SizedBox(height: 100.h),
-                  ],
+            Navigator.of(context, rootNavigator: true).push(
+              MaterialPageRoute(
+                builder: (_) => ConversationScreen(
+                  adId: widget.product.id.isNotEmpty
+                      ? widget.product.id
+                      : '6a2109c098ab72505f75ba47',
+                  sellerName: sellerName,
+                  roomId: state.roomId,
+                  otherUserId: otherUserId,
                 ),
-              );
-            }
-            return const SizedBox();
-          },
-        ),
-        bottomNavigationBar: BlocConsumer<CreateRoomBloc, CreateRoomState>(
-          listener: (context, state) {
-            if (state is CreateRoomSuccess) {
-              Navigator.of(context, rootNavigator: true).push(
-                MaterialPageRoute(
-                  builder: (_) => ConversationScreen(
-                    adId: widget.product.id.isNotEmpty
-                        ? widget.product.id
-                        : '6a2109c098ab72505f75ba47',
-                    sellerName:
-                        "James Mitchell", // Currently matching the static seller profile card
-                  ),
-                ),
-              );
-            } else if (state is CreateRoomFailure) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(state.message)));
-            }
-          },
-          builder: (context, state) {
-            return AdDetailsBottomBar(
-              isChatLoading: state is CreateRoomLoading,
-              onChatTapped: () => _onChatTapped(context),
-              onCallTapped: () => _onCallTapped(context),
+              ),
             );
-          },
+          } else if (state is CreateRoomFailure) {
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.message)));
+          }
+        },
+        child: Scaffold(
+          backgroundColor: isTablet
+              ? const Color(0xFF222222)
+              : AppColors.bgColor,
+          appBar: isTablet
+              ? null
+              : AdDetailsAppBar(product: widget.product),
+          body: BlocBuilder<AdDetailsBloc, AdDetailsState>(
+            builder: (context, state) {
+              if (state is AdDetailsLoading || state is AdDetailsInitial) {
+                return const Center(child: CircularProgressIndicator());
+              } else if (state is AdDetailsFailure) {
+                return Center(child: Text(state.message));
+              } else if (state is AdDetailsLoaded) {
+                final data = state.data;
+                if (isTablet) {
+                  return _buildTabletLayout(context, data);
+                } else {
+                  return _buildMobileLayout(context, data);
+                }
+              }
+              return const SizedBox();
+            },
+          ),
+          bottomNavigationBar: isTablet
+              ? null
+              : BlocBuilder<CreateRoomBloc, CreateRoomState>(
+                  builder: (context, state) {
+                    return AdDetailsBottomBar(
+                      isChatLoading: state is CreateRoomLoading,
+                      onChatTapped: () => _onChatTapped(context),
+                      onCallTapped: () => _onCallTapped(context),
+                    );
+                  },
+                ),
         ),
       ),
+    );
+  }
+
+  Widget _buildMobileLayout(BuildContext context, data) {
+    return SingleChildScrollView(
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AdMediaCarousel(
+            imageUrl: data.extractedImages.isNotEmpty
+                ? data.extractedImages[0]
+                : widget.product.imageUrl,
+          ),
+          SizedBox(height: 16.h),
+          AdInfoHeader(
+            ontap: () {
+              AppBottomSheet.show(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: Colors.transparent,
+                builder: (context) =>
+                    MapActionBottomSheet(location: widget.product.location),
+              );
+            },
+            product: widget.product,
+            data: data,
+          ),
+          SizedBox(height: 16.h),
+          AdTabs(
+            selectedIndex: _selectedTabIndex,
+            onTabChanged: (index) {
+              setState(() {
+                _selectedTabIndex = index;
+              });
+            },
+          ),
+          SizedBox(height: 10.h),
+          _buildTabContent(context, data),
+          if (_selectedTabIndex == 0) ...[
+            SizedBox(height: 10.h),
+            SellerProfileCard(
+              userName: data?.seller?.name ?? "Seller",
+              memberSince: data?.seller?.memberSince ?? '',
+              listingCount: data?.seller?.totalListings ?? 0,
+              isLive: data?.status == 'active',
+            ),
+            SizedBox(height: 10.h),
+            SafetyTipsCard(reportedUserId: widget.product.sellerId),
+          ],
+          SizedBox(height: 10.h),
+          AdRecommendedSection(adId: widget.product.id),
+          SizedBox(height: 100.h),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTabletLayout(BuildContext context, data) {
+    return Center(
+      child: Container(
+        constraints: const BoxConstraints(maxWidth: 1000),
+        decoration: const BoxDecoration(color: AppColors.bgColor),
+        child: Column(
+          children: [
+            SafeArea(bottom: false, child: _TabletHeader()),
+            Expanded(
+              child: SingleChildScrollView(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: 32.w,
+                    vertical: 32.h,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          IconButton(
+                            icon: Icon(
+                              Icons.arrow_back,
+                              size: 24.sp,
+                              color: AppColors.blackTextColor,
+                            ),
+                            onPressed: () => Navigator.pop(context),
+                          ),
+                          _buildShareAndFavTablet(context),
+                        ],
+                      ),
+                      SizedBox(height: 24.h),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            flex: 15,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                AdMediaCarousel(
+                                  imageUrl: data.extractedImages.isNotEmpty
+                                      ? data.extractedImages[0]
+                                      : widget.product.imageUrl,
+                                ),
+                                SizedBox(height: 16.h),
+                                AdTabs(
+                                  selectedIndex: _selectedTabIndex,
+                                  onTabChanged: (index) {
+                                    setState(() {
+                                      _selectedTabIndex = index;
+                                    });
+                                  },
+                                ),
+                                SizedBox(height: 16.h),
+                                _buildTabContent(context, data),
+                                if (_selectedTabIndex == 0) ...[
+                                  SizedBox(height: 16.h),
+                                  SafetyTipsCard(
+                                    reportedUserId: widget.product.sellerId,
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                          SizedBox(width: 24.w),
+                          Expanded(
+                            flex: 10,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                AdInfoHeader(
+                                  ontap: () {
+                                    AppBottomSheet.show(
+                                      context: context,
+                                      isScrollControlled: true,
+                                      backgroundColor: Colors.transparent,
+                                      builder: (context) =>
+                                          MapActionBottomSheet(
+                                            location: widget.product.location,
+                                          ),
+                                    );
+                                  },
+                                  product: widget.product,
+                                  data: data,
+                                ),
+                                SizedBox(height: 16.h),
+                                SellerProfileCard(
+                                  userName: data?.seller?.name ?? "Seller",
+                                  memberSince: data?.seller?.memberSince ?? '',
+                                  listingCount: data?.seller?.totalListings ?? 0,
+                                  isLive: data?.status == 'active',
+                                ),
+                                SizedBox(height: 16.h),
+                                Column(
+                                  children: [
+                                    SizedBox(
+                                      width: double.infinity,
+                                      height: 52.h,
+                                      child: ElevatedButton.icon(
+                                        onPressed: () => _onCallTapped(context),
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor:
+                                              AppColors.blackTextColor,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              12.r,
+                                            ),
+                                          ),
+                                        ),
+                                        icon: Icon(
+                                          Icons.phone_outlined,
+                                          color: Colors.white,
+                                          size: 20.sp,
+                                        ),
+                                        label: Text(
+                                          'Show phone number',
+                                          style: AppTextStyles.buttonText4
+                                              .copyWith(color: Colors.white),
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(height: 12.h),
+                                    SizedBox(
+                                      width: double.infinity,
+                                      height: 52.h,
+                                      child:
+                                          BlocBuilder<
+                                            CreateRoomBloc,
+                                            CreateRoomState
+                                          >(
+                                            builder: (context, chatState) {
+                                              final isChatLoading =
+                                                  chatState
+                                                      is CreateRoomLoading;
+                                              return ElevatedButton.icon(
+                                                onPressed: isChatLoading
+                                                    ? null
+                                                    : () => _onChatTapped(
+                                                        context,
+                                                      ),
+                                                style: ElevatedButton.styleFrom(
+                                                  backgroundColor: AppColors
+                                                      .primaryColor,
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                          12.r,
+                                                        ),
+                                                  ),
+                                                ),
+                                                icon: isChatLoading
+                                                    ? SizedBox(
+                                                        width: 20.sp,
+                                                        height: 20.sp,
+                                                        child:
+                                                            const CircularProgressIndicator(
+                                                              color:
+                                                                  Colors.white,
+                                                              strokeWidth: 2,
+                                                            ),
+                                                      )
+                                                    : Icon(
+                                                        Icons
+                                                            .chat_bubble_outline,
+                                                        color: Colors.white,
+                                                        size: 20.sp,
+                                                      ),
+                                                label: Text(
+                                                  'Chat',
+                                                  style: AppTextStyles
+                                                      .buttonText4
+                                                      .copyWith(
+                                                        color: Colors.white,
+                                                      ),
+                                                ),
+                                              );
+                                            },
+                                          ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 32.h),
+                      AdRecommendedSection(adId: widget.product.id),
+                      SizedBox(height: 100.h),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShareAndFavTablet(BuildContext context) {
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: () {}, // Add real share logic if needed
+          child: Container(
+            width: 40.w,
+            height: 40.w,
+            decoration: const BoxDecoration(
+              color: AppColors.blackTextColor,
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Image.asset(AppImages.share, height: 16.h, width: 16.w, color: Colors.white),
+          ),
+        ),
+        SizedBox(width: 12.w),
+        // Dummy favorite for now as SpecificAdsScreen might not use FavoriteBloc natively in the same way
+        Container(
+          width: 40.w,
+          height: 40.w,
+          decoration: const BoxDecoration(
+            color: Color(0xFFE0E7FF),
+            shape: BoxShape.circle,
+          ),
+          alignment: Alignment.center,
+          child: Icon(
+            Icons.favorite_border_rounded,
+            color: const Color(0xFF6366F1),
+            size: 20.sp,
+          ),
+        ),
+      ],
     );
   }
 
@@ -168,12 +443,6 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
         return AdDescription(data: data);
       case 1:
         return AdDetailsSection(data: data);
-      case 2:
-        return AdPhotosSection(
-          data: data,
-          onChatTapped: () => _onChatTapped(context),
-          onCallTapped: () => _onCallTapped(context),
-        );
       default:
         return AdDescription(data: data);
     }
@@ -201,5 +470,44 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
         }
       }
     });
+  }
+}
+
+class _TabletHeader extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      color: Colors.white,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const HomeTopBar(),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 32.w),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(height: 16.h),
+                CustomSearchTextField(
+                  imagePath: AppImages.searchIcon,
+                  searchController: TextEditingController(),
+                  readOnly: true,
+                  onTap: () {},
+                ),
+                SizedBox(height: 16.h),
+                TabletNavigationBar(
+                  onHomeTap: () => Navigator.pop(context),
+                  onChatTap: () {},
+                  onMyAdsTap: () {},
+                  onSellTap: () {},
+                ),
+                SizedBox(height: 16.h),
+              ],
+            ),
+          ),
+          const Divider(color: Color(0xFFF1F1F3), height: 1, thickness: 1),
+        ],
+      ),
+    );
   }
 }

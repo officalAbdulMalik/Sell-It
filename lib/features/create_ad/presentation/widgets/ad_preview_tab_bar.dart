@@ -36,13 +36,13 @@ class AdPreviewTabBar extends StatelessWidget {
             selectedIndex: selectedIndex,
             onTap: onTabChanged,
           ),
-          SizedBox(width: 24.w),
-          _TabItem(
-            title: 'Photos',
-            index: 2,
-            selectedIndex: selectedIndex,
-            onTap: onTabChanged,
-          ),
+          // SizedBox(width: 24.w),
+          // _TabItem(
+          //   title: 'Photos',
+          //   index: 2,
+          //   selectedIndex: selectedIndex,
+          //   onTap: onTabChanged,
+          // ),
         ],
       ),
     );

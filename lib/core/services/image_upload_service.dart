@@ -23,15 +23,20 @@ class ImageUploadService {
     final token = TokenManager.instance.getToken() ?? '';
 
     String mimeType = 'image/jpeg';
-    if (filename != null) {
-      final ext = filename.split('.').last.toLowerCase();
-      if (ext == 'png')
-        mimeType = 'image/png';
-      else if (ext == 'gif')
-        mimeType = 'image/gif';
-      else if (ext == 'webp')
-        mimeType = 'image/webp';
+    String finalFilename = filename ?? imageFile.path.split('/').last;
+    
+    // Ensure the filename has an extension so the backend doesn't reject it
+    if (!finalFilename.contains('.')) {
+      finalFilename += '.jpg';
     }
+
+    final ext = finalFilename.split('.').last.toLowerCase();
+    if (ext == 'png')
+      mimeType = 'image/png';
+    else if (ext == 'gif')
+      mimeType = 'image/gif';
+    else if (ext == 'webp')
+      mimeType = 'image/webp';
 
     final request =
         http.MultipartRequest('POST', Uri.parse(ApiUrl.uploadImages))
@@ -40,7 +45,7 @@ class ImageUploadService {
             await http.MultipartFile.fromPath(
               'image', // form field name expected by the server
               imageFile.path,
-              filename: filename,
+              filename: finalFilename,
               contentType: MediaType.parse(mimeType),
             ),
           );

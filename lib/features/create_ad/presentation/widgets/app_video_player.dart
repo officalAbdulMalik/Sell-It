@@ -313,16 +313,25 @@ class _PlayerBody extends StatelessWidget {
                       child: Icon(
                         value.isPlaying ? Icons.pause : Icons.play_arrow,
                         color: AppColors.whiteColor,
-                        size: 16.sp,
+                        size: 20.sp,
                       ),
                     ),
-                    SizedBox(width: 4.w),
-                    Icon(
-                      Icons.volume_up,
-                      color: AppColors.whiteColor,
-                      size: 16.sp,
+                    SizedBox(width: 7.w),
+                    GestureDetector(
+                      onTap: () {
+                        controller.setVolume(
+                          controller.value.volume > 0 ? 0 : 1,
+                        );
+                      },
+                      child: Icon(
+                        controller.value.volume > 0
+                            ? Icons.volume_up
+                            : Icons.volume_off,
+                        color: AppColors.whiteColor,
+                        size: 20.sp,
+                      ),
                     ),
-                    SizedBox(width: 6.w),
+                    SizedBox(width: 8.w),
                     Text(
                       '${formatDuration(position)} / ${formatDuration(duration)}',
                       style: TextStyle(

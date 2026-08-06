@@ -276,4 +276,11 @@ class AppTextStyles {
     fontWeight: FontWeight.w400,
     color: AppColors.profileSubtitleColor,
   );
+  // AppBar Title
+  static TextStyle get appBarTitle => TextStyle(
+    fontFamily: 'PlusJakartaSans',
+    fontSize: 18.sp,
+    fontWeight: FontWeight.w600,
+    color: AppColors.titleTextColor,
+  );
 }

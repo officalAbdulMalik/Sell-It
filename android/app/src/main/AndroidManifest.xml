@@ -36,6 +36,17 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            
+            <!-- Deep linking configuration for custom scheme (cellit://) -->
+            <!-- If you ever migrate to App Links, add: android:autoVerify="true" to intent-filter -->
+            <!-- And change scheme to "https" and add android:host="cellit.com" -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <!-- Accepts URIs that begin with "cellit://" -->
+                <data android:scheme="cellit" />
+            </intent-filter>
         </activity>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->

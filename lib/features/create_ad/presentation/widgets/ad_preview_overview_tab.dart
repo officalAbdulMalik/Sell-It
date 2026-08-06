@@ -5,7 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 
 class AdPreviewOverviewTab extends StatefulWidget {
-  final AnalyzeVideoResponseModel data;
+  final BuybackAnalyzeResponseModel data;
 
   const AdPreviewOverviewTab({super.key, required this.data});
 
@@ -42,23 +42,23 @@ class _AdPreviewOverviewTabState extends State<AdPreviewOverviewTab> {
                 : '${description.substring(0, _charLimit)}...',
             style: AppTextStyles.bodyMedium19,
           ),
-          if (isLong && !_isExpanded) ...[
+          if (isLong) ...[
             SizedBox(height: 8.h),
             GestureDetector(
-              onTap: () => setState(() => _isExpanded = true),
+              onTap: () => setState(() => _isExpanded = !_isExpanded),
               behavior: HitTestBehavior.opaque,
               child: Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    'Read more',
+                    _isExpanded ? 'Read less' : 'Read more',
                     style: AppTextStyles.description1.copyWith(
                       color: AppColors.stepperTextColor,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
                   Icon(
-                    Icons.chevron_right,
+                    _isExpanded ? Icons.expand_less : Icons.chevron_right,
                     color: AppColors.stepperTextColor,
                     size: 16.sp,
                   ),

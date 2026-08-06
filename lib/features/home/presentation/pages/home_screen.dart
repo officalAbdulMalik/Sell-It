@@ -107,42 +107,42 @@ class _HomeScreenState extends State<HomeScreen> {
                   SizedBox(height: 15.h),
                 ],
                 HomeBannerCarousel(),
-                  HomeCategoriesSection(
-                    onCategoryTapped: (categoryName) {
-                      final key = _categoryKeys[categoryName];
-                      if (key != null && key.currentContext != null) {
-                        Scrollable.ensureVisible(
-                          key.currentContext!,
-                          duration: const Duration(milliseconds: 500),
-                          curve: Curves.easeInOut,
-                          alignment: 0.05,
-                        );
-                      }
-                    },
-                  ),
+                HomeCategoriesSection(
+                  onCategoryTapped: (categoryName) {
+                    final key = _categoryKeys[categoryName];
+                    if (key != null && key.currentContext != null) {
+                      Scrollable.ensureVisible(
+                        key.currentContext!,
+                        duration: const Duration(milliseconds: 500),
+                        curve: Curves.easeInOut,
+                        alignment: 0.05,
+                      );
+                    }
+                  },
+                ),
 
-                  BlocBuilder<HomeFeedBloc, HomeFeedState>(
-                    builder: (context, state) {
-                      if (state is HomeFeedLoading) {
-                        return const FeedSkeleton();
-                      }
-                      if (state is HomeFeedError) {
-                        return FeedError(
-                          message: state.message,
-                          onRetry: () =>
-                              _bloc.add(const HomeFeedFetchRequested()),
-                        );
-                      }
-                      if (state is HomeFeedLoaded) {
-                        return FeedContent(
-                          state: state,
-                          categoryKeys: _categoryKeys,
-                        );
-                      }
-                      return const SizedBox.shrink();
-                    },
-                  ),
-                ],
+                BlocBuilder<HomeFeedBloc, HomeFeedState>(
+                  builder: (context, state) {
+                    if (state is HomeFeedLoading) {
+                      return const FeedSkeleton();
+                    }
+                    if (state is HomeFeedError) {
+                      return FeedError(
+                        message: state.message,
+                        onRetry: () =>
+                            _bloc.add(const HomeFeedFetchRequested()),
+                      );
+                    }
+                    if (state is HomeFeedLoaded) {
+                      return FeedContent(
+                        state: state,
+                        categoryKeys: _categoryKeys,
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
+              ],
             ),
           ),
         ),

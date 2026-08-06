@@ -4,6 +4,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ads_response_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 // ── Overview stat data model ───────────────────────────────────────────────
 class StatData {
@@ -130,15 +131,20 @@ class MyAdsOverviewSection extends StatelessWidget {
           ];
 
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24.w),
+      padding: EdgeInsets.symmetric(
+        horizontal: Responsive.isTablet(context) ? 33.w : 24.w,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Overview',
-            style: AppTextStyles.title2.copyWith(
-              color: AppColors.blackTextColor,
-            ),
+            style: Responsive.isTablet(context)
+                ? AppTextStyles.title.copyWith(fontSize: 20.sp)
+                : AppTextStyles.title2.copyWith(
+                    color: AppColors.blackTextColor,
+                    fontSize: 16.sp,
+                  ),
           ),
           SizedBox(height: 7.h),
           // 3-column grid of stat cards
@@ -148,9 +154,9 @@ class MyAdsOverviewSection extends StatelessWidget {
             itemCount: currentStats.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
-              mainAxisSpacing: 10.h,
-              crossAxisSpacing: 10.w,
-              childAspectRatio: 1.10,
+              mainAxisSpacing: Responsive.isTablet(context) ? 8.h : 5.h,
+              crossAxisSpacing: Responsive.isTablet(context) ? 43.w : 6.w,
+              childAspectRatio: Responsive.isTablet(context) ? 1.8 : 1.2,
             ),
             itemBuilder: (_, i) => _OverviewCard(data: currentStats[i]),
           ),
@@ -186,31 +192,39 @@ class _OverviewCard extends StatelessWidget {
           ),
         ],
       ),
-      padding: EdgeInsets.all(10.sp),
+      padding: EdgeInsets.symmetric(
+        vertical: Responsive.isTablet(context) ? 8.h : 10.h,
+        horizontal: Responsive.isTablet(context) ? 8.w : 10.h,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        //  mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           // Icon + % change badge
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                height: 20.h,
-                width: 20.w,
+                height: Responsive.isTablet(context) ? 32.h : 20.h,
+                width: Responsive.isTablet(context) ? 32.w : 20.w,
                 alignment: Alignment.center,
-                //  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 8.h),
                 decoration: BoxDecoration(
                   color: AppColors.containercolor,
                   borderRadius: BorderRadius.circular(5.r),
                 ),
-                child: Image.asset(data.imagePath, height: 13.h, width: 13.w),
+                child: Image.asset(
+                  data.imagePath,
+                  height: Responsive.isTablet(context) ? 18.h : 13.h,
+                  width: Responsive.isTablet(context) ? 18.w : 13.w,
+                ),
               ),
               const Spacer(),
               Container(
-                height: 14.h,
+                height: Responsive.isTablet(context) ? 21.h : 14.h,
                 alignment: Alignment.center,
-                padding: EdgeInsets.symmetric(horizontal: 7.w),
+                padding: EdgeInsets.symmetric(
+                  horizontal: Responsive.isTablet(context) ? 8.w : 7.w,
+                ),
                 decoration: BoxDecoration(
                   color: changeBg,
                   borderRadius: BorderRadius.circular(5.r),
@@ -219,23 +233,28 @@ class _OverviewCard extends StatelessWidget {
                   data.change,
                   style: AppTextStyles.cardText.copyWith(
                     color: changeColor,
-                    fontSize: 8.sp,
+                    fontSize: Responsive.isTablet(context) ? 11.sp : 8.sp,
                   ),
                 ),
               ),
             ],
           ),
-          SizedBox(height: 11.h),
+          const Spacer(flex: 2),
           // Value
           Text(
             data.value,
-            style: AppTextStyles.title2.copyWith(color: AppColors.blackColor),
+            style: AppTextStyles.title2.copyWith(
+              color: AppColors.blackColor,
+              fontSize: Responsive.isTablet(context) ? 22.sp : 16.sp,
+            ),
           ),
           // Label
+          const Spacer(flex: 1),
           Text(
             data.label,
             style: AppTextStyles.bodyMedium20.copyWith(
               color: AppColors.blackColor,
+              fontSize: Responsive.isTablet(context) ? 13.sp : 10.sp,
             ),
           ),
         ],

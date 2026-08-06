@@ -32,15 +32,22 @@ class AppBottomSheet {
         builder: (context) {
           return Dialog(
             backgroundColor: backgroundColor ?? Colors.white,
-            shape: shape ?? RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+            shape:
+                shape ??
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
             clipBehavior: clipBehavior ?? Clip.none,
             elevation: elevation,
-            insetPadding: EdgeInsets.symmetric(horizontal: 142.w, vertical: 24.h),
+            insetPadding: EdgeInsets.symmetric(
+              horizontal: 142.w,
+              vertical: 24.h,
+            ),
             child: ConstrainedBox(
-              constraints: constraints ?? BoxConstraints(
-                minWidth: double.infinity,
-                maxHeight: MediaQuery.of(context).size.height * 0.85,
-              ),
+              constraints:
+                  constraints ??
+                  BoxConstraints(
+                    minWidth: double.infinity,
+                    maxHeight: MediaQuery.of(context).size.height * 0.85,
+                  ),
               child: builder(context),
             ),
           );

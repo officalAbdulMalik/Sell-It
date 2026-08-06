@@ -1,8 +1,8 @@
 import 'dart:io';
 
 import 'package:cell_it/configs/app_images/app_images.dart';
-import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/core/services/image_upload_service.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
@@ -33,9 +33,9 @@ class _ImageSlot {
   String? remoteUrl;
 
   /// True if upload failed.
-  bool failed;
+  bool failed = false;
 
-  _ImageSlot({required this.localPath, this.remoteUrl, this.failed = false});
+  _ImageSlot({required this.localPath, this.remoteUrl});
 
   /// The URL to expose to the parent — remote if done, local while uploading.
   String get effectiveUrl => remoteUrl ?? localPath;
@@ -60,8 +60,14 @@ class _ReviewImageCarouselState extends State<ReviewImageCarousel> {
     final picked = await picker.pickImage(source: ImageSource.gallery);
     if (picked == null || !mounted) return;
 
-    final ext = picked.name.split('.').last.toLowerCase();
-    if (!['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp'].contains(ext)) {
+    String? ext;
+    if (picked.name.contains('.')) {
+      ext = picked.name.split('.').last.toLowerCase();
+    }
+    
+    // Check extension only if it exists, since ImagePicker already restricts to images.
+    // Allow HEIC/HEIF which are common on modern devices.
+    if (ext != null && !['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'heic', 'heif'].contains(ext)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Invalid file format. Only image files are supported.'),
@@ -105,6 +111,30 @@ class _ReviewImageCarouselState extends State<ReviewImageCarousel> {
 
   @override
   Widget build(BuildContext context) {
+    if (Responsive.isTablet(context)) {
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          final spacing = 12.w;
+          final itemWidth = (constraints.maxWidth - spacing) / 2;
+          return Wrap(
+            spacing: spacing,
+            runSpacing: 12.h,
+            children: List.generate(_slots.length + 1, (index) {
+              if (index == _slots.length) {
+                return _AddImageTile(onTap: _pickAndUpload, width: itemWidth);
+              }
+              final slot = _slots[index];
+              return _ImageTile(
+                slot: slot,
+                onDelete: () => _deleteSlot(index),
+                width: itemWidth,
+              );
+            }),
+          );
+        },
+      );
+    }
+
     return SizedBox(
       height: 120.h,
       child: ListView.builder(
@@ -127,25 +157,28 @@ class _ReviewImageCarouselState extends State<ReviewImageCarousel> {
 class _ImageTile extends StatelessWidget {
   final _ImageSlot slot;
   final VoidCallback onDelete;
+  final double? width;
 
-  const _ImageTile({required this.slot, required this.onDelete});
+  const _ImageTile({required this.slot, required this.onDelete, this.width});
 
   @override
   Widget build(BuildContext context) {
     final isNetworkUrl = slot.localPath.startsWith('http');
+    final actualWidth = width ?? 150.w;
+    final actualHeight = width ?? 150.h; // keep it square if width is provided
 
     return Container(
-      width: 150.w,
-      height: 150.h,
-      margin: EdgeInsets.only(right: 7.w),
+      width: actualWidth,
+      height: actualHeight,
+      margin: width == null ? EdgeInsets.only(right: 7.w) : null,
       child: Stack(
         children: [
           // Image (local or network)
           ClipRRect(
             borderRadius: BorderRadius.circular(10.r),
             child: SizedBox(
-              width: 150.w,
-              height: 150.h,
+              width: actualWidth,
+              height: actualHeight,
               child: isNetworkUrl
                   ? Image.network(
                       slot.localPath,
@@ -165,8 +198,8 @@ class _ImageTile extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(12.r),
               child: Container(
-                width: 120.w,
-                height: 120.h,
+                width: actualWidth,
+                height: actualHeight,
                 color: Colors.black.withOpacity(0.35),
                 child: Icon(
                   Icons.cloud_off_rounded,
@@ -204,18 +237,22 @@ class _ImageTile extends StatelessWidget {
 
 class _AddImageTile extends StatelessWidget {
   final VoidCallback onTap;
+  final double? width;
 
-  const _AddImageTile({required this.onTap});
+  const _AddImageTile({required this.onTap, this.width});
 
   @override
   Widget build(BuildContext context) {
+    final actualWidth = width ?? 150.w;
+    final actualHeight = width ?? 150.h; // keep it square
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        width: 150.w,
-        height: 150.h,
+        width: actualWidth,
+        height: actualHeight,
         color: Color(0xffEDF1FF),
-        margin: EdgeInsets.only(right: 7.w),
+        margin: width == null ? EdgeInsets.only(right: 7.w) : null,
         child: CustomPaint(
           painter: _DashedBorderPainter(
             borderRadius: 12.r,

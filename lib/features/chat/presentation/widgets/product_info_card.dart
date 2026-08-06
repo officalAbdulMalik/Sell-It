@@ -98,10 +98,7 @@ class ProductInfoCard extends StatelessWidget {
                     ),
                     SizedBox(width: 8),
                     Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
+                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       decoration: BoxDecoration(
                         color: AppColors.colorWith10Opacity,
                         borderRadius: BorderRadius.circular(12),

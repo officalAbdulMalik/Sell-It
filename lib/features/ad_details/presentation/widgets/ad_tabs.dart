@@ -28,8 +28,8 @@ class AdTabs extends StatelessWidget {
           _buildTab(title: 'Overview', isActive: selectedIndex == 0, index: 0),
           SizedBox(width: 24.w),
           _buildTab(title: 'Details', isActive: selectedIndex == 1, index: 1),
-          SizedBox(width: 24.w),
-          _buildTab(title: 'Photos', isActive: selectedIndex == 2, index: 2),
+          // SizedBox(width: 24.w),
+          // _buildTab(title: 'Photos', isActive: selectedIndex == 2, index: 2),
         ],
       ),
     );

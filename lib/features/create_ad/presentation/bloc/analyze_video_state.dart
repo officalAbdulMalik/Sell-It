@@ -27,8 +27,11 @@ class AnalyzeVideoProgressState extends AnalyzeVideoState {
   List<Object> get props => [percent, currentStep, statusMatrix];
 }
 
+/// Emitted when [POST buyback/analyze] returns successfully.
+/// [data] carries the new AI response shape.
+/// [videoPath] is the original local file path of the video.
 class AnalyzeVideoSuccess extends AnalyzeVideoState {
-  final AnalyzeVideoResponseModel data;
+  final BuybackAnalyzeResponseModel data;
   final String videoPath;
 
   const AnalyzeVideoSuccess({required this.data, required this.videoPath});

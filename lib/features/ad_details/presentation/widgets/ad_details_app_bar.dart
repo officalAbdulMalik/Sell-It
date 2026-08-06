@@ -27,7 +27,11 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: IconButton(
-        icon: Image.asset(AppImages.arrowleft, height: isLandscape ? 24 : 24.h, width: isLandscape ? 24 : 24.w),
+        icon: Image.asset(
+          AppImages.arrowleft,
+          height: isLandscape ? 24 : 24.h,
+          width: isLandscape ? 24 : 24.w,
+        ),
         onPressed: () => Navigator.pop(context),
       ),
       actions: [
@@ -35,7 +39,7 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
           onTap: () {
             AuthGate.check(context, () {
               Share.share(
-                'Check out this amazing product: ${product.title} for ${product.price} on Cell It!',
+                'Check out this amazing product: ${product.title} for ${product.price} on Cell It!\n\nTap the link below to view it in the app:\ncellit://ad/${product.id}',
               );
             });
           },
@@ -47,7 +51,11 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: Image.asset(AppImages.share, height: isLandscape ? 13 : 13.h, width: isLandscape ? 13 : 13.w),
+            child: Image.asset(
+              AppImages.share,
+              height: isLandscape ? 13 : 13.h,
+              width: isLandscape ? 13 : 13.w,
+            ),
           ),
         ),
         SizedBox(width: 8.w),
@@ -57,7 +65,9 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
             return GestureDetector(
               onTap: () {
                 AuthGate.check(context, () {
-                  context.read<FavoriteBloc>().add(ToggleFavorite(product.id));
+                  context.read<FavoriteBloc>().add(
+                    ToggleFavorite(product.id, optimisticItem: product),
+                  );
                 });
               },
               child: Container(
@@ -69,7 +79,9 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
                 alignment: Alignment.center,
                 child: Icon(
-                  isFav ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                  isFav
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
                   color: const Color(0xFF6366F1),
                   size: isLandscape ? 18 : 18.sp,
                 ), // Indigo heart

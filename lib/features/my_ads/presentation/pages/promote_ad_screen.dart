@@ -9,6 +9,13 @@ import 'package:cell_it/features/profile/presentation/screens/payment_screen.dar
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/features/home/presentation/widgets/home_top_bar.dart';
+import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
+import 'package:cell_it/features/home/presentation/widgets/tablet_navigation_bar.dart';
+import 'package:cell_it/features/search/presentation/pages/search_screen.dart';
+import 'package:cell_it/core/utils/auth_gate.dart';
+import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Package definitions (static data)
@@ -84,47 +91,140 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
     return Scaffold(
       backgroundColor: AppColors.bgColor,
-      appBar: const CustomAppBar(title: 'Promote Ad'),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // ── Ad card ───────────────────────────────────────────────────
-            PromoteAdProductCard(ad: widget.ad),
-            SizedBox(height: 10.h),
-
-            // ── Section title ─────────────────────────────────────────────
-            Text(
-              'Choose Your Package',
-              style: AppTextStyles.title3.copyWith(color: AppColors.blackColor),
-            ),
-            SizedBox(height: 10.h),
-
-            // ── Package cards list ────────────────────────────────────────
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: _packages.length,
-              separatorBuilder: (_, __) => SizedBox(height: 10.h),
-              itemBuilder: (context, index) {
-                return PromotePackageCard(
-                  data: _packages[index],
-                  isSelected: _selectedIndex == index,
-                  onTap: () => setState(() => _selectedIndex = index),
-                  onBoostTap: () => PersistentNavBarNavigator.pushNewScreen(
-                    context,
-                    screen: const PaymentScreen(),
-                    withNavBar: false,
+      appBar: isTablet
+          ? const HomeTopBar()
+          : const CustomAppBar(title: 'Promote Ad'),
+      body: Column(
+        children: [
+          if (isTablet)
+            Container(
+              color: AppColors.whiteColor,
+              padding: EdgeInsets.fromLTRB(33.w, 17.h, 34.w, 20.h),
+              child: Column(
+                children: [
+                  CustomSearchTextField(
+                    imagePath: AppImages.searchIcon,
+                    searchController: TextEditingController(),
+                    hintText: 'Search for products',
+                    readOnly: true,
+                    onTap: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => const SearchScreen()),
+                      );
+                    },
                   ),
-                );
-              },
+                  SizedBox(height: 15.h),
+                  TabletNavigationBar(
+                    activeIndex: 3, // My Ads
+                    onHomeTap: () => Navigator.of(
+                      context,
+                    ).popUntil((route) => route.isFirst),
+                    onChatTap: () => Navigator.of(
+                      context,
+                    ).popUntil((route) => route.isFirst),
+                    onMyAdsTap: () => Navigator.of(
+                      context,
+                    ).popUntil((route) => route.isFirst),
+                    onSellTap: () {
+                      AuthGate.check(context, () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const CreateListingScreen(),
+                          ),
+                        );
+                      });
+                    },
+                  ),
+                ],
+              ),
             ),
-            SizedBox(height: 20.h),
-          ],
-        ),
+          if (isTablet)
+            Container(
+              color: AppColors.bgColor,
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 12.h),
+                child: Row(
+                  children: [
+                    GestureDetector(
+                      onTap: () => Navigator.pop(context),
+                      child: Padding(
+                        padding: EdgeInsets.only(left: 32.w, right: 16.w),
+                        child: Image.asset(
+                          AppImages.arrowleft,
+                          width: 24.w,
+                          height: 24.h,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      'Promote Ad',
+                      style: AppTextStyles.headerText.copyWith(
+                        fontSize: 15.sp,
+                        color: AppColors.blackTextColor,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          Expanded(
+            child: SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: isTablet ? 90.w : 16.w,
+                vertical: 16.h,
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ── Ad card ───────────────────────────────────────────────────
+                  PromoteAdProductCard(ad: widget.ad),
+                  SizedBox(height: 10.h),
+
+                  // ── Section title ─────────────────────────────────────────────
+                  Text(
+                    'Choose Your Package',
+                    style: AppTextStyles.title3.copyWith(
+                      color: AppColors.blackColor,
+                    ),
+                  ),
+                  SizedBox(height: 10.h),
+
+                  // ── Package cards list ────────────────────────────────────────
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: _packages.length,
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: 2, // 2 columns exactly, as requested
+                      crossAxisSpacing: 12.w,
+                      mainAxisSpacing: 12.h,
+                      childAspectRatio: 0.58, // Adjust as needed to fit content
+                    ),
+                    itemBuilder: (context, index) {
+                      return PromotePackageCard(
+                        data: _packages[index],
+                        isSelected: _selectedIndex == index,
+                        onTap: () => setState(() => _selectedIndex = index),
+                        onBoostTap: () =>
+                            PersistentNavBarNavigator.pushNewScreen(
+                              context,
+                              screen: const PaymentScreen(),
+                              withNavBar: false,
+                            ),
+                      );
+                    },
+                  ),
+                  SizedBox(height: 20.h),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

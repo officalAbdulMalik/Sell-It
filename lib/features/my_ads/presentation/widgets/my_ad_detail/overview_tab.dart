@@ -4,6 +4,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/seller_profile_card.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/safety_tips_card.dart';
 
@@ -38,7 +39,7 @@ class OverviewTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final description = detailResponse?.data?.aiAnalysis?.description ?? '';
+    final description = detailResponse?.data?.aiAnalysis.description ?? '';
 
     return Padding(
       padding: EdgeInsets.all(16.w),
@@ -50,17 +51,19 @@ class OverviewTab extends StatelessWidget {
                 ? description
                 : 'No description provided.',
           ),
-          SizedBox(height: 16.h),
-          SellerProfileCard(
-            userName: detailResponse?.data?.user?.name ?? 'Unknown User',
-            memberSince: _formatDate(detailResponse?.data?.user?.createdAt),
-            listingCount: detailResponse?.data?.user?.adsCount ?? 0,
-          ),
-          SizedBox(height: 16.h),
-          SafetyTipsCard(
-            reportedUserId: detailResponse?.data?.user?.id ?? '',
-            showReportAd: false,
-          ),
+          if (!Responsive.isTablet(context)) ...[
+            SizedBox(height: 16.h),
+            SellerProfileCard(
+              userName: detailResponse?.data?.user?.name ?? 'Unknown User',
+              memberSince: _formatDate(detailResponse?.data?.user?.createdAt),
+              listingCount: detailResponse?.data?.user?.adsCount ?? 0,
+            ),
+            SizedBox(height: 16.h),
+            SafetyTipsCard(
+              reportedUserId: detailResponse?.data?.user?.id ?? '',
+              showReportAd: false,
+            ),
+          ],
         ],
       ),
     );
@@ -111,19 +114,19 @@ class _DescriptionCardState extends State<_DescriptionCard> {
               height: 1.6,
             ),
           ),
-          if (isLong && !_isExpanded) ...[
+          if (isLong) ...[
             SizedBox(height: 12.h),
             GestureDetector(
               onTap: () {
                 setState(() {
-                  _isExpanded = true;
+                  _isExpanded = !_isExpanded;
                 });
               },
               behavior: HitTestBehavior.opaque,
               child: Row(
                 children: [
                   Text(
-                    'Read more',
+                    _isExpanded ? 'Read less' : 'Read more',
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 14.sp,
@@ -132,7 +135,7 @@ class _DescriptionCardState extends State<_DescriptionCard> {
                     ),
                   ),
                   Icon(
-                    Icons.chevron_right_rounded,
+                    _isExpanded ? Icons.expand_less_rounded : Icons.chevron_right_rounded,
                     color: AppColors.stepperTextColor,
                     size: 19.sp,
                   ),

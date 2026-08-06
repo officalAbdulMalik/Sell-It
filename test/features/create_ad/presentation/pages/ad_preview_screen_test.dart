@@ -10,24 +10,25 @@ import 'package:cell_it/features/create_ad/data/models/analyze_video_response_mo
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 void main() {
-  late AnalyzeVideoResponseModel mockData;
+  late BuybackAnalyzeResponseModel mockData;
 
   setUp(() {
-    mockData = AnalyzeVideoResponseModel(
+    mockData = BuybackAnalyzeResponseModel(
       assessmentId: '123',
-      suggestedTitle: 'Test Title',
-      estimatedMarketPrice: 100,
-      detectedCondition: 'Good',
+      title: 'Test Title',
+      suggestedPrice: 100,
+      condition: 'Good',
       category: 'Electronics',
       description: 'Test description',
-      brand: 'Test Brand',
-      model: 'Test Model',
-      year: '2022',
-      processor: 'Test Processor',
-      memory: '8GB',
-      storage: '256GB',
-      additionalFields: [],
+      details: BuybackAnalyzeDetails(
+        brand: 'Test Brand',
+        model: 'Test Model',
+        storage: '256GB',
+        screenCondition: 'No cracks',
+        bodyCondition: 'Clean',
+      ),
       extractedImages: [],
+      localImagePaths: [],
     );
   });
 

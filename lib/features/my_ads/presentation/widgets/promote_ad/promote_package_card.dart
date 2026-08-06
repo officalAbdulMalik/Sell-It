@@ -70,100 +70,86 @@ class PromotePackageCard extends StatelessWidget {
                 color: isSelected
                     ? data.borderColor
                     : AppColors.borderOutlineColor,
-                width: isSelected ? 2 : 2,
+                width: isSelected ? 2 : 1, // 1px unselected, 2px selected
               ),
-              // boxShadow: [
-              //   BoxShadow(
-              //     color: AppColors.blackColor.withValues(alpha: 0.04),
-              //     blurRadius: 8,
-              //     offset: const Offset(0, 2),
-              //   ),
-              // ],
             ),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(14.w, 14.h, 8.w, 10.h),
+              padding: EdgeInsets.fromLTRB(14.w, 14.h, 12.w, 12.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Leave space at top for the badge when most popular
-                  if (data.isMostPopular) SizedBox(height: 6.h),
+                  if (data.isMostPopular) SizedBox(height: 8.h),
 
-                  // ── Icon + title row ──────────────────────────────────────
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Package icon in coloured square
-                      Container(
-                        width: 36.w,
-                        height: 36.w,
-                        decoration: BoxDecoration(
-                          color: data.imageContainerColor,
-                          borderRadius: BorderRadius.circular(7.r),
-                        ),
-                        child: Center(
-                          child: Image.asset(
-                            data.imagePath,
-                            width: 18.w,
-                            height: 18.w,
-                          ),
-                        ),
+                  // ── Icon ──────────────────────────────────────────────────
+                  Container(
+                    width: 40.w,
+                    height: 40.w,
+                    decoration: BoxDecoration(
+                      color: data.imageContainerColor,
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    child: Center(
+                      child: Image.asset(
+                        data.imagePath,
+                        width: 20.w,
+                        height: 20.w,
                       ),
-                      SizedBox(width: 10.w),
-                      // Title + subtitle
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              data.title,
-                              style: AppTextStyles.title9.copyWith(
-                                color: AppColors.blackColor,
-                              ),
-                            ),
-                            //SizedBox(height: 3.h),
-                            Text(
-                              data.subtitle,
-                              style: AppTextStyles.bodyMedium19.copyWith(
-                                fontSize: 11.sp,
-                                color: AppColors.blackColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      // Price
-                      Text(
-                        data.price,
-                        style: AppTextStyles.bodyMedium15.copyWith(
-                          fontSize: 18.sp,
-                          color: AppColors.blackColor,
-                        ),
-                      ),
-                    ],
+                    ),
                   ),
                   SizedBox(height: 12.h),
+
+                  // ── Title & Subtitle ──────────────────────────────────────
+                  Text(
+                    data.title,
+                    style: AppTextStyles.title9.copyWith(
+                      color: AppColors.blackColor,
+                      fontWeight: FontWeight.w700,
+                      fontSize: 14.sp,
+                    ),
+                  ),
+                  SizedBox(height: 2.h),
+                  Text(
+                    data.subtitle,
+                    style: AppTextStyles.bodyMedium19.copyWith(
+                      fontSize: 10.sp,
+                      color: AppColors
+                          .cardLightTextColor, // A grey color is better here
+                    ),
+                  ),
+                  SizedBox(height: 12.h),
+
+                  // ── Price ─────────────────────────────────────────────────
+                  Text(
+                    data.price,
+                    style: AppTextStyles.bodyMedium15.copyWith(
+                      fontSize: 18.sp,
+                      color: AppColors.blackColor,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                  SizedBox(height: 12.h),
+
                   // ── Feature bullets ───────────────────────────────────────
                   ...data.features.map(
                     (f) => Padding(
-                      padding: EdgeInsets.only(bottom: 4.h),
+                      padding: EdgeInsets.only(bottom: 6.h),
                       child: _FeatureBullet(
                         label: f,
                         bulletColor: data.borderColor,
                       ),
                     ),
                   ),
-                  SizedBox(height: 16.h),
+                  const Spacer(),
+
                   // ── Boost button ──────────────────────────────────────────
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 13.w),
-                    child: _BoostButton(
-                      label: 'Boost for ${data.price}',
-                      backgroundColor: data.buttonColor,
-                      textColor: data.buttonTextColor,
-                      isOutlined: data.isOutlinedButton,
-                      outlineColor: data.borderColor,
-                      onTap: onBoostTap,
-                    ),
+                  _BoostButton(
+                    label: 'Boost for ${data.price}',
+                    backgroundColor: data.buttonColor,
+                    textColor: data.buttonTextColor,
+                    isOutlined: data.isOutlinedButton,
+                    outlineColor: data.borderColor,
+                    onTap: onBoostTap,
                   ),
                 ],
               ),

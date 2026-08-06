@@ -1,4 +1,3 @@
-import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
@@ -6,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AdPreviewInfoCard extends StatelessWidget {
-  final AnalyzeVideoResponseModel data;
+  final BuybackAnalyzeResponseModel data;
 
   const AdPreviewInfoCard({super.key, required this.data});
 
@@ -26,7 +25,7 @@ class AdPreviewInfoCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'Rs ${data.estimatedMarketPrice}',
+                'Rs ${data.suggestedPrice}',
                 style: AppTextStyles.title.copyWith(
                   fontSize: 24.sp,
                   fontWeight: FontWeight.w700,
@@ -39,8 +38,8 @@ class AdPreviewInfoCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Text(
-                  data.detectedCondition.isNotEmpty
-                      ? data.detectedCondition.toUpperCase()
+                  data.condition.isNotEmpty
+                      ? data.condition.toUpperCase()
                       : 'UNKNOWN',
                   style: AppTextStyles.buttonText2.copyWith(
                     color: AppColors.whiteColor,
@@ -53,7 +52,7 @@ class AdPreviewInfoCard extends StatelessWidget {
           ),
           SizedBox(height: 8.h),
           Text(
-            data.suggestedTitle.isNotEmpty ? data.suggestedTitle : 'No Title',
+            data.title.isNotEmpty ? data.title : 'No Title',
             style: AppTextStyles.title.copyWith(
               fontSize: 14.sp,
               fontWeight: FontWeight.w600,

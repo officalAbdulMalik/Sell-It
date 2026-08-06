@@ -344,6 +344,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       children: [
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             _buildCategoryItem('Phones', AppImages.phoneicon),
                             _buildCategoryItem('Cars', AppImages.carIcon),
@@ -367,6 +368,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         SizedBox(height: 14.h),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             _buildCategoryItem('Services', AppImages.services),
                             _buildCategoryItem('Pets', AppImages.pets),
@@ -414,6 +416,8 @@ class _SearchScreenState extends State<SearchScreen> {
         child: SizedBox(
           width: 50.w,
           child: Column(
+            mainAxisSize: MainAxisSize.min,
+            mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Container(
                 width: 40.w,
@@ -426,15 +430,19 @@ class _SearchScreenState extends State<SearchScreen> {
                 child: Image.asset(imagePath, height: 19.h, width: 19.w),
               ),
               SizedBox(height: 6.h),
-              Text(
-                title,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 9.5.sp,
-                  fontWeight: FontWeight.w700,
-                  height: 1.28,
-                  color: const Color(0xFF8B8E97),
+              Container(
+                height: 28.h,
+                alignment: Alignment.topCenter,
+                child: Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 9.5.sp,
+                    fontWeight: FontWeight.w700,
+                    height: 1.28,
+                    color: const Color(0xFF8B8E97),
+                  ),
                 ),
               ),
             ],

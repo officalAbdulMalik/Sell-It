@@ -5,12 +5,14 @@ abstract class RoomEvent {}
 class InitRoomRequested extends RoomEvent {
   final String adId;
   final String? roomId;
-  InitRoomRequested({required this.adId, this.roomId});
+  final String? otherUserId;
+  InitRoomRequested({required this.adId, this.roomId, this.otherUserId});
 }
 
 class LoadRoomHistory extends RoomEvent {
   final String roomId;
-  LoadRoomHistory({required this.roomId});
+  final String? otherUserId;
+  LoadRoomHistory({required this.roomId, this.otherUserId});
 }
 
 class SendMessageRequested extends RoomEvent {
@@ -62,6 +64,17 @@ class UnblockUserRequested extends RoomEvent {
   UnblockUserRequested({required this.userIdToUnblock, this.onComplete});
 }
 
+class OnlineUsersListReceived extends RoomEvent {
+  final List<String> onlineUserIds;
+  OnlineUsersListReceived({required this.onlineUserIds});
+}
+
+class UserStatusChanged extends RoomEvent {
+  final String userId;
+  final bool isOnline;
+  final String? lastSeen;
+  UserStatusChanged({required this.userId, required this.isOnline, this.lastSeen});
+}
 class DeleteSingleMessageRequested extends RoomEvent {
   final String messageId;
   final Function(bool success)? onComplete;

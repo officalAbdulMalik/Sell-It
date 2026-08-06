@@ -15,7 +15,8 @@ import '../../features/favorites/data/repository/favorite_repository.dart';
 import '../../features/favorites/presentation/bloc/favorite_bloc.dart';
 import '../../features/profile/data/repository/address_repository.dart';
 import '../../features/profile/presentation/bloc/address/address_bloc.dart';
-
+import '../../features/app_reviews/data/repository/app_review_repository.dart';
+import '../../features/app_reviews/presentation/bloc/app_review_bloc.dart';
 final sl = GetIt.instance;
 
 Future<void> init() async {
@@ -54,6 +55,10 @@ Future<void> init() async {
   // ==================== Features - Favorites ====================
   sl.registerFactory(() => FavoriteBloc(favoriteRepository: sl()));
   sl.registerLazySingleton<FavoriteRepository>(() => FavoriteRepository());
+
+  // ==================== Features - App Reviews ====================
+  sl.registerFactory(() => AppReviewBloc(sl()));
+  sl.registerLazySingleton<AppReviewRepository>(() => AppReviewRepository());
 
   // ==================== Core / Network ====================
   sl.registerLazySingleton<BaseApiService>(() => NetworkApiServices());

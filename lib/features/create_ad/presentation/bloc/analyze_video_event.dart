@@ -8,13 +8,22 @@ abstract class AnalyzeVideoEvent extends Equatable {
   List<Object?> get props => [];
 }
 
+/// Triggered when the user confirms the video (and optional extra images)
+/// and wants the AI to analyze them.
 class AnalyzeVideoRequested extends AnalyzeVideoEvent {
   final String videoPath;
 
-  const AnalyzeVideoRequested({required this.videoPath});
+  /// Extra images picked by the user from the gallery (in addition to the
+  /// 6 frames the BLoC will extract from [videoPath]).
+  final List<String> imagePaths;
+
+  const AnalyzeVideoRequested({
+    required this.videoPath,
+    this.imagePaths = const [],
+  });
 
   @override
-  List<Object?> get props => [videoPath];
+  List<Object?> get props => [videoPath, imagePaths];
 }
 
 class AnalyzeVideoProgressUpdated extends AnalyzeVideoEvent {
@@ -33,16 +42,36 @@ class AnalyzeVideoProgressUpdated extends AnalyzeVideoEvent {
 }
 
 class UpdateAssessmentRequested extends AnalyzeVideoEvent {
-  final AnalyzeVideoResponseModel data;
-  final List<String> deletedImages;
-  final List<String> newImages;
+  final BuybackAnalyzeResponseModel data;
+  final String thumbnailUrl;
 
   const UpdateAssessmentRequested({
     required this.data,
-    this.deletedImages = const [],
-    this.newImages = const [],
+    required this.thumbnailUrl,
   });
 
   @override
-  List<Object?> get props => [data, deletedImages, newImages];
+  List<Object?> get props => [data, thumbnailUrl];
+}
+
+class AnalyzeVideoCompletedEvent extends AnalyzeVideoEvent {
+  final BuybackAnalyzeResponseModel data;
+  final String videoPath;
+
+  const AnalyzeVideoCompletedEvent({
+    required this.data,
+    required this.videoPath,
+  });
+
+  @override
+  List<Object?> get props => [data, videoPath];
+}
+
+class AnalyzeVideoFailedEvent extends AnalyzeVideoEvent {
+  final String message;
+
+  const AnalyzeVideoFailedEvent({required this.message});
+
+  @override
+  List<Object?> get props => [message];
 }

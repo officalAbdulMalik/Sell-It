@@ -2,7 +2,9 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/components/custom_app_bar.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/features/chat/presentation/widgets/chat_message_widget.dart';
+import 'package:cell_it/core/widgets/dialogs/action_confirmation_dialog.dart';
+import 'package:cell_it/features/chat/presentation/widgets/chat_message_widget.dart'
+    hide ActionConfirmationDialog;
 import 'package:cell_it/features/profile/presentation/screens/change_password_screen.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';

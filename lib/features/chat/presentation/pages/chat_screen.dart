@@ -34,7 +34,8 @@ class ChatScreen extends StatefulWidget {
 class _ChatScreenState extends State<ChatScreen> {
   int _selectedTabIndex = 0; // Default to All
   final TextEditingController _searchController = TextEditingController();
-  final TextEditingController _tabletGlobalSearchController = TextEditingController();
+  final TextEditingController _tabletGlobalSearchController =
+      TextEditingController();
   late InboxBloc _inboxBloc;
   String? _selectedAdId;
   String? _selectedSellerName;
@@ -146,7 +147,9 @@ class _ChatScreenState extends State<ChatScreen> {
               AuthGate.check(context, () {
                 Navigator.push(
                   context,
-                  MaterialPageRoute(builder: (_) => const CreateListingScreen()),
+                  MaterialPageRoute(
+                    builder: (_) => const CreateListingScreen(),
+                  ),
                 );
               });
             },
@@ -173,7 +176,9 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
                       SizedBox(height: 10.h),
                       Expanded(
-                        child: SingleChildScrollView(child: _buildInboxList(isTablet: true)),
+                        child: SingleChildScrollView(
+                          child: _buildInboxList(isTablet: true),
+                        ),
                       ),
                     ],
                   ),
@@ -212,7 +217,12 @@ class _ChatScreenState extends State<ChatScreen> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(AppImages.chatIcon, height: 60.h, width: 60.w, color: AppColors.primaryColor),
+            Image.asset(
+              AppImages.chatIcon,
+              height: 60.h,
+              width: 60.w,
+              color: AppColors.primaryColor,
+            ),
             SizedBox(height: 16.h),
             Text(
               'Select a chat to view\nconversation',
@@ -249,7 +259,9 @@ class _ChatScreenState extends State<ChatScreen> {
             }
 
             return ListView.builder(
-              padding: isTablet ? EdgeInsets.only(bottom: 20.h) : EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 120.h),
+              padding: isTablet
+                  ? EdgeInsets.only(bottom: 20.h)
+                  : EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 120.h),
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: inboxes.length,
@@ -289,17 +301,17 @@ class _ChatScreenState extends State<ChatScreen> {
                   data: chatItemData,
                   adId: inbox.adId,
                   roomId: inbox.id,
-                  otherUserId: isSelling
-                      ? inbox.buyerId
-                      : inbox.sellerId,
-                  onChatSelected: isTablet ? (adId, sellerName, roomId, otherUserId) {
-                    setState(() {
-                      _selectedAdId = adId;
-                      _selectedSellerName = sellerName;
-                      _selectedRoomId = roomId;
-                      _selectedOtherUserId = otherUserId;
-                    });
-                  } : null,
+                  otherUserId: isSelling ? inbox.buyerId : inbox.sellerId,
+                  onChatSelected: isTablet
+                      ? (adId, sellerName, roomId, otherUserId) {
+                          setState(() {
+                            _selectedAdId = adId;
+                            _selectedSellerName = sellerName;
+                            _selectedRoomId = roomId;
+                            _selectedOtherUserId = otherUserId;
+                          });
+                        }
+                      : null,
                 );
               },
             );
@@ -353,7 +365,9 @@ class _ChatSkeleton extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Expanded(child: _Shimmer(width: double.infinity, height: 16)),
+                        Expanded(
+                          child: _Shimmer(width: double.infinity, height: 16),
+                        ),
                         SizedBox(width: 10),
                         _Shimmer(width: 40, height: 12),
                       ],

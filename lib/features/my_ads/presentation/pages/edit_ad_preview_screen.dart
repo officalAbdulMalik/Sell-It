@@ -1,4 +1,3 @@
-import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/features/ad_details/presentation/screens/image_gallery_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/ad_preview_details_tab.dart';
@@ -16,7 +15,7 @@ import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_event.
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_state.dart';
 
 class EditAdPreviewScreen extends StatefulWidget {
-  final AnalyzeVideoResponseModel data;
+  final BuybackAnalyzeResponseModel data;
   final String adId;
   final Map<String, dynamic> payload;
 
@@ -68,20 +67,20 @@ class _EditAdPreviewScreenState extends State<EditAdPreviewScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              widget.data.extractedImages.isNotEmpty
+              widget.data.localImagePaths.isNotEmpty
                   ? GestureDetector(
                       onTap: () {
                         Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (_) => ImageGalleryScreen(
-                              images: widget.data.extractedImages,
+                              images: widget.data.localImagePaths,
                             ),
                           ),
                         );
                       },
                       child: Image.network(
-                        widget.data.extractedImages.first,
+                        widget.data.localImagePaths.first,
                         width: double.infinity,
                         height: 250.h,
                         fit: BoxFit.cover,

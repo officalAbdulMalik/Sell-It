@@ -40,7 +40,13 @@ class ChatItemWidget extends StatelessWidget {
   final String adId;
   final String? roomId;
   final String? otherUserId;
-  final Function(String adId, String sellerName, String? roomId, String? otherUserId)? onChatSelected;
+  final Function(
+    String adId,
+    String sellerName,
+    String? roomId,
+    String? otherUserId,
+  )?
+  onChatSelected;
 
   const ChatItemWidget({
     super.key,

@@ -112,18 +112,11 @@ class Routes {
           settings: settings,
         );
       default:
+        // If the route is unrecognized (e.g. Flutter natively passing the deep link path like /category/mobile),
+        // fallback to SplashScreen. It will initialize the app and route to Home.
+        // Our DeepLinkService will push the actual deep link screen on top, creating a perfect back-stack!
         return MaterialPageRoute(
-          builder: (context) => Scaffold(
-            body: Center(
-              child: Text(
-                'No route defined for ${settings.name}',
-                style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ),
-          ),
+          builder: (context) => const SplashScreen(),
           settings: settings,
         );
     }

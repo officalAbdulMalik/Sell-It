@@ -56,4 +56,25 @@ class SharedPref {
     await _prefs.remove('user');
     await _prefs.remove('isLogin');
   }
+
+  Future<void> blockUserLocal(String userId) async {
+    final blockedList = _prefs.getStringList('blockedUsers') ?? [];
+    if (!blockedList.contains(userId)) {
+      blockedList.add(userId);
+      await _prefs.setStringList('blockedUsers', blockedList);
+    }
+  }
+
+  Future<void> unblockUserLocal(String userId) async {
+    final blockedList = _prefs.getStringList('blockedUsers') ?? [];
+    if (blockedList.contains(userId)) {
+      blockedList.remove(userId);
+      await _prefs.setStringList('blockedUsers', blockedList);
+    }
+  }
+
+  bool isUserBlockedLocal(String userId) {
+    final blockedList = _prefs.getStringList('blockedUsers') ?? [];
+    return blockedList.contains(userId);
+  }
 }

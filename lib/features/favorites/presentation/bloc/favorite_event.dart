@@ -9,7 +9,7 @@ abstract class FavoriteEvent extends Equatable {
 
 class LoadFavorites extends FavoriteEvent {
   final String? query;
-  
+
   const LoadFavorites({this.query});
 
   @override
@@ -18,11 +18,12 @@ class LoadFavorites extends FavoriteEvent {
 
 class ToggleFavorite extends FavoriteEvent {
   final String itemId;
+  final dynamic optimisticItem;
 
-  const ToggleFavorite(this.itemId);
+  const ToggleFavorite(this.itemId, {this.optimisticItem});
 
   @override
-  List<Object?> get props => [itemId];
+  List<Object?> get props => [itemId, optimisticItem];
 }
 
 class ClearFavorites extends FavoriteEvent {}

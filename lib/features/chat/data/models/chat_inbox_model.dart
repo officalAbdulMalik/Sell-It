@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class ChatInboxModel {
   final String id;
   final String adId;

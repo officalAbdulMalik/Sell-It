@@ -2,15 +2,9 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
-import 'package:cell_it/features/create_ad/presentation/pages/ad_preview_screen.dart';
-import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 
 class LeaveAdCreationDialog extends StatelessWidget {
-  final AnalyzeVideoResponseModel? data;
-  final String? videoPath;
-
-  const LeaveAdCreationDialog({super.key, this.data, this.videoPath});
+  const LeaveAdCreationDialog({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -67,7 +61,7 @@ class LeaveAdCreationDialog extends StatelessWidget {
                 onPressed: () {
                   // Pop the dialog
                   Navigator.of(context).pop();
-                  // Pop the current screen (Step 4) to go back to Step 3
+                  // Pop the current screen to go back
                   Navigator.of(context).pop();
                 },
                 style: ElevatedButton.styleFrom(

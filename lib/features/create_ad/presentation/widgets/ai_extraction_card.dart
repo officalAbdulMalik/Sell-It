@@ -23,14 +23,18 @@ class AiExtractionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     // Helper to determine status from matrix
     ExtractionStatus getStatus(String key) {
-      if (!statusMatrix.containsKey(key)) return ExtractionStatus.working;
+      if (!statusMatrix.containsKey(key)) return ExtractionStatus.skeleton;
       final val = statusMatrix[key];
-      if (val == true || val == 'done') return ExtractionStatus.done;
+      final valStr = val?.toString().toLowerCase();
+      if (val == true || valStr == 'done' || valStr == 'completed') {
+        return ExtractionStatus.done;
+      }
+      if (valStr == 'skeleton' || valStr == 'pending' || valStr == 'waiting') {
+        return ExtractionStatus.skeleton;
+      }
       return ExtractionStatus.working;
     }
 
-    // Default static layout if matrix is empty
-    final bool useStatic = statusMatrix.isEmpty;
 
     return GestureDetector(
       onTap: onTap,
@@ -108,42 +112,34 @@ class AiExtractionCard extends StatelessWidget {
             const Divider(color: AppColors.ScrollColor, height: 1),
             SizedBox(height: 16.h),
             // Status Items
-            if (useStatic) ...[
-              const ExtractionStatusItem(
-                title: 'Title',
-                status: ExtractionStatus.working,
-              ),
-              const ExtractionStatusItem(
-                title: 'Category',
-                status: ExtractionStatus.working,
-              ),
-              const ExtractionStatusItem(
-                title: 'Condition',
-                status: ExtractionStatus.working,
-              ),
-              const ExtractionStatusItem(
-                title: 'Price',
-                status: ExtractionStatus.working,
-              ),
-              const ExtractionStatusItem(
-                title: 'Description',
-                status: ExtractionStatus.working,
-              ),
-              const ExtractionStatusItem(
-                title: 'Details',
-                status: ExtractionStatus.working,
-              ),
-              const ExtractionStatusItem(
-                title: 'Photos',
-                status: ExtractionStatus.working,
-              ),
-            ] else ...[
-              for (final key in statusMatrix.keys)
-                ExtractionStatusItem(
-                  title: _capitalize(key),
-                  status: getStatus(key),
-                ),
-            ],
+            ExtractionStatusItem(
+              title: 'Title',
+              status: getStatus('title'),
+            ),
+            ExtractionStatusItem(
+              title: 'Category',
+              status: getStatus('category'),
+            ),
+            ExtractionStatusItem(
+              title: 'Condition',
+              status: getStatus('condition'),
+            ),
+            ExtractionStatusItem(
+              title: 'Price',
+              status: getStatus('price'),
+            ),
+            ExtractionStatusItem(
+              title: 'Description',
+              status: getStatus('description'),
+            ),
+            ExtractionStatusItem(
+              title: 'Details',
+              status: getStatus('details'),
+            ),
+            ExtractionStatusItem(
+              title: 'Photos',
+              status: getStatus('photos'),
+            ),
           ],
         ),
       ),

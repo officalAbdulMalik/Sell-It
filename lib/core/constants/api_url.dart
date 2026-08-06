@@ -34,6 +34,8 @@ class ApiUrl {
   static String getPublicProfile(String id) => '$baseUrl/user/profile/$id';
   static const String updateUserInfo = '$baseUrl/user/update-info';
   static const String postReview = '$baseUrl/review/post';
+  static const String postAppReview = '$baseUrl/app-reviews/post';
+  static const String getAppReviews = '$baseUrl/app-reviews';
   static String resolveUrl(String? url) {
     if (url == null || url.isEmpty) return '';
     return url.startsWith('http') ? url : '$storageBaseUrl$url';
@@ -55,6 +57,7 @@ class ApiUrl {
   static const String updateAssessmentData =
       '$baseUrl/assesment/update/:assessmentId';
   static const String analyzeVideo = '$baseUrl/buyback/analyze-video';
+  static const String buybackAnalyze = '$baseUrl/buyback/analyze';
   static String updateBuybackAssessment(String id) =>
       '$baseUrl/buyback/update-assessment/$id';
   static String getBuybackAssessment(String id) =>
@@ -101,14 +104,16 @@ class ApiUrl {
   static const String chatBotAsk = "$baseUrl/chatbot/ask";
   static const String chatBotHistory = "$baseUrl/chatbot/history";
   // BOOKING CHAT
-  static const String socketBaseUrl = 'https://techwow-backend.onrender.com';
+
   static const String chatSocketUrl =
-      'https://sell-it-backend-c9lb.onrender.com';
+      'https://sell-it-dgfjhrbyahf3bshh.centralindia-01.azurewebsites.net';
   static const String createRoom = '$baseUrl/chat/room';
   static const String sendRoomMessage = '$baseUrl/chat/message';
   static const String sendRoomMediaMessage = '$baseUrl/chat/message/media';
-  static String deleteMessage(String messageId) =>
+  static String deleteSingleMessage(String messageId) =>
       '$baseUrl/chat/message/$messageId';
+  static String deleteAllMessages(String roomId) =>
+      '$baseUrl/chat/delete/$roomId';
   static String getRoomMessages(String roomId) =>
       '$baseUrl/chat/history/$roomId';
   static const String getInbox = '$baseUrl/chat/inbox';

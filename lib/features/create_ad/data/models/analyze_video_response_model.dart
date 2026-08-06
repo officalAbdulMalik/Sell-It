@@ -1,11 +1,10 @@
+// ── Old model used by the update-assessment / patch flow ─────────────────────
+
 class AnalyzeVideoAdditionalField {
   final String label;
   final String value;
 
-  const AnalyzeVideoAdditionalField({
-    required this.label,
-    required this.value,
-  });
+  const AnalyzeVideoAdditionalField({required this.label, required this.value});
 
   factory AnalyzeVideoAdditionalField.fromJson(Map<String, dynamic> json) {
     return AnalyzeVideoAdditionalField(
@@ -15,10 +14,7 @@ class AnalyzeVideoAdditionalField {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'label': label,
-      'value': value,
-    };
+    return {'label': label, 'value': value};
   }
 }
 
@@ -97,11 +93,17 @@ class AnalyzeVideoResponseModel {
       processor: json['processor']?.toString() ?? '',
       memory: json['memory']?.toString() ?? '',
       storage: json['storage']?.toString() ?? '',
-      additionalFields: (json['additionalFields'] as List?)
-              ?.map((e) => AnalyzeVideoAdditionalField.fromJson(Map<String, dynamic>.from(e)))
+      additionalFields:
+          (json['additionalFields'] as List?)
+              ?.map(
+                (e) => AnalyzeVideoAdditionalField.fromJson(
+                  Map<String, dynamic>.from(e),
+                ),
+              )
               .toList() ??
           [],
-      extractedImages: (json['extractedImages'] as List<dynamic>?)
+      extractedImages:
+          (json['extractedImages'] as List<dynamic>?)
               ?.map((e) => e.toString())
               .toList() ??
           [],
@@ -152,3 +154,173 @@ class AnalyzeVideoResponseModel {
   }
 }
 
+// ── New model for POST buyback/analyze response ───────────────────────────────
+
+class BuybackAnalyzeDetails {
+  final String brand;
+  final String model;
+  final String storage;
+  final String screenCondition;
+  final String bodyCondition;
+  final String processor;
+  final String memory;
+  final String year;
+
+  const BuybackAnalyzeDetails({
+    required this.brand,
+    required this.model,
+    required this.storage,
+    required this.screenCondition,
+    required this.bodyCondition,
+    this.processor = '',
+    this.memory = '',
+    this.year = '',
+  });
+
+  factory BuybackAnalyzeDetails.fromJson(Map<String, dynamic> json) {
+    return BuybackAnalyzeDetails(
+      brand: json['brand']?.toString() ?? '',
+      model: json['model']?.toString() ?? '',
+      storage: json['storage']?.toString() ?? '',
+      screenCondition: json['screenCondition']?.toString() ?? '',
+      bodyCondition: json['bodyCondition']?.toString() ?? '',
+      processor: json['processor']?.toString() ?? '',
+      memory: json['memory']?.toString() ?? '',
+      year: json['year']?.toString() ?? '',
+    );
+  }
+
+  factory BuybackAnalyzeDetails.empty() {
+    return const BuybackAnalyzeDetails(
+      brand: '',
+      model: '',
+      storage: '',
+      screenCondition: '',
+      bodyCondition: '',
+      processor: '',
+      memory: '',
+      year: '',
+    );
+  }
+
+  BuybackAnalyzeDetails copyWith({
+    String? brand,
+    String? model,
+    String? storage,
+    String? screenCondition,
+    String? bodyCondition,
+    String? processor,
+    String? memory,
+    String? year,
+  }) {
+    return BuybackAnalyzeDetails(
+      brand: brand ?? this.brand,
+      model: model ?? this.model,
+      storage: storage ?? this.storage,
+      screenCondition: screenCondition ?? this.screenCondition,
+      bodyCondition: bodyCondition ?? this.bodyCondition,
+      processor: processor ?? this.processor,
+      memory: memory ?? this.memory,
+      year: year ?? this.year,
+    );
+  }
+}
+
+class BuybackAnalyzeResponseModel {
+  final String assessmentId;
+  final String title;
+  final String category;
+  final String condition;
+  final num suggestedPrice;
+  final String description;
+  final BuybackAnalyzeDetails details;
+
+  /// Network URLs returned from the API (if any)
+  final List<String> extractedImages;
+
+  /// Local file paths for extracted video frames + user-picked images.
+  /// These are shown in the Review screen carousel.
+  final List<String> localImagePaths;
+
+  final List<AnalyzeVideoAdditionalField> additionalFields;
+
+  const BuybackAnalyzeResponseModel({
+    required this.assessmentId,
+    required this.title,
+    required this.category,
+    required this.condition,
+    required this.suggestedPrice,
+    required this.description,
+    required this.details,
+    this.extractedImages = const [],
+    this.localImagePaths = const [],
+    this.additionalFields = const [],
+  });
+
+  factory BuybackAnalyzeResponseModel.empty() {
+    return BuybackAnalyzeResponseModel(
+      assessmentId: '',
+      title: '',
+      category: '',
+      condition: '',
+      suggestedPrice: 0,
+      description: '',
+      details: BuybackAnalyzeDetails.empty(),
+      additionalFields: [],
+    );
+  }
+
+  factory BuybackAnalyzeResponseModel.fromJson(
+    Map<String, dynamic> json, {
+    List<String> localImagePaths = const [],
+  }) {
+    final detailsJson = json['details'];
+    return BuybackAnalyzeResponseModel(
+      assessmentId:
+          json['assessmentId']?.toString() ??
+          json['_id']?.toString() ??
+          json['id']?.toString() ??
+          '',
+      title: json['title']?.toString() ?? '',
+      category: json['category']?.toString() ?? '',
+      condition: json['condition']?.toString() ?? '',
+      suggestedPrice: json['suggestedPrice'] ?? 0,
+      description: json['description']?.toString() ?? '',
+      details: detailsJson != null
+          ? BuybackAnalyzeDetails.fromJson(
+              Map<String, dynamic>.from(detailsJson),
+            )
+          : BuybackAnalyzeDetails.empty(),
+      extractedImages:
+          (json['extractedImages'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          [],
+      localImagePaths: localImagePaths,
+    );
+  }
+
+  BuybackAnalyzeResponseModel copyWith({
+    String? assessmentId,
+    String? title,
+    String? category,
+    String? condition,
+    num? suggestedPrice,
+    String? description,
+    BuybackAnalyzeDetails? details,
+    List<String>? extractedImages,
+    List<String>? localImagePaths,
+  }) {
+    return BuybackAnalyzeResponseModel(
+      assessmentId: assessmentId ?? this.assessmentId,
+      title: title ?? this.title,
+      category: category ?? this.category,
+      condition: condition ?? this.condition,
+      suggestedPrice: suggestedPrice ?? this.suggestedPrice,
+      description: description ?? this.description,
+      details: details ?? this.details,
+      extractedImages: extractedImages ?? this.extractedImages,
+      localImagePaths: localImagePaths ?? this.localImagePaths,
+    );
+  }
+}

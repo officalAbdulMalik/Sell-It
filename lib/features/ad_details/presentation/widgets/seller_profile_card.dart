@@ -2,17 +2,20 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 
 class SellerProfileCard extends StatelessWidget {
   final String userName;
   final String memberSince;
   final int listingCount;
+  final bool isLive;
 
   const SellerProfileCard({
     super.key,
     required this.userName,
     this.memberSince = 'Jan 2022', // Default fallback
     this.listingCount = 47, // Default fallback
+    this.isLive = false,
   });
 
   String _getInitials(String name) {
@@ -22,6 +25,15 @@ class SellerProfileCard extends StatelessWidget {
       return '${names[0][0]}${names[1][0]}'.toUpperCase();
     }
     return name[0].toUpperCase();
+  }
+
+  String get _formattedMemberSince {
+    try {
+      final date = DateTime.parse(memberSince);
+      return DateFormat('MMM yyyy').format(date);
+    } catch (e) {
+      return memberSince;
+    }
   }
 
   @override
@@ -56,19 +68,23 @@ class SellerProfileCard extends StatelessWidget {
                   ),
                 ),
               ),
-              Positioned(
-                right: -2.w,
-                bottom: -2.h,
-                child: Container(
-                  width: 14.w,
-                  height: 14.w,
-                  decoration: BoxDecoration(
-                    color: AppColors.activeStatusColor, // Green dot
-                    shape: BoxShape.circle,
-                    border: Border.all(color: AppColors.whiteColor, width: 2.w),
+              if (isLive)
+                Positioned(
+                  right: -2.w,
+                  bottom: -2.h,
+                  child: Container(
+                    width: 14.w,
+                    height: 14.w,
+                    decoration: BoxDecoration(
+                      color: AppColors.activeStatusColor, // Green dot
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: AppColors.whiteColor,
+                        width: 2.w,
+                      ),
+                    ),
                   ),
                 ),
-              ),
             ],
           ),
           SizedBox(width: 16.w),
@@ -79,7 +95,7 @@ class SellerProfileCard extends StatelessWidget {
                 Text(displayName, style: AppTextStyles.title3),
                 SizedBox(height: 4.h),
                 Text(
-                  'Member since $memberSince · $listingCount listings',
+                  'Member since $_formattedMemberSince · $listingCount listings',
                   style: AppTextStyles.bodyMedium20,
                 ),
               ],

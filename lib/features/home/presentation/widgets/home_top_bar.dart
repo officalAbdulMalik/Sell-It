@@ -117,8 +117,8 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                           state.profileData.name!.isNotEmpty) {
                         final parts = state.profileData.name!.trim().split(' ');
                         if (parts.length > 1 && parts[1].isNotEmpty) {
-                          initials =
-                              '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+                          initials = '${parts[0][0]}${parts[1][0]}'
+                              .toUpperCase();
                         } else {
                           initials = parts[0][0].toUpperCase();
                         }
@@ -153,7 +153,9 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                                 color: AppColors.liveColor,
                                 shape: BoxShape.circle,
                                 border: Border.all(
-                                    color: AppColors.whiteColor, width: 2),
+                                  color: AppColors.whiteColor,
+                                  width: 2,
+                                ),
                               ),
                             ),
                           ),

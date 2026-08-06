@@ -186,6 +186,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             padding: EdgeInsets.only(top: isLandscape ? 4 : 14),
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
+              borderRadius: BorderRadius.only(),
               border: Responsive.isTablet(context)
                   ? null
                   : Border(top: BorderSide(color: Color(0xffE7E5E0))),
@@ -453,53 +454,153 @@ class _ChatInputAreaState extends State<ChatInputArea> {
   }
 
   void _showAttachmentBottomSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: Colors.transparent,
-      builder: (context) {
-        return Container(
-          padding: EdgeInsets.only(
-            top: 12.h,
-            bottom: MediaQuery.of(context).padding.bottom + 16.h,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.whiteColor,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
-          ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              // Grabber
-              Container(
-                width: 40.w,
-                height: 4.h,
-                decoration: BoxDecoration(
-                  color: AppColors.ScrollColor,
-                  borderRadius: BorderRadius.circular(4.r),
+    final isTablet = Responsive.isTablet(context);
+
+    if (isTablet) {
+      showDialog(
+        context: context,
+        builder: (context) {
+          return Dialog(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            insetPadding: EdgeInsets.zero,
+            alignment: Alignment.bottomLeft,
+            child: Container(
+              width: 200.w,
+              margin: EdgeInsets.only(left: 364.w, bottom: 80.h),
+              padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 20.w),
+              decoration: BoxDecoration(
+                color: AppColors.whiteColor,
+                borderRadius: BorderRadius.circular(16.r),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withOpacity(0.05),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  GestureDetector(
+                    onTap: () => _pickImage(ImageSource.gallery, context),
+                    behavior: HitTestBehavior.opaque,
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(8.w),
+                          decoration: BoxDecoration(
+                            color: AppColors.stepperTextColor.withValues(
+                              alpha: 0.1,
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Image.asset(
+                            AppImages.gallery,
+                            height: 16.h,
+                            width: 16.w,
+                            color: AppColors.stepperTextColor,
+                          ),
+                        ),
+                        SizedBox(width: 12.w),
+                        Text(
+                          'Upload',
+                          style: AppTextStyles.bodyMedium19.copyWith(
+                            color: AppColors.blackTextColor,
+                            fontSize: 14.sp,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 20.h),
+                  GestureDetector(
+                    onTap: () => _openLocation(context),
+                    behavior: HitTestBehavior.opaque,
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(8.w),
+                          decoration: BoxDecoration(
+                            color: AppColors.stepperTextColor.withValues(
+                              alpha: 0.1,
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Image.asset(
+                            AppImages.locationIcon,
+                            height: 16.h,
+                            width: 16.w,
+                            color: AppColors.stepperTextColor,
+                          ),
+                        ),
+                        SizedBox(width: 12.w),
+                        Text(
+                          'Location',
+                          style: AppTextStyles.bodyMedium19.copyWith(
+                            color: AppColors.blackTextColor,
+                            fontSize: 14.sp,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      );
+    } else {
+      showModalBottomSheet(
+        context: context,
+        backgroundColor: Colors.transparent,
+        builder: (context) {
+          return Container(
+            padding: EdgeInsets.only(
+              top: 12.h,
+              bottom: MediaQuery.of(context).padding.bottom + 16.h,
+            ),
+            decoration: BoxDecoration(
+              color: AppColors.whiteColor,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                // Grabber
+                Container(
+                  width: 40.w,
+                  height: 4.h,
+                  decoration: BoxDecoration(
+                    color: AppColors.ScrollColor,
+                    borderRadius: BorderRadius.circular(4.r),
+                  ),
                 ),
-              ),
-              SizedBox(height: 24.h),
-              _buildAttachmentOption(
-                AppImages.camera,
-                'Camera',
-                () => _pickImage(ImageSource.camera, context),
-              ),
-              _buildAttachmentOption(
-                AppImages.gallery,
-                'Photos',
-                () => _pickImage(ImageSource.gallery, context),
-              ),
-              _buildAttachmentOption(
-                AppImages.locationIcon,
-                'Location',
-                () => _openLocation(context),
-              ),
-              SizedBox(height: 16.h),
-            ],
-          ),
-        );
-      },
-    );
+                SizedBox(height: 24.h),
+                _buildAttachmentOption(
+                  AppImages.camera,
+                  'Camera',
+                  () => _pickImage(ImageSource.camera, context),
+                ),
+                _buildAttachmentOption(
+                  AppImages.gallery,
+                  'Photos',
+                  () => _pickImage(ImageSource.gallery, context),
+                ),
+                _buildAttachmentOption(
+                  AppImages.locationIcon,
+                  'Location',
+                  () => _openLocation(context),
+                ),
+                SizedBox(height: 16.h),
+              ],
+            ),
+          );
+        },
+      );
+    }
   }
 
   Future<void> _openLocation(BuildContext sheetContext) async {

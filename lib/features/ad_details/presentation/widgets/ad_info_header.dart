@@ -5,6 +5,7 @@ import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 
 class AdInfoHeader extends StatelessWidget {
   final HomeProductData product;
@@ -17,6 +18,18 @@ class AdInfoHeader extends StatelessWidget {
     this.data,
     required this.ontap,
   });
+
+  String _getFormattedDate() {
+    if (data != null && data!.createdAt.isNotEmpty) {
+      try {
+        final date = DateTime.parse(data!.createdAt);
+        return DateFormat('dd MMM, yyyy').format(date);
+      } catch (e) {
+        return product.timeAgo;
+      }
+    }
+    return product.timeAgo;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -75,14 +88,27 @@ class AdInfoHeader extends StatelessWidget {
               children: [
                 Image.asset(AppImages.locationIcon, height: 18.h, width: 18.w),
                 SizedBox(width: 4.w),
-                Text(product.displayLocation, style: AppTextStyles.cardText3),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppColors.stepperTextColor,
-                  size: 20.sp,
+                Expanded(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(
+                        child: Text(
+                          "peshawr pakistan usa canada indai fld",
+                          style: AppTextStyles.cardText3,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.stepperTextColor,
+                        size: 20.sp,
+                      ),
+                    ],
+                  ),
                 ),
-                const Spacer(),
-                Text(product.timeAgo, style: AppTextStyles.cardText3),
+                Text(_getFormattedDate(), style: AppTextStyles.cardText3),
               ],
             ),
           ),

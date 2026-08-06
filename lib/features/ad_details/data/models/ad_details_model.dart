@@ -18,6 +18,32 @@ class AdDetailsAdditionalField {
   }
 }
 
+class AdDetailsSeller {
+  final String id;
+  final String name;
+  final String email;
+  final String memberSince;
+  final int totalListings;
+
+  const AdDetailsSeller({
+    required this.id,
+    required this.name,
+    required this.email,
+    required this.memberSince,
+    required this.totalListings,
+  });
+
+  factory AdDetailsSeller.fromJson(Map<String, dynamic> json) {
+    return AdDetailsSeller(
+      id: json['_id']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      email: json['email']?.toString() ?? '',
+      memberSince: json['memberSince']?.toString() ?? '',
+      totalListings: json['totalListings'] ?? 0,
+    );
+  }
+}
+
 class AdDetailsModel {
   final String assessmentId;
   final String suggestedTitle;
@@ -36,6 +62,7 @@ class AdDetailsModel {
   final String status;
   final String createdAt;
   final String updatedAt;
+  final AdDetailsSeller? seller;
 
   const AdDetailsModel({
     required this.assessmentId,
@@ -55,6 +82,7 @@ class AdDetailsModel {
     required this.status,
     required this.createdAt,
     required this.updatedAt,
+    this.seller,
   });
 
   factory AdDetailsModel.fromJson(Map<String, dynamic> json) {
@@ -76,23 +104,26 @@ class AdDetailsModel {
           return (json['additionalFields'] as List)
               .map((e) => AdDetailsAdditionalField.fromJson(e))
               .toList();
-        } else if (json['aiAnalysis'] != null && json['aiAnalysis']['additionalFields'] != null) {
+        } else if (json['aiAnalysis'] != null &&
+            json['aiAnalysis']['additionalFields'] != null) {
           return (json['aiAnalysis']['additionalFields'] as List)
               .map((e) => AdDetailsAdditionalField.fromJson(e))
               .toList();
         }
         return <AdDetailsAdditionalField>[];
       }(),
-      extractedImages: (json['extractedImages'] as List?)
+      extractedImages:
+          (json['extractedImages'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
-          (json['images'] as List?)
-              ?.map((e) => e.toString())
-              .toList() ??
+          (json['images'] as List?)?.map((e) => e.toString()).toList() ??
           [],
       status: json['status']?.toString() ?? '',
       createdAt: json['createdAt']?.toString() ?? '',
       updatedAt: json['updatedAt']?.toString() ?? '',
+      seller: json['seller'] != null
+          ? AdDetailsSeller.fromJson(json['seller'])
+          : null,
     );
   }
 }

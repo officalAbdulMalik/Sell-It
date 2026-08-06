@@ -11,6 +11,7 @@ import 'package:cell_it/core/constants/api_url.dart';
 import 'package:video_player/video_player.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_recommended_section.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/stat_data.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class AnalyticsTab extends StatelessWidget {
   final MyAdModel ad;
@@ -81,10 +82,10 @@ class AnalyticsTab extends StatelessWidget {
             physics: const NeverScrollableScrollPhysics(),
             itemCount: displayStats.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 3,
+              crossAxisCount: Responsive.isTablet(context) ? 2 : 3,
               mainAxisSpacing: 10.h,
-              crossAxisSpacing: 10.w,
-              childAspectRatio: 1.10,
+              crossAxisSpacing: Responsive.isTablet(context) ? 14.w : 10.w,
+              childAspectRatio: Responsive.isTablet(context) ? 1.75 : 1.10,
             ),
             itemBuilder: (_, i) => AnalyticCard(data: displayStats[i]),
           ),
@@ -118,17 +119,6 @@ class AnalyticsTab extends StatelessWidget {
                   child: WeeklyChart(data: weeklyData, labels: weekDays),
                 ),
               ],
-            ),
-          ),
-          SizedBox(height: 30.h),
-          Text(
-            'View this week',
-            style: AppTextStyles.title2.copyWith(
-              fontWeight: FontWeight.w700,
-              fontSize: 16.sp,
-              letterSpacing: -0.78,
-              height: 26 / 16,
-              color: AppColors.blackTextColor,
             ),
           ),
         ],

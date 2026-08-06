@@ -1,3 +1,5 @@
+import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/widgets/dialogs/action_confirmation_dialog.dart';
 import 'package:cell_it/core/widgets/auto_play_video_preview.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
@@ -89,504 +91,605 @@ class _MyAdCardState extends State<MyAdCard> {
             right: 22.w,
             bottom: 14.h,
           ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // ── Top row: image + info + status badge ──────────────────────
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+          child: Builder(
+            builder: (context) {
+              final bottomContent = Column(
+                crossAxisAlignment: Responsive.isTablet(context)
+                    ? CrossAxisAlignment.end
+                    : CrossAxisAlignment.start,
                 children: [
-                  // Image with optional FEATURED/TRENDING badge
-                  Stack(
-                    children: [
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(12.r),
-                        child: SizedBox(
-                          height: 90.h,
-                          width: 90.w,
-                          child: Stack(
-                            fit: StackFit.expand,
-                            children: [
-                              Image.network(
-                                ad.imageUrl,
-                                fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => Container(
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFF3F4F6),
-                                    borderRadius: BorderRadius.circular(12.r),
-                                  ),
-                                  child: Icon(
-                                    Icons.image_not_supported_outlined,
-                                    color: AppColors.cardLightTextColor,
-                                    size: 28.sp,
-                                  ),
+                  // ── Rejected: Policy Violation box ────────────────────────────
+                  if (_isRejected && ad.rejectionReason != null) ...[
+                    SizedBox(height: 10.h),
+                    _PolicyViolationBox(
+                      title: ad.rejectionTitle ?? 'Policy Violation',
+                      reason: ad.rejectionReason!,
+                    ),
+                    SizedBox(height: 10.h),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: _ResubmitButton(
+                        onTap: () async {
+                          if (_isDeleting) return;
+                          setState(() {
+                            _isDeleting = true;
+                          });
+
+                          try {
+                            await MyAdsRepository().resubmitAd(ad.id);
+                            if (mounted) {
+                              context.read<MyAdsBloc>().add(
+                                GetMyAdsRequested(),
+                              );
+                            }
+                          } catch (e) {
+                            if (mounted) {
+                              setState(() {
+                                _isDeleting = false;
+                              });
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text('Failed to resubmit ad: $e'),
                                 ),
-                              ),
-                              if (ad.videoUrl != null &&
-                                  ad.videoUrl!.isNotEmpty)
-                                AutoPlayVideoPreview(
-                                  videoUrl: ad.videoUrl!,
-                                  visibilityKey: 'my-ad-card-${ad.id}',
-                                ),
-                            ],
-                          ),
-                        ),
+                              );
+                            }
+                          }
+                        },
                       ),
-                      if (ad.badge != null) _BadgeLabel(badge: ad.badge!),
-                    ],
-                  ),
+                    ),
 
-                  SizedBox(width: 16.w),
-
-                  // Ad info
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    // ── Pending: Edit Submission + Withdraw ───────────────────────
+                  ] else if (_isPending) ...[
+                    SizedBox(height: 12.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
                       children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            // Price
-                            Expanded(
-                              child: Text(
-                                ad.price,
-                                style: AppTextStyles.title2.copyWith(
-                                  fontSize: isLandscape ? 16.sp : null,
-                                  color: AppColors.blackTextColor,
-                                ),
+                        _ActionButton(
+                          width: 120.w,
+                          imagePath: AppImages.resubmit,
+                          label: 'Edit Submission',
+                          onTap: () async {
+                            final result = await Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) =>
+                                    EditAdScreenProvider(adId: ad.id),
                               ),
-                            ),
-                            // Status chip (shows condition if available, otherwise status)
-                            _StatusBadge(status: ad.status),
-                          ],
+                            );
+                            if (result == true) {
+                              context.read<MyAdsBloc>().add(
+                                GetMyAdsRequested(),
+                              );
+                            }
+                          },
+                          containerColor: AppColors.containercolor,
+                          isOutlined: true,
                         ),
-                        SizedBox(height: 3.h),
-                        // Title
-                        Text(
-                          ad.title,
-                          style: AppTextStyles.cardText2.copyWith(
-                            fontSize: isLandscape ? 11.sp : 14.sp,
-                            color: AppColors.blackColor,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        SizedBox(height: 3.h),
-                        // Location
-                        Row(
-                          children: [
-                            Image.asset(
-                              color: AppColors.cardLightTextColor,
-                              AppImages.locationIcon,
-                              height: 12.h,
-                              width: 12.w,
-                            ),
-                            SizedBox(width: 1.w),
-                            Text(
-                              ad.location,
-                              style: AppTextStyles.bodyMedium20.copyWith(
-                                fontSize: isLandscape ? 10.sp : null,
-                                color: AppColors.cardLightTextColor,
+                        SizedBox(width: 10.w),
+                        _WithdrawButton(
+                          onTap: () {
+                            if (_isDeleting) return;
+                            showDialog(
+                              context: context,
+                              builder: (context) => ActionConfirmationDialog(
+                                title: 'Withdraw Ad',
+                                subtitle:
+                                    'Are you sure you want to withdraw from\nthis Ad?',
+                                isDestructive: true,
+                                onYes: () async {
+                                  setState(() {
+                                    _isDeleting = true;
+                                  });
+
+                                  try {
+                                    await MyAdsRepository().withdrawAd(ad.id);
+                                    if (mounted) {
+                                      context.read<MyAdsBloc>().add(
+                                        GetMyAdsRequested(),
+                                      );
+                                    }
+                                  } catch (e) {
+                                    if (mounted) {
+                                      setState(() {
+                                        _isDeleting = false;
+                                      });
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Failed to withdraw ad: $e',
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  }
+                                },
                               ),
-                            ),
-                            SizedBox(width: 2.w),
-                            Text(
-                              "• " + ad.date,
-                              style: AppTextStyles.bodyMedium20.copyWith(
-                                fontSize: isLandscape ? 10.sp : 11.sp,
-                                color: AppColors.cardLightTextColor,
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: 6.h),
-                        // Category & ad number
-                        Row(
-                          children: [
-                            Image.asset(
-                              color: AppColors.cardLightTextColor,
-                              AppImages.categoryIcon,
-                              height: 12.h,
-                              width: 12.w,
-                            ),
-                            SizedBox(width: 2.w),
-                            Expanded(
-                              child: Text(
-                                '${ad.category}  ·  ${ad.adNumber}',
-                                style: AppTextStyles.bodyMedium20.copyWith(
-                                  fontSize: isLandscape ? 10.sp : 11.sp,
-                                  color: AppColors.cardLightTextColor,
-                                ),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                          ],
+                            );
+                          },
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
+                    // ── Inactive: Reactivate + Duplicate + Delete ──────────────────
+                  ] else if (_isInactive) ...[
+                    SizedBox(height: 12.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: [
+                        _InactiveButton(
+                          width: 95.w,
+                          imagePath: AppImages.reactive,
+                          label: 'Reactivate',
+                          containercolor: const Color(0xFFCDFAD8),
+                          color: const Color(0xFF22C55E),
+                          onTap: () async {
+                            if (_isDeleting) return;
+                            setState(() {
+                              _isDeleting = true;
+                            });
 
-              // ── Rejected: Policy Violation box ────────────────────────────
-              if (_isRejected && ad.rejectionReason != null) ...[
-                SizedBox(height: 10.h),
-                _PolicyViolationBox(
-                  title: ad.rejectionTitle ?? 'Policy Violation',
-                  reason: ad.rejectionReason!,
-                ),
-                SizedBox(height: 10.h),
-                _ResubmitButton(
-                  onTap: () async {
-                    if (_isDeleting) return;
-                    setState(() {
-                      _isDeleting = true;
-                    });
+                            try {
+                              await MyAdsRepository().reactivateAd(ad.id);
+                              if (mounted) {
+                                context.read<MyAdsBloc>().add(
+                                  GetMyAdsRequested(),
+                                );
+                              }
+                            } catch (e) {
+                              if (mounted) {
+                                setState(() {
+                                  _isDeleting = false;
+                                });
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Failed to reactivate ad: $e',
+                                    ),
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                        ),
+                        SizedBox(width: 8.w),
+                        _InactiveButton(
+                          width: 95.w,
+                          imagePath: AppImages.dublicate,
+                          label: 'Duplicate',
+                          color: AppColors.stepperTextColor,
+                          containercolor: AppColors.containercolor,
+                          isOutlined: true,
+                          onTap: () async {
+                            if (_isDeleting) return;
+                            setState(() {
+                              _isDeleting = true;
+                            });
 
-                    try {
-                      await MyAdsRepository().resubmitAd(ad.id);
-                      if (mounted) {
-                        context.read<MyAdsBloc>().add(GetMyAdsRequested());
-                      }
-                    } catch (e) {
-                      if (mounted) {
-                        setState(() {
-                          _isDeleting = false;
-                        });
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Failed to resubmit ad: $e')),
+                            try {
+                              final response = await MyAdsRepository()
+                                  .duplicateAd(ad.id);
+
+                              if (mounted) {
+                                if (response['success'] == true) {
+                                  // Refresh the ads list
+                                  context.read<MyAdsBloc>().add(
+                                    GetMyAdsRequested(),
+                                  );
+                                } else {
+                                  setState(() {
+                                    _isDeleting = false;
+                                  });
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(
+                                      content: Text(
+                                        response['message'] ??
+                                            'Failed to duplicate ad',
+                                      ),
+                                    ),
+                                  );
+                                }
+                              }
+                            } catch (e) {
+                              if (mounted) {
+                                setState(() {
+                                  _isDeleting = false;
+                                });
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text('Error duplicating ad: $e'),
+                                  ),
+                                );
+                              }
+                            }
+                          },
+                        ),
+                        SizedBox(width: 8.w),
+                        _InactiveButton(
+                          width: 95.w,
+                          imagePath: AppImages.deleteAd,
+                          label: 'Delete',
+                          color: AppColors.redColor1,
+                          containercolor: AppColors.bannerColor1,
+                          onTap: () {
+                            if (_isDeleting) return;
+                            showDialog(
+                              context: context,
+                              builder: (context) => ActionConfirmationDialog(
+                                title: 'Delete Ad',
+                                subtitle:
+                                    'Are you sure you want to delete this\nAd?',
+                                isDestructive: true,
+                                onYes: () async {
+                                  setState(() {
+                                    _isDeleting = true;
+                                  });
+
+                                  try {
+                                    await MyAdsRepository().deleteAd(ad.id);
+                                    if (mounted) {
+                                      context.read<MyAdsBloc>().add(
+                                        GetMyAdsRequested(),
+                                      );
+                                    }
+                                  } catch (e) {
+                                    if (mounted) {
+                                      setState(() {
+                                        _isDeleting = false;
+                                      });
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Failed to delete ad: $e',
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  }
+                                },
+                              ),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+
+                    // ── Active: stats + Edit + Promote ──────────────────────────────
+                  ] else ...[
+                    SizedBox(height: 10.h),
+                    Builder(
+                      builder: (context) {
+                        final statsContent = Row(
+                          children: [
+                            _StatItem(
+                              imagePath: AppImages.eyeGrey,
+                              value: _formatCount(ad.views),
+                            ),
+                            SizedBox(width: 14.w),
+                            _StatItem(
+                              imagePath: AppImages.saveGrey,
+                              value: _formatCount(ad.likes),
+                            ),
+                            SizedBox(width: 14.w),
+                            _StatItem(
+                              imagePath: AppImages.chatGrey,
+                              value: _formatCount(ad.comments),
+                            ),
+                            SizedBox(width: 14.w),
+                            _StatItem(
+                              imagePath: AppImages.downloadGrey,
+                              value: _formatCount(ad.shares),
+                            ),
+                          ],
                         );
-                      }
-                    }
-                  },
-                ),
 
-                // ── Pending: Edit Submission + Withdraw ───────────────────────
-              ] else if (_isPending) ...[
-                SizedBox(height: 12.h),
-                Row(
-                  children: [
-                    _ActionButton(
-                      width: 120.w,
-                      imagePath: AppImages.resubmit,
-                      label: 'Edit Submission',
-                      onTap: () async {
-                        final result = await Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) =>
-                                EditAdScreenProvider(adId: ad.id),
+                        final buttonsContent = SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: [
+                              _ActionButton(
+                                width: 80.w,
+                                imagePath: AppImages.resubmit,
+                                label: 'Edit',
+                                containerColor: const Color(0xFFD5E9FF),
+                                textColor: const Color(0xFF4C6FFF),
+                                onTap: () async {
+                                  final result = await Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          EditAdScreenProvider(adId: ad.id),
+                                    ),
+                                  );
+                                  if (result == true) {
+                                    context.read<MyAdsBloc>().add(
+                                      GetMyAdsRequested(),
+                                    );
+                                  }
+                                },
+                                isOutlined: true,
+                              ),
+                              SizedBox(width: 10.w),
+                              _ActionButton(
+                                width: 80.w,
+                                imagePath: AppImages.boster,
+                                containerColor: const Color(0xFFFFE4CA),
+                                textColor: const Color(0xFFED6F21),
+                                label: 'Promote',
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => PromoteAdScreen(ad: ad),
+                                    ),
+                                  );
+                                },
+                                isOutlined: false,
+                              ),
+                              SizedBox(width: 10.w),
+                              _ActionButton(
+                                width:
+                                    widget.ad.status.toLowerCase() == 'paused'
+                                    ? 95.w
+                                    : 80.w,
+                                iconData:
+                                    widget.ad.status.toLowerCase() == 'paused'
+                                    ? Icons.play_arrow
+                                    : Icons.pause,
+                                label:
+                                    widget.ad.status.toLowerCase() == 'paused'
+                                    ? 'Unpause'
+                                    : 'Pause',
+                                containerColor: AppColors.containercolor,
+                                onTap: () async {
+                                  if (_isDeleting) return;
+                                  setState(() {
+                                    _isDeleting = true;
+                                  });
+
+                                  try {
+                                    await MyAdsRepository().pauseAd(ad.id);
+                                    if (mounted) {
+                                      context.read<MyAdsBloc>().add(
+                                        GetMyAdsRequested(),
+                                      );
+                                    }
+                                  } catch (e) {
+                                    if (mounted) {
+                                      setState(() {
+                                        _isDeleting = false;
+                                      });
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Failed to pause ad: $e',
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  }
+                                },
+                                isOutlined: true,
+                              ),
+                              SizedBox(width: 10.w),
+                              _ActionButton(
+                                width: 90.w,
+                                iconData: Icons.check_circle_outline,
+                                label: 'Mark Sold',
+                                containerColor: AppColors.containercolor,
+                                onTap: () async {
+                                  if (_isDeleting) return;
+                                  setState(() {
+                                    _isDeleting = true;
+                                  });
+
+                                  try {
+                                    await MyAdsRepository().markAdSold(ad.id);
+                                    if (mounted) {
+                                      context.read<MyAdsBloc>().add(
+                                        GetMyAdsRequested(),
+                                      );
+                                    }
+                                  } catch (e) {
+                                    if (mounted) {
+                                      setState(() {
+                                        _isDeleting = false;
+                                      });
+                                      ScaffoldMessenger.of(
+                                        context,
+                                      ).showSnackBar(
+                                        SnackBar(
+                                          content: Text(
+                                            'Failed to mark ad as sold: $e',
+                                          ),
+                                        ),
+                                      );
+                                    }
+                                  }
+                                },
+                                isOutlined: true,
+                              ),
+                            ],
                           ),
                         );
-                        if (result == true) {
-                          context.read<MyAdsBloc>().add(GetMyAdsRequested());
-                        }
-                      },
-                      containerColor: AppColors.containercolor,
-                      isOutlined: true,
-                    ),
-                    SizedBox(width: 10.w),
-                    _WithdrawButton(
-                      onTap: () async {
-                        if (_isDeleting) return;
-                        setState(() {
-                          _isDeleting = true;
-                        });
 
-                        try {
-                          await MyAdsRepository().withdrawAd(ad.id);
-                          if (mounted) {
-                            context.read<MyAdsBloc>().add(GetMyAdsRequested());
-                          }
-                        } catch (e) {
-                          if (mounted) {
-                            setState(() {
-                              _isDeleting = false;
-                            });
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Failed to withdraw ad: $e'),
-                              ),
-                            );
-                          }
-                        }
-                      },
-                    ),
-                  ],
-                ),
-                // ── Inactive: Reactivate + Duplicate + Delete ──────────────────
-              ] else if (_isInactive) ...[
-                SizedBox(height: 12.h),
-                Row(
-                  children: [
-                    _InactiveButton(
-                      width: 95.w,
-                      imagePath: AppImages.reactive,
-                      label: 'Reactivate',
-                      containercolor: const Color(0xFFCDFAD8),
-                      color: const Color(0xFF22C55E),
-                      onTap: () async {
-                        if (_isDeleting) return;
-                        setState(() {
-                          _isDeleting = true;
-                        });
-
-                        try {
-                          await MyAdsRepository().reactivateAd(ad.id);
-                          if (mounted) {
-                            context.read<MyAdsBloc>().add(GetMyAdsRequested());
-                          }
-                        } catch (e) {
-                          if (mounted) {
-                            setState(() {
-                              _isDeleting = false;
-                            });
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Failed to reactivate ad: $e'),
-                              ),
-                            );
-                          }
-                        }
-                      },
-                    ),
-                    SizedBox(width: 8.w),
-                    _InactiveButton(
-                      width: 95.w,
-                      imagePath: AppImages.dublicate,
-                      label: 'Duplicate',
-                      color: AppColors.stepperTextColor,
-                      containercolor: AppColors.containercolor,
-                      isOutlined: true,
-                      onTap: () async {
-                        if (_isDeleting) return;
-                        setState(() {
-                          _isDeleting = true;
-                        });
-
-                        try {
-                          final response = await MyAdsRepository().duplicateAd(
-                            ad.id,
+                        if (Responsive.isTablet(context)) {
+                          return Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              statsContent,
+                              Flexible(child: buttonsContent),
+                            ],
                           );
-
-                          if (mounted) {
-                            if (response['success'] == true) {
-                              // Refresh the ads list
-                              context.read<MyAdsBloc>().add(
-                                GetMyAdsRequested(),
-                              );
-                            } else {
-                              setState(() {
-                                _isDeleting = false;
-                              });
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    response['message'] ??
-                                        'Failed to duplicate ad',
-                                  ),
-                                ),
-                              );
-                            }
-                          }
-                        } catch (e) {
-                          if (mounted) {
-                            setState(() {
-                              _isDeleting = false;
-                            });
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Error duplicating ad: $e'),
-                              ),
-                            );
-                          }
-                        }
-                      },
-                    ),
-                    SizedBox(width: 8.w),
-                    _InactiveButton(
-                      width: 95.w,
-                      imagePath: AppImages.deleteAd,
-                      label: 'Delete',
-                      color: AppColors.redColor1,
-                      containercolor: AppColors.bannerColor1,
-                      onTap: () async {
-                        if (_isDeleting) return;
-                        setState(() {
-                          _isDeleting = true;
-                        });
-
-                        try {
-                          await MyAdsRepository().deleteAd(ad.id);
-                          if (mounted) {
-                            context.read<MyAdsBloc>().add(GetMyAdsRequested());
-                          }
-                        } catch (e) {
-                          if (mounted) {
-                            setState(() {
-                              _isDeleting = false;
-                            });
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Failed to delete ad: $e'),
-                              ),
-                            );
-                          }
+                        } else {
+                          return Column(
+                            children: [
+                              statsContent,
+                              SizedBox(height: 12.h),
+                              buttonsContent,
+                            ],
+                          );
                         }
                       },
                     ),
                   ],
-                ),
+                ],
+              );
 
-                // ── Active: stats + Edit + Promote ──────────────────────────────
-              ] else ...[
-                SizedBox(height: 10.h),
-                Row(
-                  children: [
-                    _StatItem(
-                      imagePath: AppImages.eyeGrey,
-                      value: _formatCount(ad.views),
-                    ),
-                    SizedBox(width: 14.w),
-                    _StatItem(
-                      imagePath: AppImages.saveGrey,
-                      value: _formatCount(ad.likes),
-                    ),
-                    SizedBox(width: 14.w),
-                    _StatItem(
-                      imagePath: AppImages.chatGrey,
-                      value: _formatCount(ad.comments),
-                    ),
-                    SizedBox(width: 14.w),
-                    _StatItem(
-                      imagePath: AppImages.downloadGrey,
-                      value: _formatCount(ad.shares),
-                    ),
-                  ],
-                ),
-                SizedBox(height: 12.h),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
+              final adInfoContent = Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _ActionButton(
-                        width: 80.w,
-                        imagePath: AppImages.resubmit,
-                        label: 'Edit',
-                        containerColor: const Color(0xFFD5E9FF),
-                        textColor: const Color(0xFF4C6FFF),
-                        onTap: () async {
-                          final result = await Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) =>
-                                  EditAdScreenProvider(adId: ad.id),
-                            ),
-                          );
-                          if (result == true) {
-                            context.read<MyAdsBloc>().add(GetMyAdsRequested());
-                          }
-                        },
-                        isOutlined: true,
+                      // Price
+                      Expanded(
+                        child: Text(
+                          ad.price,
+                          style: AppTextStyles.title2.copyWith(
+                            fontSize: isLandscape ? 16.sp : null,
+                            color: AppColors.blackTextColor,
+                          ),
+                        ),
                       ),
-                      SizedBox(width: 10.w),
-                      _ActionButton(
-                        width: 80.w,
-                        imagePath: AppImages.boster,
-                        containerColor: const Color(0xFFFFE4CA),
-                        textColor: const Color(0xFFED6F21),
-                        label: 'Promote',
-                        onTap: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => PromoteAdScreen(ad: ad),
-                            ),
-                          );
-                        },
-                        isOutlined: false,
+                      // Status chip (shows condition if available, otherwise status)
+                      _StatusBadge(status: ad.status),
+                    ],
+                  ),
+                  SizedBox(height: 3.h),
+                  // Title
+                  Text(
+                    ad.title,
+                    style: AppTextStyles.cardText2.copyWith(
+                      fontSize: isLandscape ? 11.sp : 14.sp,
+                      color: AppColors.blackColor,
+                    ),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  SizedBox(height: 3.h),
+                  // Location
+                  Row(
+                    children: [
+                      Image.asset(
+                        color: AppColors.cardLightTextColor,
+                        AppImages.locationIcon,
+                        height: 12.h,
+                        width: 12.w,
                       ),
-                      SizedBox(width: 10.w),
-                      _ActionButton(
-                        width: widget.ad.status.toLowerCase() == 'paused'
-                            ? 95.w
-                            : 80.w,
-                        iconData: widget.ad.status.toLowerCase() == 'paused'
-                            ? Icons.play_arrow
-                            : Icons.pause,
-                        label: widget.ad.status.toLowerCase() == 'paused'
-                            ? 'Unpause'
-                            : 'Pause',
-                        containerColor: AppColors.containercolor,
-                        onTap: () async {
-                          if (_isDeleting) return;
-                          setState(() {
-                            _isDeleting = true;
-                          });
-
-                          try {
-                            await MyAdsRepository().pauseAd(ad.id);
-                            if (mounted) {
-                              context.read<MyAdsBloc>().add(
-                                GetMyAdsRequested(),
-                              );
-                            }
-                          } catch (e) {
-                            if (mounted) {
-                              setState(() {
-                                _isDeleting = false;
-                              });
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Failed to pause ad: $e'),
-                                ),
-                              );
-                            }
-                          }
-                        },
-                        isOutlined: true,
+                      SizedBox(width: 1.w),
+                      Text(
+                        ad.location,
+                        style: AppTextStyles.bodyMedium20.copyWith(
+                          fontSize: isLandscape ? 10.sp : null,
+                          color: AppColors.cardLightTextColor,
+                        ),
                       ),
-                      SizedBox(width: 10.w),
-                      _ActionButton(
-                        width: 90.w,
-                        iconData: Icons.check_circle_outline,
-                        label: 'Mark Sold',
-                        containerColor: AppColors.containercolor,
-                        onTap: () async {
-                          if (_isDeleting) return;
-                          setState(() {
-                            _isDeleting = true;
-                          });
-
-                          try {
-                            await MyAdsRepository().markAdSold(ad.id);
-                            if (mounted) {
-                              context.read<MyAdsBloc>().add(
-                                GetMyAdsRequested(),
-                              );
-                            }
-                          } catch (e) {
-                            if (mounted) {
-                              setState(() {
-                                _isDeleting = false;
-                              });
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text(
-                                    'Failed to mark ad as sold: $e',
-                                  ),
-                                ),
-                              );
-                            }
-                          }
-                        },
-                        isOutlined: true,
+                      SizedBox(width: 2.w),
+                      Text(
+                        "• " + ad.date,
+                        style: AppTextStyles.bodyMedium20.copyWith(
+                          fontSize: isLandscape ? 10.sp : 11.sp,
+                          color: AppColors.cardLightTextColor,
+                        ),
                       ),
                     ],
                   ),
-                ),
-              ],
-            ],
+                  SizedBox(height: 6.h),
+                  // Category & ad number
+                  Row(
+                    children: [
+                      Image.asset(
+                        color: AppColors.cardLightTextColor,
+                        AppImages.categoryIcon,
+                        height: 12.h,
+                        width: 12.w,
+                      ),
+                      SizedBox(width: 2.w),
+                      Expanded(
+                        child: Text(
+                          '${ad.category}  ·  ${ad.adNumber}',
+                          style: AppTextStyles.bodyMedium20.copyWith(
+                            fontSize: isLandscape ? 10.sp : 11.sp,
+                            color: AppColors.cardLightTextColor,
+                          ),
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (Responsive.isTablet(context)) ...[
+                    const Spacer(),
+                    bottomContent,
+                  ],
+                ],
+              );
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        // Image with optional FEATURED/TRENDING badge
+                        Stack(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(12.r),
+                              child: SizedBox(
+                                height: Responsive.isTablet(context)
+                                    ? 140.h
+                                    : 100.h,
+                                width: Responsive.isTablet(context)
+                                    ? 140.w
+                                    : 100.w,
+                                child: Stack(
+                                  fit: StackFit.expand,
+                                  children: [
+                                    Image.network(
+                                      ad.imageUrl,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => Container(
+                                        decoration: BoxDecoration(
+                                          color: const Color(0xFFF3F4F6),
+                                          borderRadius: BorderRadius.circular(
+                                            12.r,
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          Icons.image_not_supported_outlined,
+                                          color: AppColors.cardLightTextColor,
+                                          size: 28.sp,
+                                        ),
+                                      ),
+                                    ),
+                                    if (ad.videoUrl != null &&
+                                        ad.videoUrl!.isNotEmpty)
+                                      AutoPlayVideoPreview(
+                                        videoUrl: ad.videoUrl!,
+                                        visibilityKey: 'my-ad-card-${ad.id}',
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            if (ad.badge != null) _BadgeLabel(badge: ad.badge!),
+                          ],
+                        ),
+                        SizedBox(width: 16.w),
+                        Expanded(child: adInfoContent),
+                      ],
+                    ),
+                  ),
+                  if (!Responsive.isTablet(context)) bottomContent,
+                ],
+              );
+            },
           ),
         ),
       ),
@@ -710,7 +813,10 @@ class _BadgeLabel extends StatelessWidget {
       top: 0,
       left: 0,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 7.w, vertical: 3.h),
+        padding: EdgeInsets.symmetric(
+          horizontal: Responsive.isTablet(context) ? 22 : 6.w,
+          vertical: Responsive.isTablet(context) ? 8.h : 6.h,
+        ),
         decoration: BoxDecoration(
           color: color,
           borderRadius: BorderRadius.only(
@@ -721,7 +827,7 @@ class _BadgeLabel extends StatelessWidget {
         child: Text(
           badge.toUpperCase(),
           style: AppTextStyles.cardText1.copyWith(
-            fontSize: 9.sp,
+            fontSize: Responsive.isTablet(context) ? 11.sp : 9.sp,
             fontWeight: FontWeight.w700,
           ),
         ),

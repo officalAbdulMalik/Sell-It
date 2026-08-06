@@ -45,19 +45,19 @@ class _AdDescriptionState extends State<AdDescription> {
                 : '${description.substring(0, _charLimit)}...',
             style: AppTextStyles.bodyMedium19,
           ),
-          if (isLong && !_isExpanded) ...[
+          if (isLong) ...[
             SizedBox(height: 12.h),
             GestureDetector(
               onTap: () {
                 setState(() {
-                  _isExpanded = true;
+                  _isExpanded = !_isExpanded;
                 });
               },
               behavior: HitTestBehavior.opaque,
               child: Row(
                 children: [
                   Text(
-                    'Read more',
+                    _isExpanded ? 'Read less' : 'Read more',
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 11.sp,
@@ -66,7 +66,7 @@ class _AdDescriptionState extends State<AdDescription> {
                     ),
                   ),
                   Icon(
-                    Icons.chevron_right_rounded,
+                    _isExpanded ? Icons.expand_less_rounded : Icons.chevron_right_rounded,
                     color: AppColors.stepperTextColor,
                     size: 19.sp,
                   ),

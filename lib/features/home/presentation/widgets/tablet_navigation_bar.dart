@@ -44,7 +44,9 @@ class TabletNavigationBar extends StatelessWidget {
         _buildNavItem(
           label: 'My Ads',
           imagePath: AppImages.adsIcon,
-          isActive: activeIndex == 3, // Assuming 3 for My Ads based on persistent nav index
+          isActive:
+              activeIndex ==
+              3, // Assuming 3 for My Ads based on persistent nav index
           onTap: onMyAdsTap,
         ),
         const Spacer(),

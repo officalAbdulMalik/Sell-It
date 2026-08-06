@@ -9,7 +9,7 @@ class HomeProductGrid extends StatelessWidget {
   final bool requireAuthOnTap;
 
   const HomeProductGrid({
-    super.key, 
+    super.key,
     required this.products,
     this.visibilityKeyPrefix = 'product-card-',
     this.requireAuthOnTap = false,
@@ -23,17 +23,16 @@ class HomeProductGrid extends StatelessWidget {
       physics: const NeverScrollableScrollPhysics(),
       padding: EdgeInsets.zero,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
+        crossAxisCount: MediaQuery.of(context).size.width > 600 ? 3 : 2,
         mainAxisSpacing: 12.h,
         crossAxisSpacing: 12.w,
         childAspectRatio: 0.76,
       ),
-      itemBuilder: (context, index) =>
-          HomeProductCard(
-            product: products[index],
-            visibilityKeyPrefix: '$visibilityKeyPrefix$index-',
-            requireAuthOnTap: requireAuthOnTap,
-          ),
+      itemBuilder: (context, index) => HomeProductCard(
+        product: products[index],
+        visibilityKeyPrefix: '$visibilityKeyPrefix$index-',
+        requireAuthOnTap: requireAuthOnTap,
+      ),
     );
   }
 }
