@@ -41,6 +41,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   File? _pickedImage;
   String? _existingImageUrl;
   bool _isUploading = false;
+  String? _authProvider;
 
   @override
   void initState() {
@@ -61,6 +62,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       initialPhone = data.phone ?? '';
       initialAbout = data.bio ?? '';
       initialGender = data.gender ?? 'Male';
+      _authProvider = data.authProvider;
 
       String dob = data.dateOfBirth ?? '';
       if (dob.contains('T')) {
@@ -126,9 +128,13 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _isUploading = false);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('${AppLocalizations.of(context)!.errorPrefix}${e.toString()}')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            '${AppLocalizations.of(context)!.errorPrefix}${e.toString()}',
+          ),
+        ),
+      );
     }
   }
 
@@ -208,10 +214,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         listener: (context, state) {
           if (state is ProfileUpdateSuccess) {
             setState(() => _isUploading = false);
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(l10n.profileUpdated)),
-            );
-            Navigator.pop(context);
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(l10n.profileUpdated)));
+            Navigator.pop(context, true);
           } else if (state is ProfileError) {
             setState(() => _isUploading = false);
             ScaffoldMessenger.of(
@@ -382,39 +388,44 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           },
                         ),
 
-                        // Linked Accounts
-                        FieldLabelWidget(label: l10n.linkedAccountsLabel),
-                        Container(
-                          padding: EdgeInsets.all(16.w),
-                          decoration: BoxDecoration(
-                            color: AppColors.whiteColor,
-                            borderRadius: BorderRadius.circular(12.r),
-                            border: Border.all(
-                              color: AppColors.borderOutlineColor,
+                        // Linked Accounts — only show when signed in via social provider
+                        if (_authProvider == 'google' ||
+                            _authProvider == 'apple') ...[
+                          FieldLabelWidget(label: l10n.linkedAccountsLabel),
+                          Container(
+                            padding: EdgeInsets.all(16.w),
+                            decoration: BoxDecoration(
+                              color: AppColors.whiteColor,
+                              borderRadius: BorderRadius.circular(12.r),
+                              border: Border.all(
+                                color: AppColors.borderOutlineColor,
+                              ),
+                            ),
+                            child: Column(
+                              children: [
+                                if (_authProvider == 'google')
+                                  LinkedAccountCard(
+                                    iconPath: AppImages.googleIcon,
+                                    title: 'Google',
+                                    subtitle: _emailController.text.isNotEmpty
+                                        ? _emailController.text
+                                        : l10n.notConnected,
+                                    buttonText: l10n.disconnect,
+                                    onButtonTap: () {},
+                                  ),
+                                if (_authProvider == 'apple' &&
+                                    (Platform.isIOS || !Platform.isAndroid))
+                                  LinkedAccountCard(
+                                    iconPath: AppImages.appleIcon,
+                                    title: 'Apple',
+                                    subtitle: l10n.appleConnectSubtitle,
+                                    buttonText: l10n.disconnect,
+                                    onButtonTap: () {},
+                                  ),
+                              ],
                             ),
                           ),
-                          child: Column(
-                            children: [
-                              LinkedAccountCard(
-                                iconPath: AppImages.googleIcon,
-                                title: 'Google',
-                                subtitle: _emailController.text.isNotEmpty
-                                    ? _emailController.text
-                                    : l10n.notConnected,
-                                buttonText: l10n.disconnect,
-                                onButtonTap: () {},
-                              ),
-                              if (Platform.isIOS || !Platform.isAndroid)
-                                LinkedAccountCard(
-                                  iconPath: AppImages.appleIcon,
-                                  title: 'Apple',
-                                  subtitle: l10n.appleConnectSubtitle,
-                                  buttonText: l10n.connect,
-                                  onButtonTap: () {},
-                                ),
-                            ],
-                          ),
-                        ),
+                        ],
                         SizedBox(height: 24.h),
                       ],
                     ),

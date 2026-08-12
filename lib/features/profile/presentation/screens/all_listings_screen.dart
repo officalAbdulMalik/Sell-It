@@ -7,6 +7,7 @@ import 'package:cell_it/features/home/presentation/widgets/home_product_card.dar
 import 'package:cell_it/features/profile/data/models/public_profile_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/price_formatter.dart';
 
 class AllListingsScreen extends StatelessWidget {
   final String title;
@@ -53,7 +54,7 @@ class AllListingsScreen extends StatelessWidget {
                   product: HomeProductData(
                     id: item.id ?? '',
                     title: item.aiAnalysis?.suggestedTitle ?? 'No Title',
-                    price: 'Rs ${item.aiAnalysis?.estimatedMarketPrice ?? 0}',
+                    price: formatPrice(item.aiAnalysis?.estimatedMarketPrice),
                     location: address,
                     timeAgo: item.createdAt != null ? 'Recently' : '',
                     tag: title.toLowerCase().contains('sold') ? 'SOLD' : 'NEW',

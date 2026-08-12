@@ -36,6 +36,8 @@ class _ReportAdView extends StatefulWidget {
 class _ReportAdViewState extends State<_ReportAdView> {
   int _selectedIndex = 0;
   final _commentController = TextEditingController();
+  String? _errorMessage;
+  String? _successMessage;
 
   static const List<String> _reasons = [
     'Misleading or inaccurate photos',
@@ -53,30 +55,30 @@ class _ReportAdViewState extends State<_ReportAdView> {
     super.dispose();
   }
 
-  void _showTopSnackBar(
-    BuildContext context,
-    String message, {
-    bool isError = false,
-  }) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message),
-        behavior: SnackBarBehavior.floating,
-        margin: EdgeInsets.only(
-          bottom: MediaQuery.of(context).size.height - 120.h,
-          left: 20.w,
-          right: 20.w,
-        ),
-        backgroundColor: isError
-            ? AppColors.reportColor
-            : AppColors.stepperTextColor,
-      ),
-    );
+  void _showInlineBanner(String message, {bool isError = true}) {
+    setState(() {
+      if (isError) {
+        _errorMessage = message;
+        _successMessage = null;
+      } else {
+        _successMessage = message;
+        _errorMessage = null;
+      }
+    });
+    // Auto-dismiss after 3 seconds
+    Future.delayed(const Duration(seconds: 3), () {
+      if (mounted) {
+        setState(() {
+          _errorMessage = null;
+          _successMessage = null;
+        });
+      }
+    });
   }
 
   void _submit(BuildContext context) {
     if (_commentController.text.trim().isEmpty) {
-      _showTopSnackBar(context, 'Please enter a message.', isError: true);
+      _showInlineBanner('Please enter a message.', isError: true);
       return;
     }
 
@@ -94,16 +96,12 @@ class _ReportAdViewState extends State<_ReportAdView> {
     return BlocListener<ReportBloc, ReportState>(
       listener: (_, state) {
         if (state.status == ReportStatus.success) {
-          Navigator.of(
-            context,
-          ).pop(); // closes the sheet so the snackbar is visible!
-          _showTopSnackBar(context, 'Report submitted successfully.');
+          _showInlineBanner('Report submitted successfully.', isError: false);
+          Future.delayed(const Duration(seconds: 2), () {
+            if (mounted) Navigator.of(context).pop();
+          });
         } else if (state.status == ReportStatus.failure) {
-          Navigator.of(
-            context,
-          ).pop(); // closes the sheet so the snackbar is visible!
-          _showTopSnackBar(
-            context,
+          _showInlineBanner(
             state.errorMessage ?? 'Something went wrong.',
             isError: true,
           );
@@ -111,11 +109,6 @@ class _ReportAdViewState extends State<_ReportAdView> {
       },
       child: Container(
         width: double.infinity,
-        margin: EdgeInsets.symmetric(
-          horizontal: Responsive.isTablet(context)
-              ? 0
-              : 0, // Handled by AppBottomSheet insetPadding
-        ),
         height: MediaQuery.of(context).size.height - 152.h,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
@@ -138,6 +131,73 @@ class _ReportAdViewState extends State<_ReportAdView> {
               ),
             ),
             _buildHeader(context),
+            // ── Inline validation / success banner ──────────────────────────
+            AnimatedSize(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeInOut,
+              child: (_errorMessage != null || _successMessage != null)
+                  ? Container(
+                      width: double.infinity,
+                      margin: EdgeInsets.symmetric(
+                        horizontal: 16.w,
+                        vertical: 4.h,
+                      ),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: 14.w,
+                        vertical: 10.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _errorMessage != null
+                            ? AppColors.reportColor.withValues(alpha: 0.1)
+                            : const Color(0xFF22C55E).withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10.r),
+                        border: Border.all(
+                          color: _errorMessage != null
+                              ? AppColors.reportColor.withValues(alpha: 0.4)
+                              : const Color(0xFF22C55E).withValues(alpha: 0.4),
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            _errorMessage != null
+                                ? Icons.error_outline_rounded
+                                : Icons.check_circle_outline_rounded,
+                            color: _errorMessage != null
+                                ? AppColors.reportColor
+                                : const Color(0xFF22C55E),
+                            size: 18.sp,
+                          ),
+                          SizedBox(width: 8.w),
+                          Expanded(
+                            child: Text(
+                              _errorMessage ?? _successMessage ?? '',
+                              style: AppTextStyles.bodyMedium19.copyWith(
+                                fontSize: 12.sp,
+                                color: _errorMessage != null
+                                    ? AppColors.reportColor
+                                    : const Color(0xFF22C55E),
+                              ),
+                            ),
+                          ),
+                          GestureDetector(
+                            onTap: () => setState(() {
+                              _errorMessage = null;
+                              _successMessage = null;
+                            }),
+                            child: Icon(
+                              Icons.close_rounded,
+                              size: 16.sp,
+                              color: _errorMessage != null
+                                  ? AppColors.reportColor
+                                  : const Color(0xFF22C55E),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
             Expanded(
               child: ListView(
                 padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
@@ -194,28 +254,41 @@ class _ReportAdViewState extends State<_ReportAdView> {
   }
 
   Widget _buildTextField() {
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(color: AppColors.borderDashedOutlineColor),
-      ),
-      child: TextFormField(
-        controller: _commentController,
-        maxLines: 5,
-        decoration: InputDecoration(
-          border: InputBorder.none,
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: 16.w,
-            vertical: 14.h,
+    return Stack(
+      children: [
+        Container(
+          decoration: BoxDecoration(
+            color: AppColors.whiteColor,
+            borderRadius: BorderRadius.circular(8.r),
+            border: Border.all(color: AppColors.borderDashedOutlineColor),
           ),
-          hintText: 'Please describe your issue in detail...',
-          hintStyle: AppTextStyles.title2.copyWith(
-            color: AppColors.TextFieldHintColor,
-            fontWeight: FontWeight.w400,
+          child: TextFormField(
+            controller: _commentController,
+            maxLines: 5,
+            decoration: InputDecoration(
+              border: InputBorder.none,
+              contentPadding: EdgeInsets.symmetric(
+                horizontal: 16.w,
+                vertical: 14.h,
+              ),
+              hintText: 'Please describe your issue in detail...',
+              hintStyle: AppTextStyles.title2.copyWith(
+                color: AppColors.TextFieldHintColor,
+                fontWeight: FontWeight.w400,
+              ),
+            ),
           ),
         ),
-      ),
+        Positioned(
+          bottom: 6.h,
+          right: 6.w,
+          child: Image.asset(
+            AppImages.drag,
+            width: 7.w,
+            height: 7.h,
+          ),
+        ),
+      ],
     );
   }
 

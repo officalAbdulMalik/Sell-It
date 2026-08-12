@@ -50,6 +50,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.bgColor,
       appBar: CustomAppBar(
         title: 'Favourite',
@@ -75,6 +76,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                   if (state.status == FavoriteStatus.loading &&
                       state.favorites.isEmpty) {
                     return ListView.builder(
+                      padding: EdgeInsets.zero,
                       itemCount: 4,
                       itemBuilder: (context, index) =>
                           const _FavoriteAdSkeleton(),
@@ -103,6 +105,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                   }
 
                   return ListView.builder(
+                    padding: EdgeInsets.zero,
                     itemCount: activeFavorites.length,
                     itemBuilder: (context, index) {
                       return FavoriteAdCard(item: activeFavorites[index]);
@@ -111,7 +114,8 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                 },
               ),
             ),
-            SizedBox(height: 70.h),
+            if (MediaQuery.of(context).viewInsets.bottom == 0)
+              SizedBox(height: 70.h),
           ],
         ),
       ),

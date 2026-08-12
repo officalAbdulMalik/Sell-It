@@ -4,6 +4,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/configs/components/button_component.dart';
 import 'package:cell_it/configs/components/custom_text_field.dart';
+import 'package:cell_it/features/profile/data/repository/profile_repository.dart';
 
 class FeedbackBottomSheet extends StatefulWidget {
   const FeedbackBottomSheet({super.key});
@@ -15,6 +16,8 @@ class FeedbackBottomSheet extends StatefulWidget {
 class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
   int _rating = 0;
   final TextEditingController _feedbackController = TextEditingController();
+  bool _isLoading = false;
+  final ProfileRepository _profileRepository = ProfileRepository();
 
   @override
   void dispose() {
@@ -100,14 +103,12 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                       ),
                     ),
 
-                    if (_rating > 0) ...[
-                      SizedBox(height: 24.h),
-                      CustomTextField(
-                        controller: _feedbackController,
-                        hintText: 'Share your experience',
-                        maxLines: 5,
-                      ),
-                    ],
+                    SizedBox(height: 24.h),
+                    CustomTextField(
+                      controller: _feedbackController,
+                      hintText: 'Share your experience',
+                      maxLines: 5,
+                    ),
                     SizedBox(height: 24.h),
                   ],
                 ),
@@ -123,9 +124,41 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                 showIcon: false,
                 backgroundColor:
                     AppColors.stepperTextColor, // matching confirm button color
-                onPressed: () {
-                  // Handle submit logic here
-                  Navigator.pop(context);
+                isLoading: _isLoading,
+                onPressed: () async {
+                  if (_rating == 0) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Please select a rating')),
+                    );
+                    return;
+                  }
+                  setState(() {
+                    _isLoading = true;
+                  });
+                  try {
+                    await _profileRepository.submitAppReview(
+                      _rating,
+                      _feedbackController.text,
+                    );
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(content: Text('Thank you for your feedback!')),
+                      );
+                      Navigator.pop(context);
+                    }
+                  } catch (e) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Failed to submit feedback: $e')),
+                      );
+                    }
+                  } finally {
+                    if (mounted) {
+                      setState(() {
+                        _isLoading = false;
+                      });
+                    }
+                  }
                 },
               ),
             ),

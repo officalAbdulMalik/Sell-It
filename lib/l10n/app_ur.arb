@@ -279,7 +279,7 @@
   "publicProfileTitle": "پبلک پروفائل",
   "shareProfilePrefix": "سیل اٹ پر ",
   "shareProfileSuffix": " کی پروفائل دیکھیں! ",
-  "shareProfileFallback": "سیل اٹ پر یہ پروفائل دیکھیں! https://cellit.app",
+  "shareProfileFallback": "سیل اٹ پر یہ پروفائل دیکھیں! cellit://",
   "publishedListings": "شائع شدہ اشتہارات",
   "seeAllCount": "سب دیکھیں ({count})",
   "@seeAllCount": {

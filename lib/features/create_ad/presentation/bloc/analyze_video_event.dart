@@ -44,14 +44,22 @@ class AnalyzeVideoProgressUpdated extends AnalyzeVideoEvent {
 class UpdateAssessmentRequested extends AnalyzeVideoEvent {
   final BuybackAnalyzeResponseModel data;
   final String thumbnailUrl;
+  final String? city;
+  final String? address;
+  final double? lat;
+  final double? lng;
 
   const UpdateAssessmentRequested({
     required this.data,
     required this.thumbnailUrl,
+    this.city,
+    this.address,
+    this.lat,
+    this.lng,
   });
 
   @override
-  List<Object?> get props => [data, thumbnailUrl];
+  List<Object?> get props => [data, thumbnailUrl, city, address, lat, lng];
 }
 
 class AnalyzeVideoCompletedEvent extends AnalyzeVideoEvent {

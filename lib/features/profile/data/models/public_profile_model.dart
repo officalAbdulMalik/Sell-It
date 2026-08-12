@@ -76,15 +76,15 @@ class PublicProfileInfo {
 
 class Performance {
   String? avgResponseTime;
-  int? responseRate;
+  String? responseRate;
   String? lastResponded;
 
   Performance({this.avgResponseTime, this.responseRate, this.lastResponded});
 
   Performance.fromJson(Map<String, dynamic> json) {
-    avgResponseTime = json['avgResponseTime'];
-    responseRate = json['responseRate'];
-    lastResponded = json['lastResponded'];
+    avgResponseTime = json['avgResponseTime']?.toString();
+    responseRate = json['responseRate']?.toString();
+    lastResponded = json['lastResponded']?.toString();
   }
 }
 
@@ -132,7 +132,14 @@ class AiAnalysis {
   AiAnalysis({this.suggestedTitle, this.estimatedMarketPrice});
 
   AiAnalysis.fromJson(Map<String, dynamic> json) {
-    suggestedTitle = json['suggestedTitle'];
-    estimatedMarketPrice = json['estimatedMarketPrice'];
+    suggestedTitle = json['suggestedTitle']?.toString();
+    final rawPrice = json['estimatedMarketPrice'];
+    if (rawPrice != null) {
+      estimatedMarketPrice = (rawPrice is int)
+          ? rawPrice
+          : (rawPrice is double)
+          ? rawPrice.toInt()
+          : int.tryParse(rawPrice.toString());
+    }
   }
 }

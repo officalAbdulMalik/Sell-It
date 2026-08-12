@@ -12,6 +12,7 @@ import 'package:record/record.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cell_it/features/chat/presentation/widgets/offer_bottom_sheet.dart';
+import 'package:cell_it/features/chat/presentation/widgets/location_picker_bottom_sheet.dart';
 
 class ChatInputArea extends StatefulWidget {
   final void Function(
@@ -24,6 +25,9 @@ class ChatInputArea extends StatefulWidget {
   final Function(String duration, String path)? onSendAudio;
   final Function(String filePath, String messageType)? onSendMedia;
   final Function(String)? onSendMessage;
+  final void Function(double lat, double lng)? onSendLocation;
+  final VoidCallback? onLocationFetchStart;
+  final VoidCallback? onLocationFetchEnd;
   final bool isSending;
   final bool isChatEmpty;
 
@@ -33,6 +37,9 @@ class ChatInputArea extends StatefulWidget {
     this.onSendAudio,
     this.onSendMedia,
     this.onSendMessage,
+    this.onSendLocation,
+    this.onLocationFetchStart,
+    this.onLocationFetchEnd,
     this.isSending = false,
     this.isChatEmpty = false,
   });
@@ -166,14 +173,17 @@ class _ChatInputAreaState extends State<ChatInputArea> {
         MediaQuery.of(context).orientation == Orientation.landscape;
     final keyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
     return Container(
-      color: AppColors.whiteColor,
       padding: EdgeInsets.only(
-        bottom:
-            (keyboardOpen
-                ? MediaQuery.of(context).viewInsets.bottom
-                : MediaQuery.of(context).padding.bottom) +
-            (isLandscape ? 4 : 13),
+        bottom: keyboardOpen
+            ? MediaQuery.of(context).viewInsets.bottom
+            : MediaQuery.of(context).padding.bottom + (isLandscape ? 4 : 13),
         top: isLandscape ? 4 : 12,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        border: Responsive.isTablet(context)
+            ? null
+            : Border(top: BorderSide(color: Color(0xffE7E5E0))),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -184,13 +194,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
           ],
           Container(
             padding: EdgeInsets.only(top: isLandscape ? 4 : 14),
-            decoration: BoxDecoration(
-              color: AppColors.whiteColor,
-              borderRadius: BorderRadius.only(),
-              border: Responsive.isTablet(context)
-                  ? null
-                  : Border(top: BorderSide(color: Color(0xffE7E5E0))),
-            ),
+            decoration: BoxDecoration(color: AppColors.whiteColor),
             child: _isRecording ? _buildRecordingUI() : _buildNormalInputUI(),
           ),
         ],
@@ -295,7 +299,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
           onTap: () => _showAttachmentBottomSheet(context),
           behavior: HitTestBehavior.opaque,
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 4, horizontal: 4),
+            padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 15.w),
             child: Icon(
               Icons.add,
               color: AppColors.dotsColor,
@@ -605,13 +609,18 @@ class _ChatInputAreaState extends State<ChatInputArea> {
 
   Future<void> _openLocation(BuildContext sheetContext) async {
     Navigator.pop(sheetContext); // Close the bottom sheet
+
+    if (widget.onSendLocation == null) return;
+
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        if (mounted)
+        widget.onLocationFetchEnd?.call();
+        if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Location services are disabled.')),
           );
+        }
         return;
       }
 
@@ -619,44 +628,47 @@ class _ChatInputAreaState extends State<ChatInputArea> {
       if (permission == LocationPermission.denied) {
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
-          if (mounted)
+          widget.onLocationFetchEnd?.call();
+          if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
               const SnackBar(content: Text('Location permissions are denied.')),
             );
+          }
           return;
         }
       }
 
       if (permission == LocationPermission.deniedForever) {
-        if (mounted)
+        widget.onLocationFetchEnd?.call();
+        if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
               content: Text('Location permissions are permanently denied.'),
             ),
           );
+        }
         return;
       }
 
-      final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-      final url = Uri.parse(
-        'https://www.google.com/maps/search/?api=1&query=${position.latitude},${position.longitude}',
-      );
+      widget.onLocationFetchStart?.call();
 
-      if (await canLaunchUrl(url)) {
-        await launchUrl(url, mode: LaunchMode.externalApplication);
-      } else {
-        if (mounted)
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not launch Google Maps.')),
-          );
+      Position? position = await Geolocator.getLastKnownPosition();
+      if (position == null) {
+        position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.medium,
+          timeLimit: const Duration(seconds: 3),
+        );
       }
+
+      widget.onLocationFetchEnd?.call();
+      widget.onSendLocation!(position.latitude, position.longitude);
     } catch (e) {
-      if (mounted)
+      widget.onLocationFetchEnd?.call();
+      if (mounted) {
         ScaffoldMessenger.of(
           context,
         ).showSnackBar(SnackBar(content: Text('Error getting location: $e')));
+      }
     }
   }
 

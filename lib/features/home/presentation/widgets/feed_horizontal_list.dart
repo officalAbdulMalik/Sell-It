@@ -17,6 +17,7 @@ class FeedHorizontalList extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
+      clipBehavior: Clip.none,
       padding: EdgeInsets.only(bottom: 15.h),
       child: IntrinsicHeight(
         child: Row(

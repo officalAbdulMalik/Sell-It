@@ -22,6 +22,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     on<LoadRoomHistory>(_onLoadRoomHistory);
     on<SendMessageRequested>(_onSendMessage);
     on<SendMediaMessageRequested>(_onSendMediaMessage);
+    on<SendLocationRequested>(_onSendLocation);
     on<SendOfferRequested>(_onSendOffer);
     on<DeleteRoomRequested>(_onDeleteRoom);
     on<DeleteSingleMessageRequested>(_onDeleteSingleMessage);
@@ -39,9 +40,36 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   ) async {
     if (state is RoomLoaded) {
       final currentState = state as RoomLoaded;
+      String tempId = 'temp_${DateTime.now().millisecondsSinceEpoch}';
       try {
-        emit(currentState.copyWith(isSending: true));
         final token = TokenManager.instance.getToken() ?? '';
+
+        if (event.messageType == 'image') {
+          String currentUserId = '';
+          final userStr = SharedPref.instance.getUser();
+          if (userStr != null && userStr.isNotEmpty) {
+            try {
+              final map = jsonDecode(userStr);
+              currentUserId = map['_id'] ?? map['id'] ?? '';
+            } catch (_) {}
+          }
+
+          final tempMessage = ChatMessageModel(
+            id: tempId,
+            roomId: currentState.roomId,
+            senderId: currentUserId,
+            message: '',
+            messageType: 'image',
+            mediaUrl: 'local:${event.filePath}',
+            isRead: true,
+            createdAt: DateTime.now().toIso8601String(),
+            updatedAt: DateTime.now().toIso8601String(),
+          );
+          final newMessages = List<ChatMessageModel>.from(currentState.messages)..add(tempMessage);
+          emit(currentState.copyWith(messages: newMessages));
+        } else {
+          emit(currentState.copyWith(isSending: true));
+        }
 
         final request = http.MultipartRequest(
           'POST',
@@ -54,8 +82,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         String mimeType = 'application/octet-stream';
         String? uploadFilename;
         if (event.messageType == 'audio') {
-          mimeType = 'audio/mpeg'; // Trick the backend into accepting it as mp3
-          uploadFilename = 'voice_note.mp3'; // Force the extension to .mp3
+          mimeType = 'audio/mpeg'; 
+          uploadFilename = 'voice_note.mp3'; 
         } else if (event.messageType == 'image') {
           final ext = event.filePath.split('.').last.toLowerCase();
           if (ext == 'png')
@@ -82,29 +110,134 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
 
         print('API RESPONSE [sendRoomMediaMessage]: ${response.body}');
 
+        if (event.messageType != 'image') {
+          emit(currentState.copyWith(isSending: false));
+        }
+
         if (response.statusCode >= 200 && response.statusCode < 300) {
           final jsonMap = jsonDecode(response.body);
           if (jsonMap['success'] == true) {
-            if (jsonMap['data'] != null) {
-              try {
-                final data = jsonMap['data'];
-                final messageData =
-                    data is Map<String, dynamic> && data.containsKey('message')
-                    ? data['message']
-                    : data;
-                final message = ChatMessageModel.fromJson(messageData);
-                add(MessageReceived(message: message));
-              } catch (e) {
+            if (event.messageType == 'image') {
+              // The backend socket will trigger MessageReceived anyway.
+              // To avoid duplication, we should just remove the temp message and let the socket add the new one,
+              // OR we can manually fetch the new history.
+              add(LoadRoomHistory(roomId: currentState.roomId));
+            } else {
+              if (jsonMap['data'] != null) {
+                try {
+                  final data = jsonMap['data'];
+                  final messageData =
+                      data is Map<String, dynamic> && data.containsKey('message')
+                      ? data['message']
+                      : data;
+                  final message = ChatMessageModel.fromJson(messageData);
+                  add(MessageReceived(message: message));
+                } catch (e) {
+                  add(LoadRoomHistory(roomId: currentState.roomId));
+                }
+              } else {
                 add(LoadRoomHistory(roomId: currentState.roomId));
               }
-            } else {
-              add(LoadRoomHistory(roomId: currentState.roomId));
             }
+          } else if (event.messageType == 'image') {
+             _setErrorForMessage(tempId, currentState, emit);
           }
+        } else if (event.messageType == 'image') {
+           _setErrorForMessage(tempId, currentState, emit);
         }
-        emit(currentState.copyWith(isSending: false));
       } catch (e) {
         print("Error sending media message: $e");
+        if (event.messageType != 'image') {
+          emit(currentState.copyWith(isSending: false));
+        } else {
+          _setErrorForMessage(tempId, currentState, emit);
+        }
+      }
+    }
+  }
+
+  void _setErrorForMessage(String messageId, RoomLoaded currentState, Emitter<RoomState> emit) {
+    final idx = currentState.messages.indexWhere((m) => m.id == messageId);
+    if (idx != -1) {
+      final msgs = List<ChatMessageModel>.from(currentState.messages);
+      msgs[idx] = msgs[idx].copyWith(hasError: true);
+      emit(currentState.copyWith(messages: msgs));
+    }
+  }
+
+  Future<void> _onSendLocation(
+    SendLocationRequested event,
+    Emitter<RoomState> emit,
+  ) async {
+    if (state is RoomLoaded) {
+      final currentState = state as RoomLoaded;
+      
+      String tempId = 'temp_${DateTime.now().millisecondsSinceEpoch}';
+      String currentUserId = '';
+      final userStr = SharedPref.instance.getUser();
+      if (userStr != null && userStr.isNotEmpty) {
+        try {
+          final map = jsonDecode(userStr);
+          currentUserId = map['_id'] ?? map['id'] ?? '';
+        } catch (_) {}
+      }
+
+      final tempMessage = ChatMessageModel(
+        id: tempId,
+        roomId: currentState.roomId,
+        senderId: currentUserId,
+        message: '',
+        messageType: 'location',
+        mediaUrl: '',
+        isRead: true,
+        createdAt: DateTime.now().toIso8601String(),
+        updatedAt: DateTime.now().toIso8601String(),
+        latitude: event.latitude,
+        longitude: event.longitude,
+      );
+      
+      final newMessages = List<ChatMessageModel>.from(currentState.messages)..add(tempMessage);
+      emit(currentState.copyWith(messages: newMessages));
+
+      try {
+        final token = TokenManager.instance.getToken() ?? '';
+
+        final request = http.MultipartRequest(
+          'POST',
+          Uri.parse(ApiUrl.sendRoomMediaMessage), // As per Postman screenshot
+        );
+        request.headers['Authorization'] = 'Bearer $token';
+        request.fields['roomId'] = currentState.roomId;
+        request.fields['messageType'] = 'location';
+        request.fields['latitude'] = event.latitude.toString();
+        request.fields['longitude'] = event.longitude.toString();
+
+        final streamedResponse = await request.send();
+        final response = await http.Response.fromStream(streamedResponse);
+
+        print('API RESPONSE [sendLocationMessage]: ${response.body}');
+        emit(currentState.copyWith(isSending: false));
+
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          final jsonMap = jsonDecode(response.body);
+          if (jsonMap['success'] == true && jsonMap['data'] != null) {
+            try {
+              final data = jsonMap['data'];
+              final messageData =
+                  data is Map<String, dynamic> && data.containsKey('message')
+                      ? data['message']
+                      : data;
+              final message = ChatMessageModel.fromJson(messageData);
+              add(MessageReceived(message: message));
+            } catch (e) {
+              add(LoadRoomHistory(roomId: currentState.roomId));
+            }
+          } else {
+            add(LoadRoomHistory(roomId: currentState.roomId));
+          }
+        }
+      } catch (e) {
+        print("Error sending location message: $e");
         emit(currentState.copyWith(isSending: false));
       }
     }
@@ -247,8 +380,32 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   ) async {
     if (state is RoomLoaded) {
       final currentState = state as RoomLoaded;
+      
+      String tempId = 'temp_${DateTime.now().millisecondsSinceEpoch}';
+      String currentUserId = '';
+      final userStr = SharedPref.instance.getUser();
+      if (userStr != null && userStr.isNotEmpty) {
+        try {
+          final map = jsonDecode(userStr);
+          currentUserId = map['_id'] ?? map['id'] ?? '';
+        } catch (_) {}
+      }
+
+      final tempMessage = ChatMessageModel(
+        id: tempId,
+        roomId: currentState.roomId,
+        senderId: currentUserId,
+        message: event.message,
+        messageType: 'text',
+        isRead: true,
+        createdAt: DateTime.now().toIso8601String(),
+        updatedAt: DateTime.now().toIso8601String(),
+      );
+
+      final newMessages = List<ChatMessageModel>.from(currentState.messages)..add(tempMessage);
+      emit(currentState.copyWith(messages: newMessages));
+
       try {
-        emit(currentState.copyWith(isSending: true));
         final token = TokenManager.instance.getToken() ?? '';
 
         final response = await http.post(
@@ -276,22 +433,32 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
                   data is Map<String, dynamic> && data.containsKey('message')
                   ? data['message']
                   : data;
-              final message = ChatMessageModel.fromJson(messageData);
-              add(MessageReceived(message: message));
+              final realMessage = ChatMessageModel.fromJson(messageData);
+              
+              if (state is RoomLoaded) {
+                final st = state as RoomLoaded;
+                final updatedMsgs = List<ChatMessageModel>.from(st.messages);
+                final idx = updatedMsgs.indexWhere((m) => m.id == tempId);
+                if (idx != -1) {
+                  updatedMsgs[idx] = realMessage;
+                  emit(st.copyWith(messages: updatedMsgs));
+                } else {
+                  add(MessageReceived(message: realMessage));
+                }
+              }
             } catch (e) {
               add(LoadRoomHistory(roomId: currentState.roomId));
             }
           } else {
             add(LoadRoomHistory(roomId: currentState.roomId));
           }
-          emit(currentState.copyWith(isSending: false));
         } else {
-          emit(currentState.copyWith(isSending: false));
+          _setErrorForMessage(tempId, state as RoomLoaded, emit);
         }
       } catch (e) {
         // ignore: avoid_print
         print("Error sending message: $e");
-        emit(currentState.copyWith(isSending: false));
+        _setErrorForMessage(tempId, state as RoomLoaded, emit);
       }
     }
   }

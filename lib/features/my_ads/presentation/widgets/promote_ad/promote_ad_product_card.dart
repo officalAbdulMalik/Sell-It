@@ -4,6 +4,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 /// Ad product card shown at the top of the Promote Ad screen.
 ///
@@ -44,12 +45,15 @@ class PromoteAdProductCard extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(10.r),
               child: ad.imageUrl.isNotEmpty
-                  ? Image.network(
-                      ad.imageUrl,
+                  ? CachedNetworkImage(
+                      imageUrl: ad.imageUrl,
                       width: 62.w,
                       height: 62.h,
                       fit: BoxFit.cover,
-                      errorBuilder: (_, __, ___) => _Placeholder(),
+                      fadeInDuration: Duration.zero,
+                      fadeOutDuration: Duration.zero,
+                      placeholderFadeInDuration: Duration.zero,
+                      errorWidget: (context, url, error) => _Placeholder(),
                     )
                   : _Placeholder(),
             ),

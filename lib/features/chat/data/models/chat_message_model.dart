@@ -8,6 +8,9 @@ class ChatMessageModel {
   final bool isRead;
   final String createdAt;
   final String updatedAt;
+  final bool hasError;
+  final double? latitude;
+  final double? longitude;
 
   ChatMessageModel({
     required this.id,
@@ -19,13 +22,56 @@ class ChatMessageModel {
     required this.isRead,
     required this.createdAt,
     required this.updatedAt,
+    this.hasError = false,
+    this.latitude,
+    this.longitude,
   });
+
+  ChatMessageModel copyWith({
+    String? id,
+    String? roomId,
+    String? senderId,
+    String? message,
+    String? messageType,
+    String? mediaUrl,
+    bool? isRead,
+    String? createdAt,
+    String? updatedAt,
+    bool? hasError,
+    double? latitude,
+    double? longitude,
+  }) {
+    return ChatMessageModel(
+      id: id ?? this.id,
+      roomId: roomId ?? this.roomId,
+      senderId: senderId ?? this.senderId,
+      message: message ?? this.message,
+      messageType: messageType ?? this.messageType,
+      mediaUrl: mediaUrl ?? this.mediaUrl,
+      isRead: isRead ?? this.isRead,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      hasError: hasError ?? this.hasError,
+      latitude: latitude ?? this.latitude,
+      longitude: longitude ?? this.longitude,
+    );
+  }
 
   factory ChatMessageModel.fromJson(Map<String, dynamic> json) {
     final dynamic senderData = json['senderId'] ?? json['sender'];
     final sId = senderData is Map<String, dynamic>
         ? senderData['_id'] ?? senderData['id'] ?? ''
         : senderData?.toString() ?? '';
+
+    double? lat;
+    double? lng;
+    if (json['location'] != null && json['location']['coordinates'] != null) {
+      final coords = json['location']['coordinates'];
+      if (coords is List && coords.length >= 2) {
+        lng = (coords[0] as num).toDouble();
+        lat = (coords[1] as num).toDouble();
+      }
+    }
 
     return ChatMessageModel(
       id: json['_id'] ?? '',
@@ -37,6 +83,9 @@ class ChatMessageModel {
       isRead: json['isRead'] ?? false,
       createdAt: json['createdAt'] ?? '',
       updatedAt: json['updatedAt'] ?? '',
+      hasError: json['hasError'] ?? false,
+      latitude: lat,
+      longitude: lng,
     );
   }
 
@@ -52,6 +101,7 @@ class ChatMessageModel {
       'isRead': isRead,
       'createdAt': createdAt,
       'updatedAt': updatedAt,
+      'hasError': hasError,
     };
   }
 }

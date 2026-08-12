@@ -58,12 +58,15 @@ class UserProfileScreen extends StatelessWidget {
                   iconPath: AppImages.editprofile, // Placeholder
                   title: 'Edit Profile',
                   subtitle: 'Edit your profile & contact details',
-                  onTap: () {
-                    Navigator.of(context, rootNavigator: true).push(
+                  onTap: () async {
+                    final result = await Navigator.of(context, rootNavigator: true).push(
                       MaterialPageRoute(
                         builder: (context) => const EditProfileScreen(),
                       ),
                     );
+                    if (result == true && context.mounted) {
+                      Navigator.pop(context);
+                    }
                   },
                 ),
                 ProfileItemWidget(

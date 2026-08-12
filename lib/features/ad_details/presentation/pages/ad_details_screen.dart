@@ -1,5 +1,5 @@
 import 'dart:developer';
-
+import 'package:share_plus/share_plus.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
@@ -405,7 +405,11 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
     return Row(
       children: [
         GestureDetector(
-          onTap: () {}, // Add real share logic if needed
+          onTap: () {
+            Share.share(
+              'Check out this amazing product: ${widget.product.title} for ${widget.product.price} on Cell It!\n\nTap the link below to view it in the app:\ncellit://ad/${widget.product.id}',
+            );
+          }, // Add real share logic if needed
           child: Container(
             width: 40.w,
             height: 40.w,

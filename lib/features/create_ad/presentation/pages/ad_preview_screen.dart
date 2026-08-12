@@ -25,12 +25,20 @@ class AdPreviewScreen extends StatefulWidget {
   final String? videoPath;
   final BuybackAnalyzeResponseModel data;
   final String thumbnailUrl;
+  final String? city;
+  final String? address;
+  final double? lat;
+  final double? lng;
 
   const AdPreviewScreen({
     super.key,
     this.videoPath,
     required this.data,
     required this.thumbnailUrl,
+    this.city,
+    this.address,
+    this.lat,
+    this.lng,
   });
 
   @override
@@ -135,6 +143,10 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                                           UpdateAssessmentRequested(
                                             data: widget.data,
                                             thumbnailUrl: widget.thumbnailUrl,
+                                            city: widget.city,
+                                            address: widget.address,
+                                            lat: widget.lat,
+                                            lng: widget.lng,
                                           ),
                                         );
                                       },
@@ -248,7 +260,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
       body: Stack(
         children: [
           SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 100.h),
+            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 200.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -289,6 +301,10 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                       UpdateAssessmentRequested(
                         data: widget.data,
                         thumbnailUrl: widget.thumbnailUrl,
+                        city: widget.city,
+                        address: widget.address,
+                        lat: widget.lat,
+                        lng: widget.lng,
                       ),
                     );
                   },

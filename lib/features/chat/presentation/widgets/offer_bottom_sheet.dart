@@ -124,7 +124,6 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
                       });
                     },
                     child: Container(
-                      height: isTablet ? 50.h : 57.5.h,
                       margin: EdgeInsets.only(
                         left: index == 0 ? 0 : 6.w,
                         right: index == _offers.length - 1 ? 0 : 6.w,

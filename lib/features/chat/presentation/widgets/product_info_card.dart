@@ -5,6 +5,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
+import 'package:cell_it/core/utils/price_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -20,7 +21,7 @@ class ProductInfoCard extends StatelessWidget {
         ? ai!.suggestedTitle
         : 'Advertisement';
     final price = ai?.estimatedMarketPrice != null
-        ? 'Rs ${ai!.estimatedMarketPrice}'
+        ? formatPrice(ai!.estimatedMarketPrice)
         : 'Contact for Price';
     final category = ai?.category.isNotEmpty == true ? ai!.category : 'Other';
     final imageUrl = ad.extractedImages.isNotEmpty
@@ -97,16 +98,20 @@ class ProductInfoCard extends StatelessWidget {
                       ),
                     ),
                     SizedBox(width: 8),
-                    Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(
-                        color: AppColors.colorWith10Opacity,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: Text(
-                        category,
-                        style: AppTextStyles.cardText3.copyWith(
-                          color: AppColors.stepperTextColor,
+                    Flexible(
+                      child: Container(
+                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: AppColors.colorWith10Opacity,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: Text(
+                          category,
+                          style: AppTextStyles.cardText3.copyWith(
+                            color: AppColors.stepperTextColor,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ),
@@ -115,6 +120,7 @@ class ProductInfoCard extends StatelessWidget {
               ],
             ),
           ),
+          SizedBox(width: 12),
           GestureDetector(
             onTap: () {
               Navigator.push(

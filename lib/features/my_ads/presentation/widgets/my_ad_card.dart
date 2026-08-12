@@ -17,6 +17,7 @@ import 'package:cell_it/features/create_ad/presentation/pages/review_details_scr
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 
 class MyAdCard extends StatefulWidget {
@@ -651,10 +652,13 @@ class _MyAdCardState extends State<MyAdCard> {
                                 child: Stack(
                                   fit: StackFit.expand,
                                   children: [
-                                    Image.network(
-                                      ad.imageUrl,
+                                    CachedNetworkImage(
+                                      imageUrl: ad.imageUrl,
                                       fit: BoxFit.cover,
-                                      errorBuilder: (_, __, ___) => Container(
+                                      fadeInDuration: Duration.zero,
+                                      fadeOutDuration: Duration.zero,
+                                      placeholderFadeInDuration: Duration.zero,
+                                      errorWidget: (context, url, error) => Container(
                                         decoration: BoxDecoration(
                                           color: const Color(0xFFF3F4F6),
                                           borderRadius: BorderRadius.circular(

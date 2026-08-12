@@ -1721,7 +1721,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareProfileFallback.
   ///
   /// In en, this message translates to:
-  /// **'Check out this profile on Cell It! https://cellit.app'**
+  /// **'Check out this profile on Cell It! cellit://'**
   String get shareProfileFallback;
 
   /// No description provided for @publishedListings.

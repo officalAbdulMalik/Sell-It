@@ -1,4 +1,5 @@
 import 'package:intl/intl.dart';
+import 'package:cell_it/core/utils/price_formatter.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 
 class MyAdsResponseModel {
@@ -152,7 +153,7 @@ class MyAdItemModel {
     return MyAdModel(
       id: id,
       title: aiAnalysis.suggestedTitle.isNotEmpty ? aiAnalysis.suggestedTitle : 'No Title',
-      price: 'Rs ${aiAnalysis.estimatedMarketPrice.toStringAsFixed(0)}', // Modify formatting if needed
+      price: formatPrice(aiAnalysis.estimatedMarketPrice),
       location: '', // The API doesn't provide location yet
       date: formattedDate,
       category: aiAnalysis.category.isNotEmpty ? aiAnalysis.category : 'Uncategorized',

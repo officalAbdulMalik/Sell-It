@@ -115,7 +115,9 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         _socket = io.io(
           socketUrl,
           io.OptionBuilder()
-              .setTransports(['websocket']) // Use websocket for better performance
+              .setTransports([
+                'websocket',
+              ]) // Use websocket for better performance
               .enableForceNew() // Ensure a fresh connection
               .disableAutoConnect()
               .setQuery({'userId': userId})
@@ -145,15 +147,25 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         _socket?.on('ad:progress', (data) {
           print('=== AD_PROGRESS === $data');
           try {
-            final Map payload = data is String ? jsonDecode(data) : (data as Map);
+            final Map payload = data is String
+                ? jsonDecode(data)
+                : (data as Map);
             _currentPercent = payload['percent'] is int
                 ? payload['percent']
                 : int.tryParse(payload['percent'].toString()) ?? 0;
             _currentStepLabel = payload['label']?.toString() ?? 'Analyzing...';
-            
+
             // Simulate 'working' state for all fields if progress > 10%
             if (_currentPercent > 10) {
-              final fields = ['title', 'category', 'condition', 'price', 'description', 'details', 'photos'];
+              final fields = [
+                'title',
+                'category',
+                'condition',
+                'price',
+                'description',
+                'details',
+                'photos',
+              ];
               for (final f in fields) {
                 if (!_statusMatrix.containsKey(f)) {
                   _statusMatrix[f] = 'working';
@@ -176,7 +188,9 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         _socket?.on('ad:field', (data) {
           print('=== AD_FIELD === $data');
           try {
-            final Map payload = data is String ? jsonDecode(data) : (data as Map);
+            final Map payload = data is String
+                ? jsonDecode(data)
+                : (data as Map);
             final field = payload['field']?.toString().toLowerCase() ?? '';
             final done = payload['done'] == true || payload['done'] == 'true';
             if (field.isNotEmpty) {
@@ -201,16 +215,28 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         _socket?.on('ad:complete', (data) {
           print('=== AD_COMPLETE === $data');
           try {
-            final Map payload = data is String ? jsonDecode(data) : (data as Map);
-            final dataPayload = payload['data'] is Map ? Map<String, dynamic>.from(payload['data']) : <String, dynamic>{};
+            final Map payload = data is String
+                ? jsonDecode(data)
+                : (data as Map);
+            final dataPayload = payload['data'] is Map
+                ? Map<String, dynamic>.from(payload['data'])
+                : <String, dynamic>{};
             if (payload['draftId'] != null) {
               dataPayload['assessmentId'] = payload['draftId'];
+            }
+            if (payload['videoUrl'] != null) {
+              dataPayload['videoUrl'] = payload['videoUrl'];
             }
             final model = BuybackAnalyzeResponseModel.fromJson(
               dataPayload,
               localImagePaths: [event.videoPath],
             );
-            add(AnalyzeVideoCompletedEvent(data: model, videoPath: event.videoPath));
+            add(
+              AnalyzeVideoCompletedEvent(
+                data: model,
+                videoPath: event.videoPath,
+              ),
+            );
           } catch (e) {
             print('=== AD_COMPLETE_ERROR === $e');
           }
@@ -219,8 +245,11 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         _socket?.on('ad:error', (data) {
           print('=== AD_ERROR === $data');
           try {
-            final Map payload = data is String ? jsonDecode(data) : (data as Map);
-            final errorMsg = payload['message']?.toString() ?? 'Unknown error occurred.';
+            final Map payload = data is String
+                ? jsonDecode(data)
+                : (data as Map);
+            final errorMsg =
+                payload['message']?.toString() ?? 'Unknown error occurred.';
             add(AnalyzeVideoFailedEvent(message: errorMsg));
           } catch (e) {
             print('=== AD_ERROR_ERROR === $e');
@@ -279,45 +308,59 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
       print('=== BUYBACK_ANALYZE === Video: ${event.videoPath}');
       print('=== BUYBACK_ANALYZE === Images count: ${allImagePaths.length}');
 
-      request.send().timeout(
-        const Duration(seconds: 180),
-        onTimeout: () {
-          throw Exception(
-            'Connection to AI extraction server lost. Please check your internet and try again.',
-          );
-        },
-      ).then((response) async {
-        final responseData = await response.stream.bytesToString();
-        print('=== BUYBACK_ANALYZE_RESPONSE === Status: ${response.statusCode}');
-        print('=== BUYBACK_ANALYZE_RESPONSE === Body: $responseData');
+      request
+          .send()
+          .timeout(
+            const Duration(seconds: 180),
+            onTimeout: () {
+              throw Exception(
+                'Connection to AI extraction server lost. Please check your internet and try again.',
+              );
+            },
+          )
+          .then((response) async {
+            final responseData = await response.stream.bytesToString();
+            print(
+              '=== BUYBACK_ANALYZE_RESPONSE === Status: ${response.statusCode}',
+            );
+            print('=== BUYBACK_ANALYZE_RESPONSE === Body: $responseData');
 
-        final jsonMap = jsonDecode(responseData);
+            final jsonMap = jsonDecode(responseData);
 
-        if (jsonMap['success'] == true && jsonMap['data'] != null) {
-          print('=== BUYBACK_ANALYZE_SUCCESS === Data: ${jsonMap['data']}');
+            if (jsonMap['success'] == true && jsonMap['data'] != null) {
+              print('=== BUYBACK_ANALYZE_SUCCESS === Data: ${jsonMap['data']}');
 
-          final Map<String, dynamic> dataPayload = jsonMap['data'] is List
-              ? Map<String, dynamic>.from((jsonMap['data'] as List).first)
-              : Map<String, dynamic>.from(jsonMap['data']);
+              final Map<String, dynamic> dataPayload = jsonMap['data'] is List
+                  ? Map<String, dynamic>.from((jsonMap['data'] as List).first)
+                  : Map<String, dynamic>.from(jsonMap['data']);
 
-          if (jsonMap['draftId'] != null) {
-            dataPayload['assessmentId'] = jsonMap['draftId'];
-          }
+              if (jsonMap['draftId'] != null) {
+                dataPayload['assessmentId'] = jsonMap['draftId'];
+              }
+              if (jsonMap['videoUrl'] != null) {
+                dataPayload['videoUrl'] = jsonMap['videoUrl'];
+              }
 
-          final model = BuybackAnalyzeResponseModel.fromJson(
-            dataPayload,
-            localImagePaths: allImagePaths,
-          );
-          add(AnalyzeVideoCompletedEvent(data: model, videoPath: event.videoPath));
-        } else {
-          final errorMsg = jsonMap['message'] ?? 'Unknown error';
-          print('=== BUYBACK_ANALYZE_FAILED === Error: $errorMsg');
-          add(AnalyzeVideoFailedEvent(message: errorMsg));
-        }
-      }).catchError((e) {
-        print('=== BUYBACK_ANALYZE_EXCEPTION === $e');
-        add(AnalyzeVideoFailedEvent(message: e.toString()));
-      });
+              final model = BuybackAnalyzeResponseModel.fromJson(
+                dataPayload,
+                localImagePaths: allImagePaths,
+              );
+              add(
+                AnalyzeVideoCompletedEvent(
+                  data: model,
+                  videoPath: event.videoPath,
+                ),
+              );
+            } else {
+              final errorMsg = jsonMap['message'] ?? 'Unknown error';
+              print('=== BUYBACK_ANALYZE_FAILED === Error: $errorMsg');
+              add(AnalyzeVideoFailedEvent(message: errorMsg));
+            }
+          })
+          .catchError((e) {
+            print('=== BUYBACK_ANALYZE_EXCEPTION === $e');
+            add(AnalyzeVideoFailedEvent(message: e.toString()));
+          });
     } catch (e) {
       print('=== BUYBACK_ANALYZE_EXCEPTION === $e');
       add(AnalyzeVideoFailedEvent(message: e.toString()));
@@ -390,6 +433,7 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
       print('=== UPDATE_ASSESSMENT_REQUESTED === URL: $url');
 
       final body = {
+        "videoUrl": event.data.videoUrl,
         "thumbnailUrl": event.thumbnailUrl,
         "suggestedTitle": event.data.title,
         "brand": event.data.details.brand,
@@ -405,6 +449,15 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         "additionalFields": [],
         "status": "active",
       };
+
+      if (event.city != null && event.address != null && event.lat != null && event.lng != null) {
+        body['city'] = event.city!;
+        body['address'] = event.address!;
+        body['location'] = {
+          "type": "Point",
+          "coordinates": [event.lng!, event.lat!]
+        };
+      }
 
       final response = await http.patch(
         Uri.parse(url),

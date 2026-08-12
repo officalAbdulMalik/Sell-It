@@ -5,6 +5,7 @@ import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.d
 import 'package:cell_it/features/home/presentation/widgets/feed_product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class CategoryProductsScreen extends StatelessWidget {
   final String categoryName;
@@ -113,10 +114,13 @@ class _GridFeedCard extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     item.firstImage.isNotEmpty
-                        ? Image.network(
-                            item.firstImage,
+                        ? CachedNetworkImage(
+                            imageUrl: item.firstImage,
                             fit: BoxFit.cover,
-                            errorBuilder: (_, __, ___) => _placeholder(),
+                            fadeInDuration: Duration.zero,
+                            fadeOutDuration: Duration.zero,
+                            placeholderFadeInDuration: Duration.zero,
+                            errorWidget: (context, url, error) => _placeholder(),
                           )
                         : _placeholder(),
                     // Heart icon

@@ -153,7 +153,7 @@ class _CategoryItem extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
-                  fontSize: Responsive.isTablet(context) ? 12.sp : 9.5.sp,
+                  fontSize: Responsive.isTablet(context) ? 12.sp : 8.5.sp,
                   fontWeight: FontWeight.w700,
                   height: 1.2,
                   color: const Color(0xFF8B8E97),

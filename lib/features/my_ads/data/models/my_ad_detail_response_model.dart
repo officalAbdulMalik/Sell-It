@@ -107,30 +107,46 @@ class AdUserModel {
 }
 
 class AdAnalyticsModel {
+  final int totalViews;
   final int clickCount;
   final int shareCount;
   final int chatCount;
   final int engagementScore;
   final int totalLeads;
   final String conversionRate;
+  /// 7 values (Mon–Sun) for the weekly views chart.
+  final List<double> weeklyViews;
 
   AdAnalyticsModel({
+    required this.totalViews,
     required this.clickCount,
     required this.shareCount,
     required this.chatCount,
     required this.engagementScore,
     required this.totalLeads,
     required this.conversionRate,
+    required this.weeklyViews,
   });
 
   factory AdAnalyticsModel.fromJson(Map<String, dynamic> json) {
+    // Parse weekly views — backend may return as "weeklyViews", "weeklyData",
+    // or a nested "weekly" list. All fallback to an empty list gracefully.
+    final rawWeekly =
+        json['weeklyViews'] ?? json['weeklyData'] ?? json['weekly'] ?? [];
+    final List<double> parsedWeekly = (rawWeekly as List)
+        .map<double>((v) => (v as num).toDouble())
+        .toList();
+
     return AdAnalyticsModel(
+      totalViews: json['totalViews'] ?? json['viewCount'] ?? 0,
       clickCount: json['clickCount'] ?? 0,
       shareCount: json['shareCount'] ?? 0,
       chatCount: json['chatCount'] ?? 0,
       engagementScore: json['engagementScore'] ?? 0,
       totalLeads: json['totalLeads'] ?? 0,
       conversionRate: json['conversionRate'] ?? '0.0%',
+      weeklyViews: parsedWeekly,
     );
   }
 }
+

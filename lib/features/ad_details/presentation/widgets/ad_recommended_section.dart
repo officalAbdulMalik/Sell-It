@@ -9,6 +9,7 @@ import 'package:cell_it/features/home/presentation/widgets/home_product_grid.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/price_formatter.dart';
 
 class AdRecommendedSection extends StatelessWidget {
   final String adId;
@@ -56,7 +57,7 @@ class AdRecommendedSection extends StatelessWidget {
               title: ad.aiAnalysis.suggestedTitle.isNotEmpty
                   ? ad.aiAnalysis.suggestedTitle
                   : 'No Title',
-              price: 'Rs ${ad.aiAnalysis.estimatedMarketPrice}',
+              price: formatPrice(ad.aiAnalysis.estimatedMarketPrice),
               location: ad.location,
               address: ad.address,
               timeAgo: ad.timeAgo,

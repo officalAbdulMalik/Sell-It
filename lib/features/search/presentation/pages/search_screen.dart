@@ -29,11 +29,14 @@ class _SearchScreenState extends State<SearchScreen> {
   final ScrollController _scrollController = ScrollController();
   late SearchBloc _searchBloc;
 
+  bool _ignoringListenerChange = false;
+
   @override
   void initState() {
     super.initState();
     _searchBloc = SearchBloc(repository: SearchRepository());
     if (widget.initialCategory != null) {
+      _ignoringListenerChange = true;
       _searchController.text = widget.initialCategory!;
       _searchBloc.add(
         SearchFilterApplied({'category': widget.initialCategory}),
@@ -46,6 +49,10 @@ class _SearchScreenState extends State<SearchScreen> {
       });
     }
     _searchController.addListener(() {
+      if (_ignoringListenerChange) {
+        _ignoringListenerChange = false;
+        return;
+      }
       _searchBloc.add(SearchQueryChanged(_searchController.text));
     });
     _scrollController.addListener(_onScroll);
@@ -549,7 +556,12 @@ class _SearchScreenState extends State<SearchScreen> {
         Expanded(
           child: GridView.builder(
             controller: _scrollController,
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+            padding: EdgeInsets.only(
+              left: 16.w,
+              right: 16.w,
+              top: 8.h,
+              bottom: 120.h,
+            ),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               crossAxisSpacing: 12.w,

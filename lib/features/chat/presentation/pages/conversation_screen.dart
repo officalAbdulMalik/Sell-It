@@ -47,6 +47,9 @@ class ConversationScreen extends StatefulWidget {
 
 class _ConversationScreenState extends State<ConversationScreen> {
   final ScrollController _scrollController = ScrollController();
+  final TextEditingController _amountController = TextEditingController();
+
+  bool _isFetchingLocation = false;
   String _currentUserId = '';
 
   @override
@@ -227,6 +230,22 @@ class _ConversationScreenState extends State<ConversationScreen> {
                       SendMessageRequested(message: text),
                     );
                   },
+                  onSendLocation: (lat, lng) {
+                    context.read<RoomBloc>().add(
+                      SendLocationRequested(latitude: lat, longitude: lng),
+                    );
+                  },
+                  onLocationFetchStart: () {
+                    setState(() {
+                      _isFetchingLocation = true;
+                    });
+                    _scrollToBottom();
+                  },
+                  onLocationFetchEnd: () {
+                    setState(() {
+                      _isFetchingLocation = false;
+                    });
+                  },
                 );
               }
               return bottomWidget;
@@ -267,8 +286,17 @@ class _ConversationScreenState extends State<ConversationScreen> {
                             controller: _scrollController,
                             physics: const AlwaysScrollableScrollPhysics(),
                             padding: EdgeInsets.only(top: 8.h, bottom: 20.h),
-                            itemCount: messages.length,
+                            itemCount: messages.length + (_isFetchingLocation ? 1 : 0),
                             itemBuilder: (context, index) {
+                              if (index == messages.length) {
+                                return Padding(
+                                  padding: EdgeInsets.only(right: 16.w, bottom: 16.h),
+                                  child: Align(
+                                    alignment: Alignment.centerRight,
+                                    child: _Shimmer(width: 240.w, height: 110.h, radius: 22),
+                                  ),
+                                );
+                              }
                               final msg = messages[index];
                               final currentId = _getCurrentUserId();
                               final isMe =
@@ -278,6 +306,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                   msg.messageType == 'audio' ||
                                   msg.message.startsWith('[Audio:');
                               final isImage = msg.messageType == 'image';
+                              final isLocation = msg.messageType == 'location';
                               final isOffer = msg.message.startsWith('[Offer:');
 
                               String? audioDuration;
@@ -302,7 +331,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                   }
                                 }
                               } else if (isImage) {
-                                imageUrl = ApiUrl.resolveUrl(msg.mediaUrl);
+                                // Preserve local: prefix so the widget can display
+                                // it instantly from disk before the API responds.
+                                imageUrl = (msg.mediaUrl != null &&
+                                        msg.mediaUrl!.startsWith('local:'))
+                                    ? msg.mediaUrl!
+                                    : ApiUrl.resolveUrl(msg.mediaUrl);
                               } else if (isOffer) {
                                 final content = msg.message.substring(
                                   7,
@@ -322,6 +356,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                 isMe: isMe,
                                 isAudio: isAudio,
                                 isImage: isImage,
+                                isLocation: isLocation,
                                 isOffer: isOffer,
                                 audioDuration: audioDuration,
                                 audioPath: audioPath,
@@ -329,6 +364,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
                                 offerAmount: offerAmount,
                                 originalPrice: originalPrice,
                                 percentage: percentage,
+                                hasError: msg.hasError,
+                                latitude: msg.latitude,
+                                longitude: msg.longitude,
                               );
                               return ChatMessageWidget(
                                 message: chatMsgData,

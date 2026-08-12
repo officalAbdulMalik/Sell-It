@@ -101,6 +101,9 @@ class ChatItemWidget extends StatelessWidget {
                       width: 62.w,
                       height: 62.h,
                       fit: BoxFit.cover,
+                      fadeInDuration: Duration.zero,
+                      fadeOutDuration: Duration.zero,
+                      placeholderFadeInDuration: Duration.zero,
                       placeholder: (context, url) => Container(
                         width: 62.w,
                         height: 62.h,

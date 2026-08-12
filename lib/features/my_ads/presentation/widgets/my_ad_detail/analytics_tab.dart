@@ -27,7 +27,7 @@ class AnalyticsTab extends StatelessWidget {
       displayStats = [
         StatData(
           imagePath: AppImages.view,
-          value: a.clickCount.toString(),
+          value: a.totalViews.toString(),
           label: 'Total Views',
           change: '-',
           isPositive: true,
@@ -116,7 +116,7 @@ class AnalyticsTab extends StatelessWidget {
                 ),
                 SizedBox(height: 12.h),
                 Expanded(
-                  child: WeeklyChart(data: weeklyData, labels: weekDays),
+                  child: _buildWeeklyChart(),
                 ),
               ],
             ),
@@ -124,6 +124,34 @@ class AnalyticsTab extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Widget _buildWeeklyChart() {
+    final apiWeekly = detailResponse?.analytics?.weeklyViews ?? [];
+    if (apiWeekly.isEmpty) {
+      // API hasn't returned weekly data yet — show a friendly placeholder
+      return Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(
+              Icons.bar_chart_rounded,
+              size: 36.sp,
+              color: AppColors.cardLightTextColor.withValues(alpha: 0.4),
+            ),
+            SizedBox(height: 6.h),
+            Text(
+              'No weekly data available yet',
+              style: AppTextStyles.cardText.copyWith(
+                color: AppColors.cardLightTextColor,
+                fontSize: 11.sp,
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+    return WeeklyChart(data: apiWeekly, labels: weekDays);
   }
 }
 

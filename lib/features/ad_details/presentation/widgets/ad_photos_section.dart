@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
 import 'package:cell_it/features/ad_details/presentation/screens/image_gallery_screen.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class AdPhotosSection extends StatelessWidget {
   final AdDetailsModel? data;
@@ -42,11 +43,14 @@ class AdPhotosSection extends StatelessWidget {
           },
           child: ClipRRect(
             borderRadius: BorderRadius.circular(16.r),
-            child: Image.network(
-              images[0],
+            child: CachedNetworkImage(
+              imageUrl: images[0],
               width: double.infinity,
               height: 200.h,
               fit: BoxFit.cover,
+              fadeInDuration: Duration.zero,
+              fadeOutDuration: Duration.zero,
+              placeholderFadeInDuration: Duration.zero,
             ),
           ),
         ),
@@ -81,7 +85,13 @@ class AdPhotosSection extends StatelessWidget {
                 },
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(16.r),
-                  child: Image.network(images[index + 1], fit: BoxFit.cover),
+                  child: CachedNetworkImage(
+                    imageUrl: images[index + 1], 
+                    fit: BoxFit.cover,
+                    fadeInDuration: Duration.zero,
+                    fadeOutDuration: Duration.zero,
+                    placeholderFadeInDuration: Duration.zero,
+                  ),
                 ),
               );
             },

@@ -7,6 +7,7 @@ import 'package:cell_it/features/create_ad/data/models/analyze_video_response_mo
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/ad_preview_screen.dart';
+import 'package:cell_it/features/create_ad/presentation/widgets/city_search_bottom_sheet.dart';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:cell_it/core/constants/api_url.dart';
@@ -45,6 +46,10 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
   late String _category;
   late String _description;
   late String _location;
+  double? _lat;
+  double? _lng;
+  String? _city;
+  String? _address;
   // Details
   late String _brand;
   late String _model;
@@ -74,10 +79,18 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
   }
 
   Future<void> _fetchCurrentLocation() async {
-    final location = await LocationService.getCurrentLocation();
+    final locationDetails = await LocationService.getCurrentLocationDetails();
     if (mounted) {
       setState(() {
-        _location = location;
+        if (locationDetails != null) {
+          _lat = locationDetails['lat'] as double?;
+          _lng = locationDetails['lng'] as double?;
+          _city = locationDetails['city'] as String?;
+          _address = locationDetails['address'] as String?;
+          _location = _address ?? 'Unknown Location';
+        } else {
+          _location = 'Location Not Available';
+        }
       });
     }
   }
@@ -121,13 +134,55 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
   }
 
   void _onPreviewListing() {
+    if (_isUploading) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'Uploading thumbnail, please wait...',
+            style: TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Colors.orange,
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(
+            bottom: MediaQuery.of(context).size.height - 200,
+            left: 20,
+            right: 20,
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (_thumbnailUrl == null || _thumbnailUrl!.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'Please add a thumbnail',
+            style: TextStyle(color: Colors.white),
+          ),
+          backgroundColor: AppColors.redColor,
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(
+            bottom: MediaQuery.of(context).size.height - 200,
+            left: 20,
+            right: 20,
+          ),
+        ),
+      );
+      return;
+    }
+
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => AdPreviewScreen(
           videoPath: widget.videoPath,
           data: _updatedData,
-          thumbnailUrl: _thumbnailUrl ?? '',
+          thumbnailUrl: _thumbnailUrl!,
+          city: _city,
+          address: _address,
+          lat: _lat,
+          lng: _lng,
         ),
       ),
     );
@@ -567,7 +622,24 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
 
   Widget _buildLocationCard() {
     return GestureDetector(
-      onTap: () => _editField('Location', _location, (val) => _location = val),
+      onTap: () async {
+        final result = await showModalBottomSheet<Map<String, dynamic>>(
+          context: context,
+          isScrollControlled: true,
+          backgroundColor: Colors.transparent,
+          builder: (context) => const CitySearchBottomSheet(),
+        );
+
+        if (result != null && mounted) {
+          setState(() {
+            _city = result['city'];
+            _address = result['address'];
+            _lat = result['lat'];
+            _lng = result['lng'];
+            _location = _address ?? 'Unknown Location';
+          });
+        }
+      },
       child: _ReviewCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -584,6 +656,12 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                     style: AppTextStyles.headerTextstyle.copyWith(
                       fontSize: 13.sp,
                     ),
+                  ),
+                ),
+                Text(
+                  'Edit',
+                  style: AppTextStyles.buttonText2.copyWith(
+                    color: AppColors.stepperTextColor,
                   ),
                 ),
               ],
@@ -728,7 +806,6 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
             ),
             ReviewBottomButton(
               label: 'Preview Listing',
-              isLoading: _isUploading,
               onPressed: _onPreviewListing,
             ),
           ],

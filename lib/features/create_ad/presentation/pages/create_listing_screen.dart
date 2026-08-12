@@ -452,12 +452,12 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                 child: Image.asset(
                   AppImages.capture,
                   fit: BoxFit.contain,
-                  height: 70.h,
+                  height: 84.h,
                 ),
               ),
             ),
 
-            SizedBox(height: 20.h),
+            // SizedBox(height: 14.h),
 
             // Choose from library
             TextButton.icon(

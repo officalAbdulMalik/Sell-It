@@ -46,8 +46,8 @@ class LocationService {
       }
 
       // Fetch actual position
-      Position position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.medium);
+      Position? position = await getRawPosition();
+      if (position == null) return 'Location Not Available';
 
       // Reverse geocode
       List<Placemark> placemarks =
@@ -82,5 +82,66 @@ class LocationService {
     }
     
     return 'Location Not Available';
+  }
+
+  /// Gets the raw Position if permissions are granted, otherwise requests them.
+  static Future<Position?> getRawPosition() async {
+    try {
+      bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+      if (!serviceEnabled) return null;
+
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+        if (permission == LocationPermission.denied) return null;
+      }
+
+      if (permission == LocationPermission.deniedForever) return null;
+
+      return await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.medium);
+    } catch (e) {
+      print('Error getting raw position: $e');
+      return null;
+    }
+  }
+
+  /// Gets the raw Position and reverse geocodes it, returning a detailed map.
+  static Future<Map<String, dynamic>?> getCurrentLocationDetails() async {
+    try {
+      Position? position = await getRawPosition();
+      if (position == null) return null;
+
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+          position.latitude, position.longitude);
+
+      if (placemarks.isNotEmpty) {
+        Placemark place = placemarks[0];
+        String city = place.locality ?? place.subAdministrativeArea ?? '';
+        String country = place.country ?? '';
+        String adminArea = place.administrativeArea ?? '';
+
+        String address = '';
+        if (city.isNotEmpty && adminArea.isNotEmpty) {
+          address = '$city, $adminArea';
+        } else if (city.isNotEmpty) {
+          address = city;
+        } else if (country.isNotEmpty) {
+          address = country;
+        } else {
+          address = 'Unknown Location';
+        }
+
+        return {
+          'lat': position.latitude,
+          'lng': position.longitude,
+          'city': city,
+          'address': address,
+        };
+      }
+    } catch (e) {
+      print('Location detail fetch error: $e');
+    }
+    return null;
   }
 }

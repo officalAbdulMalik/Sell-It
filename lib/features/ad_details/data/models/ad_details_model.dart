@@ -59,6 +59,8 @@ class AdDetailsModel {
   final String storage;
   final List<AdDetailsAdditionalField> additionalFields;
   final List<String> extractedImages;
+  final String? videoUrl;
+  final String? thumbnailUrl;
   final String status;
   final String createdAt;
   final String updatedAt;
@@ -79,6 +81,8 @@ class AdDetailsModel {
     required this.storage,
     required this.additionalFields,
     required this.extractedImages,
+    this.videoUrl,
+    this.thumbnailUrl,
     required this.status,
     required this.createdAt,
     required this.updatedAt,
@@ -118,6 +122,8 @@ class AdDetailsModel {
               .toList() ??
           (json['images'] as List?)?.map((e) => e.toString()).toList() ??
           [],
+      videoUrl: json['videoUrl']?.toString(),
+      thumbnailUrl: json['thumbnailUrl']?.toString(),
       status: json['status']?.toString() ?? '',
       createdAt: json['createdAt']?.toString() ?? '',
       updatedAt: json['updatedAt']?.toString() ?? '',

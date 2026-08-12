@@ -36,8 +36,10 @@ import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart'
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_state.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -280,11 +282,13 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
               child: SizedBox(
                 height: 240.h,
                 width: double.infinity,
-                child: Image.network(
-                  preview.firstImage,
+                child: CachedNetworkImage(
+                  imageUrl: preview.firstImage,
                   fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) =>
-                      _imagePlaceholder(height: 240.h),
+                  fadeInDuration: Duration.zero,
+                  fadeOutDuration: Duration.zero,
+                  placeholderFadeInDuration: Duration.zero,
+                  errorWidget: (context, url, error) => _imagePlaceholder(height: 240.h),
                 ),
               ),
             )
@@ -818,48 +822,48 @@ class _InfoCard extends StatelessWidget {
           SizedBox(height: 5.h),
           Row(
             children: [
-              GestureDetector(
-                onTap: () {
-                  AppBottomSheet.show(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (context) =>
-                        MapActionBottomSheet(location: ad.location),
-                  );
-                },
-                behavior: HitTestBehavior.opaque,
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Image.asset(
-                      AppImages.locationIcon,
-                      height: 15.h,
-                      width: 15.w,
-                    ),
-                    SizedBox(width: 3.w),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    AppBottomSheet.show(
+                      context: context,
+                      isScrollControlled: true,
+                      backgroundColor: Colors.transparent,
+                      builder: (context) =>
+                          MapActionBottomSheet(location: ad.location),
+                    );
+                  },
+                  behavior: HitTestBehavior.opaque,
+                  child: Row(
+                    children: [
+                      Image.asset(
+                        AppImages.locationIcon,
+                        height: 15.h,
+                        width: 15.w,
+                      ),
+                      SizedBox(width: 3.w),
+                      Flexible(
+                        child: Text(
                           ad.location,
                           style: AppTextStyles.cardText.copyWith(
                             fontSize: 10.sp,
                             color: AppColors.cardLightTextColor,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                        SizedBox(width: 4.w),
-                        Icon(
-                          Icons.chevron_right_rounded,
-                          size: 20.sp,
-                          color: AppColors.stepperTextColor,
-                        ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      SizedBox(width: 4.w),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20.sp,
+                        color: AppColors.stepperTextColor,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-              const Spacer(),
+              SizedBox(width: 8.w),
               Text(
                 timeAgoText,
                 style: AppTextStyles.cardText.copyWith(

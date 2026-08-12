@@ -286,7 +286,7 @@
   "publicProfileTitle": "Public Profile",
   "shareProfilePrefix": "Check out ",
   "shareProfileSuffix": " profile on Cell It! ",
-  "shareProfileFallback": "Check out this profile on Cell It! https://cellit.app",
+  "shareProfileFallback": "Check out this profile on Cell It! cellit://",
   "publishedListings": "Published Listing",
   "seeAllCount": "See All ({count})",
   "@seeAllCount": {

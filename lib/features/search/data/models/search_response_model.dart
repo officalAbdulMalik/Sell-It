@@ -16,16 +16,42 @@ class SearchResponseModel {
   });
 
   factory SearchResponseModel.fromJson(Map<String, dynamic> json) {
-    return SearchResponseModel(
-      success: json['success'] as bool? ?? false,
-      total: json['total'] as int? ?? 0,
-      page: json['page'] as int? ?? 1,
-      totalPages: json['totalPages'] as int? ?? 1,
-      ads:
+    // Support both the /search response format (ads) and
+    // the /marketplace/feed response format (recentlyViewed + popularProducts)
+    List<FeedItemModel> parsedAds = [];
+
+    if (json.containsKey('ads')) {
+      parsedAds =
           (json['ads'] as List<dynamic>?)
               ?.map((e) => FeedItemModel.fromJson(e as Map<String, dynamic>))
               .toList() ??
-          [],
+          [];
+    } else {
+      final recentlyViewed =
+          (json['recentlyViewed'] as List<dynamic>?)
+              ?.map((e) => FeedItemModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [];
+      final popularProducts =
+          (json['popularProducts'] as List<dynamic>?)
+              ?.map((e) => FeedItemModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [];
+      // Merge and deduplicate by id
+      final seen = <String>{};
+      for (final item in [...recentlyViewed, ...popularProducts]) {
+        if (seen.add(item.id)) parsedAds.add(item);
+      }
+    }
+
+    final pagination = json['pagination'] as Map<String, dynamic>?;
+    return SearchResponseModel(
+      success: json['success'] as bool? ?? false,
+      total: json['total'] as int? ?? pagination?['totalItems'] as int? ?? 0,
+      page: json['page'] as int? ?? pagination?['currentPage'] as int? ?? 1,
+      totalPages:
+          json['totalPages'] as int? ?? pagination?['totalPages'] as int? ?? 1,
+      ads: parsedAds,
     );
   }
 }

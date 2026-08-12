@@ -33,14 +33,14 @@ class SortByBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final List<String> sortOptions = [
-      'Newest first',
-      'Price: Low to High',
-      'Price: High to Low',
-      'Nearest to me',
-      'Most viewed',
-      'Trending',
-    ];
+    final Map<String, String> sortOptions = {
+      'newest': 'Newest first',
+      'price_low': 'Price: Low to High',
+      'price_high': 'Price: High to Low',
+      'nearest': 'Nearest to me',
+      'most_viewed': 'Most viewed',
+      'trending': 'Trending',
+    };
 
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
@@ -78,11 +78,11 @@ class SortByBottomSheet extends StatelessWidget {
           Container(
             padding: EdgeInsets.symmetric(horizontal: 16.w),
             child: Column(
-              children: sortOptions.map((option) {
-                final isSelected = option == currentSort;
+              children: sortOptions.entries.map((entry) {
+                final isSelected = entry.key == currentSort;
                 return InkWell(
                   onTap: () {
-                    context.read<SearchBloc>().add(SearchSortChanged(option));
+                    context.read<SearchBloc>().add(SearchSortChanged(entry.key));
                     Navigator.pop(context);
                   },
                   child: Container(
@@ -131,7 +131,7 @@ class SortByBottomSheet extends StatelessWidget {
                         ),
                         SizedBox(width: 11.w),
                         Text(
-                          option,
+                          entry.value,
                           style: AppTextStyles.bodyMedium19.copyWith(
                             color: AppColors.blackTextColor,
                           ),

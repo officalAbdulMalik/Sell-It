@@ -1,3 +1,5 @@
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -25,7 +27,7 @@ class FavoriteAdCard extends StatelessWidget {
       },
       child: Container(
         margin: EdgeInsets.only(bottom: 16.h),
-        padding: EdgeInsets.all(12.w),
+        padding: EdgeInsets.all(14.w),
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(16.r),
@@ -36,12 +38,15 @@ class FavoriteAdCard extends StatelessWidget {
             ClipRRect(
               borderRadius: BorderRadius.circular(16.r),
               child: item.firstImage.isNotEmpty
-                  ? Image.network(
-                      item.firstImage,
+                  ? CachedNetworkImage(
+                      imageUrl: item.firstImage,
                       width: 100.w,
                       height: 100.h,
                       fit: BoxFit.cover,
-                      errorBuilder: (context, error, stackTrace) {
+                      fadeInDuration: Duration.zero,
+                      fadeOutDuration: Duration.zero,
+                      placeholderFadeInDuration: Duration.zero,
+                      errorWidget: (context, url, error) {
                         return Container(
                           width: 100.w,
                           height: 100.h,
@@ -80,7 +85,7 @@ class FavoriteAdCard extends StatelessWidget {
                                 color: AppColors.blackTextColor,
                               ),
                             ),
-                            SizedBox(height: 4.h),
+                            SizedBox(height: 3.h),
                             Text(
                               item.displayTitle,
                               style: AppTextStyles.title2.copyWith(
@@ -107,13 +112,14 @@ class FavoriteAdCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 6.h),
                   Row(
                     children: [
-                      Icon(
-                        Icons.location_on_outlined,
-                        color: AppColors.subtitleTextColor,
-                        size: 14.sp,
+                      Image.asset(
+                        AppImages.locationIcon,
+                        color: AppColors.cardLightTextColor,
+                        width: 12.w,
+                        height: 12.h,
                       ),
                       SizedBox(width: 2.w),
                       Expanded(
@@ -132,10 +138,11 @@ class FavoriteAdCard extends StatelessWidget {
                   SizedBox(height: 3.h),
                   Row(
                     children: [
-                      Icon(
-                        Icons.local_offer_outlined,
-                        color: AppColors.subtitleTextColor,
-                        size: 14.sp,
+                      Image.asset(
+                        AppImages.categoryIcon,
+                        color: AppColors.cardLightTextColor,
+                        width: 12.w,
+                        height: 12.h,
                       ),
                       SizedBox(width: 4.w),
                       Expanded(

@@ -6,6 +6,7 @@ import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
+import 'package:cell_it/core/utils/price_formatter.dart';
 
 class AdInfoHeader extends StatelessWidget {
   final HomeProductData product;
@@ -49,7 +50,7 @@ class AdInfoHeader extends StatelessWidget {
               Expanded(
                 child: Text(
                   data != null
-                      ? 'Rs ${data!.estimatedMarketPrice}'
+                      ? formatPrice(data!.estimatedMarketPrice)
                       : product.price,
                   style: AppTextStyles.title.copyWith(
                     fontSize: 29.sp,

@@ -8,6 +8,7 @@ class MyAdModel {
   final String adNumber;
   final String imageUrl;
   final String? videoUrl;
+  final String? thumbnailUrl;
   final String status; // 'active', 'pending', 'rejected', 'inactive'
   final String? badge; // 'featured', 'trending', null
   final String? rejectionTitle; // e.g. 'Policy Violation', 'Missing Images'
@@ -28,6 +29,7 @@ class MyAdModel {
     required this.adNumber,
     required this.imageUrl,
     this.videoUrl,
+    this.thumbnailUrl,
     required this.status,
     this.badge,
     this.condition,
@@ -48,8 +50,9 @@ class MyAdModel {
       date: json['date'] ?? '',
       category: json['category'] ?? 'Uncategorized',
       adNumber: json['adNumber'] ?? '',
-      imageUrl: json['imageUrl'] ?? '',
+      imageUrl: json['imageUrl'] ?? json['thumbnailUrl'] ?? '',
       videoUrl: json['videoUrl'],
+      thumbnailUrl: json['thumbnailUrl'],
       status: json['status'] ?? 'active',
       badge: json['badge'],
       condition: json['condition'],

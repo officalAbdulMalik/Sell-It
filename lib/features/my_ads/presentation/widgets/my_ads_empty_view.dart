@@ -4,7 +4,6 @@ import 'package:cell_it/configs/components/button_component.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -15,31 +14,12 @@ class MyAdsEmptyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isTablet = Responsive.isTablet(context);
-
     return Center(
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            if (!isTablet) ...[
-              Container(
-                height: 100.r,
-                width: 100.r,
-                decoration: const BoxDecoration(
-                  color: Color(0xFFF4F5F7), // Light grey background
-                  shape: BoxShape.circle,
-                ),
-                child: Center(
-                  child: Icon(
-                    CupertinoIcons.search,
-                    size: 40.sp,
-                    color: AppColors.blackTextColor,
-                  ),
-                ),
-              ),
-              SizedBox(height: 16.h),
-            ],
             Text(
               'No Ads Yet',
               style: AppTextStyles.title.copyWith(
@@ -50,9 +30,7 @@ class MyAdsEmptyView extends StatelessWidget {
             ),
             SizedBox(height: 8.h),
             Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: isTablet ? 100.w : 40.w,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 40.w),
               child: Text(
                 'Start selling today! Post your first listing\nand reach thousands of buyers.',
                 textAlign: TextAlign.center,
@@ -62,10 +40,10 @@ class MyAdsEmptyView extends StatelessWidget {
                 ),
               ),
             ),
-            if (!isTablet) ...[
+            if (isTablet) ...[
               SizedBox(height: 24.h),
               SizedBox(
-                width: 250.w, // Match design button width
+                width: 250.w,
                 child: ButtonComponent(
                   text: 'Start Selling',
                   onPressed: () {

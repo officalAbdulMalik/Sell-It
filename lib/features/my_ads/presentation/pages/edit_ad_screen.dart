@@ -15,6 +15,7 @@ import 'package:cell_it/features/create_ad/presentation/widgets/review_image_car
 import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_preview_screen.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
+import 'package:cell_it/features/create_ad/presentation/widgets/city_search_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -560,32 +561,63 @@ class _EditAdScreenState extends State<EditAdScreen> {
                   ),
 
                   // LOCATION Card
-                  _ReviewCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const _SectionLabel('LOCATION'),
-                        SizedBox(height: 8.h),
-                        Row(
-                          children: [
-                            Icon(
-                              Icons.location_on,
-                              color: AppColors.stepperTextColor,
-                              size: 20.sp,
-                            ),
-                            SizedBox(width: 8.w),
-                            Text(
-                              _location.isNotEmpty ? _location : 'No locations',
-                              style: TextStyle(
-                                fontFamily: 'PlusJakartaSans',
-                                fontSize: 15.sp,
-                                color: AppColors.blackTextColor,
-                                fontWeight: FontWeight.w500,
+                  // LOCATION Card
+                  GestureDetector(
+                    onTap: () async {
+                      final result =
+                          await showModalBottomSheet<Map<String, dynamic>>(
+                            context: context,
+                            isScrollControlled: true,
+                            backgroundColor: Colors.transparent,
+                            builder: (context) => const CitySearchBottomSheet(),
+                          );
+
+                      if (result != null && mounted) {
+                        setState(() {
+                          _location =
+                              result['address'] ??
+                              result['city'] ??
+                              'Unknown Location';
+                        });
+                      }
+                    },
+                    child: _ReviewCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const _SectionLabel('LOCATION'),
+                          SizedBox(height: 8.h),
+                          Row(
+                            children: [
+                              Icon(
+                                Icons.location_on,
+                                color: AppColors.stepperTextColor,
+                                size: 20.sp,
                               ),
-                            ),
-                          ],
-                        ),
-                      ],
+                              SizedBox(width: 8.w),
+                              Expanded(
+                                child: Text(
+                                  _location.isNotEmpty
+                                      ? _location
+                                      : 'No locations',
+                                  style: TextStyle(
+                                    fontFamily: 'PlusJakartaSans',
+                                    fontSize: 15.sp,
+                                    color: AppColors.blackTextColor,
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ),
+                              Text(
+                                'Edit',
+                                style: AppTextStyles.buttonText2.copyWith(
+                                  color: AppColors.stepperTextColor,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
 

@@ -9,7 +9,7 @@ class AppImages {
   static const String backIcon = 'assets/auth_images/arrow-left.png';
   static const String eyeIcon = 'assets/auth_images/eye.png';
   static const String personIcon = 'assets/auth_images/personIcon.png';
-  static const String logoutIcon = 'assets/log-out.png';
+  static const String logoutIcon = 'assets/home_images/logout.png';
   static const String authinfo = 'assets/auth_images/authinfo.png';
   static const String version = 'assets/auth_images/version.png';
   static const String help = 'assets/auth_images/help.png';
@@ -31,6 +31,7 @@ class AppImages {
   static const String info = 'assets/home_images/info.png';
   static const String locationIcon = 'assets/home_images/location.png';
   static const String categoryIcon = 'assets/home_images/category.png';
+  static const String drag = 'assets/home_images/drag.png';
 
   static const String carIcon = 'assets/home_images/car.png';
   static const String gradientCar = 'assets/home_images/gradientCar.png';

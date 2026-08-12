@@ -1,3 +1,4 @@
+import 'package:cell_it/core/utils/price_formatter.dart';
 import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
 
 class AiAnalysis {
@@ -64,6 +65,7 @@ class FeedItemModel {
   final AiAnalysis aiAnalysis;
   final FeedItemUser user;
   final String? videoUrl;
+  final String? thumbnailUrl;
   final List<String> extractedImages;
   final List<AdDetailsAdditionalField> additionalFields;
   final String status;
@@ -80,6 +82,7 @@ class FeedItemModel {
     required this.aiAnalysis,
     required this.user,
     this.videoUrl,
+    this.thumbnailUrl,
     required this.extractedImages,
     this.additionalFields = const [],
     required this.status,
@@ -92,14 +95,18 @@ class FeedItemModel {
     this.address = '',
   });
 
-  String get firstImage =>
-      extractedImages.isNotEmpty ? extractedImages.first : '';
+  String get firstImage {
+    if (thumbnailUrl != null && thumbnailUrl!.isNotEmpty) {
+      return thumbnailUrl!;
+    }
+    return extractedImages.isNotEmpty ? extractedImages.first : '';
+  }
 
   String get displayTitle =>
       aiAnalysis.suggestedTitle.isNotEmpty ? aiAnalysis.suggestedTitle : 'Item';
 
   String get displayPrice => aiAnalysis.estimatedMarketPrice > 0
-      ? 'Rs ${aiAnalysis.estimatedMarketPrice.toStringAsFixed(0)}'
+      ? formatPrice(aiAnalysis.estimatedMarketPrice)
       : 'Price on Request';
 
   String get category => aiAnalysis.category;
@@ -145,6 +152,7 @@ class FeedItemModel {
       ),
       user: user,
       videoUrl: json['videoUrl'] as String?,
+      thumbnailUrl: json['thumbnailUrl'] as String?,
       extractedImages:
           (json['extractedImages'] as List<dynamic>?)
               ?.map((e) => e.toString())
@@ -178,6 +186,7 @@ class FeedItemModel {
     AiAnalysis? aiAnalysis,
     FeedItemUser? user,
     String? videoUrl,
+    String? thumbnailUrl,
     List<String>? extractedImages,
     String? status,
     int? clickCount,
@@ -193,6 +202,7 @@ class FeedItemModel {
       aiAnalysis: aiAnalysis ?? this.aiAnalysis,
       user: user ?? this.user,
       videoUrl: videoUrl ?? this.videoUrl,
+      thumbnailUrl: thumbnailUrl ?? this.thumbnailUrl,
       extractedImages: extractedImages ?? this.extractedImages,
       status: status ?? this.status,
       clickCount: clickCount ?? this.clickCount,

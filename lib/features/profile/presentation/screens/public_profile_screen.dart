@@ -64,7 +64,7 @@ class PublicProfileScreen extends StatelessWidget {
                       final profile = state.profileData.profile;
                       final name = profile?.name ?? l10n.unknownUser;
                       final url =
-                          'https://cellit.app/profile/${profile?.id ?? ''}';
+                          'cellit://user/${profile?.id ?? ''}';
                       SharePlus.instance.share(
                         ShareParams(
                           text:

@@ -850,8 +850,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get shareProfileSuffix => ' کی پروفائل دیکھیں! ';
 
   @override
-  String get shareProfileFallback =>
-      'سیل اٹ پر یہ پروفائل دیکھیں! https://cellit.app';
+  String get shareProfileFallback => 'سیل اٹ پر یہ پروفائل دیکھیں! cellit://';
 
   @override
   String get publishedListings => 'شائع شدہ اشتہارات';

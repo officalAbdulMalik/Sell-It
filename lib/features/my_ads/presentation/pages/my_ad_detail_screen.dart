@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'package:share_plus/share_plus.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
@@ -425,7 +426,11 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
 
                       bg: AppColors.containerColor,
                       isBgSolid: true,
-                      onTap: () {},
+                      onTap: () {
+                        Share.share(
+                          'Check out this amazing product: ${ad.title} for ${ad.price} on Cell It!\n\nTap the link below to view it in the app:\ncellit://ad/${ad.id}',
+                        );
+                      },
                     ),
                     SizedBox(width: 8.w),
                     Builder(

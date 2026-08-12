@@ -248,11 +248,14 @@ class _ChatScreenState extends State<ChatScreen> {
             final inboxes = state.inboxList;
 
             if (inboxes.isEmpty) {
-              return Center(
-                child: Text(
-                  'No conversations yet.',
-                  style: AppTextStyles.bodyMedium17.copyWith(
-                    color: AppColors.subtitleTextColor,
+              return SizedBox(
+                height: isTablet ? 400.h : MediaQuery.of(context).size.height * 0.5,
+                child: Center(
+                  child: Text(
+                    'No conversations yet.',
+                    style: AppTextStyles.bodyMedium17.copyWith(
+                      color: AppColors.subtitleTextColor,
+                    ),
                   ),
                 ),
               );

@@ -26,6 +26,12 @@ class SendMediaMessageRequested extends RoomEvent {
   SendMediaMessageRequested({required this.filePath, required this.messageType});
 }
 
+class SendLocationRequested extends RoomEvent {
+  final double latitude;
+  final double longitude;
+  SendLocationRequested({required this.latitude, required this.longitude});
+}
+
 class MessageReceived extends RoomEvent {
   final ChatMessageModel message;
   MessageReceived({required this.message});

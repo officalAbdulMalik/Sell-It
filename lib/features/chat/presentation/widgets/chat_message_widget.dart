@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
 import 'package:audioplayers/audioplayers.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
@@ -11,6 +12,11 @@ import 'package:cell_it/features/report/presentation/bloc/report_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shimmer/shimmer.dart';
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:url_launcher/url_launcher.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 
 class ChatMessageData {
   final String text;
@@ -26,6 +32,9 @@ class ChatMessageData {
   final String? offerAmount;
   final String? originalPrice;
   final String? percentage;
+  final bool hasError;
+  final double? latitude;
+  final double? longitude;
 
   const ChatMessageData({
     required this.text,
@@ -41,6 +50,9 @@ class ChatMessageData {
     this.offerAmount,
     this.originalPrice,
     this.percentage,
+    this.hasError = false,
+    this.latitude,
+    this.longitude,
   });
 }
 
@@ -120,18 +132,18 @@ class ChatMessageWidget extends StatelessWidget {
         onLongPress: () => _showOptionsBottomSheet(context),
         child: Container(
           margin: EdgeInsets.only(bottom: 12.h, left: 15.w, right: 15.w),
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
-          constraints: BoxConstraints(
-            maxWidth: Responsive.isTablet(context)
-                ? 452.w * 0.75
-                : MediaQuery.of(context).size.width * 0.75,
-          ),
+          padding: message.isImage
+              ? EdgeInsets.zero
+              : EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+          width: 240.w,
           decoration: BoxDecoration(
-            color: message.isOffer
-                ? AppColors.whiteColor
-                : (message.isMe
-                      ? AppColors.stepperTextColor
-                      : AppColors.whiteColor),
+            color: message.isImage
+                ? Colors.transparent
+                : (message.isOffer
+                      ? AppColors.whiteColor
+                      : (message.isMe
+                            ? AppColors.stepperTextColor
+                            : AppColors.whiteColor)),
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(18.r),
               topRight: Radius.circular(18.r),
@@ -150,9 +162,7 @@ class ChatMessageWidget extends StatelessWidget {
               : message.isOffer
               ? _buildOfferContent()
               : Column(
-                  crossAxisAlignment: message.isMe
-                      ? CrossAxisAlignment.end
-                      : CrossAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       message.text,
@@ -163,13 +173,16 @@ class ChatMessageWidget extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: 6.h),
-                    Text(
-                      message.time,
-                      style: AppTextStyles.descriptions.copyWith(
-                        fontSize: 11,
-                        color: message.isMe
-                            ? AppColors.whiteColor.withValues(alpha: 0.7)
-                            : AppColors.timeTextColor,
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: Text(
+                        message.time,
+                        style: AppTextStyles.descriptions.copyWith(
+                          fontSize: 11,
+                          color: message.isMe
+                              ? AppColors.whiteColor.withValues(alpha: 0.7)
+                              : AppColors.timeTextColor,
+                        ),
                       ),
                     ),
                   ],
@@ -193,42 +206,56 @@ class ChatMessageWidget extends StatelessWidget {
 
     Widget imageWidget;
     if (message.imageUrl != null && message.imageUrl!.isNotEmpty) {
-      imageWidget = ClipRRect(
-        borderRadius: borderRadius,
-        child: Image.network(
-          message.imageUrl!,
-          width: 240.w,
-          height: 110.h,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) => Container(
+      if (message.imageUrl!.startsWith('local:')) {
+        //  import 'dart:io';
+        imageWidget = ClipRRect(
+          borderRadius: borderRadius,
+          child: Image.file(
+            File(message.imageUrl!.substring(6)),
             width: 240.w,
-            height: 110.h,
-            color: AppColors.stepperTextColor.withValues(alpha: 0.2),
-            child: Icon(Icons.broken_image, color: AppColors.stepperTextColor),
+            height: 140.h,
+            fit: BoxFit.cover,
           ),
-          loadingBuilder: (context, child, loadingProgress) {
-            if (loadingProgress == null) return child;
-            return Container(
+        );
+      } else {
+        imageWidget = ClipRRect(
+          borderRadius: borderRadius,
+          child: CachedNetworkImage(
+            imageUrl: message.imageUrl!,
+            width: 240.w,
+            height: 140.h,
+            fit: BoxFit.cover,
+            fadeInDuration: Duration.zero,
+            fadeOutDuration: Duration.zero,
+            placeholderFadeInDuration: Duration.zero,
+            errorWidget: (context, url, error) => Container(
               width: 240.w,
-              height: 110.h,
-              color: AppColors.stepperTextColor.withValues(alpha: 0.1),
-              child: Center(
-                child: CircularProgressIndicator(
-                  value: loadingProgress.expectedTotalBytes != null
-                      ? loadingProgress.cumulativeBytesLoaded /
-                            loadingProgress.expectedTotalBytes!
-                      : null,
-                  color: AppColors.stepperTextColor,
+              height: 140.h,
+              color: AppColors.stepperTextColor.withValues(alpha: 0.2),
+              child: Icon(
+                Icons.broken_image,
+                color: AppColors.stepperTextColor,
+              ),
+            ),
+            placeholder: (context, url) => Shimmer.fromColors(
+              baseColor: Colors.grey.withValues(alpha: 0.3),
+              highlightColor: Colors.grey.withValues(alpha: 0.1),
+              child: Container(
+                width: 240.w,
+                height: 140.h,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: borderRadius,
                 ),
               ),
-            );
-          },
-        ),
-      );
+            ),
+          ),
+        );
+      }
     } else {
       imageWidget = Container(
         width: 240.w,
-        height: 110.h,
+        height: 140.h,
         decoration: BoxDecoration(
           color: AppColors.stepperTextColor.withValues(alpha: 0.1),
           borderRadius: borderRadius,
@@ -237,29 +264,22 @@ class ChatMessageWidget extends StatelessWidget {
       );
     }
 
-    return Stack(
-      children: [
-        imageWidget,
-        Positioned(
-          bottom: 4.h,
-          right: 8.w,
-          child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
-            decoration: BoxDecoration(
-              color: AppColors.whiteColor.withValues(alpha: 0.8),
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            child: Text(
-              message.time,
-              style: AppTextStyles.cardText.copyWith(
-                fontSize: 10.sp,
-                color: AppColors.blackColor,
-              ),
-            ),
+    if (message.hasError) {
+      return Stack(
+        alignment: Alignment.center,
+        children: [
+          imageWidget,
+          Container(
+            width: 240.w,
+            height: 140.h,
+            color: Colors.black.withValues(alpha: 0.5),
+            child: Icon(Icons.error_outline, color: AppColors.redColor, size: 40.sp),
           ),
-        ),
-      ],
-    );
+        ],
+      );
+    }
+
+    return imageWidget;
   }
 
   Widget _buildOfferContent() {
@@ -289,10 +309,13 @@ class ChatMessageWidget extends StatelessWidget {
           ),
         ),
         SizedBox(height: 10.h),
-        Text(
-          message.time,
-          style: AppTextStyles.cardText3.copyWith(
-            color: AppColors.timeTextColor,
+        Align(
+          alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
+          child: Text(
+            message.time,
+            style: AppTextStyles.cardText3.copyWith(
+              color: AppColors.timeTextColor,
+            ),
           ),
         ),
       ],
@@ -301,52 +324,86 @@ class ChatMessageWidget extends StatelessWidget {
 
   Widget _buildLocationContent(BuildContext context) {
     return GestureDetector(
-      onTap: () {
-        showModalBottomSheet(
-          context: context,
-          isScrollControlled: true,
-          backgroundColor: Colors.transparent,
-          builder: (context) => const _LocationBottomSheet(),
+      onTap: () async {
+        if (message.latitude == null || message.longitude == null) return;
+        final url = Uri.parse(
+          'https://www.google.com/maps/search/?api=1&query=${message.latitude},${message.longitude}',
         );
+        if (await canLaunchUrl(url)) {
+          await launchUrl(url, mode: LaunchMode.externalApplication);
+        } else {
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Could not launch Maps.')),
+            );
+          }
+        }
       },
       onLongPress: () => _showOptionsBottomSheet(context),
       child: Container(
-        height: 150,
-        width: 250,
+        height: 110.h,
+        width: 240.w,
         decoration: BoxDecoration(
-          border: Border.all(color: AppColors.stepperTextColor, width: 2),
-          borderRadius: BorderRadius.only(
-            topLeft: Radius.circular(18),
-            topRight: Radius.circular(18),
-            bottomLeft: Radius.circular(message.isMe ? 16 : 4),
-            bottomRight: Radius.circular(message.isMe ? 4 : 16),
-          ),
-          image: const DecorationImage(
-            image: AssetImage(AppImages.mapImage),
-            fit: BoxFit.cover,
-          ),
+          border: Border.all(color: AppColors.stepperTextColor, width: 3),
+          borderRadius: BorderRadius.circular(22),
+          color: AppColors.whiteColor,
         ),
-        child: Stack(
-          children: [
-            Positioned(
-              bottom: 8,
-              right: 8,
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.whiteColor.withValues(alpha: 0.8),
-                  borderRadius: BorderRadius.circular(12),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(19),
+          child: Stack(
+            children: [
+              if (message.latitude != null && message.longitude != null)
+                AbsorbPointer(
+                  child: FlutterMap(
+                    options: MapOptions(
+                      initialCenter: LatLng(message.latitude!, message.longitude!),
+                      initialZoom: 15.0,
+                    ),
+                    children: [
+                      TileLayer(
+                        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        userAgentPackageName: 'com.cell_it.app',
+                      ),
+                    ],
+                  ),
+                )
+              else
+                Container(
+                  color: AppColors.stepperTextColor.withValues(alpha: 0.1),
+                  child: Center(
+                    child: Icon(Icons.location_on, color: AppColors.stepperTextColor),
+                  ),
                 ),
-                child: Text(
-                  message.time,
-                  style: AppTextStyles.descriptions.copyWith(
-                    fontSize: 11,
-                    color: AppColors.titleTextColor,
+              Center(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 24.0),
+                  child: Icon(
+                    Icons.location_on,
+                    size: 32,
+                    color: AppColors.redColor,
                   ),
                 ),
               ),
-            ),
-          ],
+              Positioned(
+                bottom: 8,
+                right: 8,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppColors.whiteColor.withValues(alpha: 0.9),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    message.time,
+                    style: AppTextStyles.descriptions.copyWith(
+                      fontSize: 11,
+                      color: AppColors.titleTextColor,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

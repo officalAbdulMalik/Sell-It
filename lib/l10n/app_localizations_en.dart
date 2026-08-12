@@ -841,7 +841,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get shareProfileFallback =>
-      'Check out this profile on Cell It! https://cellit.app';
+      'Check out this profile on Cell It! cellit://';
 
   @override
   String get publishedListings => 'Published Listing';

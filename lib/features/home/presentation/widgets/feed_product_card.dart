@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/core/widgets/auto_play_video_preview.dart';
@@ -69,10 +70,14 @@ class FeedProductCard extends StatelessWidget {
                       fit: StackFit.expand,
                       children: [
                         item.firstImage.isNotEmpty
-                            ? Image.network(
-                                item.firstImage,
+                            ? CachedNetworkImage(
+                                imageUrl: item.firstImage,
                                 fit: BoxFit.cover,
-                                errorBuilder: (_, __, ___) => _placeholder(),
+                                fadeInDuration: Duration.zero,
+                                fadeOutDuration: Duration.zero,
+                                placeholderFadeInDuration: Duration.zero,
+                                errorWidget: (context, url, error) =>
+                                    _placeholder(),
                               )
                             : _placeholder(),
                         if (item.videoUrl != null && item.videoUrl!.isNotEmpty)

@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/data/network/network_api_services.dart';
@@ -64,6 +65,20 @@ class ProfileRepository {
       token,
     );
 
+    return response;
+  }
+
+  Future<dynamic> submitAppReview(int rating, String message) async {
+    final token = TokenManager.instance.getToken() ?? '';
+    final response = await _apiServices.postApiAuthorizedWithBody(
+      ApiUrl.postAppReview,
+      token,
+      {
+        'rating': rating,
+        'feedback': message,
+        'platform': Platform.isIOS ? 'iOS' : 'Android',
+      },
+    );
     return response;
   }
 }

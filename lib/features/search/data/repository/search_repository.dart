@@ -42,7 +42,16 @@ class SearchRepository {
     queryParams['page'] = page.toString();
     queryParams['limit'] = limit.toString();
 
-    final uri = Uri.parse(ApiUrl.search).replace(queryParameters: queryParams);
+    // Use the marketplace/feed endpoint when filtering by category only (no text query)
+    // because /search doesn't properly filter by category
+    final String baseEndpoint =
+        (category != null &&
+            category.isNotEmpty &&
+            (query == null || query.isEmpty))
+        ? ApiUrl.getMarketplaceFeed
+        : ApiUrl.search;
+
+    final uri = Uri.parse(baseEndpoint).replace(queryParameters: queryParams);
 
     final response = await _api.getApiOptionalAuth(uri.toString(), token);
 

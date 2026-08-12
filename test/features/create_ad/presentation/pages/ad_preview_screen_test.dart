@@ -39,6 +39,7 @@ void main() {
         home: AdPreviewScreen(
           data: mockData,
           videoPath: videoPath,
+          thumbnailUrl: 'https://example.com/thumb.jpg',
         ),
       ),
     );
@@ -101,7 +102,10 @@ void main() {
         await tester.pumpWidget(createWidgetUnderTest());
 
         // Find the Publish button
-        final publishButtonFinder = find.widgetWithText(ElevatedButton, 'Publish').or(find.text('Publish'));
+        final publishButtonFinder = find.byWidgetPredicate(
+          (widget) => widget is ElevatedButton && widget.child is Text && (widget.child as Text).data == 'Publish' ||
+                      widget is Text && widget.data == 'Publish'
+        );
         expect(publishButtonFinder, findsWidgets);
 
         // We tap the button. Note: this triggers an actual HTTP request in AnalyzeVideoBloc.

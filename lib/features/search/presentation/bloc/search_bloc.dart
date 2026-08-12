@@ -4,6 +4,7 @@ import 'package:cell_it/features/search/presentation/bloc/search_state.dart';
 import 'package:cell_it/features/search/data/repository/search_repository.dart';
 import 'package:cell_it/features/search/data/models/recent_search_model.dart';
 
+
 class SearchBloc extends Bloc<SearchEvent, SearchState> {
   final SearchRepository repository;
 
@@ -38,7 +39,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     Emitter<SearchState> emit,
   ) async {
     _recentSearches = await repository.getRecentSearches();
-    if (state is SearchInitial || _currentQuery.isEmpty) {
+    if ((state is SearchInitial || _currentQuery.isEmpty) && _currentFilters.isEmpty) {
       emit(SearchInitial(recentSearches: _recentSearches));
     }
   }

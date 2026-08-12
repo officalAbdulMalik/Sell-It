@@ -234,6 +234,7 @@ class BuybackAnalyzeResponseModel {
   final num suggestedPrice;
   final String description;
   final BuybackAnalyzeDetails details;
+  final String? videoUrl;
 
   /// Network URLs returned from the API (if any)
   final List<String> extractedImages;
@@ -252,6 +253,7 @@ class BuybackAnalyzeResponseModel {
     required this.suggestedPrice,
     required this.description,
     required this.details,
+    this.videoUrl,
     this.extractedImages = const [],
     this.localImagePaths = const [],
     this.additionalFields = const [],
@@ -266,6 +268,7 @@ class BuybackAnalyzeResponseModel {
       suggestedPrice: 0,
       description: '',
       details: BuybackAnalyzeDetails.empty(),
+      videoUrl: null,
       additionalFields: [],
     );
   }
@@ -291,6 +294,7 @@ class BuybackAnalyzeResponseModel {
               Map<String, dynamic>.from(detailsJson),
             )
           : BuybackAnalyzeDetails.empty(),
+      videoUrl: json['videoUrl']?.toString(),
       extractedImages:
           (json['extractedImages'] as List<dynamic>?)
               ?.map((e) => e.toString())
@@ -308,6 +312,7 @@ class BuybackAnalyzeResponseModel {
     num? suggestedPrice,
     String? description,
     BuybackAnalyzeDetails? details,
+    String? videoUrl,
     List<String>? extractedImages,
     List<String>? localImagePaths,
   }) {
@@ -319,6 +324,7 @@ class BuybackAnalyzeResponseModel {
       suggestedPrice: suggestedPrice ?? this.suggestedPrice,
       description: description ?? this.description,
       details: details ?? this.details,
+      videoUrl: videoUrl ?? this.videoUrl,
       extractedImages: extractedImages ?? this.extractedImages,
       localImagePaths: localImagePaths ?? this.localImagePaths,
     );

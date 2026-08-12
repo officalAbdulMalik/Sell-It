@@ -2,6 +2,7 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/constants/api_url.dart';
+import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/core/widgets/dialogs/action_confirmation_dialog.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_product_card.dart';
@@ -10,6 +11,7 @@ import 'package:cell_it/features/chat/presentation/widgets/chat_message_widget.d
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/l10n/app_localizations.dart';
+import 'package:cell_it/core/utils/price_formatter.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 // -- User Info Card -------------------------------------------------------------
@@ -60,14 +62,27 @@ class UserInfoCard extends StatelessWidget {
                     ),
                     SizedBox(width: 4.w),
                     Expanded(
-                      child: Text(
-                        profile?.address != null && profile!.address!.isNotEmpty
-                            ? profile!.address!
-                            : l10n.noLocation,
-                        style: AppTextStyles.cardText3,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                      child: profile?.address != null &&
+                              profile!.address!.isNotEmpty
+                          ? Text(
+                              profile!.address!,
+                              style: AppTextStyles.cardText3,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            )
+                          : FutureBuilder<String>(
+                              future: LocationService.getCurrentLocation(),
+                              builder: (context, snapshot) {
+                                return Text(
+                                  snapshot.data?.isNotEmpty == true
+                                      ? snapshot.data!
+                                      : l10n.noLocation,
+                                  style: AppTextStyles.cardText3,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                );
+                              },
+                            ),
                     ),
                   ],
                 ),
@@ -148,7 +163,7 @@ class PerformanceCard extends StatelessWidget {
             imagPath: AppImages.responseRate,
             iconColor: AppColors.liveColor,
             title: l10n.responseRate,
-            subtitle: l10n.ofMessages(performance.responseRate ?? 0),
+            subtitle: performance.responseRate ?? l10n.notAvailable,
           ),
           SizedBox(height: 12.h),
           _buildPerformanceItem(
@@ -707,7 +722,7 @@ class ListingsGrid extends StatelessWidget {
           product: HomeProductData(
             id: item.id ?? '',
             title: item.aiAnalysis?.suggestedTitle ?? l10n.noTitle,
-            price: '\$${item.aiAnalysis?.estimatedMarketPrice ?? 0}',
+            price: formatPrice(item.aiAnalysis?.estimatedMarketPrice),
             location: address,
             timeAgo: item.createdAt != null ? l10n.recently : '',
             tag: tag,
