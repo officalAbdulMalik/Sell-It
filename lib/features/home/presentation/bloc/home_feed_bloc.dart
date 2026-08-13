@@ -7,6 +7,7 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/core/services/location_service.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 // ── Known categories in display order ────────────────────────────────────────
 // Key   = display label shown on screen
@@ -170,7 +171,21 @@ class HomeFeedBloc extends Bloc<HomeFeedEvent, HomeFeedState> {
     final currentFetchId = ++_fetchCounter;
     emit(const HomeFeedLoading());
     try {
-      final feed = await _repository.getFeed(searchQuery: event.searchQuery);
+      final prefs = await SharedPreferences.getInstance();
+      final cachedLoc = prefs.getString('cached_user_location');
+      String? cityFilter;
+      if (cachedLoc != null &&
+          cachedLoc != 'All Locations' &&
+          !cachedLoc.contains('Location') &&
+          !cachedLoc.contains('Disabled') &&
+          !cachedLoc.contains('Denied')) {
+        cityFilter = cachedLoc.split(',').first.trim();
+      }
+
+      final feed = await _repository.getFeed(
+        searchQuery: event.searchQuery,
+        city: cityFilter,
+      );
 
       if (currentFetchId != _fetchCounter) {
         // A newer fetch was requested; ignore this stale response.

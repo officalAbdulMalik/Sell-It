@@ -315,6 +315,7 @@ class BuybackAnalyzeResponseModel {
     String? videoUrl,
     List<String>? extractedImages,
     List<String>? localImagePaths,
+    List<AnalyzeVideoAdditionalField>? additionalFields,
   }) {
     return BuybackAnalyzeResponseModel(
       assessmentId: assessmentId ?? this.assessmentId,
@@ -327,6 +328,7 @@ class BuybackAnalyzeResponseModel {
       videoUrl: videoUrl ?? this.videoUrl,
       extractedImages: extractedImages ?? this.extractedImages,
       localImagePaths: localImagePaths ?? this.localImagePaths,
+      additionalFields: additionalFields ?? this.additionalFields,
     );
   }
 }

@@ -16,7 +16,9 @@ class RoomLoaded extends RoomState {
   final bool isBlocked;
   final bool isOnline;
   final String? lastSeen;
+  final bool isBlockedByOtherUser;
   final String? otherUserId;
+  final String? toastMessage;
 
   RoomLoaded({
     required this.messages,
@@ -26,9 +28,11 @@ class RoomLoaded extends RoomState {
     this.isActionLoading = false,
     this.deletingMessageIds = const {},
     this.isBlocked = false,
+    this.isBlockedByOtherUser = false,
     this.isOnline = false,
     this.lastSeen,
     this.otherUserId,
+    this.toastMessage,
   });
 
   RoomLoaded copyWith({
@@ -39,9 +43,12 @@ class RoomLoaded extends RoomState {
     bool? isActionLoading,
     Set<String>? deletingMessageIds,
     bool? isBlocked,
+    bool? isBlockedByOtherUser,
     bool? isOnline,
     String? lastSeen,
     String? otherUserId,
+    String? toastMessage,
+    bool clearToast = false,
   }) {
     return RoomLoaded(
       messages: messages ?? this.messages,
@@ -51,9 +58,11 @@ class RoomLoaded extends RoomState {
       isActionLoading: isActionLoading ?? this.isActionLoading,
       deletingMessageIds: deletingMessageIds ?? this.deletingMessageIds,
       isBlocked: isBlocked ?? this.isBlocked,
+      isBlockedByOtherUser: isBlockedByOtherUser ?? this.isBlockedByOtherUser,
       isOnline: isOnline ?? this.isOnline,
       lastSeen: lastSeen ?? this.lastSeen,
       otherUserId: otherUserId ?? this.otherUserId,
+      toastMessage: clearToast ? null : (toastMessage ?? this.toastMessage),
     );
   }
 }

@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:developer';
 import 'package:http/http.dart' as http;
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
@@ -27,6 +28,9 @@ class MyAdsRepository {
     final response = await _apiServices.getApiAuthorized(
       '${ApiUrl.baseUrl}/marketplace/my-ads/$id',
       token,
+    );
+    log(
+      "response of specific ------------------------->${response.toString()}",
     );
 
     return MyAdDetailResponseModel.fromJson(response);

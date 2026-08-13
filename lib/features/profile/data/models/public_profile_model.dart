@@ -18,6 +18,7 @@ class PublicProfileData {
   Performance? performance;
   PublishedListings? publishedListings;
   PublishedListings? soldAds;
+  int? itemsSold;
 
   PublicProfileData({
     this.isOwner,
@@ -25,6 +26,7 @@ class PublicProfileData {
     this.performance,
     this.publishedListings,
     this.soldAds,
+    this.itemsSold,
   });
 
   PublicProfileData.fromJson(Map<String, dynamic> json) {
@@ -41,11 +43,12 @@ class PublicProfileData {
     soldAds = json['soldAds'] != null
         ? PublishedListings.fromJson(json['soldAds'])
         : null;
+    itemsSold = json['itemsSold'];
   }
 }
 
 class PublicProfileInfo {
-  String? bio;
+  String? about;
   String? address;
   String? profileImage;
   String? id;
@@ -54,7 +57,7 @@ class PublicProfileInfo {
   String? phone;
 
   PublicProfileInfo({
-    this.bio,
+    this.about,
     this.address,
     this.profileImage,
     this.id,
@@ -64,7 +67,9 @@ class PublicProfileInfo {
   });
 
   PublicProfileInfo.fromJson(Map<String, dynamic> json) {
-    bio = json['bio'] ?? json['about'];
+    about = (json['bio'] != null && json['bio'].toString().trim().isNotEmpty)
+        ? json['bio']
+        : json['about'];
     address = json['address'] ?? json['location'];
     profileImage = json['profileImage'];
     id = json['_id'];
@@ -110,8 +115,10 @@ class ListingData {
   String? id;
   List<String>? extractedImages;
   String? createdAt;
+  String? thumbnailUrl;
+  String? videoUrl;
 
-  ListingData({this.aiAnalysis, this.id, this.extractedImages, this.createdAt});
+  ListingData({this.aiAnalysis, this.id, this.extractedImages, this.createdAt, this.thumbnailUrl, this.videoUrl});
 
   ListingData.fromJson(Map<String, dynamic> json) {
     aiAnalysis = json['aiAnalysis'] != null
@@ -122,6 +129,8 @@ class ListingData {
       extractedImages = json['extractedImages'].cast<String>();
     }
     createdAt = json['createdAt'];
+    thumbnailUrl = json['thumbnailUrl'];
+    videoUrl = json['videoUrl'];
   }
 }
 

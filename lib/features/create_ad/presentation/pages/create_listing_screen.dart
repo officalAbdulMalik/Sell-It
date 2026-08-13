@@ -10,9 +10,17 @@ import 'package:dotted_border/dotted_border.dart'; // We'll need this for the da
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
 
 class CreateListingScreen extends StatefulWidget {
-  const CreateListingScreen({super.key});
+  final int currentStep;
+  final int totalSteps;
+
+  const CreateListingScreen({
+    super.key,
+    this.currentStep = 1,
+    this.totalSteps = 4,
+  });
 
   @override
   State<CreateListingScreen> createState() => _CreateListingScreenState();
@@ -111,7 +119,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   Widget build(BuildContext context) {
     if (Responsive.isTablet(context)) {
       return Scaffold(
-        backgroundColor: const Color(0xFF222222),
+        backgroundColor: AppColors.bgColor,
         body: _buildTabletLayout(),
       );
     }
@@ -122,66 +130,85 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     return Center(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 1000),
-        decoration: const BoxDecoration(color: AppColors.whiteColor),
+        decoration: const BoxDecoration(color: AppColors.bgColor),
         child: Column(
           children: [
-            SafeArea(bottom: false, child: _buildTabletHeader()),
+            SafeArea(
+              bottom: false,
+              child: CustomTabletStepHeader(
+                title: 'Create Listing',
+                currentStep: widget.currentStep,
+                totalSteps: widget.totalSteps,
+              ),
+            ),
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 100.w,
-                    vertical: 80.h,
-                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 58.w),
                   child: Column(
                     children: [
+                      SizedBox(height: 160.h),
                       // Upload Box
                       DottedBorder(
-                        color: const Color(0xFF8F9BFF),
+                        color: AppColors.stepperTextColor.withValues(alpha: 55),
                         strokeWidth: 1,
                         dashPattern: const [6, 4],
                         borderType: BorderType.RRect,
-                        radius: Radius.circular(16.r),
+                        radius: Radius.circular(22.r),
                         child: Container(
                           width: double.infinity,
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF8F9FE),
-                            borderRadius: BorderRadius.circular(16.r),
+                            color: const Color(0xFFF2F4FE),
+                            borderRadius: BorderRadius.circular(22.r),
                           ),
                           padding: EdgeInsets.symmetric(vertical: 60.h),
                           child: Column(
                             children: [
                               Container(
-                                width: 56.w,
-                                height: 56.w,
+                                width: 66.w,
+                                height: 66.w,
                                 decoration: BoxDecoration(
                                   color: AppColors.stepperTextColor,
                                   shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      offset: Offset(0, 10),
+                                      blurRadius: 24,
+                                      spreadRadius: 0,
+                                      color: Color(
+                                        0xff4B5AF7,
+                                      ).withValues(alpha: 0.30),
+                                    ),
+                                  ],
                                 ),
-                                child: Icon(
-                                  Icons.upload_rounded,
-                                  color: Colors.white,
-                                  size: 28.sp,
+                                child: Padding(
+                                  padding: const EdgeInsets.all(18.0),
+                                  child: Image.asset(
+                                    // height: 26.h,
+                                    // width: 26.w,
+                                    //  fit: BoxFit.contain,
+                                    AppImages.uploadprofile,
+                                  ),
                                 ),
                               ),
-                              SizedBox(height: 24.h),
+                              SizedBox(height: 15.h),
                               Text(
                                 'Drag & drop your video here',
-                                style: TextStyle(
-                                  fontSize: 20.sp,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.color1E1E1E,
+                                style: AppTextStyles.title1.copyWith(
+                                  fontSize: 18.sp,
+                                  color: AppColors.black17191F,
                                 ),
                               ),
-                              SizedBox(height: 12.h),
+                              SizedBox(height: 15.h),
                               Text(
                                 'Add one video up to 60 seconds and up to 10 photos—\nyou can select multiple files at once',
                                 textAlign: TextAlign.center,
-                                style: AppTextStyles.bodyMedium20.copyWith(
-                                  color: AppColors.subtitleTextColor,
+                                style: AppTextStyles.bodyMedium17.copyWith(
+                                  fontSize: 14.sp,
+                                  color: AppColors.textColor7D828F,
                                 ),
                               ),
-                              SizedBox(height: 24.h),
+                              SizedBox(height: 15.h),
                               ElevatedButton(
                                 onPressed: _pickFromLibrary,
                                 style: ElevatedButton.styleFrom(
@@ -190,22 +217,23 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                                     borderRadius: BorderRadius.circular(12.r),
                                   ),
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: 32.w,
-                                    vertical: 16.h,
+                                    horizontal: 27.w,
+                                    vertical: 14.h,
                                   ),
                                 ),
                                 child: Text(
                                   'Browse files',
                                   style: AppTextStyles.buttonText4.copyWith(
                                     color: Colors.white,
+                                    fontSize: 14.sp,
                                   ),
                                 ),
                               ),
-                              SizedBox(height: 16.h),
+                              SizedBox(height: 15.h),
                               Text(
                                 'MP4 · MOV · MKV · WebM · AVI',
-                                style: AppTextStyles.bodyMedium20.copyWith(
-                                  color: AppColors.stepperTextColor,
+                                style: AppTextStyles.bodyMedium15.copyWith(
+                                  color: AppColors.textColorA6ABB8,
                                   fontSize: 12.sp,
                                 ),
                               ),
@@ -213,43 +241,54 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(height: 40.h),
+                      SizedBox(height: 15.h),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
-                            height: 1,
-                            width: 100.w,
-                            color: const Color(0xFFE2E8F0),
+                            height: 1.5,
+                            width: 220.w,
+                            color: AppColors.textColorA6ABB8,
                           ),
                           Padding(
                             padding: EdgeInsets.symmetric(horizontal: 16.w),
                             child: Text(
                               'OR',
-                              style: TextStyle(
-                                color: AppColors.stepperTextColor,
-                                fontSize: 14.sp,
+                              style: AppTextStyles.bodyMedium18.copyWith(
+                                fontSize: 15.sp,
+                                color: AppColors.textColorA6ABB8,
                               ),
                             ),
                           ),
                           Container(
-                            height: 1,
-                            width: 100.w,
-                            color: const Color(0xFFE2E8F0),
+                            height: 1.5,
+                            width: 220.w,
+                            color: AppColors.textColorA6ABB8,
                           ),
                         ],
                       ),
-                      SizedBox(height: 40.h),
+                      SizedBox(height: 15.h),
                       OutlinedButton.icon(
                         onPressed: _recordVideo,
-                        icon: const Icon(
-                          Icons.videocam_outlined,
-                          color: Colors.black,
+                        icon: Container(
+                          height: 18.h,
+                          width: 18.w,
+                          decoration: BoxDecoration(
+                            // color: AppColors.black17191F,
+                            borderRadius: BorderRadius.circular(4.r),
+                          ),
+                          child: Image.asset(
+                            AppImages.videoIcon,
+                            // color: AppColors.whiteColor,
+                            height: 17.h,
+                            width: 19.w,
+                          ),
                         ),
                         label: Text(
                           'Record with webcam',
                           style: AppTextStyles.buttonText4.copyWith(
-                            color: Colors.black,
+                            color: AppColors.black17191F,
+                            fontSize: 14.sp,
                           ),
                         ),
                         style: OutlinedButton.styleFrom(
@@ -258,8 +297,8 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                             borderRadius: BorderRadius.circular(12.r),
                           ),
                           padding: EdgeInsets.symmetric(
-                            horizontal: 32.w,
-                            vertical: 16.h,
+                            horizontal: 22.w,
+                            vertical: 13.h,
                           ),
                         ),
                       ),
@@ -274,52 +313,13 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     );
   }
 
-  Widget _buildTabletHeader() {
-    return Container(
-      color: Colors.white,
-      padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          IconButton(
-            icon: Icon(
-              Icons.arrow_back,
-              color: AppColors.color1E1E1E,
-              size: 24.sp,
-            ),
-            onPressed: () => Navigator.pop(context),
-          ),
-          Text(
-            'Create Listing',
-            style: AppTextStyles.appBarTitle.copyWith(fontSize: 20.sp),
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE0E7FF),
-              borderRadius: BorderRadius.circular(20.r),
-            ),
-            child: Text(
-              '1 / 4',
-              style: TextStyle(
-                color: AppColors.stepperTextColor,
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildMobileLayout() {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
-      appBar: const CustomStepAppBar(
+      appBar: CustomStepAppBar(
         title: 'Create Listing',
-        currentStep: 1,
-        totalSteps: 4,
+        currentStep: widget.currentStep,
+        totalSteps: widget.totalSteps,
       ),
       body: SafeArea(
         child: Column(

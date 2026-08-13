@@ -25,7 +25,9 @@ class MyAdDetailDataModel {
   final AiAnalysisModel aiAnalysis;
   final AdUserModel? user;
   final String? videoUrl;
+  final String? thumbnailUrl;
   final String location;
+  final Map<String, dynamic>? rawLocation;
   final List<String> extractedImages;
   final List<dynamic> additionalFields;
   final String status;
@@ -41,7 +43,9 @@ class MyAdDetailDataModel {
     required this.aiAnalysis,
     this.user,
     this.videoUrl,
+    this.thumbnailUrl,
     this.location = 'No locations',
+    this.rawLocation,
     required this.extractedImages,
     required this.additionalFields,
     required this.status,
@@ -61,7 +65,11 @@ class MyAdDetailDataModel {
           ? AdUserModel.fromJson(json['userId'])
           : null,
       videoUrl: json['videoUrl'],
-      location: json['location'] ?? 'No locations',
+      thumbnailUrl: json['thumbnailUrl'],
+      location: json['location'] is String 
+          ? json['location'] 
+          : (json['city'] as String? ?? json['address'] as String? ?? 'No locations'),
+      rawLocation: json['location'] is Map ? json['location'] : null,
       extractedImages: List<String>.from(json['extractedImages'] ?? []),
       additionalFields:
           json['additionalFields'] ??

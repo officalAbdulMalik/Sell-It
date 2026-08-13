@@ -17,6 +17,8 @@ class AppColors {
   static const Color offerContainerColor = Color(0xffEFEFEF);
 
   static const Color subtitleTextColor = Color(0xFF6B7280);
+  static const Color textColor7D828F = Color(0xFF7D828F);
+
   static const Color attachColor = Color(0xff333333);
   static const Color labelTextColor = Color(0xff1F2937);
   static const Color intigoColor = Color(0xff8B5CF6);
@@ -63,6 +65,8 @@ class AppColors {
   static const Color colorF1F1F3 = Color(0xffF1F1F3);
 
   static const Color ScrollColor = Color(0xFFE2E8F0);
+  static const Color black17191F = Color(0xff17191F);
+
   static const Color TabColor = Color(0xff51526A);
   static const Color chatIconColor = Color(0xff1C1917);
   static const Color chatIconLightColor = Color(0xff6B7280);
@@ -73,6 +77,7 @@ class AppColors {
   ).withValues(alpha: 0.10);
   static Color stepperTextColor = Color(0xff4C6FFF);
   static Color filtercontainerBgColor = Color(0xffEAF4FF);
+  static Color textColorA6ABB8 = Color(0xffA6ABB8);
 
   static Color reportColor = Color(0xffC24E39);
 

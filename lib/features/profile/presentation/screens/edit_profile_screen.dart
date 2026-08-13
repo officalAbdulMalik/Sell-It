@@ -60,7 +60,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       initialName = data.name ?? '';
       initialEmail = data.email ?? '';
       initialPhone = data.phone ?? '';
-      initialAbout = data.bio ?? '';
+      initialAbout = data.about ?? '';
       initialGender = data.gender ?? 'Male';
       _authProvider = data.authProvider;
 

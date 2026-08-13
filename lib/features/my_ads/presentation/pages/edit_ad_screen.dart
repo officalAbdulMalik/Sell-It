@@ -1,6 +1,7 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/services/image_upload_service.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/help_center_bottom_sheet.dart';
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
@@ -11,7 +12,6 @@ import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_det
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_event.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_state.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
-import 'package:cell_it/features/create_ad/presentation/widgets/review_image_carousel.dart';
 import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_preview_screen.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
@@ -19,6 +19,9 @@ import 'package:cell_it/features/create_ad/presentation/widgets/city_search_bott
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
+import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 
 class EditAdScreenProvider extends StatelessWidget {
   final String adId;
@@ -67,6 +70,10 @@ class _EditAdScreenState extends State<EditAdScreen> {
   String _location = '';
   List<dynamic> _additionalFields = [];
   List<String> _images = [];
+  String? _thumbnailUrl;
+  String? _videoUrl;
+  String? _status;
+  Map<String, dynamic>? _rawLocation;
 
   bool _initialized = false;
 
@@ -89,71 +96,72 @@ class _EditAdScreenState extends State<EditAdScreen> {
     _additionalFields = List.from(data.additionalFields);
     _images = List<String>.from(data.extractedImages);
     _location = data.location;
+    _thumbnailUrl = data.thumbnailUrl;
+    _videoUrl = data.videoUrl;
+    _status = data.status;
+    _rawLocation = data.rawLocation;
 
     _initialized = true;
   }
 
-  void _previewEdit() {
+  void _saveEdit() {
     final payload = {
-      "title": _title,
+      "suggestedTitle": _title,
+      if (_thumbnailUrl != null) "thumbnailUrl": _thumbnailUrl,
+      if (_videoUrl != null) "videoUrl": _videoUrl,
       "brand": _brand,
+      if (_rawLocation != null) "location": _rawLocation,
       "model": _model,
       "detectedCondition": _condition,
       "estimatedMarketPrice": _price,
       "category": _category,
       "description": _description,
+      "year": _year,
+      "processor": _processor,
+      "memory": _memory,
+      "storage": _storage,
+      "additionalFields": _additionalFields,
+      "status": _status ?? "active",
       "images": _images,
       "imageUrl": _images.isNotEmpty ? _images.first : "",
-      "additionalFields": _additionalFields,
     };
 
-    final dataForPreview = BuybackAnalyzeResponseModel(
-      assessmentId: widget.adId,
-      title: _title,
-      category: _category,
-      condition: _condition,
-      suggestedPrice: _price,
-      description: _description,
-      details: BuybackAnalyzeDetails(
-        brand: _brand,
-        model: _model,
-        storage: _storage,
-        screenCondition: _condition,
-        bodyCondition: _condition,
-        processor: _processor,
-        memory: _memory,
-        year: _year,
+    context.read<EditAdBloc>().add(
+      EditAdSubmitted(
+        adId: widget.adId,
+        data: payload,
       ),
-      additionalFields: _additionalFields
-          .map(
-            (e) => AnalyzeVideoAdditionalField(
-              label: e['label'] ?? '',
-              value: e['value'] ?? '',
-            ),
-          )
-          .toList(),
-      localImagePaths: _images,
     );
+  }
 
-    final editBloc = context.read<EditAdBloc>();
+  Future<void> _pickThumbnail() async {
+    final picker = ImagePicker();
+    final picked = await picker.pickImage(source: ImageSource.gallery);
+    if (picked == null || !mounted) return;
 
-    Navigator.push(
+    // Show loading indicator or toast if needed
+    ScaffoldMessenger.of(
       context,
-      MaterialPageRoute(
-        builder: (context) => BlocProvider.value(
-          value: editBloc,
-          child: EditAdPreviewScreen(
-            data: dataForPreview,
-            adId: widget.adId,
-            payload: payload,
-          ),
-        ),
-      ),
-    ).then((saved) {
-      if (saved == true) {
-        Navigator.pop(context, true);
-      }
-    });
+    ).showSnackBar(const SnackBar(content: Text('Uploading thumbnail...')));
+
+    try {
+      final url = await ImageUploadService.upload(
+        File(picked.path),
+        filename: picked.name,
+      );
+      if (!mounted) return;
+      setState(() {
+        _thumbnailUrl = url;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Thumbnail updated successfully')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Upload failed: ${e.toString()}')));
+    }
   }
 
   void _addNewField() async {
@@ -365,10 +373,12 @@ class _EditAdScreenState extends State<EditAdScreen> {
       child: BlocListener<EditAdBloc, EditAdState>(
         listener: (context, state) {
           if (state is EditAdSuccess) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.message)));
-            Navigator.pop(context, true); // Pop back and signify success
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(
+                builder: (context) => const MainNavigationScreen(initialIndex: 3),
+              ),
+              (route) => false,
+            );
           } else if (state is EditAdFailure) {
             ScaffoldMessenger.of(
               context,
@@ -408,13 +418,61 @@ class _EditAdScreenState extends State<EditAdScreen> {
               } else if (state is MyAdDetailLoaded) {
                 _initializeData(state);
 
-                final imageCarousel = ReviewImageCarousel(
-                  images: _images,
-                  onImagesChanged: (updated) =>
-                      setState(() => _images = List.from(updated)),
-                );
-
                 final formFields = [
+                  // THUMBNAIL Card
+                  _ReviewCard(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const _SectionLabel('THUMBNAIL'),
+                        SizedBox(height: 8.h),
+                        Stack(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(12.r),
+                              child: (_thumbnailUrl != null && _thumbnailUrl!.isNotEmpty)
+                                  ? Image.network(
+                                      _thumbnailUrl!,
+                                      width: double.infinity,
+                                      height: 200.h,
+                                      fit: BoxFit.cover,
+                                    )
+                                  : Container(
+                                      width: double.infinity,
+                                      height: 200.h,
+                                      color: Colors.grey.shade200,
+                                      child: Icon(
+                                        Icons.image,
+                                        size: 40.sp,
+                                        color: Colors.grey.shade400,
+                                      ),
+                                    ),
+                            ),
+                            Positioned(
+                              top: 8.h,
+                              right: 8.w,
+                              child: GestureDetector(
+                                onTap: _pickThumbnail,
+                                child: Container(
+                                  padding: EdgeInsets.all(6.w),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.whiteColor.withOpacity(0.8),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: Icon(
+                                    Icons.edit,
+                                    size: 16.sp,
+                                    color: AppColors.blackColor,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+
                   // TITLE Card
                   _ReviewCard(
                     child: Column(
@@ -670,9 +728,9 @@ class _EditAdScreenState extends State<EditAdScreen> {
                     builder: (context, editState) {
                       final isSubmitting = editState is EditAdLoading;
                       return ReviewBottomButton(
-                        label: 'Preview Listing',
+                        label: isSubmitting ? 'Saving...' : 'Save',
                         isFixed: false,
-                        onPressed: isSubmitting ? () {} : _previewEdit,
+                        onPressed: isSubmitting ? () {} : _saveEdit,
                       );
                     },
                   ),
@@ -688,10 +746,8 @@ class _EditAdScreenState extends State<EditAdScreen> {
                       ? Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(flex: 4, child: imageCarousel),
-                            SizedBox(width: 32.w),
                             Expanded(
-                              flex: 6,
+                              flex: 10,
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: formFields,
@@ -702,8 +758,6 @@ class _EditAdScreenState extends State<EditAdScreen> {
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            imageCarousel,
-                            SizedBox(height: 10.h),
                             ...formFields,
                           ],
                         ),

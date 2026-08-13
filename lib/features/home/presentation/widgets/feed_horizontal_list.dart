@@ -8,7 +8,14 @@ class FeedHorizontalList extends StatelessWidget {
   final List<FeedItemModel> items;
   final void Function(FeedItemModel item)? onItemTap;
 
-  const FeedHorizontalList({super.key, required this.items, this.onItemTap});
+  final String listId;
+
+  const FeedHorizontalList({
+    super.key,
+    required this.items,
+    this.onItemTap,
+    required this.listId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -29,6 +36,7 @@ class FeedHorizontalList extends StatelessWidget {
               child: FeedProductCard(
                 item: items[i],
                 onTap: onItemTap != null ? () => onItemTap!(items[i]) : null,
+                visibilityKeyPrefix: 'feed-$listId-',
               ),
             ),
           ),

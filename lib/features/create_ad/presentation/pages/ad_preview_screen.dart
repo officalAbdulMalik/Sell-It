@@ -19,12 +19,13 @@ import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_event
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
 
 class AdPreviewScreen extends StatefulWidget {
   /// When provided, shows the real user video.
   final String? videoPath;
   final BuybackAnalyzeResponseModel data;
-  final String thumbnailUrl;
+  final String? Function() getThumbnailUrl;
   final String? city;
   final String? address;
   final double? lat;
@@ -34,7 +35,7 @@ class AdPreviewScreen extends StatefulWidget {
     super.key,
     this.videoPath,
     required this.data,
-    required this.thumbnailUrl,
+    required this.getThumbnailUrl,
     this.city,
     this.address,
     this.lat,
@@ -50,10 +51,30 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
   bool _isPublishing = false;
 
   void _publish() {
+    final url = widget.getThumbnailUrl();
+    if (url == null || url.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: const Text(
+            'Uploading thumbnail, please wait...',
+            style: TextStyle(color: Colors.white),
+          ),
+          backgroundColor: Colors.orange,
+          behavior: SnackBarBehavior.floating,
+          margin: EdgeInsets.only(
+            bottom: MediaQuery.of(context).size.height - 200,
+            left: 20,
+            right: 20,
+          ),
+        ),
+      );
+      return;
+    }
+
     context.read<AnalyzeVideoBloc>().add(
       UpdateAssessmentRequested(
         data: widget.data,
-        thumbnailUrl: widget.thumbnailUrl,
+        thumbnailUrl: url,
       ),
     );
   }
@@ -87,7 +108,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
             final isLoading = state is UpdateAssessmentLoading;
             if (Responsive.isTablet(context)) {
               return Scaffold(
-                backgroundColor: const Color(0xFF222222),
+                backgroundColor: AppColors.bgColor,
                 body: _buildTabletLayout(isLoading, context),
               );
             }
@@ -102,15 +123,22 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
     return Center(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 1000),
-        decoration: const BoxDecoration(color: AppColors.whiteColor),
+        decoration: const BoxDecoration(color: AppColors.bgColor),
         child: Column(
           children: [
-            SafeArea(bottom: false, child: _buildTabletHeader(context)),
+            SafeArea(
+              bottom: false,
+              child: CustomTabletStepHeader(
+                title: 'Preview Ad',
+                currentStep: 4,
+                totalSteps: 4,
+              ),
+            ),
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: 40.w,
+                    horizontal: 33.w,
                     vertical: 40.h,
                   ),
                   child: Row(
@@ -142,7 +170,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                                         context.read<AnalyzeVideoBloc>().add(
                                           UpdateAssessmentRequested(
                                             data: widget.data,
-                                            thumbnailUrl: widget.thumbnailUrl,
+                                            thumbnailUrl: widget.getThumbnailUrl() ?? '',
                                             city: widget.city,
                                             address: widget.address,
                                             lat: widget.lat,
@@ -207,45 +235,6 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
     );
   }
 
-  Widget _buildTabletHeader(BuildContext context) {
-    return Container(
-      color: Colors.white,
-      padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          IconButton(
-            icon: Icon(
-              Icons.arrow_back,
-              color: AppColors.color1E1E1E,
-              size: 24.sp,
-            ),
-            onPressed: () => Navigator.pop(context),
-          ),
-          Text(
-            'Preview Ad',
-            style: AppTextStyles.appBarTitle.copyWith(fontSize: 20.sp),
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE0E7FF),
-              borderRadius: BorderRadius.circular(20.r),
-            ),
-            child: Text(
-              '4 / 4',
-              style: TextStyle(
-                color: AppColors.stepperTextColor,
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildMobileLayout(bool isLoading, BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
@@ -300,7 +289,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                     context.read<AnalyzeVideoBloc>().add(
                       UpdateAssessmentRequested(
                         data: widget.data,
-                        thumbnailUrl: widget.thumbnailUrl,
+                        thumbnailUrl: widget.getThumbnailUrl() ?? '',
                         city: widget.city,
                         address: widget.address,
                         lat: widget.lat,

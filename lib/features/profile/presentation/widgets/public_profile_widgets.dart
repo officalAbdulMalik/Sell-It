@@ -13,6 +13,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/l10n/app_localizations.dart';
 import 'package:cell_it/core/utils/price_formatter.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+import 'package:cell_it/core/utils/date_formatter.dart';
 
 // -- User Info Card -------------------------------------------------------------
 
@@ -134,10 +135,10 @@ class PerformanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Container(
-      padding: EdgeInsets.all(12.sp),
+      padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(10.r),
+        borderRadius: BorderRadius.circular(16.r),
         //  border: Border.all(color: AppColors.borderOutlineColor),
       ),
       child: Column(
@@ -146,7 +147,7 @@ class PerformanceCard extends StatelessWidget {
           Text(
             l10n.performance,
             style: AppTextStyles.profileTitle.copyWith(
-              fontSize: 13.sp,
+              fontSize: 16.sp,
               fontWeight: FontWeight.w700,
               color: AppColors.limitColor,
             ),
@@ -171,7 +172,7 @@ class PerformanceCard extends StatelessWidget {
             iconColor: AppColors.intigoColor,
             title: l10n.lastResponded,
             subtitle: performance.lastResponded != null
-                ? l10n.recently
+                ? DateFormatter.formatTimeAgo(performance.lastResponded)
                 : l10n.notAvailable,
           ),
         ],
@@ -235,9 +236,9 @@ class PerformanceCard extends StatelessWidget {
 // -- About Card -----------------------------------------------------------------
 
 class AboutCard extends StatefulWidget {
-  final String bio;
+  final String about;
 
-  const AboutCard({super.key, required this.bio});
+  const AboutCard({super.key, required this.about});
 
   @override
   State<AboutCard> createState() => _AboutCardState();
@@ -254,7 +255,6 @@ class _AboutCardState extends State<AboutCard> {
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
-        border: Border.all(color: AppColors.borderOutlineColor),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -268,44 +268,66 @@ class _AboutCardState extends State<AboutCard> {
             ),
           ),
           SizedBox(height: 12.h),
-          Text(
-            widget.bio,
-            maxLines: _isExpanded ? null : 2,
-            overflow: _isExpanded ? null : TextOverflow.ellipsis,
-            style: AppTextStyles.profileSubtitle.copyWith(
-              fontSize: 14.sp,
-              height: 1.5,
-              color: AppColors.subtitleTextColor,
-            ),
-          ),
-          SizedBox(height: 8.h),
-          InkWell(
-            onTap: () {
-              setState(() {
-                _isExpanded = !_isExpanded;
-              });
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  _isExpanded ? l10n.readLess : l10n.readMore,
-                  style: AppTextStyles.profileTitle.copyWith(
-                    fontSize: 14.sp,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.stepperTextColor,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final style = AppTextStyles.profileSubtitle.copyWith(
+                fontSize: 14.sp,
+                height: 1.5,
+                color: AppColors.subtitleTextColor,
+              );
+              
+              final span = TextSpan(text: widget.about, style: style);
+              final tp = TextPainter(
+                text: span,
+                maxLines: 4,
+                textDirection: TextDirection.ltr,
+              );
+              tp.layout(maxWidth: constraints.maxWidth);
+              final isOverflowing = tp.didExceedMaxLines;
+
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.about,
+                    maxLines: _isExpanded ? null : 4,
+                    overflow: _isExpanded ? null : TextOverflow.ellipsis,
+                    style: style,
                   ),
-                ),
-                SizedBox(width: 4.w),
-                Icon(
-                  _isExpanded
-                      ? Icons.keyboard_arrow_up
-                      : Icons.arrow_forward_ios,
-                  color: AppColors.stepperTextColor,
-                  size: 14.sp,
-                ),
-              ],
-            ),
+                  if (isOverflowing || _isExpanded) ...[
+                    SizedBox(height: 8.h),
+                    InkWell(
+                      onTap: () {
+                        setState(() {
+                          _isExpanded = !_isExpanded;
+                        });
+                      },
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            _isExpanded ? l10n.readLess : l10n.readMore,
+                            style: AppTextStyles.profileTitle.copyWith(
+                              fontSize: 14.sp,
+                              fontWeight: FontWeight.w500,
+                              color: AppColors.primaryColor,
+                            ),
+                          ),
+                          SizedBox(width: 4.w),
+                          Icon(
+                            _isExpanded
+                                ? Icons.keyboard_arrow_up
+                                : Icons.arrow_forward_ios,
+                            color: AppColors.primaryColor,
+                            size: 14.sp,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ],
+              );
+            },
           ),
         ],
       ),
@@ -724,11 +746,14 @@ class ListingsGrid extends StatelessWidget {
             title: item.aiAnalysis?.suggestedTitle ?? l10n.noTitle,
             price: formatPrice(item.aiAnalysis?.estimatedMarketPrice),
             location: address,
-            timeAgo: item.createdAt != null ? l10n.recently : '',
+            timeAgo: DateFormatter.formatTimeAgo(item.createdAt),
             tag: tag,
-            imageUrl: item.extractedImages?.isNotEmpty == true
-                ? ApiUrl.resolveUrl(item.extractedImages!.first)
-                : AppImages.appIcon,
+            imageUrl: (item.thumbnailUrl != null && item.thumbnailUrl!.isNotEmpty)
+                ? ApiUrl.resolveUrl(item.thumbnailUrl!)
+                : (item.extractedImages?.isNotEmpty == true
+                    ? ApiUrl.resolveUrl(item.extractedImages!.first)
+                    : AppImages.notfound),
+            videoUrl: item.videoUrl,
           ),
         );
       },

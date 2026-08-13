@@ -64,9 +64,9 @@ class AdRecommendedSection extends StatelessWidget {
               tag: ad.aiAnalysis.detectedCondition.isNotEmpty
                   ? ad.aiAnalysis.detectedCondition.toUpperCase()
                   : 'USED',
-              imageUrl: ad.extractedImages.isNotEmpty
-                  ? ApiUrl.resolveUrl(ad.extractedImages.first)
-                  : AppImages.appIcon,
+              imageUrl: ad.firstImage.isNotEmpty
+                  ? ApiUrl.resolveUrl(ad.firstImage)
+                  : AppImages.notfound,
               videoUrl: ad.videoUrl,
             );
           }).toList();

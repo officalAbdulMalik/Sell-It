@@ -13,9 +13,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/constants/local/shared_pref.dart';
+import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'dart:convert';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/chat/presentation/pages/conversation_screen.dart';
+import 'package:socket_io_client/socket_io_client.dart' as io;
+import 'package:cell_it/core/constants/api_url.dart';
 
 import 'package:cell_it/features/search/presentation/pages/search_screen.dart';
 import 'package:cell_it/features/home/presentation/widgets/tablet_navigation_bar.dart';
@@ -41,10 +44,15 @@ class _ChatScreenState extends State<ChatScreen> {
   String? _selectedSellerName;
   String? _selectedRoomId;
   String? _selectedOtherUserId;
+  Set<String> _onlineUserIds = {};
+  Map<String, int> _liveUnreadCounts = {};
+  String _myUserId = '';
+  io.Socket? _socket;
 
   @override
   void initState() {
     super.initState();
+    _initSocket();
     _inboxBloc = InboxBloc()..add(GetInboxRequested(filter: 'all'));
     _searchController.addListener(() {
       final filter = _getFilterString();
@@ -60,8 +68,118 @@ class _ChatScreenState extends State<ChatScreen> {
     return 'all';
   }
 
+  void _initSocket() {
+    final userStr = SharedPref.instance.getUser();
+    String myUserId = '';
+    if (userStr != null && userStr.isNotEmpty) {
+      try {
+        final userMap = jsonDecode(userStr);
+        myUserId = userMap['id'] ?? userMap['_id'] ?? '';
+      } catch (e) {}
+    }
+    
+    if (myUserId.isEmpty) return;
+    _myUserId = myUserId;
+    
+    final token = TokenManager.instance.getToken() ?? '';
+
+    _socket = io.io(ApiUrl.chatSocketUrl, <String, dynamic>{
+      'transports': ['websocket'],
+      'autoConnect': false,
+      'forceNew': true,
+      'query': {'userId': myUserId},
+      'auth': {'userId': myUserId},
+      'extraHeaders': {'Authorization': 'Bearer $token'},
+    });
+
+    _socket?.onConnect((_) {
+      _socket?.emit('join_personal_room', myUserId);
+      _socket?.emit('get_online_users');
+    });
+
+    _socket?.on('online_users_list', (data) {
+      if (data is List) {
+        if (mounted) {
+          setState(() {
+            _onlineUserIds = data.map((e) => e.toString()).toSet();
+          });
+        }
+      }
+    });
+
+    _socket?.on('user_status_change', (data) {
+      if (data is Map<String, dynamic>) {
+        final userId = data['userId']?.toString();
+        final isOnline = data['isOnline'] == true;
+        if (userId != null && mounted) {
+          setState(() {
+            if (isOnline) {
+              _onlineUserIds.add(userId);
+            } else {
+              _onlineUserIds.remove(userId);
+            }
+          });
+        }
+      }
+    });
+
+    void handleMessage(dynamic data) {
+      print('=== CHAT SCREEN: SOCKET MESSAGE RECEIVED ===');
+      print('Raw Data: $data');
+      if (data is Map<String, dynamic>) {
+        final messageData = data.containsKey('message') && data['message'] is Map
+            ? data['message']
+            : data;
+        
+        final senderId = messageData['senderId']?.toString();
+        final roomId = messageData['conversationId']?.toString() ?? messageData['roomId']?.toString();
+        
+        print('Parsed senderId: $senderId, roomId: $roomId, myUserId: $_myUserId');
+        
+        if (senderId != null && roomId != null && senderId != _myUserId) {
+          if (mounted) {
+            setState(() {
+              _liveUnreadCounts[roomId] = (_liveUnreadCounts[roomId] ?? 0) + 1;
+            });
+            print('Updated unread count for $roomId to ${_liveUnreadCounts[roomId]}');
+          }
+        }
+      }
+    }
+
+    _socket?.on('receive_message', (data) {
+      handleMessage(data);
+      // Reload inbox silently to move the chat to top without showing shimmer
+      if (mounted) {
+        _inboxBloc.add(GetInboxRequested(filter: 'all', searchQuery: _searchController.text, isSilent: true));
+      }
+    });
+    _socket?.on('receiveMessage', handleMessage);
+    _socket?.on('new_message', handleMessage);
+    _socket?.on('newMessage', handleMessage);
+    _socket?.on('message', handleMessage);
+    
+    // Explicit inbox count event from backend
+    _socket?.on('inbox_count_updated', (data) {
+      if (data is Map<String, dynamic>) {
+        final conversationId = data['conversationId']?.toString();
+        final incrementBy = data['incrementBy'] is num ? (data['incrementBy'] as num).toInt() : 1;
+        if (conversationId != null && mounted) {
+          setState(() {
+            _liveUnreadCounts[conversationId] = (_liveUnreadCounts[conversationId] ?? 0) + incrementBy;
+          });
+          _inboxBloc.add(GetInboxRequested(filter: 'all', searchQuery: _searchController.text, isSilent: true));
+        }
+      }
+    });
+
+    _socket?.connect();
+  }
+
   @override
   void dispose() {
+    _socket?.disconnect();
+    _socket?.dispose();
     _searchController.dispose();
     _tabletGlobalSearchController.dispose();
     _inboxBloc.close();
@@ -70,9 +188,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
   void _onTabChanged(int index) {
     setState(() => _selectedTabIndex = index);
-    final filter = _getFilterString();
     _inboxBloc.add(
-      GetInboxRequested(filter: filter, searchQuery: _searchController.text),
+      GetInboxRequested(filter: 'all', searchQuery: _searchController.text),
     );
   }
 
@@ -245,11 +362,36 @@ class _ChatScreenState extends State<ChatScreen> {
           } else if (state is InboxFailure) {
             return Center(child: Text(state.message));
           } else if (state is InboxLoaded) {
-            final inboxes = state.inboxList;
+            final allInboxes = state.inboxList;
 
-            if (inboxes.isEmpty) {
+            // Local filtering
+            final userStr = SharedPref.instance.getUser();
+            String myUserId = '';
+            if (userStr != null && userStr.isNotEmpty) {
+              try {
+                myUserId = jsonDecode(userStr)['_id'] ?? '';
+              } catch (e) {}
+            }
+
+            final inboxes = allInboxes.where((inbox) {
+              if (myUserId.isEmpty) return true;
+              final isSelling = inbox.sellerId == myUserId;
+              if (_selectedTabIndex == 1) return !isSelling; // Buying
+              if (_selectedTabIndex == 2) return isSelling; // Selling
+              return true; // All
+            }).toList();
+
+            final groupedInboxes = <String, List<dynamic>>{};
+            for (var inbox in inboxes) {
+              groupedInboxes.putIfAbsent(inbox.adId, () => []).add(inbox);
+            }
+            final groupKeys = groupedInboxes.keys.toList();
+
+            if (groupKeys.isEmpty) {
               return SizedBox(
-                height: isTablet ? 400.h : MediaQuery.of(context).size.height * 0.5,
+                height: isTablet
+                    ? 400.h
+                    : MediaQuery.of(context).size.height * 0.5,
                 child: Center(
                   child: Text(
                     'No conversations yet.',
@@ -267,55 +409,144 @@ class _ChatScreenState extends State<ChatScreen> {
                   : EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 120.h),
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
-              itemCount: inboxes.length,
+              itemCount: groupKeys.length,
               itemBuilder: (context, index) {
-                final inbox = inboxes[index];
+                final adId = groupKeys[index];
+                final adInboxes = groupedInboxes[adId]!;
 
-                final userStr = SharedPref.instance.getUser();
-                String myUserId = '';
-                if (userStr != null && userStr.isNotEmpty) {
-                  try {
-                    myUserId = jsonDecode(userStr)['_id'] ?? '';
-                  } catch (e) {}
+                int getParsedUnread(dynamic inbox, String myUserId, bool isSelling) {
+                  int parsed = 0;
+                  final dynamic rawUnread = inbox.unreadCount;
+                  if (rawUnread != null) {
+                    if (rawUnread is int) {
+                      parsed = rawUnread;
+                    } else if (rawUnread is Map) {
+                      if (rawUnread.containsKey(myUserId)) {
+                        parsed = int.tryParse(rawUnread[myUserId].toString()) ?? 0;
+                      } else {
+                        final roleKey = isSelling ? 'seller' : 'buyer';
+                        if (rawUnread.containsKey(roleKey)) {
+                          parsed = int.tryParse(rawUnread[roleKey].toString()) ?? 0;
+                        }
+                      }
+                    } else {
+                      parsed = int.tryParse(rawUnread.toString()) ?? 0;
+                    }
+                  }
+                  return parsed + (_liveUnreadCounts[inbox.id] ?? 0);
                 }
 
-                final isSelling = inbox.sellerId == myUserId;
-                final otherName = isSelling
-                    ? inbox.buyerName
-                    : inbox.sellerName;
-                final initial = otherName.isNotEmpty
-                    ? otherName[0].toUpperCase()
-                    : 'U';
+                if (adInboxes.length == 1) {
+                  final inbox = adInboxes.first;
+                  final isSelling = inbox.sellerId == myUserId;
+                  final otherName = isSelling ? inbox.buyerName : inbox.sellerName;
+                  final initial = otherName.isNotEmpty ? otherName[0].toUpperCase() : 'U';
+                  final totalUnread = getParsedUnread(inbox, myUserId, isSelling);
 
-                final chatItemData = ChatItemData(
-                  imageUrl: inbox.adImage,
-                  title: inbox.suggestedTitle,
-                  price: inbox.price,
-                  category: inbox.category,
-                  userName: otherName.isEmpty ? 'User' : otherName,
-                  userInitials: initial,
-                  avatarColor: const Color(0xFF8B5CF6),
-                  isOnline: false, // For now
-                  time: _formatDate(inbox.lastMessageTime),
-                  unreadCount: 0,
-                );
+                  final chatItemData = ChatItemData(
+                    imageUrl: inbox.adImage,
+                    title: inbox.suggestedTitle,
+                    price: inbox.price,
+                    category: inbox.category,
+                    userName: otherName.isEmpty ? 'User' : otherName,
+                    userInitials: initial,
+                    avatarColor: const Color(0xFF8B5CF6),
+                    isOnline: _onlineUserIds.contains(isSelling ? inbox.buyerId : inbox.sellerId),
+                    time: _formatDate(inbox.lastMessageTime),
+                    unreadCount: totalUnread,
+                  );
 
-                return ChatItemWidget(
-                  data: chatItemData,
-                  adId: inbox.adId,
-                  roomId: inbox.id,
-                  otherUserId: isSelling ? inbox.buyerId : inbox.sellerId,
-                  onChatSelected: isTablet
-                      ? (adId, sellerName, roomId, otherUserId) {
-                          setState(() {
-                            _selectedAdId = adId;
-                            _selectedSellerName = sellerName;
-                            _selectedRoomId = roomId;
-                            _selectedOtherUserId = otherUserId;
-                          });
-                        }
-                      : null,
-                );
+                  return ChatItemWidget(
+                    data: chatItemData,
+                    adId: inbox.adId,
+                    roomId: inbox.id,
+                    otherUserId: isSelling ? inbox.buyerId : inbox.sellerId,
+                    onChatSelected: isTablet
+                        ? (adId, sellerName, roomId, otherUserId) {
+                            setState(() {
+                              if (roomId != null) _liveUnreadCounts[roomId] = 0;
+                              _selectedAdId = adId;
+                              _selectedSellerName = sellerName;
+                              _selectedRoomId = roomId;
+                              _selectedOtherUserId = otherUserId;
+                            });
+                          }
+                        : (adId, sellerName, roomId, otherUserId) {
+                            if (roomId != null) {
+                              setState(() => _liveUnreadCounts[roomId] = 0);
+                            }
+                            Navigator.of(context, rootNavigator: true).push(
+                              MaterialPageRoute(
+                                builder: (_) => ConversationScreen(
+                                  adId: adId,
+                                  sellerName: sellerName,
+                                  roomId: roomId,
+                                  otherUserId: otherUserId,
+                                ),
+                              ),
+                            );
+                          },
+                  );
+                } else {
+                  final firstInbox = adInboxes.first;
+                  final threads = adInboxes.map((inbox) {
+                    final isSelling = inbox.sellerId == myUserId;
+                    final otherName = isSelling ? inbox.buyerName : inbox.sellerName;
+                    final initial = otherName.isNotEmpty ? otherName[0].toUpperCase() : 'U';
+                    final totalUnread = getParsedUnread(inbox, myUserId, isSelling);
+                    final otherId = isSelling ? inbox.buyerId : inbox.sellerId;
+
+                    return ThreadItemData(
+                      adId: inbox.adId,
+                      roomId: inbox.id,
+                      otherUserId: otherId,
+                      userName: otherName.isEmpty ? 'User' : otherName,
+                      userInitials: initial,
+                      avatarColor: const Color(0xFF8B5CF6),
+                      isOnline: _onlineUserIds.contains(otherId),
+                      lastMessage: inbox.lastMessage ?? '',
+                      time: _formatDate(inbox.lastMessageTime),
+                      unreadCount: totalUnread,
+                    );
+                  }).toList();
+
+                  final groupedData = GroupedChatItemData(
+                    imageUrl: firstInbox.adImage,
+                    title: firstInbox.suggestedTitle,
+                    priceAndCategory: '${firstInbox.price} • ${firstInbox.category}',
+                    chatCount: adInboxes.length,
+                    threads: threads,
+                  );
+
+                  return GroupedChatItemWidget(
+                    data: groupedData,
+                    onThreadSelected: isTablet
+                        ? (adId, sellerName, roomId, otherUserId) {
+                            setState(() {
+                              if (roomId != null) _liveUnreadCounts[roomId] = 0;
+                              _selectedAdId = adId;
+                              _selectedSellerName = sellerName;
+                              _selectedRoomId = roomId;
+                              _selectedOtherUserId = otherUserId;
+                            });
+                          }
+                        : (adId, sellerName, roomId, otherUserId) {
+                            if (roomId != null) {
+                              setState(() => _liveUnreadCounts[roomId] = 0);
+                            }
+                            Navigator.of(context, rootNavigator: true).push(
+                              MaterialPageRoute(
+                                builder: (_) => ConversationScreen(
+                                  adId: adId,
+                                  sellerName: sellerName,
+                                  roomId: roomId,
+                                  otherUserId: otherUserId,
+                                ),
+                              ),
+                            );
+                          },
+                  );
+                }
               },
             );
           }
@@ -329,7 +560,30 @@ class _ChatScreenState extends State<ChatScreen> {
     if (dateString.isEmpty) return '';
     try {
       final date = DateTime.parse(dateString).toLocal();
-      return '${date.hour}:${date.minute.toString().padLeft(2, '0')}';
+      final now = DateTime.now();
+      final difference = now.difference(date);
+
+      if (difference.inSeconds < 60) {
+        return 'now';
+      } else if (difference.inMinutes < 60) {
+        return '${difference.inMinutes}m';
+      } else if (now.day == date.day && now.month == date.month && now.year == date.year) {
+        return '${difference.inHours}h';
+      } else {
+        final yesterday = DateTime(now.year, now.month, now.day - 1);
+        final targetDate = DateTime(date.year, date.month, date.day);
+        
+        if (targetDate == yesterday) {
+          return 'Yesterday';
+        } else {
+          final days = difference.inDays;
+          if (days > 0 && days < 7) {
+            return '${days}d';
+          } else {
+            return '${date.day}/${date.month}/${date.year}';
+          }
+        }
+      }
     } catch (e) {
       return '';
     }

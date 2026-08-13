@@ -39,7 +39,7 @@ void main() {
         home: AdPreviewScreen(
           data: mockData,
           videoPath: videoPath,
-          thumbnailUrl: 'https://example.com/thumb.jpg',
+          getThumbnailUrl: () => 'https://example.com/thumbnail.jpg',
         ),
       ),
     );

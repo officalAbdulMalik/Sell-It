@@ -1,10 +1,16 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/chat/presentation/pages/conversation_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
 
 class ThreadItemData {
+  final String adId;
+  final String roomId;
+  final String otherUserId;
   final String userName;
   final String userInitials;
   final Color avatarColor;
@@ -14,6 +20,9 @@ class ThreadItemData {
   final int unreadCount;
 
   const ThreadItemData({
+    required this.adId,
+    required this.roomId,
+    required this.otherUserId,
     required this.userName,
     required this.userInitials,
     required this.avatarColor,
@@ -42,8 +51,19 @@ class GroupedChatItemData {
 
 class GroupedChatItemWidget extends StatelessWidget {
   final GroupedChatItemData data;
+  final Function(
+    String adId,
+    String sellerName,
+    String? roomId,
+    String? otherUserId,
+  )?
+  onThreadSelected;
 
-  const GroupedChatItemWidget({super.key, required this.data});
+  const GroupedChatItemWidget({
+    super.key,
+    required this.data,
+    this.onThreadSelected,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -62,19 +82,46 @@ class GroupedChatItemWidget extends StatelessWidget {
             children: [
               ClipRRect(
                 borderRadius: BorderRadius.circular(12.r),
-                child: Image.asset(
-                  data.imageUrl,
-                  width: 60.w,
-                  height: 60.w,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) {
-                    return Container(
-                      width: 60.w,
-                      height: 60.w,
-                      color: AppColors.ScrollColor,
-                    );
-                  },
-                ),
+                child: data.imageUrl.startsWith('http')
+                    ? CachedNetworkImage(
+                        imageUrl: data.imageUrl,
+                        width: 60.w,
+                        height: 60.w,
+                        fit: BoxFit.cover,
+                        fadeInDuration: Duration.zero,
+                        fadeOutDuration: Duration.zero,
+                        placeholderFadeInDuration: Duration.zero,
+                        placeholder: (context, url) => Shimmer.fromColors(
+                          baseColor: Colors.grey.withValues(alpha: 0.3),
+                          highlightColor: Colors.grey.withValues(alpha: 0.1),
+                          child: Container(
+                            width: 60.w,
+                            height: 60.w,
+                            color: Colors.white,
+                          ),
+                        ),
+                        errorWidget: (context, url, error) => Image.asset(
+                          AppImages.notfound,
+                          width: 60.w,
+                          height: 60.w,
+                          fit: BoxFit.cover,
+                        ),
+                      )
+                    : Image.asset(
+                        data.imageUrl.isEmpty
+                            ? AppImages.notfound
+                            : data.imageUrl,
+                        width: 60.w,
+                        height: 60.w,
+                        fit: BoxFit.cover,
+                        errorBuilder: (context, error, stackTrace) {
+                          return Container(
+                            width: 60.w,
+                            height: 60.w,
+                            color: AppColors.ScrollColor,
+                          );
+                        },
+                      ),
               ),
               SizedBox(width: 14.w),
               Expanded(
@@ -101,14 +148,16 @@ class GroupedChatItemWidget extends StatelessWidget {
                             vertical: 4.h,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.colorWith10Opacity,
-                            borderRadius: BorderRadius.circular(12.r),
+                            color: AppColors.stepperTextColor.withValues(
+                              alpha: 0.19,
+                            ),
+                            borderRadius: BorderRadius.circular(10.r),
                           ),
                           child: Text(
                             '${data.chatCount} chats',
                             style: AppTextStyles.title3.copyWith(
-                              fontSize: 10.sp,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 11.sp,
+                              color: AppColors.stepperTextColor,
                             ),
                           ),
                         ),
@@ -144,14 +193,25 @@ class GroupedChatItemWidget extends StatelessWidget {
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
                   onTap: () {
-                    Navigator.of(context, rootNavigator: true).push(
-                      MaterialPageRoute(
-                        builder: (context) => ConversationScreen(
-                          adId: "",
-                          sellerName: thread.userName,
+                    if (onThreadSelected != null) {
+                      onThreadSelected!(
+                        thread.adId,
+                        thread.userName,
+                        thread.roomId,
+                        thread.otherUserId,
+                      );
+                    } else {
+                      Navigator.of(context, rootNavigator: true).push(
+                        MaterialPageRoute(
+                          builder: (context) => ConversationScreen(
+                            adId: thread.adId,
+                            sellerName: thread.userName,
+                            roomId: thread.roomId,
+                            otherUserId: thread.otherUserId,
+                          ),
                         ),
-                      ),
-                    );
+                      );
+                    }
                   },
                   child: Row(
                     children: [
@@ -239,7 +299,8 @@ class GroupedChatItemWidget extends StatelessWidget {
                           SizedBox(height: 6.h),
                           if (thread.unreadCount > 0)
                             Container(
-                              padding: EdgeInsets.all(6.w),
+                              width: 20.w,
+                              height: 20.w,
                               decoration: BoxDecoration(
                                 color: AppColors.stepperTextColor,
                                 shape: BoxShape.circle,
@@ -254,7 +315,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                             )
                           else
                             SizedBox(
-                              height: 22.w,
+                              height: 20.w,
                             ), // Placeholder to keep alignment
                         ],
                       ),

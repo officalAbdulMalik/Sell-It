@@ -36,6 +36,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+import 'package:cell_it/core/di/injection_container.dart' as di;
+import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_event.dart';
+import 'package:cell_it/features/profile/presentation/screens/public_profile_screen.dart';
 
 class SpecificAdsScreen extends StatefulWidget {
   final HomeProductData product;
@@ -187,6 +191,23 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
               memberSince: data?.seller?.memberSince ?? '',
               listingCount: data?.seller?.totalListings ?? 0,
               isLive: data?.status == 'active',
+              onTap: () {
+                AuthGate.check(context, () {
+                  final sellerId = widget.product.sellerId;
+                  if (sellerId.isNotEmpty) {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => BlocProvider(
+                          create: (context) => di.sl<PublicProfileBloc>()
+                            ..add(FetchPublicProfileEvent(sellerId)),
+                          child: const PublicProfileScreen(),
+                        ),
+                      ),
+                    );
+                  }
+                });
+              },
             ),
             SizedBox(height: 10.h),
             SafetyTipsCard(reportedUserId: widget.product.sellerId),
@@ -292,6 +313,23 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                                   memberSince: data?.seller?.memberSince ?? '',
                                   listingCount: data?.seller?.totalListings ?? 0,
                                   isLive: data?.status == 'active',
+                                  onTap: () {
+                                    AuthGate.check(context, () {
+                                      final sellerId = widget.product.sellerId;
+                                      if (sellerId.isNotEmpty) {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => BlocProvider(
+                                              create: (context) => di.sl<PublicProfileBloc>()
+                                                ..add(FetchPublicProfileEvent(sellerId)),
+                                              child: const PublicProfileScreen(),
+                                            ),
+                                          ),
+                                        );
+                                      }
+                                    });
+                                  },
                                 ),
                                 SizedBox(height: 16.h),
                                 Column(

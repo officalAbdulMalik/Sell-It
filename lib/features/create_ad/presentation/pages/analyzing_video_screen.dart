@@ -11,6 +11,7 @@ import 'package:cell_it/features/create_ad/presentation/pages/review_details_scr
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
 
 class AnalyzingVideoScreen extends StatelessWidget {
   /// The local file path of the video picked by the user.
@@ -56,7 +57,7 @@ class AnalyzingVideoScreen extends StatelessWidget {
         builder: (context, state) {
           if (Responsive.isTablet(context)) {
             return Scaffold(
-              backgroundColor: const Color(0xFF222222),
+              backgroundColor: AppColors.bgColor,
               body: _buildTabletLayout(context, state),
             );
           }
@@ -70,14 +71,21 @@ class AnalyzingVideoScreen extends StatelessWidget {
     return Center(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 1000),
-        decoration: const BoxDecoration(color: AppColors.whiteColor),
+        decoration: const BoxDecoration(color: AppColors.bgColor),
         child: Column(
           children: [
-            SafeArea(bottom: false, child: _buildTabletHeader(context)),
+            SafeArea(
+              bottom: false,
+              child: CustomTabletStepHeader(
+                title: 'Analyze Video',
+                currentStep: 2,
+                totalSteps: 4,
+              ),
+            ),
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 100.w, vertical: 40.h),
+                  padding: EdgeInsets.symmetric(horizontal: 33.w, vertical: 40.h),
                   child: Column(
                     children: [
                       // Video Player
@@ -100,41 +108,6 @@ class AnalyzingVideoScreen extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildTabletHeader(BuildContext context) {
-    return Container(
-      color: Colors.white,
-      padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          IconButton(
-            icon: Icon(Icons.arrow_back, color: AppColors.color1E1E1E, size: 24.sp),
-            onPressed: () => Navigator.pop(context),
-          ),
-          Text(
-            'Analyze Video',
-            style: AppTextStyles.appBarTitle.copyWith(fontSize: 20.sp),
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE0E7FF),
-              borderRadius: BorderRadius.circular(20.r),
-            ),
-            child: Text(
-              '2 / 4',
-              style: TextStyle(
-                color: AppColors.stepperTextColor,
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }

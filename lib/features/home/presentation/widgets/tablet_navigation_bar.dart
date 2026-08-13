@@ -44,6 +44,8 @@ class TabletNavigationBar extends StatelessWidget {
         _buildNavItem(
           label: 'My Ads',
           imagePath: AppImages.adsIcon,
+          activeImagePath: AppImages.selectmyads,
+          color: Colors.transparent,
           isActive:
               activeIndex ==
               3, // Assuming 3 for My Ads based on persistent nav index
@@ -84,11 +86,21 @@ class TabletNavigationBar extends StatelessWidget {
   Widget _buildNavItem({
     required String label,
     required String imagePath,
+    String? activeImagePath,
     required bool isActive,
     required VoidCallback onTap,
+    Color? color,
   }) {
     final Color activeColor = AppColors.stepperTextColor; // primary blue
     final Color inactiveColor = AppColors.neutralColor700; // grey
+
+    final Color? imageColor =
+        (color == Colors.transparent || activeImagePath != null)
+        ? null
+        : (isActive ? activeColor : inactiveColor);
+    final String currentImagePath = (isActive && activeImagePath != null)
+        ? activeImagePath
+        : imagePath;
 
     return GestureDetector(
       onTap: onTap,
@@ -102,10 +114,10 @@ class TabletNavigationBar extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Image.asset(
-              imagePath,
+              currentImagePath,
               height: 20,
               width: 20,
-              color: isActive ? activeColor : inactiveColor,
+              color: imageColor,
             ),
             const SizedBox(width: 8),
             Text(

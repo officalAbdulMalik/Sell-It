@@ -32,6 +32,38 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     on<OnlineUsersListReceived>(_onOnlineUsersListReceived);
     on<UserStatusChanged>(_onUserStatusChanged);
     on<CloseRoom>(_onCloseRoom);
+    on<MessageBlockedEvent>(_onMessageBlocked);
+    on<UserBlockedEvent>(_onUserBlocked);
+    on<UserUnblockedEvent>(_onUserUnblocked);
+    on<ClearToastMessage>(_onClearToastMessage);
+  }
+
+  void _onMessageBlocked(MessageBlockedEvent event, Emitter<RoomState> emit) {
+    if (state is RoomLoaded) {
+      final currentState = state as RoomLoaded;
+      emit(currentState.copyWith(toastMessage: event.reason));
+    }
+  }
+
+  void _onUserBlocked(UserBlockedEvent event, Emitter<RoomState> emit) {
+    if (state is RoomLoaded) {
+      final currentState = state as RoomLoaded;
+      emit(currentState.copyWith(isBlockedByOtherUser: true));
+    }
+  }
+
+  void _onUserUnblocked(UserUnblockedEvent event, Emitter<RoomState> emit) {
+    if (state is RoomLoaded) {
+      final currentState = state as RoomLoaded;
+      emit(currentState.copyWith(isBlockedByOtherUser: false));
+    }
+  }
+
+  void _onClearToastMessage(ClearToastMessage event, Emitter<RoomState> emit) {
+    if (state is RoomLoaded) {
+      final currentState = state as RoomLoaded;
+      emit(currentState.copyWith(clearToast: true));
+    }
   }
 
   Future<void> _onSendMediaMessage(
@@ -228,7 +260,27 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
                       ? data['message']
                       : data;
               final message = ChatMessageModel.fromJson(messageData);
-              add(MessageReceived(message: message));
+              if (state is RoomLoaded) {
+                final st = state as RoomLoaded;
+                final updatedMsgs = List<ChatMessageModel>.from(st.messages);
+                
+                final socketAlreadyAdded = updatedMsgs.any((m) => m.id == message.id);
+                final idx = updatedMsgs.indexWhere((m) => m.id == tempId);
+                
+                if (socketAlreadyAdded) {
+                  if (idx != -1) {
+                    updatedMsgs.removeAt(idx);
+                    emit(st.copyWith(messages: updatedMsgs));
+                  }
+                } else {
+                  if (idx != -1) {
+                    updatedMsgs[idx] = message;
+                    emit(st.copyWith(messages: updatedMsgs));
+                  } else {
+                    add(MessageReceived(message: message));
+                  }
+                }
+              }
             } catch (e) {
               add(LoadRoomHistory(roomId: currentState.roomId));
             }
@@ -438,12 +490,22 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
               if (state is RoomLoaded) {
                 final st = state as RoomLoaded;
                 final updatedMsgs = List<ChatMessageModel>.from(st.messages);
+                
+                final socketAlreadyAdded = updatedMsgs.any((m) => m.id == realMessage.id);
                 final idx = updatedMsgs.indexWhere((m) => m.id == tempId);
-                if (idx != -1) {
-                  updatedMsgs[idx] = realMessage;
-                  emit(st.copyWith(messages: updatedMsgs));
+                
+                if (socketAlreadyAdded) {
+                  if (idx != -1) {
+                    updatedMsgs.removeAt(idx);
+                    emit(st.copyWith(messages: updatedMsgs));
+                  }
                 } else {
-                  add(MessageReceived(message: realMessage));
+                  if (idx != -1) {
+                    updatedMsgs[idx] = realMessage;
+                    emit(st.copyWith(messages: updatedMsgs));
+                  } else {
+                    add(MessageReceived(message: realMessage));
+                  }
                 }
               }
             } catch (e) {
@@ -741,23 +803,35 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       final currentState = state as RoomLoaded;
       // avoid duplicates
       if (!currentState.messages.any((m) => m.id == event.message.id)) {
-        final updatedMessages = List<ChatMessageModel>.from(
-          currentState.messages,
-        )..add(event.message);
+        final updatedMessages = List<ChatMessageModel>.from(currentState.messages);
+
+        String currentUserId = '';
+        final userStr = SharedPref.instance.getUser();
+        if (userStr != null && userStr.isNotEmpty) {
+          try {
+            final map = jsonDecode(userStr);
+            currentUserId = map['_id'] ?? map['id'] ?? '';
+          } catch (_) {}
+        }
+
+        bool replacedTemp = false;
+        if (event.message.senderId == currentUserId) {
+          final tempIdx = updatedMessages.indexWhere(
+            (m) => m.id.startsWith('temp_') && m.message == event.message.message && m.messageType == event.message.messageType,
+          );
+          if (tempIdx != -1) {
+            updatedMessages[tempIdx] = event.message;
+            replacedTemp = true;
+          }
+        }
+
+        if (!replacedTemp) {
+          updatedMessages.add(event.message);
+        }
 
         String? newOtherId = currentState.otherUserId;
-        if (newOtherId == null) {
-          String currentUserId = '';
-          final userStr = SharedPref.instance.getUser();
-          if (userStr != null && userStr.isNotEmpty) {
-            try {
-              final map = jsonDecode(userStr);
-              currentUserId = map['_id'] ?? map['id'] ?? '';
-            } catch (_) {}
-          }
-          if (event.message.senderId != currentUserId) {
-            newOtherId = event.message.senderId;
-          }
+        if (newOtherId == null && event.message.senderId != currentUserId) {
+          newOtherId = event.message.senderId;
         }
 
         emit(
@@ -904,6 +978,30 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     _socket?.on('new_message', handleMessage);
     _socket?.on('newMessage', handleMessage);
     _socket?.on('message', handleMessage);
+
+    _socket?.on('message_blocked', (data) {
+      print('=== SOCKET EVENT [message_blocked] Received: $data ===');
+      if (data is Map<String, dynamic>) {
+        final reason = data['reason']?.toString() ?? 'Message blocked';
+        add(MessageBlockedEvent(reason: reason));
+      }
+    });
+
+    _socket?.on('user_blocked', (data) {
+      print('=== SOCKET EVENT [user_blocked] Received: $data ===');
+      if (data is Map<String, dynamic>) {
+        final blockedBy = data['blockedBy']?.toString() ?? '';
+        add(UserBlockedEvent(blockedByUserId: blockedBy));
+      }
+    });
+
+    _socket?.on('user_unblocked', (data) {
+      print('=== SOCKET EVENT [user_unblocked] Received: $data ===');
+      if (data is Map<String, dynamic>) {
+        final unblockedBy = data['unblockedBy']?.toString() ?? '';
+        add(UserUnblockedEvent(unblockedByUserId: unblockedBy));
+      }
+    });
 
     print('=== CALLING SOCKET CONNECT() NOW ===');
     _socket?.connect();

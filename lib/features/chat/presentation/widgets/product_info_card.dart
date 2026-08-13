@@ -24,8 +24,8 @@ class ProductInfoCard extends StatelessWidget {
         ? formatPrice(ai!.estimatedMarketPrice)
         : 'Contact for Price';
     final category = ai?.category.isNotEmpty == true ? ai!.category : 'Other';
-    final imageUrl = ad.extractedImages.isNotEmpty
-        ? ApiUrl.resolveUrl(ad.extractedImages.first)
+    final imageUrl = ad.firstImage.isNotEmpty
+        ? ApiUrl.resolveUrl(ad.firstImage)
         : '';
 
     return Container(

@@ -16,7 +16,9 @@ class InboxBloc extends Bloc<InboxEvent, InboxState> {
     GetInboxRequested event,
     Emitter<InboxState> emit,
   ) async {
-    emit(InboxLoading());
+    if (!event.isSilent) {
+      emit(InboxLoading());
+    }
     try {
       final token = TokenManager.instance.getToken() ?? '';
 

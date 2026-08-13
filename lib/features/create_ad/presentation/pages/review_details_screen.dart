@@ -8,10 +8,9 @@ import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/ad_preview_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/city_search_bottom_sheet.dart';
-import 'dart:convert';
+
 import 'package:http/http.dart' as http;
-import 'package:cell_it/core/constants/api_url.dart';
-import 'package:cell_it/core/constants/local/token_manager.dart';
+
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:dotted_border/dotted_border.dart';
 
@@ -19,6 +18,7 @@ import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
 import 'package:cell_it/core/services/image_upload_service.dart';
 import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/image_source_bottom_sheet.dart';
@@ -56,6 +56,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
   late String _storage;
   late String _screenCondition;
   late String _bodyCondition;
+  List<AnalyzeVideoAdditionalField> _additionalFields = [];
 
   String? _localThumbnailPath;
   String? _thumbnailUrl;
@@ -76,6 +77,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
     _storage = widget.data.details.storage;
     _screenCondition = widget.data.details.screenCondition;
     _bodyCondition = widget.data.details.bodyCondition;
+    _additionalFields = List.from(widget.data.additionalFields);
   }
 
   Future<void> _fetchCurrentLocation() async {
@@ -109,6 +111,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
         screenCondition: _screenCondition,
         bodyCondition: _bodyCondition,
       ),
+      additionalFields: _additionalFields,
     );
   }
 
@@ -134,26 +137,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
   }
 
   void _onPreviewListing() {
-    if (_isUploading) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Uploading thumbnail, please wait...',
-            style: TextStyle(color: Colors.white),
-          ),
-          backgroundColor: Colors.orange,
-          behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.only(
-            bottom: MediaQuery.of(context).size.height - 200,
-            left: 20,
-            right: 20,
-          ),
-        ),
-      );
-      return;
-    }
-
-    if (_thumbnailUrl == null || _thumbnailUrl!.isEmpty) {
+    if (_localThumbnailPath == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text(
@@ -178,7 +162,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
         builder: (context) => AdPreviewScreen(
           videoPath: widget.videoPath,
           data: _updatedData,
-          thumbnailUrl: _thumbnailUrl!,
+          getThumbnailUrl: () => _thumbnailUrl,
           city: _city,
           address: _address,
           lat: _lat,
@@ -188,10 +172,16 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
     );
   }
 
-  void _addNewDetailField() {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Not implemented')));
+  void _addNewDetailField() async {
+    final result = await showDialog<AnalyzeVideoAdditionalField>(
+      context: context,
+      builder: (context) => const _AddFieldDialog(),
+    );
+    if (result != null) {
+      setState(() {
+        _additionalFields.add(result);
+      });
+    }
   }
 
   void _pickAndUploadThumbnail() {
@@ -239,60 +229,88 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
   List<Widget> _buildDetailsList() {
     final List<Widget> list = [];
 
-    list.add(
-      _ReviewDetailRow(
-        label: 'Brand',
-        value: _brand.isNotEmpty ? _brand : 'Not Detected',
-        onEdit: () => _editField('Brand', _brand, (val) => _brand = val),
-        onDelete: _brand.isNotEmpty ? () => setState(() => _brand = '') : null,
-      ),
-    );
-    list.add(
-      _ReviewDetailRow(
-        label: 'Model',
-        value: _model.isNotEmpty ? _model : 'Not Detected',
-        onEdit: () => _editField('Model', _model, (val) => _model = val),
-        onDelete: _model.isNotEmpty ? () => setState(() => _model = '') : null,
-      ),
-    );
-    list.add(
-      _ReviewDetailRow(
-        label: 'Storage',
-        value: _storage.isNotEmpty ? _storage : 'Not Detected',
-        onEdit: () => _editField('Storage', _storage, (val) => _storage = val),
-        onDelete: _storage.isNotEmpty
-            ? () => setState(() => _storage = '')
-            : null,
-      ),
-    );
-    list.add(
-      _ReviewDetailRow(
-        label: 'Screen Condition',
-        value: _screenCondition.isNotEmpty ? _screenCondition : 'Not Detected',
-        onEdit: () => _editField(
-          'Screen Condition',
-          _screenCondition,
-          (val) => _screenCondition = val,
+    if (_brand.isNotEmpty) {
+      list.add(
+        _ReviewDetailRow(
+          label: 'Brand',
+          value: _brand,
+          onEdit: () => _editField('Brand', _brand, (val) => _brand = val),
+          onDelete: () => setState(() => _brand = ''),
         ),
-        onDelete: _screenCondition.isNotEmpty
-            ? () => setState(() => _screenCondition = '')
-            : null,
-      ),
-    );
-    list.add(
-      _ReviewDetailRow(
-        label: 'Body Condition',
-        value: _bodyCondition.isNotEmpty ? _bodyCondition : 'Not Detected',
-        onEdit: () => _editField(
-          'Body Condition',
-          _bodyCondition,
-          (val) => _bodyCondition = val,
+      );
+    }
+    
+    if (_model.isNotEmpty) {
+      list.add(
+        _ReviewDetailRow(
+          label: 'Model',
+          value: _model,
+          onEdit: () => _editField('Model', _model, (val) => _model = val),
+          onDelete: () => setState(() => _model = ''),
         ),
-        onDelete: _bodyCondition.isNotEmpty
-            ? () => setState(() => _bodyCondition = '')
-            : null,
-      ),
-    );
+      );
+    }
+
+    if (_storage.isNotEmpty) {
+      list.add(
+        _ReviewDetailRow(
+          label: 'Storage',
+          value: _storage,
+          onEdit: () => _editField('Storage', _storage, (val) => _storage = val),
+          onDelete: () => setState(() => _storage = ''),
+        ),
+      );
+    }
+
+    if (_screenCondition.isNotEmpty) {
+      list.add(
+        _ReviewDetailRow(
+          label: 'Screen Condition',
+          value: _screenCondition,
+          onEdit: () => _editField(
+            'Screen Condition',
+            _screenCondition,
+            (val) => _screenCondition = val,
+          ),
+          onDelete: () => setState(() => _screenCondition = ''),
+        ),
+      );
+    }
+
+    if (_bodyCondition.isNotEmpty) {
+      list.add(
+        _ReviewDetailRow(
+          label: 'Body Condition',
+          value: _bodyCondition,
+          onEdit: () => _editField(
+            'Body Condition',
+            _bodyCondition,
+            (val) => _bodyCondition = val,
+          ),
+          onDelete: () => setState(() => _bodyCondition = ''),
+        ),
+      );
+    }
+
+    for (int i = 0; i < _additionalFields.length; i++) {
+      final field = _additionalFields[i];
+      list.add(
+        _ReviewDetailRow(
+          key: ValueKey(field.label),
+          label: field.label,
+          value: field.value.isNotEmpty ? field.value : 'Not Detected',
+          onEdit: () => _editField(field.label, field.value, (val) {
+            setState(() {
+              _additionalFields[i] = AnalyzeVideoAdditionalField(
+                label: field.label,
+                value: val,
+              );
+            });
+          }),
+          onDelete: () => setState(() => _additionalFields.removeAt(i)),
+        ),
+      );
+    }
 
     return list;
   }
@@ -307,7 +325,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
           _onBackPressed();
         },
         child: Scaffold(
-          backgroundColor: const Color(0xFF222222),
+          backgroundColor: AppColors.bgColor,
           body: _buildTabletLayout(),
         ),
       );
@@ -319,15 +337,22 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
     return Center(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 1000),
-        decoration: const BoxDecoration(color: AppColors.whiteColor),
+        decoration: const BoxDecoration(color: AppColors.bgColor),
         child: Column(
           children: [
-            SafeArea(bottom: false, child: _buildTabletHeader()),
+            SafeArea(
+              bottom: false,
+              child: CustomTabletStepHeader(
+                title: 'Review Details',
+                currentStep: 3,
+                totalSteps: 4,
+              ),
+            ),
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: 40.w,
+                    horizontal: 33.w,
                     vertical: 40.h,
                   ),
                   child: Row(
@@ -386,45 +411,6 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
             ),
           ],
         ),
-      ),
-    );
-  }
-
-  Widget _buildTabletHeader() {
-    return Container(
-      color: Colors.white,
-      padding: EdgeInsets.symmetric(horizontal: 32.w, vertical: 16.h),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          IconButton(
-            icon: Icon(
-              Icons.arrow_back,
-              color: AppColors.color1E1E1E,
-              size: 24.sp,
-            ),
-            onPressed: _onBackPressed,
-          ),
-          Text(
-            'Review Details',
-            style: AppTextStyles.appBarTitle.copyWith(fontSize: 20.sp),
-          ),
-          Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE0E7FF),
-              borderRadius: BorderRadius.circular(20.r),
-            ),
-            child: Text(
-              '3 / 4',
-              style: TextStyle(
-                color: AppColors.stepperTextColor,
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-        ],
       ),
     );
   }
@@ -863,6 +849,7 @@ class _ReviewDetailRow extends StatelessWidget {
   final VoidCallback? onEdit;
 
   const _ReviewDetailRow({
+    super.key,
     required this.label,
     required this.value,
     this.onDelete,
@@ -905,10 +892,14 @@ class _ReviewDetailRow extends StatelessWidget {
               if (onDelete != null)
                 GestureDetector(
                   onTap: onDelete,
-                  child: Icon(
-                    Icons.delete_outline,
-                    size: 18.sp,
-                    color: AppColors.redColor,
+                  behavior: HitTestBehavior.opaque,
+                  child: Padding(
+                    padding: EdgeInsets.only(left: 8.w, top: 4.h, bottom: 4.h),
+                    child: Image.asset(
+                      AppImages.deleteIcon,
+                      width: 15.w,
+                      height: 15.h,
+                    ),
                   ),
                 ),
               if (onEdit != null && onDelete == null)
@@ -1048,8 +1039,150 @@ class _EditFieldDialogState extends State<_EditFieldDialog> {
                           style: TextStyle(
                             fontFamily: 'Plus Jakarta Sans',
                             fontWeight: FontWeight.w600,
-                            fontSize: 14.sp,
-                            color: Colors.white,
+                            color: AppColors.whiteColor,
+                            fontSize: 12.sp,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddFieldDialog extends StatefulWidget {
+  const _AddFieldDialog();
+
+  @override
+  State<_AddFieldDialog> createState() => _AddFieldDialogState();
+}
+
+class _AddFieldDialogState extends State<_AddFieldDialog> {
+  final _labelController = TextEditingController();
+  final _valueController = TextEditingController();
+  final _formKey = GlobalKey<FormState>();
+
+  @override
+  void dispose() {
+    _labelController.dispose();
+    _valueController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
+      child: Container(
+        width: 327.w,
+        padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 24.h),
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Add Custom Field',
+                style: AppTextStyles.title4.copyWith(fontSize: 12.sp),
+              ),
+              SizedBox(height: 16.h),
+              Text(
+                'Field Name',
+                style: AppTextStyles.buttonText1.copyWith(
+                  fontSize: 12.sp,
+                  color: AppColors.blackTextColor,
+                ),
+              ),
+              SizedBox(height: 5.h),
+              CustomTextField(
+                controller: _labelController,
+                hintText: 'e.g. Color',
+                validator: (val) {
+                  if (val == null || val.trim().isEmpty) {
+                    return 'Please enter field name';
+                  }
+                  return null;
+                },
+              ),
+              SizedBox(height: 16.h),
+              Text(
+                'Value',
+                style: AppTextStyles.buttonText1.copyWith(
+                  fontSize: 12.sp,
+                  color: AppColors.blackTextColor,
+                ),
+              ),
+              SizedBox(height: 5.h),
+              CustomTextField(
+                controller: _valueController,
+                hintText: 'e.g. Black',
+                validator: (val) {
+                  if (val == null || val.trim().isEmpty) {
+                    return 'Please enter value';
+                  }
+                  return null;
+                },
+              ),
+              SizedBox(height: 24.h),
+              Row(
+                children: [
+                  Expanded(
+                    child: SizedBox(
+                      height: 44.h,
+                      child: TextButton(
+                        onPressed: () => Navigator.of(context).pop(),
+                        style: TextButton.styleFrom(
+                          backgroundColor: AppColors.stepperTextColor
+                              .withValues(alpha: 0.1),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(100.r),
+                          ),
+                        ),
+                        child: Text(
+                          'Cancel',
+                          style: AppTextStyles.buttonText3.copyWith(
+                            color: AppColors.stepperTextColor,
+                            fontSize: 12.sp,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: 8.w),
+                  Expanded(
+                    child: SizedBox(
+                      height: 44.h,
+                      child: ElevatedButton(
+                        onPressed: () {
+                          if (_formKey.currentState!.validate()) {
+                            Navigator.of(context).pop(
+                              AnalyzeVideoAdditionalField(
+                                label: _labelController.text.trim(),
+                                value: _valueController.text.trim(),
+                              ),
+                            );
+                          }
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.stepperTextColor,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(100.r),
+                          ),
+                        ),
+                        child: Text(
+                          'Add',
+                          style: AppTextStyles.buttonText2.copyWith(
+                            color: AppColors.whiteColor,
+                            fontSize: 12.sp,
                           ),
                         ),
                       ),

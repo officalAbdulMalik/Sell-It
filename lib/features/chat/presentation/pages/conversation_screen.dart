@@ -161,7 +161,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
             builder: (context, state) {
               if (state is! RoomLoaded) return const SizedBox.shrink();
               Widget bottomWidget;
-              if (state.isBlocked) {
+              if (state.isBlocked || state.isBlockedByOtherUser) {
                 bottomWidget = Container(
                   width: double.infinity,
                   padding: EdgeInsets.symmetric(vertical: 20, horizontal: 16),
@@ -170,31 +170,33 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        'You blocked this user',
+                        state.isBlockedByOtherUser ? 'You cannot reply to this conversation' : 'You blocked this user',
                         style: AppTextStyles.title4.copyWith(
-                          color: AppColors.primaryColor,
+                          color: state.isBlockedByOtherUser ? AppColors.subtitleTextColor : AppColors.primaryColor,
                         ),
                       ),
-                      SizedBox(height: 10),
-                      ElevatedButton(
-                        onPressed: () {
-                          if (widget.otherUserId != null) {
-                            context.read<RoomBloc>().add(
-                              UnblockUserRequested(
-                                userIdToUnblock: widget.otherUserId!,
-                                onComplete: (success) {},
-                              ),
-                            );
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.buttonColor,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(8),
+                      if (!state.isBlockedByOtherUser) ...[
+                        SizedBox(height: 10),
+                        ElevatedButton(
+                          onPressed: () {
+                            if (widget.otherUserId != null) {
+                              context.read<RoomBloc>().add(
+                                UnblockUserRequested(
+                                  userIdToUnblock: widget.otherUserId!,
+                                  onComplete: (success) {},
+                                ),
+                              );
+                            }
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.buttonColor,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(8),
+                            ),
                           ),
+                          child: Text('Unblock', style: AppTextStyles.buttonText),
                         ),
-                        child: Text('Unblock', style: AppTextStyles.buttonText),
-                      ),
+                      ],
                     ],
                   ),
                 );
@@ -254,6 +256,12 @@ class _ConversationScreenState extends State<ConversationScreen> {
           body: BlocConsumer<RoomBloc, RoomState>(
             listener: (context, state) {
               if (state is RoomLoaded) {
+                if (state.toastMessage != null) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(state.toastMessage!)),
+                  );
+                  context.read<RoomBloc>().add(ClearToastMessage());
+                }
                 _scrollToBottom();
               }
             },
@@ -263,7 +271,16 @@ class _ConversationScreenState extends State<ConversationScreen> {
               } else if (state is RoomFailure) {
                 return Center(child: Text(state.message));
               } else if (state is RoomLoaded) {
-                final messages = state.messages;
+                final messages = state.messages.where((msg) {
+                  if (msg.messageType == 'offer' && !msg.message.startsWith('[Offer:')) {
+                    return false;
+                  }
+                  final textLower = msg.message.toLowerCase();
+                  if (textLower.startsWith('sent an offer:') || textLower.startsWith('received an offer:')) {
+                    return false;
+                  }
+                  return true;
+                }).toList();
                 return Stack(
                   children: [
                     Column(

@@ -23,7 +23,7 @@ class ProfileDataModel {
   final String? name;
   final String? email;
   final String? phone;
-  final String? bio;
+  final String? about;
   final String? address;
   final String? profileImage;
   final String? gender;
@@ -40,7 +40,7 @@ class ProfileDataModel {
     this.name,
     this.email,
     this.phone,
-    this.bio,
+    this.about,
     this.address,
     this.profileImage,
     this.gender,
@@ -59,7 +59,7 @@ class ProfileDataModel {
       name: json['name'] as String?,
       email: json['email'] as String?,
       phone: json['phone'] as String?,
-      bio: (json['about'] as String?) ?? (json['bio'] as String?),
+      about: (json['about'] as String?) ?? (json['bio'] as String?),
       address: json['address'] as String?,
       profileImage: json['profileImage'] as String?,
       gender: json['gender'] as String?,
@@ -79,7 +79,7 @@ class ProfileDataModel {
       'name': name,
       'email': email,
       'phone': phone,
-      'about': bio,
+      'about': about,
       'address': address,
       'profileImage': profileImage,
       'gender': gender,

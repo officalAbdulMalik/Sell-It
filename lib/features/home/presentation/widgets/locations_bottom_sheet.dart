@@ -191,6 +191,19 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
               ),
               SizedBox(width: 16.w),
               Text('Locations', style: AppTextStyles.labelText1),
+              const Spacer(),
+              GestureDetector(
+                onTap: () {
+                  Navigator.pop(context, 'All Locations');
+                },
+                child: Text(
+                  'Reset All',
+                  style: AppTextStyles.labelText1.copyWith(
+                    color: AppColors.primaryColor,
+                    fontSize: 14.sp,
+                  ),
+                ),
+              ),
             ],
           ),
         ],

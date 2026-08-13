@@ -1,6 +1,4 @@
 class AppImages {
-  // app icon
-  static const String appIcon = 'assets/auth_images/app icon-01.png';
   // auth images
   static const String emailIcon = 'assets/auth_images/emailIcon.png';
   static const String passwordIcon = 'assets/auth_images/passwordIcon.png';
@@ -51,6 +49,8 @@ class AppImages {
   static const String gallery = 'assets/home_images/photos.png';
   static const String upload = 'assets/home_images/upload.png';
   static const String ai = 'assets/home_images/ai.png';
+  static const String videoIcon = 'assets/home_images/videoicon.png';
+
   static const String delete = 'assets/home_images/delete.png';
   static const String reportuser = 'assets/home_images/reportuser.png';
   static const String manageaccount = 'assets/home_images/manage_account.png';

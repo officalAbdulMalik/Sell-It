@@ -93,7 +93,7 @@ class _MyAdCardState extends State<MyAdCard> {
             bottom: 14.h,
           ),
           child: Builder(
-            builder: (context) {
+            builder: (innerContext) {
               final bottomContent = Column(
                 crossAxisAlignment: Responsive.isTablet(context)
                     ? CrossAxisAlignment.end
@@ -150,8 +150,7 @@ class _MyAdCardState extends State<MyAdCard> {
                           imagePath: AppImages.resubmit,
                           label: 'Edit Submission',
                           onTap: () async {
-                            final result = await Navigator.push(
-                              context,
+                            final result = await Navigator.of(context, rootNavigator: true).push(
                               MaterialPageRoute(
                                 builder: (context) =>
                                     EditAdScreenProvider(adId: ad.id),
@@ -172,7 +171,7 @@ class _MyAdCardState extends State<MyAdCard> {
                             if (_isDeleting) return;
                             showDialog(
                               context: context,
-                              builder: (context) => ActionConfirmationDialog(
+                              builder: (dialogContext) => ActionConfirmationDialog(
                                 title: 'Withdraw Ad',
                                 subtitle:
                                     'Are you sure you want to withdraw from\nthis Ad?',
@@ -185,6 +184,9 @@ class _MyAdCardState extends State<MyAdCard> {
                                   try {
                                     await MyAdsRepository().withdrawAd(ad.id);
                                     if (mounted) {
+                                      setState(() {
+                                        _isDeleting = false;
+                                      });
                                       context.read<MyAdsBloc>().add(
                                         GetMyAdsRequested(),
                                       );
@@ -233,6 +235,9 @@ class _MyAdCardState extends State<MyAdCard> {
                             try {
                               await MyAdsRepository().reactivateAd(ad.id);
                               if (mounted) {
+                                setState(() {
+                                  _isDeleting = false;
+                                });
                                 context.read<MyAdsBloc>().add(
                                   GetMyAdsRequested(),
                                 );
@@ -273,6 +278,9 @@ class _MyAdCardState extends State<MyAdCard> {
 
                               if (mounted) {
                                 if (response['success'] == true) {
+                                  setState(() {
+                                    _isDeleting = false;
+                                  });
                                   // Refresh the ads list
                                   context.read<MyAdsBloc>().add(
                                     GetMyAdsRequested(),
@@ -316,7 +324,7 @@ class _MyAdCardState extends State<MyAdCard> {
                             if (_isDeleting) return;
                             showDialog(
                               context: context,
-                              builder: (context) => ActionConfirmationDialog(
+                              builder: (dialogContext) => ActionConfirmationDialog(
                                 title: 'Delete Ad',
                                 subtitle:
                                     'Are you sure you want to delete this\nAd?',
@@ -329,6 +337,9 @@ class _MyAdCardState extends State<MyAdCard> {
                                   try {
                                     await MyAdsRepository().deleteAd(ad.id);
                                     if (mounted) {
+                                      setState(() {
+                                        _isDeleting = false;
+                                      });
                                       context.read<MyAdsBloc>().add(
                                         GetMyAdsRequested(),
                                       );
@@ -361,7 +372,7 @@ class _MyAdCardState extends State<MyAdCard> {
                   ] else ...[
                     SizedBox(height: 10.h),
                     Builder(
-                      builder: (context) {
+                      builder: (innerContext) {
                         final statsContent = Row(
                           children: [
                             _StatItem(
@@ -397,8 +408,7 @@ class _MyAdCardState extends State<MyAdCard> {
                                 containerColor: const Color(0xFFD5E9FF),
                                 textColor: const Color(0xFF4C6FFF),
                                 onTap: () async {
-                                  final result = await Navigator.push(
-                                    context,
+                                  final result = await Navigator.of(context, rootNavigator: true).push(
                                     MaterialPageRoute(
                                       builder: (context) =>
                                           EditAdScreenProvider(adId: ad.id),
@@ -453,6 +463,9 @@ class _MyAdCardState extends State<MyAdCard> {
                                   try {
                                     await MyAdsRepository().pauseAd(ad.id);
                                     if (mounted) {
+                                      setState(() {
+                                        _isDeleting = false;
+                                      });
                                       context.read<MyAdsBloc>().add(
                                         GetMyAdsRequested(),
                                       );
@@ -491,6 +504,9 @@ class _MyAdCardState extends State<MyAdCard> {
                                   try {
                                     await MyAdsRepository().markAdSold(ad.id);
                                     if (mounted) {
+                                      setState(() {
+                                        _isDeleting = false;
+                                      });
                                       context.read<MyAdsBloc>().add(
                                         GetMyAdsRequested(),
                                       );

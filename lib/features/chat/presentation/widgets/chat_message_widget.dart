@@ -134,25 +134,19 @@ class ChatMessageWidget extends StatelessWidget {
           margin: EdgeInsets.only(bottom: 12.h, left: 15.w, right: 15.w),
           padding: message.isImage
               ? EdgeInsets.zero
-              : EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+              : EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
           width: 240.w,
           decoration: BoxDecoration(
             color: message.isImage
                 ? Colors.transparent
-                : (message.isOffer
-                      ? AppColors.whiteColor
-                      : (message.isMe
-                            ? AppColors.stepperTextColor
-                            : AppColors.whiteColor)),
+                : (message.isMe
+                      ? AppColors.stepperTextColor
+                      : AppColors.whiteColor),
             borderRadius: BorderRadius.only(
               topLeft: Radius.circular(18.r),
               topRight: Radius.circular(18.r),
-              bottomLeft: Radius.circular(
-                (message.isMe && !message.isOffer) ? 18.r : 4.r,
-              ),
-              bottomRight: Radius.circular(
-                (message.isMe && !message.isOffer) ? 4.r : 18.r,
-              ),
+              bottomLeft: Radius.circular(message.isMe ? 18.r : 4.r),
+              bottomRight: Radius.circular(message.isMe ? 4.r : 18.r),
             ),
           ),
           child: message.isAudio
@@ -273,7 +267,11 @@ class ChatMessageWidget extends StatelessWidget {
             width: 240.w,
             height: 140.h,
             color: Colors.black.withValues(alpha: 0.5),
-            child: Icon(Icons.error_outline, color: AppColors.redColor, size: 40.sp),
+            child: Icon(
+              Icons.error_outline,
+              color: AppColors.redColor,
+              size: 40.sp,
+            ),
           ),
         ],
       );
@@ -283,38 +281,43 @@ class ChatMessageWidget extends StatelessWidget {
   }
 
   Widget _buildOfferContent() {
+    final isMe = message.isMe;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          message.isMe ? 'Offer Sent' : 'Offer Received',
+          isMe ? 'Your Offer' : 'Offer Received',
           style: AppTextStyles.title2.copyWith(
-            color: AppColors.stepperTextColor,
+            color: isMe ? AppColors.whiteColor : AppColors.stepperTextColor,
             fontSize: 11.sp,
           ),
         ),
         SizedBox(height: 8.h),
         Text(
-          '\Rs ${message.offerAmount}',
+          'Rs ${message.offerAmount}',
           style: AppTextStyles.title.copyWith(
             fontSize: 26.sp,
-            color: AppColors.chatIconColor,
+            color: isMe ? AppColors.whiteColor : AppColors.chatIconColor,
           ),
         ),
         SizedBox(height: 2.h),
         Text(
           'Listed at ${message.originalPrice ?? 'Rs 450'} · ${message.percentage} of asking',
           style: AppTextStyles.bodyMedium19.copyWith(
-            color: AppColors.timeTextColor,
+            color: isMe
+                ? AppColors.whiteColor.withValues(alpha: 0.9)
+                : AppColors.timeTextColor,
           ),
         ),
-        SizedBox(height: 10.h),
+        SizedBox(height: 9.h),
         Align(
-          alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
+          alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
           child: Text(
             message.time,
             style: AppTextStyles.cardText3.copyWith(
-              color: AppColors.timeTextColor,
+              color: isMe
+                  ? AppColors.whiteColor.withValues(alpha: 0.7)
+                  : AppColors.timeTextColor,
             ),
           ),
         ),
@@ -356,12 +359,16 @@ class ChatMessageWidget extends StatelessWidget {
                 AbsorbPointer(
                   child: FlutterMap(
                     options: MapOptions(
-                      initialCenter: LatLng(message.latitude!, message.longitude!),
+                      initialCenter: LatLng(
+                        message.latitude!,
+                        message.longitude!,
+                      ),
                       initialZoom: 15.0,
                     ),
                     children: [
                       TileLayer(
-                        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                        urlTemplate:
+                            'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                         userAgentPackageName: 'com.cell_it.app',
                       ),
                     ],
@@ -371,7 +378,10 @@ class ChatMessageWidget extends StatelessWidget {
                 Container(
                   color: AppColors.stepperTextColor.withValues(alpha: 0.1),
                   child: Center(
-                    child: Icon(Icons.location_on, color: AppColors.stepperTextColor),
+                    child: Icon(
+                      Icons.location_on,
+                      color: AppColors.stepperTextColor,
+                    ),
                   ),
                 ),
               Center(
@@ -388,7 +398,10 @@ class ChatMessageWidget extends StatelessWidget {
                 bottom: 8,
                 right: 8,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 4,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.whiteColor.withValues(alpha: 0.9),
                     borderRadius: BorderRadius.circular(12),
@@ -623,6 +636,7 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
     'This user is insulting me',
     'Spam',
     'Fraud',
+    'Possible scam',
     'Other',
   ];
 
@@ -656,7 +670,7 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
         return Container(
           width: double.infinity,
           margin: Responsive.isTablet(context)
-              ? EdgeInsets.only(left: 490.w, right: 176.w)
+              ? EdgeInsets.symmetric(horizontal: 142.w)
               : EdgeInsets.zero,
           padding: EdgeInsets.only(
             top: 12.h,
@@ -687,20 +701,31 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
               ),
               SizedBox(height: 18.h),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                padding: EdgeInsets.symmetric(horizontal: 24.w),
                 child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
+                    Text('Report this Ad', style: AppTextStyles.headerText),
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
                       behavior: HitTestBehavior.opaque,
-                      child: Image.asset(
-                        AppImages.arrowleft,
-                        height: 24.h,
-                        width: 24.w,
+                      child: Container(
+                        padding: EdgeInsets.all(6.r),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: AppColors.cardLightTextColor.withValues(
+                              alpha: 0.2,
+                            ),
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.close_rounded,
+                          size: 18.sp,
+                          color: AppColors.blackTextColor,
+                        ),
                       ),
                     ),
-                    SizedBox(width: 12.w),
-                    Text('Report User', style: AppTextStyles.headerText),
                   ],
                 ),
               ),
@@ -709,7 +734,51 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                 child: SingleChildScrollView(
                   padding: EdgeInsets.symmetric(horizontal: 24.w),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      Text(
+                        'Message',
+                        style: AppTextStyles.bodyMedium17.copyWith(
+                          color: AppColors.blackTextColor,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      SizedBox(height: 8.h),
+                      Container(
+                        height: 120.h,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 16.w,
+                          vertical: 12.h,
+                        ),
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: AppColors.borderDashedOutlineColor,
+                          ),
+                          borderRadius: BorderRadius.circular(8.r),
+                        ),
+                        child: TextField(
+                          controller: _commentController,
+                          maxLines: null,
+                          style: AppTextStyles.bodyMedium17.copyWith(
+                            color: AppColors.titleTextColor,
+                            fontSize: 14.sp,
+                            fontWeight: FontWeight.w400,
+                          ),
+                          decoration: InputDecoration(
+                            hintText: 'Please describe your issue in detail...',
+                            hintStyle: AppTextStyles.bodyMedium17.copyWith(
+                              color: AppColors.cardLightTextColor.withValues(
+                                alpha: 0.6,
+                              ),
+                              fontSize: 14.sp,
+                            ),
+                            border: InputBorder.none,
+                            isDense: true,
+                            contentPadding: EdgeInsets.zero,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: 16.h),
                       ...List.generate(_options.length, (index) {
                         final isSelected = _selectedOptionIndex == index;
                         return GestureDetector(
@@ -783,39 +852,6 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                           ),
                         );
                       }),
-                      SizedBox(height: 10.h),
-                      Container(
-                        height: 159.h,
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 16.w,
-                          vertical: 12.h,
-                        ),
-                        decoration: BoxDecoration(
-                          border: Border.all(
-                            color: AppColors.borderDashedOutlineColor,
-                          ),
-                          borderRadius: BorderRadius.circular(8.r),
-                        ),
-                        child: TextField(
-                          controller: _commentController,
-                          maxLines: null,
-                          style: AppTextStyles.bodyMedium17.copyWith(
-                            color: AppColors.titleTextColor,
-                            fontSize: 14.sp,
-                            fontWeight: FontWeight.w400,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: 'Comment',
-                            hintStyle: AppTextStyles.bodyMedium17.copyWith(
-                              color: AppColors.titleTextColor,
-                              fontSize: 14.sp,
-                            ),
-                            border: InputBorder.none,
-                            isDense: true,
-                            contentPadding: EdgeInsets.zero,
-                          ),
-                        ),
-                      ),
                     ],
                   ),
                 ),

@@ -916,17 +916,19 @@ class _SellerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) => BlocProvider(
-              create: (context) =>
-                  di.sl<PublicProfileBloc>()
-                    ..add(FetchPublicProfileEvent(seller.sellerId)),
-              child: const PublicProfileScreen(),
+        AuthGate.check(context, () {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (_) => BlocProvider(
+                create: (context) =>
+                    di.sl<PublicProfileBloc>()
+                      ..add(FetchPublicProfileEvent(seller.sellerId)),
+                child: const PublicProfileScreen(),
+              ),
             ),
-          ),
-        );
+          );
+        });
       },
       child: Container(
         padding: EdgeInsets.all(12.sp),

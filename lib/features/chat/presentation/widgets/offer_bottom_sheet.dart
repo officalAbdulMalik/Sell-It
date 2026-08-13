@@ -38,10 +38,19 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
     return Container(
       width: double.infinity,
       margin: isTablet
-          ? EdgeInsets.only(left: 434.w, right: 120.w, bottom: 100.h)
+          ? EdgeInsets.only(left: 400.w, right: 81.w, bottom: 100.h)
           : EdgeInsets.zero,
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
+        boxShadow: isTablet
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.1),
+                  blurRadius: 20,
+                  spreadRadius: 5,
+                )
+              ]
+            : null,
         borderRadius: isTablet
             ? BorderRadius.circular(32.r)
             : BorderRadius.vertical(top: Radius.circular(32.r)),
@@ -157,13 +166,17 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
                             ),
                           ),
                           SizedBox(height: 2.h),
-                          Text(
-                            '${offer['percentage']} · ${offer['label']}',
-                            style: AppTextStyles.bodyMedium20.copyWith(
-                              fontSize: isTablet ? 8.sp : 10.sp,
-                              color: isSelected
-                                  ? AppColors.stepperTextColor
-                                  : AppColors.chatIconColor,
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              '${offer['percentage']} · ${offer['label']}',
+                              maxLines: 1,
+                              style: AppTextStyles.bodyMedium20.copyWith(
+                                fontSize: isTablet ? 8.sp : 10.sp,
+                                color: isSelected
+                                    ? AppColors.stepperTextColor
+                                    : AppColors.chatIconColor,
+                              ),
                             ),
                           ),
                         ],

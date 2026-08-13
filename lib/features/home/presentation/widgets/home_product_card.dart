@@ -82,7 +82,7 @@ class HomeProductCard extends StatelessWidget {
                               placeholder: (context, url) =>
                                   Container(color: AppColors.bgColor),
                               errorWidget: (context, url, error) => Image.asset(
-                                AppImages.appIcon,
+                                AppImages.notfound,
                                 fit: BoxFit.cover,
                               ),
                             )

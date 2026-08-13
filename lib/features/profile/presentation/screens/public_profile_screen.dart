@@ -173,8 +173,8 @@ class PublicProfileScreen extends StatelessWidget {
                     ],
 
                     // About Card
-                    if (profile?.bio != null && profile!.bio!.isNotEmpty) ...[
-                      AboutCard(bio: profile.bio!),
+                    if (profile?.about != null && profile!.about!.isNotEmpty) ...[
+                      AboutCard(about: profile.about!),
                       SizedBox(height: 24.h),
                     ],
 

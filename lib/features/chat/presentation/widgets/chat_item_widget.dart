@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:shimmer/shimmer.dart';
 
 class ChatItemData {
   final String imageUrl;
@@ -104,20 +105,26 @@ class ChatItemWidget extends StatelessWidget {
                       fadeInDuration: Duration.zero,
                       fadeOutDuration: Duration.zero,
                       placeholderFadeInDuration: Duration.zero,
-                      placeholder: (context, url) => Container(
-                        width: 62.w,
-                        height: 62.h,
-                        color: AppColors.ScrollColor,
+                      placeholder: (context, url) => Shimmer.fromColors(
+                        baseColor: Colors.grey.withValues(alpha: 0.3),
+                        highlightColor: Colors.grey.withValues(alpha: 0.1),
+                        child: Container(
+                          width: 62.w,
+                          height: 62.h,
+                          color: Colors.white,
+                        ),
                       ),
                       errorWidget: (context, url, error) => Image.asset(
-                        AppImages.appIcon,
+                        AppImages.notfound,
                         width: 62.w,
                         height: 62.h,
                         fit: BoxFit.cover,
                       ),
                     )
                   : Image.asset(
-                      data.imageUrl.isEmpty ? AppImages.appIcon : data.imageUrl,
+                      data.imageUrl.isEmpty
+                          ? AppImages.notfound
+                          : data.imageUrl,
                       width: 62.w,
                       height: 62.h,
                       fit: BoxFit.cover,
@@ -199,8 +206,8 @@ class ChatItemWidget extends StatelessWidget {
                     children: [
                       // Avatar
                       Container(
-                        width: 18.w,
-                        height: 18.h,
+                        width: 22.w,
+                        height: 22.w,
                         decoration: BoxDecoration(
                           color: data.avatarColor,
                           shape: BoxShape.circle,
@@ -209,12 +216,12 @@ class ChatItemWidget extends StatelessWidget {
                         child: Text(
                           data.userInitials,
                           style: AppTextStyles.title1.copyWith(
-                            fontSize: 6.sp,
+                            fontSize: 8.sp,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                      SizedBox(width: 6.w),
+                      SizedBox(width: 8.w),
                       // Name
                       Text(
                         data.userName,
@@ -224,14 +231,14 @@ class ChatItemWidget extends StatelessWidget {
                           color: AppColors.dotsColor,
                         ),
                       ),
-                      SizedBox(width: 4.w),
+                      SizedBox(width: 6.w),
                       // Online Dot
                       if (data.isOnline)
                         Container(
-                          width: 6.w,
-                          height: 6.h,
+                          width: 8.w,
+                          height: 8.w,
                           decoration: BoxDecoration(
-                            color: Color(0xFF22C55E), // Green color
+                            color: const Color(0xFF22C55E), // Green color
                             shape: BoxShape.circle,
                           ),
                         ),
@@ -239,7 +246,8 @@ class ChatItemWidget extends StatelessWidget {
                       // Unread Badge
                       if (data.unreadCount > 0)
                         Container(
-                          //padding: EdgeInsets.all(6),
+                          width: 22.w,
+                          height: 22.w,
                           decoration: BoxDecoration(
                             color: AppColors.stepperTextColor,
                             shape: BoxShape.circle,
@@ -249,6 +257,7 @@ class ChatItemWidget extends StatelessWidget {
                             data.unreadCount.toString(),
                             style: AppTextStyles.title1.copyWith(
                               fontSize: 11.sp,
+                              color: AppColors.whiteColor,
                             ),
                           ),
                         ),

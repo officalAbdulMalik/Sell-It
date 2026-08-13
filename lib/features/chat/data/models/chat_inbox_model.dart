@@ -15,6 +15,7 @@ class ChatInboxModel {
   final String lastMessageTime;
   final String createdAt;
   final String updatedAt;
+  final dynamic unreadCount;
 
   ChatInboxModel({
     required this.id,
@@ -31,6 +32,7 @@ class ChatInboxModel {
     required this.lastMessageTime,
     required this.createdAt,
     required this.updatedAt,
+    this.unreadCount,
   });
 
   factory ChatInboxModel.fromJson(Map<String, dynamic> json) {
@@ -43,9 +45,11 @@ class ChatInboxModel {
     final category = aiAnalysis['category'] ?? '';
     final estimatedPrice = aiAnalysis['estimatedMarketPrice']?.toString() ?? '';
 
-    // Attempt to extract ad image if backend sends it (e.g. extractedImages or images or adImage)
+    // Attempt to extract ad image if backend sends it (e.g. thumbnailUrl, extractedImages or images)
     String adImg = '';
-    if (adData['extractedImages'] != null &&
+    if (adData['thumbnailUrl'] != null && adData['thumbnailUrl'].toString().isNotEmpty) {
+      adImg = adData['thumbnailUrl'].toString();
+    } else if (adData['extractedImages'] != null &&
         adData['extractedImages'] is List &&
         adData['extractedImages'].isNotEmpty) {
       adImg = adData['extractedImages'][0];
@@ -86,6 +90,7 @@ class ChatInboxModel {
       lastMessageTime: json['lastMessageTime'] ?? '',
       createdAt: json['createdAt'] ?? '',
       updatedAt: json['updatedAt'] ?? '',
+      unreadCount: json['unreadCount'],
     );
   }
 }

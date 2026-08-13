@@ -121,8 +121,7 @@ class StandardLayout extends StatelessWidget {
                     label: 'Edit Ad',
                     onTap: () {
                       Navigator.pop(context);
-                      Navigator.push(
-                        context,
+                      Navigator.of(context, rootNavigator: true).push(
                         MaterialPageRoute(
                           builder: (_) => EditAdScreenProvider(adId: adId),
                         ),

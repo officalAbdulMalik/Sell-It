@@ -75,7 +75,7 @@ class FeedContent extends StatelessWidget {
         if (state.recentlyViewed.isNotEmpty) ...[
           SectionHeader(title: AppLocalizations.of(context)!.recentlyViewed),
           SizedBox(height: 10.h),
-          FeedHorizontalList(items: state.recentlyViewed),
+          FeedHorizontalList(items: state.recentlyViewed, listId: 'recent'),
           SizedBox(height: 20.h),
         ],
 
@@ -83,7 +83,7 @@ class FeedContent extends StatelessWidget {
         if (state.popularProducts.isNotEmpty) ...[
           SectionHeader(title: AppLocalizations.of(context)!.popularProducts),
           SizedBox(height: 12.h),
-          FeedHorizontalList(items: state.popularProducts),
+          FeedHorizontalList(items: state.popularProducts, listId: 'popular'),
           SizedBox(height: 20.h),
         ],
 
@@ -117,6 +117,7 @@ class FeedContent extends StatelessWidget {
           SizedBox(height: 10.h),
           FeedHorizontalList(
             items: state.otherCategories.values.expand((e) => e).toList(),
+            listId: 'other-categories',
           ),
           SizedBox(height: 20.h),
         ],
@@ -147,7 +148,7 @@ class FeedContent extends StatelessWidget {
         ),
       );
       widgets.add(SizedBox(height: 10.h));
-      widgets.add(FeedHorizontalList(items: entry.value));
+      widgets.add(FeedHorizontalList(items: entry.value, listId: 'category-${entry.key}'));
       widgets.add(SizedBox(height: 20.h));
     }
     return widgets;

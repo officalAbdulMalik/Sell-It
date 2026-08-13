@@ -8,12 +8,9 @@ class LocationService {
   /// Fetches the current location string (e.g. "Lahore, Pakistan").
   /// Returns the cached location if available, otherwise prompts for GPS.
   static Future<String> getCurrentLocation() async {
-    // 1. Try to get cached location first for instant UI response
     final prefs = await SharedPreferences.getInstance();
     final cached = prefs.getString(_locationCacheKey);
     if (cached != null && cached.isNotEmpty) {
-      // Kick off a background refresh but return cached instantly
-      _fetchAndCacheLocation();
       return cached;
     }
 

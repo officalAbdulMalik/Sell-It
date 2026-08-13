@@ -39,6 +39,23 @@ class MessageReceived extends RoomEvent {
 
 class CloseRoom extends RoomEvent {}
 
+class MessageBlockedEvent extends RoomEvent {
+  final String reason;
+  MessageBlockedEvent({required this.reason});
+}
+
+class UserBlockedEvent extends RoomEvent {
+  final String blockedByUserId;
+  UserBlockedEvent({required this.blockedByUserId});
+}
+
+class UserUnblockedEvent extends RoomEvent {
+  final String unblockedByUserId;
+  UserUnblockedEvent({required this.unblockedByUserId});
+}
+
+class ClearToastMessage extends RoomEvent {}
+
 class SendOfferRequested extends RoomEvent {
   final String amount;
   final String originalPrice;

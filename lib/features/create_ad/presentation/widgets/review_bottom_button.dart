@@ -106,15 +106,19 @@ class _ThreeDotsLoadingState extends State<_ThreeDotsLoading>
           animation: _controller,
           builder: (_, __) {
             final offset = (_controller.value + i / 3) % 1.0;
-            final dy = offset < 0.5 ? -offset * 3 : -(1 - offset) * 3;
-            return Container(
-              margin: const EdgeInsets.symmetric(horizontal: 3),
-              transform: Matrix4.translationValues(0, dy * 4, 0),
-              width: 7,
-              height: 7,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
+            // Pulse opacity from 0.3 to 1.0
+            final opacity = offset < 0.5 ? 0.3 + (offset * 2) * 0.7 : 1.0 - ((offset - 0.5) * 2) * 0.7;
+            
+            return Opacity(
+              opacity: opacity,
+              child: Container(
+                margin: const EdgeInsets.symmetric(horizontal: 3),
+                width: 7,
+                height: 7,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
               ),
             );
           },

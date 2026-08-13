@@ -188,4 +188,5 @@ List<_CategoryData> _categories = [
   _CategoryData(label: 'Fashion', imagePath: AppImages.fashion),
   _CategoryData(label: 'Sports', imagePath: AppImages.sports),
   _CategoryData(label: 'Kids', imagePath: AppImages.kids),
+  _CategoryData(label: 'Other', imagePath: AppImages.others),
 ];

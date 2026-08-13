@@ -9,6 +9,7 @@ class SellerProfileCard extends StatelessWidget {
   final String memberSince;
   final int listingCount;
   final bool isLive;
+  final VoidCallback? onTap;
 
   const SellerProfileCard({
     super.key,
@@ -16,6 +17,7 @@ class SellerProfileCard extends StatelessWidget {
     this.memberSince = 'Jan 2022', // Default fallback
     this.listingCount = 47, // Default fallback
     this.isLive = false,
+    this.onTap,
   });
 
   String _getInitials(String name) {
@@ -40,12 +42,14 @@ class SellerProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final String displayName = userName.isNotEmpty ? userName : 'Unknown User';
 
-    return Container(
-      padding: EdgeInsets.all(16.w),
-      decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(16.r),
-      ),
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.all(16.w),
+        decoration: BoxDecoration(
+          color: AppColors.whiteColor,
+          borderRadius: BorderRadius.circular(16.r),
+        ),
       child: Row(
         children: [
           Stack(
@@ -103,6 +107,6 @@ class SellerProfileCard extends StatelessWidget {
           ),
         ],
       ),
-    );
+    ));
   }
 }

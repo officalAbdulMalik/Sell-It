@@ -100,6 +100,7 @@ class MyAdItemModel {
   final String id;
   final String userId;
   final String? videoUrl;
+  final String? thumbnailUrl;
   final List<String> extractedImages;
   final String status;
   final int clickCount;
@@ -108,12 +109,15 @@ class MyAdItemModel {
   final int engagementScore;
   final String createdAt;
   final String updatedAt;
+  final String city;
+  final String address;
 
   MyAdItemModel({
     required this.aiAnalysis,
     required this.id,
     required this.userId,
     this.videoUrl,
+    this.thumbnailUrl,
     required this.extractedImages,
     required this.status,
     required this.clickCount,
@@ -122,6 +126,8 @@ class MyAdItemModel {
     required this.engagementScore,
     required this.createdAt,
     required this.updatedAt,
+    required this.city,
+    required this.address,
   });
 
   factory MyAdItemModel.fromJson(Map<String, dynamic> json) {
@@ -130,6 +136,7 @@ class MyAdItemModel {
       id: json['_id'] ?? '',
       userId: json['userId'] ?? '',
       videoUrl: json['videoUrl'],
+      thumbnailUrl: json['thumbnailUrl'],
       extractedImages: List<String>.from(json['extractedImages'] ?? []),
       status: json['status'] ?? 'active',
       clickCount: json['clickCount'] ?? 0,
@@ -138,6 +145,8 @@ class MyAdItemModel {
       engagementScore: json['engagementScore'] ?? 0,
       createdAt: json['createdAt'] ?? '',
       updatedAt: json['updatedAt'] ?? '',
+      city: json['city'] as String? ?? '',
+      address: json['address'] as String? ?? '',
     );
   }
 
@@ -154,12 +163,15 @@ class MyAdItemModel {
       id: id,
       title: aiAnalysis.suggestedTitle.isNotEmpty ? aiAnalysis.suggestedTitle : 'No Title',
       price: formatPrice(aiAnalysis.estimatedMarketPrice),
-      location: '', // The API doesn't provide location yet
+      location: city.isNotEmpty ? city : (address.isNotEmpty ? address : 'No locations'),
       date: formattedDate,
       category: aiAnalysis.category.isNotEmpty ? aiAnalysis.category : 'Uncategorized',
       adNumber: id.length > 5 ? '#${id.substring(id.length - 5)}' : '#$id',
-      imageUrl: extractedImages.isNotEmpty ? extractedImages.first : '',
+      imageUrl: (thumbnailUrl != null && thumbnailUrl!.isNotEmpty) 
+          ? thumbnailUrl! 
+          : (extractedImages.isNotEmpty ? extractedImages.first : ''),
       videoUrl: videoUrl,
+      thumbnailUrl: thumbnailUrl,
       status: status,
       views: clickCount, // Map click count to views
       likes: engagementScore, // Map engagement score to likes
