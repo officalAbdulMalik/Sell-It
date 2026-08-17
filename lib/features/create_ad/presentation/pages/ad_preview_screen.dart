@@ -72,10 +72,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
     }
 
     context.read<AnalyzeVideoBloc>().add(
-      UpdateAssessmentRequested(
-        data: widget.data,
-        thumbnailUrl: url,
-      ),
+      UpdateAssessmentRequested(data: widget.data, thumbnailUrl: url),
     );
   }
 
@@ -170,7 +167,8 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                                         context.read<AnalyzeVideoBloc>().add(
                                           UpdateAssessmentRequested(
                                             data: widget.data,
-                                            thumbnailUrl: widget.getThumbnailUrl() ?? '',
+                                            thumbnailUrl:
+                                                widget.getThumbnailUrl() ?? '',
                                             city: widget.city,
                                             address: widget.address,
                                             lat: widget.lat,

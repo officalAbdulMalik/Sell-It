@@ -3,7 +3,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:share_plus/share_plus.dart';
+import 'package:cell_it/core/utils/share_helper.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
@@ -37,11 +37,11 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         GestureDetector(
           onTap: () {
-            AuthGate.check(context, () {
-              Share.share(
-                'Check out this amazing product: ${product.title} for ${product.price} on Cell It!\n\nTap the link below to view it in the app:\ncellit://ad/${product.id}',
-              );
-            });
+            ShareHelper.shareAd(
+              context: context,
+              imageUrl: product.imageUrl,
+              text: 'Check out this amazing product: ${product.title} for ${product.price} on Cell It!\n\nTap the link below to view it in the app:\ncellit://ad/${product.id}',
+            );
           },
           child: Container(
             width: isLandscape ? 36 : 36.w,

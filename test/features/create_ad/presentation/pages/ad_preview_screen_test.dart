@@ -77,7 +77,9 @@ void main() {
     testWidgets(
       'Functional: Direct Video Player Execution on Preview Panels - With Video',
       (WidgetTester tester) async {
-        await tester.pumpWidget(createWidgetUnderTest(videoPath: 'test_video.mp4'));
+        await tester.pumpWidget(
+          createWidgetUnderTest(videoPath: 'test_video.mp4'),
+        );
 
         // Should render AppVideoPlayer when videoPath is provided
         expect(find.byType(AppVideoPlayer), findsOneWidget);
@@ -96,26 +98,28 @@ void main() {
       },
     );
 
-    testWidgets(
-      'Functional: Core Listing Publication Lifecycle Push Execution',
-      (WidgetTester tester) async {
-        await tester.pumpWidget(createWidgetUnderTest());
+    testWidgets('Functional: Core Listing Publication Lifecycle Push Execution', (
+      WidgetTester tester,
+    ) async {
+      await tester.pumpWidget(createWidgetUnderTest());
 
-        // Find the Publish button
-        final publishButtonFinder = find.byWidgetPredicate(
-          (widget) => widget is ElevatedButton && widget.child is Text && (widget.child as Text).data == 'Publish' ||
-                      widget is Text && widget.data == 'Publish'
-        );
-        expect(publishButtonFinder, findsWidgets);
+      // Find the Publish button
+      final publishButtonFinder = find.byWidgetPredicate(
+        (widget) =>
+            widget is ElevatedButton &&
+                widget.child is Text &&
+                (widget.child as Text).data == 'Publish' ||
+            widget is Text && widget.data == 'Publish',
+      );
+      expect(publishButtonFinder, findsWidgets);
 
-        // We tap the button. Note: this triggers an actual HTTP request in AnalyzeVideoBloc.
-        // For a full mock we'd inject a mocked bloc, but for UI verification we just ensure the button is tappable.
-        await tester.tap(publishButtonFinder.first);
-        await tester.pump();
-        
-        // We just verified the button exists and is tappable. 
-        // Real bloc logic will run in background, but test finishes before timeout.
-      },
-    );
+      // We tap the button. Note: this triggers an actual HTTP request in AnalyzeVideoBloc.
+      // For a full mock we'd inject a mocked bloc, but for UI verification we just ensure the button is tappable.
+      await tester.tap(publishButtonFinder.first);
+      await tester.pump();
+
+      // We just verified the button exists and is tappable.
+      // Real bloc logic will run in background, but test finishes before timeout.
+    });
   });
 }

@@ -17,7 +17,11 @@ class MyAdsResponseModel {
     return MyAdsResponseModel(
       success: json['success'] ?? false,
       overview: MyAdsOverview.fromJson(json['overview'] ?? {}),
-      ads: (json['ads'] as List?)?.map((e) => MyAdItemModel.fromJson(e)).toList() ?? [],
+      ads:
+          (json['ads'] as List?)
+              ?.map((e) => MyAdItemModel.fromJson(e))
+              .toList() ??
+          [],
     );
   }
 }
@@ -161,14 +165,20 @@ class MyAdItemModel {
 
     return MyAdModel(
       id: id,
-      title: aiAnalysis.suggestedTitle.isNotEmpty ? aiAnalysis.suggestedTitle : 'No Title',
+      title: aiAnalysis.suggestedTitle.isNotEmpty
+          ? aiAnalysis.suggestedTitle
+          : 'No Title',
       price: formatPrice(aiAnalysis.estimatedMarketPrice),
-      location: city.isNotEmpty ? city : (address.isNotEmpty ? address : 'No locations'),
+      location: city.isNotEmpty
+          ? city
+          : (address.isNotEmpty ? address : 'No locations'),
       date: formattedDate,
-      category: aiAnalysis.category.isNotEmpty ? aiAnalysis.category : 'Uncategorized',
+      category: aiAnalysis.category.isNotEmpty
+          ? aiAnalysis.category
+          : 'Uncategorized',
       adNumber: id.length > 5 ? '#${id.substring(id.length - 5)}' : '#$id',
-      imageUrl: (thumbnailUrl != null && thumbnailUrl!.isNotEmpty) 
-          ? thumbnailUrl! 
+      imageUrl: (thumbnailUrl != null && thumbnailUrl!.isNotEmpty)
+          ? thumbnailUrl!
           : (extractedImages.isNotEmpty ? extractedImages.first : ''),
       videoUrl: videoUrl,
       thumbnailUrl: thumbnailUrl,

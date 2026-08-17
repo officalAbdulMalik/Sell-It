@@ -32,8 +32,8 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
     _fetchCurrentLocation();
   }
 
-  Future<void> _fetchCurrentLocation() async {
-    final loc = await LocationService.getCurrentLocation();
+  Future<void> _fetchCurrentLocation({bool promptPermission = false}) async {
+    final loc = await LocationService.getCurrentLocation(promptPermission: promptPermission);
     if (mounted) {
       setState(() {
         _currentLocation = loc;
@@ -215,8 +215,8 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
     return InkWell(
       onTap: () async {
         if (_currentLocation == 'Detecting location...') return;
-        if (_currentLocation.contains('Disabled') || _currentLocation.contains('Denied')) {
-          _fetchCurrentLocation();
+        if (_currentLocation.contains('Disabled') || _currentLocation.contains('Denied') || _currentLocation == 'Select Location') {
+          _fetchCurrentLocation(promptPermission: true);
           return;
         }
         final city = _currentLocation.split(',').first.trim();

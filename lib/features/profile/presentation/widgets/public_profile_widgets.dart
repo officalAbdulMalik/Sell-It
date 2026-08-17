@@ -5,7 +5,8 @@ import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/core/widgets/dialogs/action_confirmation_dialog.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
-import 'package:cell_it/features/home/presentation/widgets/home_product_card.dart';
+import 'package:cell_it/core/widgets/universal_product_card.dart';
+import 'package:cell_it/features/ad_details/presentation/pages/ad_details_screen.dart';
 import 'package:cell_it/features/profile/data/models/public_profile_model.dart';
 import 'package:cell_it/features/chat/presentation/widgets/chat_message_widget.dart';
 import 'package:flutter/material.dart';
@@ -740,21 +741,41 @@ class ListingsGrid extends StatelessWidget {
       itemCount: items.length > 2 ? 2 : items.length,
       itemBuilder: (context, index) {
         final item = items[index];
-        return HomeProductCard(
-          product: HomeProductData(
-            id: item.id ?? '',
-            title: item.aiAnalysis?.suggestedTitle ?? l10n.noTitle,
-            price: formatPrice(item.aiAnalysis?.estimatedMarketPrice),
-            location: address,
-            timeAgo: DateFormatter.formatTimeAgo(item.createdAt),
-            tag: tag,
-            imageUrl: (item.thumbnailUrl != null && item.thumbnailUrl!.isNotEmpty)
-                ? ApiUrl.resolveUrl(item.thumbnailUrl!)
-                : (item.extractedImages?.isNotEmpty == true
-                    ? ApiUrl.resolveUrl(item.extractedImages!.first)
-                    : AppImages.notfound),
-            videoUrl: item.videoUrl,
-          ),
+        return UniversalProductCard(
+          id: item.id ?? '',
+          title: item.aiAnalysis?.suggestedTitle ?? 'No Title',
+          price: formatPrice(item.aiAnalysis?.estimatedMarketPrice),
+          location: address,
+          timeAgo: DateFormatter.formatTimeAgo(item.createdAt),
+          tag: tag,
+          imageUrl: (item.thumbnailUrl != null && item.thumbnailUrl!.isNotEmpty)
+              ? ApiUrl.resolveUrl(item.thumbnailUrl!)
+              : (item.extractedImages?.isNotEmpty == true
+                  ? ApiUrl.resolveUrl(item.extractedImages!.first)
+                  : AppImages.notfound),
+          videoUrl: item.videoUrl,
+          rawItem: item,
+          onTap: () {
+            final product = HomeProductData(
+              id: item.id ?? '',
+              title: item.aiAnalysis?.suggestedTitle ?? 'No Title',
+              price: formatPrice(item.aiAnalysis?.estimatedMarketPrice),
+              location: address,
+              timeAgo: DateFormatter.formatTimeAgo(item.createdAt),
+              tag: tag,
+              imageUrl: (item.thumbnailUrl != null && item.thumbnailUrl!.isNotEmpty)
+                  ? ApiUrl.resolveUrl(item.thumbnailUrl!)
+                  : (item.extractedImages?.isNotEmpty == true
+                      ? ApiUrl.resolveUrl(item.extractedImages!.first)
+                      : AppImages.notfound),
+              videoUrl: item.videoUrl,
+            );
+            Navigator.of(context, rootNavigator: true).push(
+              MaterialPageRoute(
+                builder: (_) => SpecificAdsScreen(product: product),
+              ),
+            );
+          },
         );
       },
     );

@@ -118,7 +118,14 @@ class ListingData {
   String? thumbnailUrl;
   String? videoUrl;
 
-  ListingData({this.aiAnalysis, this.id, this.extractedImages, this.createdAt, this.thumbnailUrl, this.videoUrl});
+  ListingData({
+    this.aiAnalysis,
+    this.id,
+    this.extractedImages,
+    this.createdAt,
+    this.thumbnailUrl,
+    this.videoUrl,
+  });
 
   ListingData.fromJson(Map<String, dynamic> json) {
     aiAnalysis = json['aiAnalysis'] != null

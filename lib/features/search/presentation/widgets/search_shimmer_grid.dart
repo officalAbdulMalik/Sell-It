@@ -1,5 +1,6 @@
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:flutter/material.dart';
+import 'package:cell_it/configs/styles/app_layout.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
 
@@ -16,7 +17,7 @@ class SearchShimmerGrid extends StatelessWidget {
         crossAxisCount: 2,
         crossAxisSpacing: 12.w,
         mainAxisSpacing: 12.h,
-        childAspectRatio: 0.64,
+        childAspectRatio: AppLayout.adGridAspectRatio,
       ),
       itemCount: 6,
       itemBuilder: (context, index) => const SearchCardShimmer(),

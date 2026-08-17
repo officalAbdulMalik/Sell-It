@@ -68,8 +68,8 @@ class _HomeScreenState extends State<HomeScreen> {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: Responsive.isTablet(context)
-                ? EdgeInsets.fromLTRB(33.w, 17.h, 34.w, 130.h)
-                : EdgeInsets.fromLTRB(16.w, 17.h, 16.w, 130.h),
+                ? EdgeInsets.fromLTRB(33.w, 17.h, 34.w, 160.h)
+                : EdgeInsets.fromLTRB(16.w, 17.h, 16.w, 160.h),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -113,20 +113,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   onCategoryTapped: (categoryName) {
                     final state = _bloc.state;
                     if (state is HomeFeedLoaded) {
-                      final items =
-                          state.knownCategories[categoryName] ??
-                          state.otherCategories[categoryName] ??
-                          [];
-
-                      if (items.isNotEmpty) {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) =>
-                                SearchScreen(initialCategory: categoryName),
-                          ),
-                        );
-                      }
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              SearchScreen(initialCategory: categoryName),
+                        ),
+                      );
                     }
                   },
                 ),

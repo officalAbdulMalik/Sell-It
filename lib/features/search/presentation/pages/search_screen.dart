@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cell_it/configs/styles/app_layout.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';
@@ -8,7 +9,8 @@ import 'package:cell_it/features/search/presentation/bloc/search_bloc.dart';
 import 'package:cell_it/features/search/presentation/bloc/search_event.dart';
 import 'package:cell_it/features/search/presentation/bloc/search_state.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
-import 'package:cell_it/features/home/presentation/widgets/feed_product_card.dart';
+import 'package:cell_it/core/widgets/universal_product_card.dart';
+import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
 import 'package:cell_it/features/search/presentation/widgets/sort_by_bottom_sheet.dart';
 import 'package:cell_it/features/search/presentation/widgets/search_shimmer_grid.dart';
 import 'package:cell_it/features/search/data/repository/search_repository.dart';
@@ -415,7 +417,7 @@ class _SearchScreenState extends State<SearchScreen> {
       padding: EdgeInsets.only(right: isLast ? 0 : 12.w),
       child: GestureDetector(
         onTap: () {
-          context.read<SearchBloc>().add(
+          _searchBloc.add(
             SearchFilterApplied({'category': categoryName}),
           );
         },
@@ -560,13 +562,13 @@ class _SearchScreenState extends State<SearchScreen> {
               left: 16.w,
               right: 16.w,
               top: 8.h,
-              bottom: 120.h,
+              bottom: 160.h,
             ),
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
               crossAxisSpacing: 12.w,
               mainAxisSpacing: 12.h,
-              childAspectRatio: 0.64,
+              childAspectRatio: AppLayout.adGridAspectRatio,
             ),
             itemCount:
                 state.results.length +
@@ -575,7 +577,25 @@ class _SearchScreenState extends State<SearchScreen> {
               if (index >= state.results.length) {
                 return const SearchCardShimmer();
               }
-              return FeedProductCard(item: state.results[index]);
+              final item = state.results[index];
+              return UniversalProductCard(
+                id: item.id,
+                title: item.displayTitle,
+                price: item.displayPrice,
+                location: item.location,
+                timeAgo: item.timeAgo,
+                tag: item.aiAnalysis.detectedCondition,
+                imageUrl: item.firstImage,
+                videoUrl: item.videoUrl,
+                rawItem: item,
+                onTap: () {
+                  Navigator.of(context, rootNavigator: true).push(
+                    MaterialPageRoute(
+                      builder: (_) => FeedAdDetailScreen(id: item.id, previewItem: item),
+                    ),
+                  );
+                },
+              );
             },
           ),
         ),
@@ -584,6 +604,7 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   Widget _buildEmptyState(String query) {
+    final hasQuery = query.isNotEmpty;
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.w),
@@ -613,84 +634,86 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
               textAlign: TextAlign.center,
             ),
-            SizedBox(height: 8.h),
-            RichText(
-              textAlign: TextAlign.center,
-              text: TextSpan(
-                style: AppTextStyles.descriptions,
-                children: [
-                  const TextSpan(text: 'No results found for '),
-                  TextSpan(
-                    text: query,
-                    style: AppTextStyles.descriptions.copyWith(
-                      color: AppColors.stepperTextColor,
-                    ),
-                  ),
-                  const TextSpan(
-                    text:
-                        ', try clearing the filters or changing the search term',
-                  ),
-                ],
-              ),
-            ),
-            SizedBox(height: 10.h),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: () async {
-                  await Navigator.of(context, rootNavigator: true).push(
-                    MaterialPageRoute(
-                      builder: (context) => BlocProvider.value(
-                        value: _searchBloc,
-                        child: const FilterScreen(),
+            if (hasQuery) ...[
+              SizedBox(height: 8.h),
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: AppTextStyles.descriptions,
+                  children: [
+                    const TextSpan(text: 'No results found for '),
+                    TextSpan(
+                      text: query,
+                      style: AppTextStyles.descriptions.copyWith(
+                        color: AppColors.stepperTextColor,
                       ),
                     ),
-                  );
-                },
-                style: ElevatedButton.styleFrom(
-                  fixedSize: Size(double.infinity, 47.h),
-                  backgroundColor: AppColors.stepperTextColor,
-                  foregroundColor: AppColors.whiteColor,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8.r),
-                  ),
-                  elevation: 0,
+                    const TextSpan(
+                      text:
+                          ', try clearing the filters or changing the search term',
+                    ),
+                  ],
                 ),
-                child: Text(
-                  'Filters',
-                  style: AppTextStyles.buttonText.copyWith(
-                    color: AppColors.whiteColor,
-                    fontSize: 15.sp,
+              ),
+              SizedBox(height: 10.h),
+              SizedBox(
+                width: double.infinity,
+                child: ElevatedButton(
+                  onPressed: () async {
+                    await Navigator.of(context, rootNavigator: true).push(
+                      MaterialPageRoute(
+                        builder: (context) => BlocProvider.value(
+                          value: _searchBloc,
+                          child: const FilterScreen(),
+                        ),
+                      ),
+                    );
+                  },
+                  style: ElevatedButton.styleFrom(
+                    fixedSize: Size(double.infinity, 47.h),
+                    backgroundColor: AppColors.stepperTextColor,
+                    foregroundColor: AppColors.whiteColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    'Filters',
+                    style: AppTextStyles.buttonText.copyWith(
+                      color: AppColors.whiteColor,
+                      fontSize: 15.sp,
+                    ),
                   ),
                 ),
               ),
-            ),
-            SizedBox(height: 10.h),
-            SizedBox(
-              width: double.infinity,
-              height: 47.h,
-              child: ElevatedButton(
-                onPressed: () {
-                  _searchController.clear();
-                  _focusNode.requestFocus();
-                },
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.containercolor,
-                  foregroundColor: AppColors.stepperTextColor,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8.r),
+              SizedBox(height: 10.h),
+              SizedBox(
+                width: double.infinity,
+                height: 47.h,
+                child: ElevatedButton(
+                  onPressed: () {
+                    _searchController.clear();
+                    _focusNode.requestFocus();
+                  },
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.containercolor,
+                    foregroundColor: AppColors.stepperTextColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(8.r),
+                    ),
+                    elevation: 0,
                   ),
-                  elevation: 0,
-                ),
-                child: Text(
-                  'Search',
-                  style: AppTextStyles.buttonText.copyWith(
-                    color: AppColors.stepperTextColor,
-                    fontSize: 15.sp,
+                  child: Text(
+                    'Search',
+                    style: AppTextStyles.buttonText.copyWith(
+                      color: AppColors.stepperTextColor,
+                      fontSize: 15.sp,
+                    ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ),

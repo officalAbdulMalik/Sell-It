@@ -148,7 +148,9 @@ class FeedContent extends StatelessWidget {
         ),
       );
       widgets.add(SizedBox(height: 10.h));
-      widgets.add(FeedHorizontalList(items: entry.value, listId: 'category-${entry.key}'));
+      widgets.add(
+        FeedHorizontalList(items: entry.value, listId: 'category-${entry.key}'),
+      );
       widgets.add(SizedBox(height: 20.h));
     }
     return widgets;

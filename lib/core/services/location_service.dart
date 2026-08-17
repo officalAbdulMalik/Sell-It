@@ -7,7 +7,7 @@ class LocationService {
 
   /// Fetches the current location string (e.g. "Lahore, Pakistan").
   /// Returns the cached location if available, otherwise prompts for GPS.
-  static Future<String> getCurrentLocation() async {
+  static Future<String> getCurrentLocation({bool promptPermission = false}) async {
     final prefs = await SharedPreferences.getInstance();
     final cached = prefs.getString(_locationCacheKey);
     if (cached != null && cached.isNotEmpty) {
@@ -15,7 +15,7 @@ class LocationService {
     }
 
     // 2. Otherwise fetch it and wait
-    return await _fetchAndCacheLocation();
+    return await _fetchAndCacheLocation(promptPermission: promptPermission);
   }
 
   static Future<void> setLocation(String locationStr) async {
@@ -23,7 +23,7 @@ class LocationService {
     await prefs.setString(_locationCacheKey, locationStr);
   }
 
-  static Future<String> _fetchAndCacheLocation() async {
+  static Future<String> _fetchAndCacheLocation({bool promptPermission = false}) async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
@@ -32,6 +32,9 @@ class LocationService {
 
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
+        if (!promptPermission) {
+          return 'Select Location';
+        }
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) {
           return 'Permission Denied';
@@ -43,7 +46,7 @@ class LocationService {
       }
 
       // Fetch actual position
-      Position? position = await getRawPosition();
+      Position? position = await getRawPosition(promptPermission: promptPermission);
       if (position == null) return 'Location Not Available';
 
       // Reverse geocode
@@ -81,14 +84,15 @@ class LocationService {
     return 'Location Not Available';
   }
 
-  /// Gets the raw Position if permissions are granted, otherwise requests them.
-  static Future<Position?> getRawPosition() async {
+  /// Gets the raw Position if permissions are granted, otherwise requests them if promptPermission is true.
+  static Future<Position?> getRawPosition({bool promptPermission = false}) async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) return null;
 
       LocationPermission permission = await Geolocator.checkPermission();
       if (permission == LocationPermission.denied) {
+        if (!promptPermission) return null;
         permission = await Geolocator.requestPermission();
         if (permission == LocationPermission.denied) return null;
       }
@@ -104,9 +108,9 @@ class LocationService {
   }
 
   /// Gets the raw Position and reverse geocodes it, returning a detailed map.
-  static Future<Map<String, dynamic>?> getCurrentLocationDetails() async {
+  static Future<Map<String, dynamic>?> getCurrentLocationDetails({bool promptPermission = true}) async {
     try {
-      Position? position = await getRawPosition();
+      Position? position = await getRawPosition(promptPermission: promptPermission);
       if (position == null) return null;
 
       List<Placemark> placemarks = await placemarkFromCoordinates(

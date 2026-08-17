@@ -17,7 +17,9 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   int _currentPage = 1;
   int _totalPages = 1;
 
-  int get activeFiltersCount => _currentFilters.length;
+  int get activeFiltersCount => _currentFilters.keys
+      .where((k) => k != 'category' && _currentFilters[k] != null && _currentFilters[k].toString().isNotEmpty)
+      .length;
 
   SearchBloc({required this.repository})
     : super(const SearchInitial(recentSearches: [])) {

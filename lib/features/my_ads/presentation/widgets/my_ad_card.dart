@@ -150,12 +150,16 @@ class _MyAdCardState extends State<MyAdCard> {
                           imagePath: AppImages.resubmit,
                           label: 'Edit Submission',
                           onTap: () async {
-                            final result = await Navigator.of(context, rootNavigator: true).push(
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    EditAdScreenProvider(adId: ad.id),
-                              ),
-                            );
+                            final result =
+                                await Navigator.of(
+                                  context,
+                                  rootNavigator: true,
+                                ).push(
+                                  MaterialPageRoute(
+                                    builder: (context) =>
+                                        EditAdScreenProvider(adId: ad.id),
+                                  ),
+                                );
                             if (result == true) {
                               context.read<MyAdsBloc>().add(
                                 GetMyAdsRequested(),
@@ -408,12 +412,16 @@ class _MyAdCardState extends State<MyAdCard> {
                                 containerColor: const Color(0xFFD5E9FF),
                                 textColor: const Color(0xFF4C6FFF),
                                 onTap: () async {
-                                  final result = await Navigator.of(context, rootNavigator: true).push(
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          EditAdScreenProvider(adId: ad.id),
-                                    ),
-                                  );
+                                  final result =
+                                      await Navigator.of(
+                                        context,
+                                        rootNavigator: true,
+                                      ).push(
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              EditAdScreenProvider(adId: ad.id),
+                                        ),
+                                      );
                                   if (result == true) {
                                     context.read<MyAdsBloc>().add(
                                       GetMyAdsRequested(),
@@ -674,19 +682,21 @@ class _MyAdCardState extends State<MyAdCard> {
                                       fadeInDuration: Duration.zero,
                                       fadeOutDuration: Duration.zero,
                                       placeholderFadeInDuration: Duration.zero,
-                                      errorWidget: (context, url, error) => Container(
-                                        decoration: BoxDecoration(
-                                          color: const Color(0xFFF3F4F6),
-                                          borderRadius: BorderRadius.circular(
-                                            12.r,
+                                      errorWidget: (context, url, error) =>
+                                          Container(
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFF3F4F6),
+                                              borderRadius:
+                                                  BorderRadius.circular(12.r),
+                                            ),
+                                            child: Icon(
+                                              Icons
+                                                  .image_not_supported_outlined,
+                                              color:
+                                                  AppColors.cardLightTextColor,
+                                              size: 28.sp,
+                                            ),
                                           ),
-                                        ),
-                                        child: Icon(
-                                          Icons.image_not_supported_outlined,
-                                          color: AppColors.cardLightTextColor,
-                                          size: 28.sp,
-                                        ),
-                                      ),
                                     ),
                                     if (ad.videoUrl != null &&
                                         ad.videoUrl!.isNotEmpty)

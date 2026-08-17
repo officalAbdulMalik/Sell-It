@@ -66,9 +66,11 @@ class MyAdDetailDataModel {
           : null,
       videoUrl: json['videoUrl'],
       thumbnailUrl: json['thumbnailUrl'],
-      location: json['location'] is String 
-          ? json['location'] 
-          : (json['city'] as String? ?? json['address'] as String? ?? 'No locations'),
+      location: json['location'] is String
+          ? json['location']
+          : (json['city'] as String? ??
+                json['address'] as String? ??
+                'No locations'),
       rawLocation: json['location'] is Map ? json['location'] : null,
       extractedImages: List<String>.from(json['extractedImages'] ?? []),
       additionalFields:
@@ -122,6 +124,7 @@ class AdAnalyticsModel {
   final int engagementScore;
   final int totalLeads;
   final String conversionRate;
+
   /// 7 values (Mon–Sun) for the weekly views chart.
   final List<double> weeklyViews;
 
@@ -157,4 +160,3 @@ class AdAnalyticsModel {
     );
   }
 }
-

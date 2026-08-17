@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
+import 'package:cell_it/core/services/video_cache_manager.dart';
 
 class AutoPlayVideoPreview extends StatefulWidget {
   final String videoUrl;
@@ -26,10 +27,12 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
   bool _isVisible = false;
   bool _isHovering = false;
   bool _isHolding = false;
+  bool _isInitializing = false;
 
   @override
   void dispose() {
-    _videoController?.dispose();
+    // DO NOT dispose the controller here; the VideoCacheManager owns it.
+    _videoController?.pause();
     super.dispose();
   }
 
@@ -39,23 +42,33 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
     bool shouldPlay = _isVisible || _isHolding;
 
     if (shouldPlay) {
-      if (_videoController == null) {
-        _videoController = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl))
-          ..initialize().then((_) {
-            if (mounted) {
-              setState(() {
-                _isVideoInitialized = true;
-              });
-              _videoController?.setVolume(0);
-              _videoController?.setLooping(true);
-              // Double check if we still should play after initialization
-              if (_isVisible || _isHolding) {
-                _videoController?.play();
-              }
-            }
+      if (_videoController == null && !_isInitializing) {
+        _isInitializing = true;
+        VideoCacheManager().getController(widget.videoUrl).then((controller) {
+          if (!mounted) return;
+          setState(() {
+            _videoController = controller;
+            _isVideoInitialized = true;
+            _isInitializing = false;
           });
+          _videoController?.setLooping(true);
+          // Double check if we still should play after initialization
+          if (_isVisible || _isHolding) {
+            _videoController?.setVolume(0.0).then((_) {
+              _videoController?.play();
+            });
+          }
+        }).catchError((_) {
+          if (mounted) {
+            setState(() {
+              _isInitializing = false;
+            });
+          }
+        });
       } else if (_isVideoInitialized) {
-        _videoController?.play();
+        _videoController?.setVolume(0.0).then((_) {
+          _videoController?.play();
+        });
       }
     } else {
       if (_videoController != null && _isVideoInitialized) {
@@ -75,17 +88,8 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
       _checkPlayState();
     }
 
-    if (info.visibleFraction == 0 && !_isHolding) {
-      if (_videoController != null) {
-        _videoController?.dispose();
-        _videoController = null;
-        if (mounted) {
-          setState(() {
-            _isVideoInitialized = false;
-          });
-        }
-      }
-    }
+    // Do NOT dispose the controller here to keep it cached.
+    // _checkPlayState() already pauses it if shouldPlay is false.
   }
 
   @override

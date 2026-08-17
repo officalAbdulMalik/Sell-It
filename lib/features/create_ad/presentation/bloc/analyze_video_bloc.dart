@@ -448,20 +448,27 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         "storage": event.data.details.storage,
         "screenCondition": event.data.details.screenCondition,
         "bodyCondition": event.data.details.bodyCondition,
-        "additionalFields": event.data.additionalFields.map((e) => e.toJson()).toList(),
+        "additionalFields": event.data.additionalFields
+            .map((e) => e.toJson())
+            .toList(),
         "status": "active",
       };
 
-      if (event.city != null && event.address != null && event.lat != null && event.lng != null) {
+      if (event.city != null &&
+          event.address != null &&
+          event.lat != null &&
+          event.lng != null) {
         body['city'] = event.city!;
         body['address'] = event.address!;
         body['location'] = {
           "type": "Point",
-          "coordinates": [event.lng!, event.lat!]
+          "coordinates": [event.lng!, event.lat!],
         };
       }
 
-      print('=== UPDATE_ASSESSMENT_REQUESTED === Request Body: ${jsonEncode(body)}');
+      print(
+        '=== UPDATE_ASSESSMENT_REQUESTED === Request Body: ${jsonEncode(body)}',
+      );
 
       final response = await http.patch(
         Uri.parse(url),

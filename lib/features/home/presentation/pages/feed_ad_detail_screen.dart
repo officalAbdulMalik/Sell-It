@@ -39,6 +39,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/share_helper.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:intl/intl.dart';
@@ -149,8 +150,16 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
       actions: [
         Builder(
           builder: (innerContext) => GestureDetector(
-            onTap: () =>
-                AuthGate.check(innerContext, () => _shareAd(innerContext)),
+            onTap: () {
+              final state = innerContext.read<FeedAdBloc>().state;
+              FeedItemModel? ad = widget.previewItem;
+              if (state is FeedAdLoaded) {
+                ad = state.ad;
+              }
+              if (ad != null) {
+                _handleShare(innerContext, ad!);
+              }
+            },
             child: Container(
               height: 34.h,
               width: 34.w,
@@ -206,17 +215,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
     );
   }
 
-  Future<void> _shareAd(BuildContext innerContext) async {
-    final state = innerContext.read<FeedAdBloc>().state;
-    FeedItemModel? ad = widget.previewItem;
-    if (state is FeedAdLoaded) {
-      ad = state.ad;
-    }
-
-    if (ad == null) return;
-
-    final title = ad.displayTitle;
-    final price = ad.displayPrice;
+  void _handleShare(BuildContext context, FeedItemModel ad) async {
     final condition = ad.aiAnalysis.detectedCondition.isNotEmpty
         ? ad.aiAnalysis.detectedCondition
         : 'Used';
@@ -224,47 +223,18 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
     final deepLink = 'cellit://ad/${ad.id}';
     final text =
         '📱 Check out this listing on Cell It!\n\n'
-        '🔥 Item: $title\n'
-        '💰 Price: $price\n'
+        '🔥 Item: ${ad.displayTitle}\n'
+        '💰 Price: ${ad.displayPrice}\n'
         '✨ Condition: $condition\n\n'
         'Tap the link below to view it in the app:\n'
         '$deepLink\n\n'
         'Or download the Cell It app from the App Store or Google Play to view more details and contact the seller!';
 
-    final imageUrl = ad.firstImage;
-
-    if (imageUrl.isEmpty) {
-      Share.share(text);
-      return;
-    }
-
-    try {
-      showDialog(
-        context: innerContext,
-        barrierDismissible: false,
-        builder: (_) => const Center(child: CircularProgressIndicator()),
-      );
-
-      final tempDir = await getTemporaryDirectory();
-      final file = File('${tempDir.path}/share_ad_image.jpg');
-
-      final request = await HttpClient().getUrl(Uri.parse(imageUrl));
-      final response = await request.close();
-
-      final bytes = <int>[];
-      await for (var chunk in response) {
-        bytes.addAll(chunk);
-      }
-
-      await file.writeAsBytes(bytes);
-
-      if (mounted) Navigator.pop(innerContext); // dismiss loading dialog
-
-      await Share.shareXFiles([XFile(file.path)], text: text);
-    } catch (e) {
-      if (mounted) Navigator.pop(innerContext); // dismiss loading dialog
-      Share.share(text);
-    }
+    await ShareHelper.shareAd(
+      context: context,
+      imageUrl: ad.firstImage,
+      text: text,
+    );
   }
 
   // ── Loading / Preview ──────────────────────────────────────────────────────
@@ -512,7 +482,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
     return Row(
       children: [
         GestureDetector(
-          onTap: () => AuthGate.check(context, () => _shareAd(context)),
+          onTap: () => _handleShare(context, ad),
           child: Container(
             width: 40.w,
             height: 40.w,

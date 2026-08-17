@@ -359,7 +359,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         FieldLabelWidget(label: l10n.phoneLabel),
                         PhoneField(
                           phoneController: _phoneController,
-                          initialCountryCode: 'PK',
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
                               return l10n.phoneRequired;

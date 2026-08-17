@@ -4,9 +4,9 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
-import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:video_player/video_player.dart';
+import 'package:cell_it/core/services/video_cache_manager.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_recommended_section.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/stat_data.dart';
 
@@ -22,24 +22,30 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   late VideoPlayerController _controller;
   bool _isInitialized = false;
 
+  void _listener() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl))
-      ..initialize().then((_) {
-        setState(() {
-          _isInitialized = true;
-        });
+    VideoCacheManager().getController(widget.videoUrl).then((controller) {
+      if (!mounted) return;
+      _controller = controller;
+      _controller.setVolume(1.0);
+      _controller.addListener(_listener);
+      setState(() {
+        _isInitialized = true;
       });
-
-    _controller.addListener(() {
-      if (mounted) setState(() {});
     });
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    if (_isInitialized) {
+      _controller.removeListener(_listener);
+      _controller.pause();
+    }
     super.dispose();
   }
 

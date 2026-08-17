@@ -127,10 +127,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
     };
 
     context.read<EditAdBloc>().add(
-      EditAdSubmitted(
-        adId: widget.adId,
-        data: payload,
-      ),
+      EditAdSubmitted(adId: widget.adId, data: payload),
     );
   }
 
@@ -375,7 +372,8 @@ class _EditAdScreenState extends State<EditAdScreen> {
           if (state is EditAdSuccess) {
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
-                builder: (context) => const MainNavigationScreen(initialIndex: 3),
+                builder: (context) =>
+                    const MainNavigationScreen(initialIndex: 3),
               ),
               (route) => false,
             );
@@ -430,7 +428,9 @@ class _EditAdScreenState extends State<EditAdScreen> {
                           children: [
                             ClipRRect(
                               borderRadius: BorderRadius.circular(12.r),
-                              child: (_thumbnailUrl != null && _thumbnailUrl!.isNotEmpty)
+                              child:
+                                  (_thumbnailUrl != null &&
+                                      _thumbnailUrl!.isNotEmpty)
                                   ? Image.network(
                                       _thumbnailUrl!,
                                       width: double.infinity,
@@ -456,7 +456,9 @@ class _EditAdScreenState extends State<EditAdScreen> {
                                 child: Container(
                                   padding: EdgeInsets.all(6.w),
                                   decoration: BoxDecoration(
-                                    color: AppColors.whiteColor.withOpacity(0.8),
+                                    color: AppColors.whiteColor.withOpacity(
+                                      0.8,
+                                    ),
                                     shape: BoxShape.circle,
                                   ),
                                   child: Icon(
@@ -757,9 +759,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                         )
                       : Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            ...formFields,
-                          ],
+                          children: [...formFields],
                         ),
                 );
               }

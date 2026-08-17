@@ -67,7 +67,8 @@ class _EditAdPreviewScreenState extends State<EditAdPreviewScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              (widget.payload['thumbnailUrl'] != null && widget.payload['thumbnailUrl'].toString().isNotEmpty)
+              (widget.payload['thumbnailUrl'] != null &&
+                      widget.payload['thumbnailUrl'].toString().isNotEmpty)
                   ? Image.network(
                       widget.payload['thumbnailUrl'],
                       width: double.infinity,
@@ -75,24 +76,24 @@ class _EditAdPreviewScreenState extends State<EditAdPreviewScreen> {
                       fit: BoxFit.cover,
                     )
                   : widget.data.localImagePaths.isNotEmpty
-                      ? GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ImageGalleryScreen(
-                                  images: widget.data.localImagePaths,
-                                ),
-                              ),
-                            );
-                          },
-                          child: Image.network(
-                            widget.data.localImagePaths.first,
-                            width: double.infinity,
-                            height: 250.h,
-                            fit: BoxFit.cover,
+                  ? GestureDetector(
+                      onTap: () {
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ImageGalleryScreen(
+                              images: widget.data.localImagePaths,
+                            ),
                           ),
-                        )
+                        );
+                      },
+                      child: Image.network(
+                        widget.data.localImagePaths.first,
+                        width: double.infinity,
+                        height: 250.h,
+                        fit: BoxFit.cover,
+                      ),
+                    )
                   : Container(
                       width: double.infinity,
                       height: 250.h,

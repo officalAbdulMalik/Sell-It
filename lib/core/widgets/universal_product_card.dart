@@ -2,8 +2,7 @@ import 'package:cell_it/core/widgets/auto_play_video_preview.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
-import 'package:cell_it/features/ad_details/presentation/pages/ad_details_screen.dart';
-import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
+import 'package:cell_it/configs/styles/app_layout.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
@@ -14,34 +13,52 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/l10n/app_localizations.dart';
 
-class HomeProductCard extends StatelessWidget {
-  final HomeProductData product;
+class UniversalProductCard extends StatelessWidget {
+  final String id;
+  final String title;
+  final String price;
+  final String location;
+  final String timeAgo;
+  final String tag;
+  final String imageUrl;
+  final String? videoUrl;
+  
+  final dynamic rawItem;
   final String visibilityKeyPrefix;
   final bool requireAuthOnTap;
+  final VoidCallback? onTap;
+  
+  /// Determines if the widget should constrain itself to the [AppLayout.adGridAspectRatio].
+  /// Required when used inside an unconstrained horizontal list.
+  final bool useAspectRatioConstraint;
 
-  const HomeProductCard({
+  const UniversalProductCard({
     super.key,
-    required this.product,
+    required this.id,
+    required this.title,
+    required this.price,
+    required this.location,
+    required this.timeAgo,
+    required this.tag,
+    required this.imageUrl,
+    this.videoUrl,
+    required this.rawItem,
     this.visibilityKeyPrefix = 'product-card-',
     this.requireAuthOnTap = false,
+    this.useAspectRatioConstraint = false,
+    this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    Widget card = GestureDetector(
       onTap: () {
-        void navigate() {
-          Navigator.of(context, rootNavigator: true).push(
-            MaterialPageRoute(
-              builder: (_) => SpecificAdsScreen(product: product),
-            ),
-          );
-        }
-
-        if (requireAuthOnTap) {
-          AuthGate.check(context, navigate);
-        } else {
-          navigate();
+        if (onTap != null) {
+          if (requireAuthOnTap) {
+            AuthGate.check(context, onTap!);
+          } else {
+            onTap!();
+          }
         }
       },
       child: Container(
@@ -75,9 +92,9 @@ class HomeProductCard extends StatelessWidget {
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(22.r),
                       ),
-                      child: product.imageUrl.startsWith('http')
+                      child: imageUrl.startsWith('http')
                           ? CachedNetworkImage(
-                              imageUrl: product.imageUrl,
+                              imageUrl: imageUrl,
                               fit: BoxFit.cover,
                               placeholder: (context, url) =>
                                   Container(color: AppColors.bgColor),
@@ -86,17 +103,16 @@ class HomeProductCard extends StatelessWidget {
                                 fit: BoxFit.cover,
                               ),
                             )
-                          : Image.asset(product.imageUrl, fit: BoxFit.cover),
+                          : Image.asset(imageUrl, fit: BoxFit.cover),
                     ),
-                    if (product.videoUrl != null &&
-                        product.videoUrl!.isNotEmpty)
+                    if (videoUrl != null && videoUrl!.isNotEmpty)
                       ClipRRect(
                         borderRadius: BorderRadius.vertical(
                           top: Radius.circular(22.r),
                         ),
                         child: AutoPlayVideoPreview(
-                          videoUrl: product.videoUrl!,
-                          visibilityKey: '$visibilityKeyPrefix${product.id}',
+                          videoUrl: videoUrl!,
+                          visibilityKey: '$visibilityKeyPrefix$id',
                         ),
                       ),
                     Align(
@@ -105,13 +121,13 @@ class HomeProductCard extends StatelessWidget {
                         padding: EdgeInsets.all(10.w),
                         child: BlocBuilder<FavoriteBloc, FavoriteState>(
                           builder: (context, favState) {
-                            final isFav = favState.isFavorite(product.id);
+                            final isFav = favState.isFavorite(id);
                             return GestureDetector(
                               onTap: () => AuthGate.check(context, () {
                                 context.read<FavoriteBloc>().add(
                                   ToggleFavorite(
-                                    product.id,
-                                    optimisticItem: product,
+                                    id,
+                                    optimisticItem: rawItem,
                                   ),
                                 );
                               }),
@@ -148,13 +164,11 @@ class HomeProductCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(999.r),
                         ),
                         child: Text(
-                          product.tag.toUpperCase() == 'NEW'
+                          tag.toUpperCase() == 'NEW'
                               ? AppLocalizations.of(context)!.conditionNew
-                              : (product.tag.toUpperCase() == 'USED'
-                                    ? AppLocalizations.of(
-                                        context,
-                                      )!.conditionUsed
-                                    : product.tag.toUpperCase()),
+                              : (tag.toUpperCase() == 'USED'
+                                    ? AppLocalizations.of(context)!.conditionUsed
+                                    : (tag.isEmpty ? AppLocalizations.of(context)!.conditionUsed : tag.toUpperCase())),
                           style: AppTextStyles.title1.copyWith(
                             fontSize: 8.sp,
                             color: AppColors.whiteColor,
@@ -167,18 +181,18 @@ class HomeProductCard extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: EdgeInsets.fromLTRB(16.w, 8.h, 16.w, 16.h),
+              padding: EdgeInsets.fromLTRB(10.w, 6.h, 10.w, 8.h),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    product.price,
+                    price,
                     style: AppTextStyles.title2.copyWith(
                       color: AppColors.blackTextColor,
                     ),
                   ),
                   SizedBox(height: 2.h),
-                  Text(product.title, style: AppTextStyles.descriptions2),
+                  Text(title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AppTextStyles.descriptions2),
                   SizedBox(height: 2.h),
                   Row(
                     children: [
@@ -190,7 +204,7 @@ class HomeProductCard extends StatelessWidget {
                       SizedBox(width: 2.w),
                       Expanded(
                         child: Text(
-                          product.displayLocation,
+                          location,
                           style: AppTextStyles.bodyMedium20.copyWith(
                             fontSize: 11.sp,
                             color: AppColors.cardLightTextColor,
@@ -203,8 +217,8 @@ class HomeProductCard extends StatelessWidget {
                   ),
                   SizedBox(height: 2.h),
                   Text(
-                    product.timeAgo.isNotEmpty
-                        ? product.timeAgo
+                    timeAgo.isNotEmpty
+                        ? timeAgo
                         : AppLocalizations.of(context)!.justNow,
                     style: AppTextStyles.bodyMedium20.copyWith(
                       fontSize: 11.sp,
@@ -218,5 +232,16 @@ class HomeProductCard extends StatelessWidget {
         ),
       ),
     );
+
+    if (useAspectRatioConstraint) {
+      return SizedBox(
+        width: MediaQuery.of(context).size.width * 0.41,
+        child: AspectRatio(
+          aspectRatio: AppLayout.adGridAspectRatio,
+          child: card,
+        ),
+      );
+    }
+    return card;
   }
 }

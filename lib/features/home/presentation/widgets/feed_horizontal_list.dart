@@ -1,5 +1,6 @@
 import 'package:cell_it/features/home/data/models/feed_item_model.dart';
-import 'package:cell_it/features/home/presentation/widgets/feed_product_card.dart';
+import 'package:cell_it/core/widgets/universal_product_card.dart';
+import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -26,20 +27,40 @@ class FeedHorizontalList extends StatelessWidget {
       physics: const BouncingScrollPhysics(),
       clipBehavior: Clip.none,
       padding: EdgeInsets.only(bottom: 15.h),
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: List.generate(
-            items.length,
-            (i) => Padding(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: List.generate(
+          items.length,
+          (i) {
+            final item = items[i];
+            return Padding(
               padding: EdgeInsets.only(right: i == items.length - 1 ? 0 : 12.w),
-              child: FeedProductCard(
-                item: items[i],
-                onTap: onItemTap != null ? () => onItemTap!(items[i]) : null,
+              child: UniversalProductCard(
+                id: item.id,
+                title: item.displayTitle,
+                price: item.displayPrice,
+                location: item.location,
+                timeAgo: item.timeAgo,
+                tag: item.aiAnalysis.detectedCondition,
+                imageUrl: item.firstImage,
+                videoUrl: item.videoUrl,
+                rawItem: item,
+                useAspectRatioConstraint: true, // Needs aspect ratio constraint in horizontal list
+                onTap: () {
+                  if (onItemTap != null) {
+                    onItemTap!(item);
+                  } else {
+                    Navigator.of(context, rootNavigator: true).push(
+                      MaterialPageRoute(
+                        builder: (_) => FeedAdDetailScreen(id: item.id, previewItem: item),
+                      ),
+                    );
+                  }
+                },
                 visibilityKeyPrefix: 'feed-$listId-',
               ),
-            ),
-          ),
+            );
+          },
         ),
       ),
     );

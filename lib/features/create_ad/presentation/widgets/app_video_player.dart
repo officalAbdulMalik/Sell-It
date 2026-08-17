@@ -3,6 +3,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:video_player/video_player.dart';
+import 'package:cell_it/core/services/video_cache_manager.dart';
 
 /// A fully functional video player widget.
 ///
@@ -58,13 +59,11 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
         _controller = VideoPlayerController.contentUri(
           Uri.parse(widget.videoPath!),
         );
+        await _controller.initialize();
       } else {
-        _controller = VideoPlayerController.networkUrl(
-          Uri.parse(widget.videoUrl!),
-        );
+        _controller = await VideoCacheManager().getController(widget.videoUrl!);
+        await _controller.setVolume(1.0);
       }
-
-      await _controller.initialize();
 
       if (widget.startPosition != null) {
         await _controller.seekTo(widget.startPosition!);
@@ -139,7 +138,11 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
   @override
   void dispose() {
     _controller.removeListener(_onControllerUpdate);
-    _controller.dispose();
+    if (widget.videoPath != null) {
+      _controller.dispose();
+    } else {
+      _controller.pause();
+    }
     super.dispose();
   }
 

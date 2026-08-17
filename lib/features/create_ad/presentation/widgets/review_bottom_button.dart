@@ -107,8 +107,10 @@ class _ThreeDotsLoadingState extends State<_ThreeDotsLoading>
           builder: (_, __) {
             final offset = (_controller.value + i / 3) % 1.0;
             // Pulse opacity from 0.3 to 1.0
-            final opacity = offset < 0.5 ? 0.3 + (offset * 2) * 0.7 : 1.0 - ((offset - 0.5) * 2) * 0.7;
-            
+            final opacity = offset < 0.5
+                ? 0.3 + (offset * 2) * 0.7
+                : 1.0 - ((offset - 0.5) * 2) * 0.7;
+
             return Opacity(
               opacity: opacity,
               child: Container(
