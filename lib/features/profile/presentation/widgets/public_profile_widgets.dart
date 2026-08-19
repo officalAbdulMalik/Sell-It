@@ -6,7 +6,7 @@ import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/core/widgets/dialogs/action_confirmation_dialog.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/core/widgets/universal_product_card.dart';
-import 'package:cell_it/features/ad_details/presentation/pages/ad_details_screen.dart';
+import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
 import 'package:cell_it/features/profile/data/models/public_profile_model.dart';
 import 'package:cell_it/features/chat/presentation/widgets/chat_message_widget.dart';
 import 'package:flutter/material.dart';
@@ -64,7 +64,8 @@ class UserInfoCard extends StatelessWidget {
                     ),
                     SizedBox(width: 4.w),
                     Expanded(
-                      child: profile?.address != null &&
+                      child:
+                          profile?.address != null &&
                               profile!.address!.isNotEmpty
                           ? Text(
                               profile!.address!,
@@ -252,7 +253,8 @@ class _AboutCardState extends State<AboutCard> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Container(
-      padding: EdgeInsets.all(16.w),
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 7.h),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
@@ -268,7 +270,7 @@ class _AboutCardState extends State<AboutCard> {
               color: AppColors.titleTextColor,
             ),
           ),
-          SizedBox(height: 12.h),
+          // SizedBox(height: 7.h),
           LayoutBuilder(
             builder: (context, constraints) {
               final style = AppTextStyles.profileSubtitle.copyWith(
@@ -276,7 +278,7 @@ class _AboutCardState extends State<AboutCard> {
                 height: 1.5,
                 color: AppColors.subtitleTextColor,
               );
-              
+
               final span = TextSpan(text: widget.about, style: style);
               final tp = TextPainter(
                 text: span,
@@ -729,55 +731,45 @@ class ListingsGrid extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     if (items.isEmpty) return Text(emptyText);
 
-    return GridView.builder(
-      physics: const NeverScrollableScrollPhysics(),
-      shrinkWrap: true,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 12.w,
-        mainAxisSpacing: 12.h,
-        childAspectRatio: 0.62,
-      ),
-      itemCount: items.length > 2 ? 2 : items.length,
-      itemBuilder: (context, index) {
-        final item = items[index];
-        return UniversalProductCard(
-          id: item.id ?? '',
-          title: item.aiAnalysis?.suggestedTitle ?? 'No Title',
-          price: formatPrice(item.aiAnalysis?.estimatedMarketPrice),
-          location: address,
-          timeAgo: DateFormatter.formatTimeAgo(item.createdAt),
-          tag: tag,
-          imageUrl: (item.thumbnailUrl != null && item.thumbnailUrl!.isNotEmpty)
-              ? ApiUrl.resolveUrl(item.thumbnailUrl!)
-              : (item.extractedImages?.isNotEmpty == true
-                  ? ApiUrl.resolveUrl(item.extractedImages!.first)
-                  : AppImages.notfound),
-          videoUrl: item.videoUrl,
-          rawItem: item,
-          onTap: () {
-            final product = HomeProductData(
-              id: item.id ?? '',
-              title: item.aiAnalysis?.suggestedTitle ?? 'No Title',
-              price: formatPrice(item.aiAnalysis?.estimatedMarketPrice),
-              location: address,
-              timeAgo: DateFormatter.formatTimeAgo(item.createdAt),
-              tag: tag,
-              imageUrl: (item.thumbnailUrl != null && item.thumbnailUrl!.isNotEmpty)
-                  ? ApiUrl.resolveUrl(item.thumbnailUrl!)
-                  : (item.extractedImages?.isNotEmpty == true
-                      ? ApiUrl.resolveUrl(item.extractedImages!.first)
-                      : AppImages.notfound),
-              videoUrl: item.videoUrl,
-            );
-            Navigator.of(context, rootNavigator: true).push(
-              MaterialPageRoute(
-                builder: (_) => SpecificAdsScreen(product: product),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final crossAxisCount = 2;
+        final spacing = 12.w;
+        final itemWidth = (constraints.maxWidth - spacing) / crossAxisCount;
+        final displayItems = items.length > 2 ? items.sublist(0, 2) : items;
+
+        return Wrap(
+          spacing: spacing,
+          runSpacing: 12.h,
+          children: displayItems.map((item) {
+            return SizedBox(
+              width: itemWidth,
+              child: UniversalProductCard(
+                id: item.id ?? '',
+                title: item.aiAnalysis?.suggestedTitle ?? 'No Title',
+                price: formatPrice(item.aiAnalysis?.estimatedMarketPrice),
+                location: address,
+                timeAgo: DateFormatter.formatTimeAgo(item.createdAt),
+                tag: tag,
+                imageUrl: (item.thumbnailUrl != null && item.thumbnailUrl!.isNotEmpty)
+                    ? ApiUrl.resolveUrl(item.thumbnailUrl!)
+                    : (item.extractedImages?.isNotEmpty == true
+                          ? ApiUrl.resolveUrl(item.extractedImages!.first)
+                          : AppImages.notfound),
+                videoUrl: item.videoUrl,
+                rawItem: item,
+                onTap: () {
+                  Navigator.of(context, rootNavigator: true).push(
+                    MaterialPageRoute(
+                      builder: (_) => FeedAdDetailScreen(id: item.id ?? ''),
+                    ),
+                  );
+                },
               ),
             );
-          },
+          }).toList(),
         );
-      },
+      }
     );
   }
 }

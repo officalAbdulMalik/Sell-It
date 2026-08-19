@@ -9,7 +9,12 @@ sealed class SignupState extends Equatable {
 
 final class SignupInitial extends SignupState {}
 
-final class SignupLoading extends SignupState {}
+final class SignupLoading extends SignupState {
+  final String provider;
+  const SignupLoading({this.provider = 'email'});
+  @override
+  List<Object?> get props => [provider];
+}
 
 final class SignupLoaded extends SignupState {
   final LoginResponseModel responseModel;

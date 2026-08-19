@@ -63,7 +63,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
         otherUserId: widget.otherUserId,
       ),
     );
-    context.read<FeedAdBloc>().add(FeedAdFetchRequested(widget.adId));
+    // Only fetch ad details if we have a valid adId
+    if (widget.adId.isNotEmpty) {
+      context.read<FeedAdBloc>().add(FeedAdFetchRequested(widget.adId));
+    }
   }
 
   void _loadUser() {
@@ -170,9 +173,13 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        state.isBlockedByOtherUser ? 'You cannot reply to this conversation' : 'You blocked this user',
+                        state.isBlockedByOtherUser
+                            ? 'You cannot reply to this conversation'
+                            : 'You blocked this user',
                         style: AppTextStyles.title4.copyWith(
-                          color: state.isBlockedByOtherUser ? AppColors.subtitleTextColor : AppColors.primaryColor,
+                          color: state.isBlockedByOtherUser
+                              ? AppColors.subtitleTextColor
+                              : AppColors.primaryColor,
                         ),
                       ),
                       if (!state.isBlockedByOtherUser) ...[
@@ -194,59 +201,76 @@ class _ConversationScreenState extends State<ConversationScreen> {
                               borderRadius: BorderRadius.circular(8),
                             ),
                           ),
-                          child: Text('Unblock', style: AppTextStyles.buttonText),
+                          child: Text(
+                            'Unblock',
+                            style: AppTextStyles.buttonText,
+                          ),
                         ),
                       ],
                     ],
                   ),
                 );
               } else {
-                bottomWidget = ChatInputArea(
-                  isSending: state.isSending,
-                  isChatEmpty: state.messages.isEmpty,
-                  onSendOffer: (amount, original, percent, onComplete) {
-                    context.read<RoomBloc>().add(
-                      SendOfferRequested(
-                        amount: amount,
-                        originalPrice: original,
-                        percentage: percent,
-                        onComplete: onComplete,
-                      ),
+                bottomWidget = BlocBuilder<FeedAdBloc, FeedAdState>(
+                  builder: (context, feedState) {
+                    bool isSeller = false;
+                    if (feedState is FeedAdLoaded) {
+                      isSeller = feedState.seller.sellerId == _currentUserId;
+                    }
+                    return ChatInputArea(
+                      showOfferButton: !isSeller,
+                      isSending: state.isSending,
+                      isChatEmpty: state.messages.isEmpty,
+                      adPrice: feedState is FeedAdLoaded
+                          ? feedState.ad.aiAnalysis.estimatedMarketPrice.toInt()
+                          : 0,
+                      onSendOffer: (amount, original, percent, onComplete) {
+                        context.read<RoomBloc>().add(
+                          SendOfferRequested(
+                            amount: amount,
+                            originalPrice: original,
+                            percentage: percent,
+                            onComplete: onComplete,
+                          ),
+                        );
+                      },
+                      onSendAudio: (duration, path) {
+                        context.read<RoomBloc>().add(
+                          SendMessageRequested(
+                            message: '[Audio:$duration:$path]',
+                          ),
+                        );
+                      },
+                      onSendMedia: (filePath, messageType) {
+                        context.read<RoomBloc>().add(
+                          SendMediaMessageRequested(
+                            filePath: filePath,
+                            messageType: messageType,
+                          ),
+                        );
+                      },
+                      onSendMessage: (text) {
+                        context.read<RoomBloc>().add(
+                          SendMessageRequested(message: text),
+                        );
+                      },
+                      onSendLocation: (lat, lng) {
+                        context.read<RoomBloc>().add(
+                          SendLocationRequested(latitude: lat, longitude: lng),
+                        );
+                      },
+                      onLocationFetchStart: () {
+                        setState(() {
+                          _isFetchingLocation = true;
+                        });
+                        _scrollToBottom();
+                      },
+                      onLocationFetchEnd: () {
+                        setState(() {
+                          _isFetchingLocation = false;
+                        });
+                      },
                     );
-                  },
-                  onSendAudio: (duration, path) {
-                    context.read<RoomBloc>().add(
-                      SendMessageRequested(message: '[Audio:$duration:$path]'),
-                    );
-                  },
-                  onSendMedia: (filePath, messageType) {
-                    context.read<RoomBloc>().add(
-                      SendMediaMessageRequested(
-                        filePath: filePath,
-                        messageType: messageType,
-                      ),
-                    );
-                  },
-                  onSendMessage: (text) {
-                    context.read<RoomBloc>().add(
-                      SendMessageRequested(message: text),
-                    );
-                  },
-                  onSendLocation: (lat, lng) {
-                    context.read<RoomBloc>().add(
-                      SendLocationRequested(latitude: lat, longitude: lng),
-                    );
-                  },
-                  onLocationFetchStart: () {
-                    setState(() {
-                      _isFetchingLocation = true;
-                    });
-                    _scrollToBottom();
-                  },
-                  onLocationFetchEnd: () {
-                    setState(() {
-                      _isFetchingLocation = false;
-                    });
                   },
                 );
               }
@@ -257,9 +281,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
             listener: (context, state) {
               if (state is RoomLoaded) {
                 if (state.toastMessage != null) {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(state.toastMessage!)),
-                  );
+                  ScaffoldMessenger.of(
+                    context,
+                  ).showSnackBar(SnackBar(content: Text(state.toastMessage!)));
                   context.read<RoomBloc>().add(ClearToastMessage());
                 }
                 _scrollToBottom();
@@ -271,189 +295,223 @@ class _ConversationScreenState extends State<ConversationScreen> {
               } else if (state is RoomFailure) {
                 return Center(child: Text(state.message));
               } else if (state is RoomLoaded) {
-                final messages = state.messages.where((msg) {
-                  if (msg.messageType == 'offer' && !msg.message.startsWith('[Offer:')) {
-                    return false;
-                  }
-                  final textLower = msg.message.toLowerCase();
-                  if (textLower.startsWith('sent an offer:') || textLower.startsWith('received an offer:')) {
-                    return false;
-                  }
-                  return true;
-                }).toList();
-                return Stack(
-                  children: [
-                    Column(
+                return BlocBuilder<FeedAdBloc, FeedAdState>(
+                  builder: (context, feedState) {
+                    bool isSeller = false;
+                    if (feedState is FeedAdLoaded) {
+                      isSeller = feedState.seller.sellerId == _currentUserId;
+                    }
+
+                    final messages = state.messages.where((msg) {
+                      final isOffer =
+                          msg.messageType == 'offer' ||
+                          msg.message.startsWith('[Offer:');
+                      if (isOffer && isSeller) {
+                        return false;
+                      }
+
+                      if (msg.messageType == 'offer' &&
+                          !msg.message.startsWith('[Offer:')) {
+                        return false;
+                      }
+                      final textLower = msg.message.toLowerCase();
+                      if (textLower.startsWith('sent an offer:') ||
+                          textLower.startsWith('received an offer:')) {
+                        return false;
+                      }
+                      return true;
+                    }).toList();
+
+                    return Stack(
                       children: [
-                        if (MediaQuery.of(context).viewInsets.bottom == 0 &&
-                            MediaQuery.of(context).orientation ==
-                                Orientation.portrait)
-                          BlocBuilder<FeedAdBloc, FeedAdState>(
-                            builder: (context, feedState) {
-                              if (feedState is FeedAdLoaded) {
-                                return ProductInfoCard(ad: feedState.ad);
-                              } else if (feedState is FeedAdLoading) {
-                                return const _AdSkeleton();
-                              }
-                              return const SizedBox.shrink();
-                            },
-                          ),
-                        Expanded(
-                          child: ListView.builder(
-                            controller: _scrollController,
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            padding: EdgeInsets.only(top: 8.h, bottom: 20.h),
-                            itemCount: messages.length + (_isFetchingLocation ? 1 : 0),
-                            itemBuilder: (context, index) {
-                              if (index == messages.length) {
-                                return Padding(
-                                  padding: EdgeInsets.only(right: 16.w, bottom: 16.h),
-                                  child: Align(
-                                    alignment: Alignment.centerRight,
-                                    child: _Shimmer(width: 240.w, height: 110.h, radius: 22),
-                                  ),
-                                );
-                              }
-                              final msg = messages[index];
-                              final currentId = _getCurrentUserId();
-                              final isMe =
-                                  msg.senderId == currentId &&
-                                  currentId.isNotEmpty;
-                              final isAudio =
-                                  msg.messageType == 'audio' ||
-                                  msg.message.startsWith('[Audio:');
-                              final isImage = msg.messageType == 'image';
-                              final isLocation = msg.messageType == 'location';
-                              final isOffer = msg.message.startsWith('[Offer:');
-
-                              String? audioDuration;
-                              String? audioPath;
-                              String? imageUrl;
-                              String? offerAmount;
-                              String? originalPrice;
-                              String? percentage;
-
-                              if (msg.messageType == 'audio') {
-                                audioPath = ApiUrl.resolveUrl(msg.mediaUrl);
-                              } else if (msg.message.startsWith('[Audio:')) {
-                                final content = msg.message.substring(
-                                  7,
-                                  msg.message.length - 1,
-                                );
-                                final parts = content.split(':');
-                                if (parts.length >= 2) {
-                                  audioDuration = '${parts[0]}:${parts[1]}';
-                                  if (parts.length > 2) {
-                                    audioPath = parts.sublist(2).join(':');
-                                  }
-                                }
-                              } else if (isImage) {
-                                // Preserve local: prefix so the widget can display
-                                // it instantly from disk before the API responds.
-                                imageUrl = (msg.mediaUrl != null &&
-                                        msg.mediaUrl!.startsWith('local:'))
-                                    ? msg.mediaUrl!
-                                    : ApiUrl.resolveUrl(msg.mediaUrl);
-                              } else if (isOffer) {
-                                final content = msg.message.substring(
-                                  7,
-                                  msg.message.length - 1,
-                                );
-                                final parts = content.split(':');
-                                if (parts.isNotEmpty) offerAmount = parts[0];
-                                if (parts.length > 1) originalPrice = parts[1];
-                                if (parts.length > 2) percentage = parts[2];
-                              }
-
-                              final chatMsgData = ChatMessageData(
-                                text: (isAudio || isOffer || isImage)
-                                    ? ''
-                                    : msg.message,
-                                time: _formatTime(msg.createdAt),
-                                isMe: isMe,
-                                isAudio: isAudio,
-                                isImage: isImage,
-                                isLocation: isLocation,
-                                isOffer: isOffer,
-                                audioDuration: audioDuration,
-                                audioPath: audioPath,
-                                imageUrl: imageUrl,
-                                offerAmount: offerAmount,
-                                originalPrice: originalPrice,
-                                percentage: percentage,
-                                hasError: msg.hasError,
-                                latitude: msg.latitude,
-                                longitude: msg.longitude,
-                              );
-                              return ChatMessageWidget(
-                                message: chatMsgData,
-                                otherUserId: widget.otherUserId ?? '',
-                                isDeleting: state.deletingMessageIds.contains(
-                                  msg.id,
+                        Column(
+                          children: [
+                            if (MediaQuery.of(context).viewInsets.bottom == 0 &&
+                                MediaQuery.of(context).orientation ==
+                                    Orientation.portrait)
+                              if (feedState is FeedAdLoaded)
+                                ProductInfoCard(ad: feedState.ad)
+                              else if (feedState is FeedAdLoading)
+                                const _AdSkeleton()
+                              else
+                                const SizedBox.shrink(),
+                            Expanded(
+                              child: ListView.builder(
+                                controller: _scrollController,
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                padding: EdgeInsets.only(
+                                  top: 8.h,
+                                  bottom: 20.h,
                                 ),
-                                onDelete: () {
-                                  context.read<RoomBloc>().add(
-                                    DeleteSingleMessageRequested(
-                                      messageId: msg.id,
-                                      onComplete: (success) {
-                                        if (!success && context.mounted) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                'Failed to delete message.',
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      },
-                                    ),
+                                itemCount:
+                                    messages.length +
+                                    (_isFetchingLocation ? 1 : 0),
+                                itemBuilder: (context, index) {
+                                  if (index == messages.length) {
+                                    return Padding(
+                                      padding: EdgeInsets.only(
+                                        right: 16.w,
+                                        bottom: 16.h,
+                                      ),
+                                      child: Align(
+                                        alignment: Alignment.centerRight,
+                                        child: _Shimmer(
+                                          width: 240.w,
+                                          height: 110.h,
+                                          radius: 22,
+                                        ),
+                                      ),
+                                    );
+                                  }
+                                  final msg = messages[index];
+                                  final currentId = _getCurrentUserId();
+                                  final isMe =
+                                      msg.senderId == currentId &&
+                                      currentId.isNotEmpty;
+                                  final isAudio =
+                                      msg.messageType == 'audio' ||
+                                      msg.message.startsWith('[Audio:');
+                                  final isImage = msg.messageType == 'image';
+                                  final isLocation =
+                                      msg.messageType == 'location';
+                                  final isOffer = msg.message.startsWith(
+                                    '[Offer:',
+                                  );
+
+                                  String? audioDuration;
+                                  String? audioPath;
+                                  String? imageUrl;
+                                  String? offerAmount;
+                                  String? originalPrice;
+                                  String? percentage;
+
+                                  if (msg.messageType == 'audio') {
+                                    audioPath = ApiUrl.resolveUrl(msg.mediaUrl);
+                                  } else if (msg.message.startsWith(
+                                    '[Audio:',
+                                  )) {
+                                    final content = msg.message.substring(
+                                      7,
+                                      msg.message.length - 1,
+                                    );
+                                    final parts = content.split(':');
+                                    if (parts.length >= 2) {
+                                      audioDuration = '${parts[0]}:${parts[1]}';
+                                      if (parts.length > 2) {
+                                        audioPath = parts.sublist(2).join(':');
+                                      }
+                                    }
+                                  } else if (isImage) {
+                                    // Preserve local: prefix so the widget can display
+                                    // it instantly from disk before the API responds.
+                                    imageUrl =
+                                        (msg.mediaUrl != null &&
+                                            msg.mediaUrl!.startsWith('local:'))
+                                        ? msg.mediaUrl!
+                                        : ApiUrl.resolveUrl(msg.mediaUrl);
+                                  } else if (isOffer) {
+                                    final content = msg.message.substring(
+                                      7,
+                                      msg.message.length - 1,
+                                    );
+                                    final parts = content.split(':');
+                                    if (parts.isNotEmpty)
+                                      offerAmount = parts[0];
+                                    if (parts.length > 1)
+                                      originalPrice = parts[1];
+                                    if (parts.length > 2) percentage = parts[2];
+                                  }
+
+                                  final chatMsgData = ChatMessageData(
+                                    text: (isAudio || isOffer || isImage)
+                                        ? ''
+                                        : msg.message,
+                                    time: _formatTime(msg.createdAt),
+                                    isMe: isMe,
+                                    isAudio: isAudio,
+                                    isImage: isImage,
+                                    isLocation: isLocation,
+                                    isOffer: isOffer,
+                                    audioDuration: audioDuration,
+                                    audioPath: audioPath,
+                                    imageUrl: imageUrl,
+                                    offerAmount: offerAmount,
+                                    originalPrice: originalPrice,
+                                    percentage: percentage,
+                                    hasError: msg.hasError,
+                                    latitude: msg.latitude,
+                                    longitude: msg.longitude,
+                                  );
+                                  return ChatMessageWidget(
+                                    message: chatMsgData,
+                                    otherUserId: widget.otherUserId ?? '',
+                                    isDeleting: state.deletingMessageIds
+                                        .contains(msg.id),
+                                    onDelete: () {
+                                      context.read<RoomBloc>().add(
+                                        DeleteSingleMessageRequested(
+                                          messageId: msg.id,
+                                          onComplete: (success) {
+                                            if (!success && context.mounted) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                const SnackBar(
+                                                  content: Text(
+                                                    'Failed to delete message.',
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                          },
+                                        ),
+                                      );
+                                    },
+                                    onDeleteChat: () {
+                                      context.read<RoomBloc>().add(
+                                        DeleteRoomRequested(
+                                          roomId: state.roomId,
+                                          onComplete: (success) {
+                                            if (!success && context.mounted) {
+                                              ScaffoldMessenger.of(
+                                                context,
+                                              ).showSnackBar(
+                                                const SnackBar(
+                                                  content: Text(
+                                                    'Failed to delete chat.',
+                                                  ),
+                                                ),
+                                              );
+                                            }
+                                          },
+                                        ),
+                                      );
+                                    },
+                                    onBlockUser: (userId) {
+                                      context.read<RoomBloc>().add(
+                                        BlockUserRequested(
+                                          userIdToBlock: userId,
+                                          onComplete: (success) {},
+                                        ),
+                                      );
+                                    },
                                   );
                                 },
-                                onDeleteChat: () {
-                                  context.read<RoomBloc>().add(
-                                    DeleteRoomRequested(
-                                      roomId: state.roomId,
-                                      onComplete: (success) {
-                                        if (!success && context.mounted) {
-                                          ScaffoldMessenger.of(
-                                            context,
-                                          ).showSnackBar(
-                                            const SnackBar(
-                                              content: Text(
-                                                'Failed to delete chat.',
-                                              ),
-                                            ),
-                                          );
-                                        }
-                                      },
-                                    ),
-                                  );
-                                },
-                                onBlockUser: (userId) {
-                                  context.read<RoomBloc>().add(
-                                    BlockUserRequested(
-                                      userIdToBlock: userId,
-                                      onComplete: (success) {},
-                                    ),
-                                  );
-                                },
-                              );
-                            },
+                              ),
+                            ),
+                          ],
+                        ),
+                        // Loading shimmer overlay during block/delete
+                        if (state.isActionLoading)
+                          Positioned.fill(
+                            child: Container(
+                              color: AppColors.bgColor,
+                              child: const _ConversationSkeleton(),
+                            ),
                           ),
-                        ),
                       ],
-                    ),
-                    // Loading shimmer overlay during block/delete
-                    if (state.isActionLoading)
-                      Positioned.fill(
-                        child: Container(
-                          color: AppColors.bgColor,
-                          child: const _ConversationSkeleton(),
-                        ),
-                      ),
-                  ],
+                    );
+                  },
                 );
               }
               return const SizedBox();
@@ -475,8 +533,23 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   PreferredSizeWidget _buildAppBar(BuildContext context) {
-    final initials = widget.sellerName.trim().isNotEmpty
-        ? widget.sellerName
+    String finalSellerName = widget.sellerName;
+    final state = context.watch<RoomBloc>().state;
+
+    // Dynamically get the other user's name from the loaded messages
+    if (state is RoomLoaded && state.messages.isNotEmpty) {
+      final currentId = _getCurrentUserId();
+      final otherMsg = state.messages.firstWhere(
+        (msg) => msg.senderId != currentId && msg.senderName != null && msg.senderName!.isNotEmpty,
+        orElse: () => state.messages.first,
+      );
+      if (otherMsg.senderId != currentId && otherMsg.senderName != null && otherMsg.senderName!.isNotEmpty) {
+        finalSellerName = otherMsg.senderName!;
+      }
+    }
+
+    final initials = finalSellerName.trim().isNotEmpty
+        ? finalSellerName
               .trim()
               .split(' ')
               .map((e) => e.isNotEmpty ? e[0] : '')
@@ -521,7 +594,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  widget.sellerName,
+                  finalSellerName,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.title8,
                 ),

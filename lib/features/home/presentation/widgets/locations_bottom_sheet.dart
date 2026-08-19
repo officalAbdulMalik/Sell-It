@@ -33,7 +33,9 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
   }
 
   Future<void> _fetchCurrentLocation({bool promptPermission = false}) async {
-    final loc = await LocationService.getCurrentLocation(promptPermission: promptPermission);
+    final loc = await LocationService.getCurrentLocation(
+      promptPermission: promptPermission,
+    );
     if (mounted) {
       setState(() {
         _currentLocation = loc;
@@ -51,7 +53,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
   void _onSearchChanged(String query) {
     if (_debounce?.isActive ?? false) _debounce!.cancel();
     final trimmedQuery = query.trim();
-    
+
     if (trimmedQuery.isEmpty) {
       setState(() {
         _isSearching = false;
@@ -78,7 +80,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
         'Content-Type': 'application/json',
         if (token != null && token.isNotEmpty) 'Authorization': 'Bearer $token',
       };
-      
+
       final response = await http.get(Uri.parse(url), headers: headers);
       if (response.statusCode == 200) {
         final jsonMap = jsonDecode(response.body);
@@ -112,56 +114,62 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
           onTap: () {},
           child: Container(
             height: MediaQuery.of(context).size.height * 0.9,
-        decoration: BoxDecoration(
-          color: AppColors.whiteColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
-        ),
-        child: Column(
-          children: [
-            _buildHeader(context),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: CustomSearchTextField(
-                imagePath: AppImages.searchIcon,
-                searchController: _searchController,
-                hintText: 'Search City',
-                fillColor: AppColors.bgColor,
-                onChanged: _onSearchChanged,
-                onSubmitted: (value) {
-                  if (value.trim().isNotEmpty) {
-                    Navigator.pop(context, value.trim());
-                  }
-                },
-              ),
+            decoration: BoxDecoration(
+              color: AppColors.whiteColor,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
             ),
-            SizedBox(height: 16.h),
-            Expanded(
-              child: _isSearching
-                  ? _buildSearchResults()
-                  : ListView(
-                      padding: EdgeInsets.zero,
-                      children: [
-                        _buildCurrentLocationTile(),
-                        SizedBox(height: 13.h),
-                        _buildSectionHeader('RECENT'),
-                        _buildRecentLocationTile(
-                          'Brooklyn, New York',
-                          'New York, USA',
+            child: Column(
+              children: [
+                _buildHeader(context),
+                Padding(
+                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  child: CustomSearchTextField(
+                    imagePath: AppImages.searchIcon,
+                    searchController: _searchController,
+                    hintText: 'Search City',
+                    fillColor: AppColors.bgColor,
+                    onChanged: _onSearchChanged,
+                    onSubmitted: (value) {
+                      if (value.trim().isNotEmpty) {
+                        Navigator.pop(context, value.trim());
+                      }
+                    },
+                  ),
+                ),
+                SizedBox(height: 16.h),
+                Expanded(
+                  child: _isSearching
+                      ? _buildSearchResults()
+                      : ListView(
+                          padding: EdgeInsets.zero,
+                          children: [
+                            _buildCurrentLocationTile(),
+                            SizedBox(height: 13.h),
+                            _buildSectionHeader('RECENT'),
+                            _buildRecentLocationTile(
+                              'Brooklyn, New York',
+                              'New York, USA',
+                            ),
+                            _buildRecentLocationTile(
+                              'Downtown Dubai',
+                              'Dubai, UAE',
+                            ),
+                            _buildRecentLocationTile(
+                              'Austin, Texas',
+                              'Texas, USA',
+                            ),
+                            SizedBox(height: 13.h),
+                            _buildSectionHeader('POPULAR CITIES'),
+                            _buildPopularCitiesGrid(),
+                            SizedBox(height: 100.h),
+                          ],
                         ),
-                        _buildRecentLocationTile('Downtown Dubai', 'Dubai, UAE'),
-                        _buildRecentLocationTile('Austin, Texas', 'Texas, USA'),
-                        SizedBox(height: 13.h),
-                        _buildSectionHeader('POPULAR CITIES'),
-                        _buildPopularCitiesGrid(),
-                        SizedBox(height: 100.h),
-                      ],
-                    ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
-    ),
-    ),
     );
   }
 
@@ -215,7 +223,9 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
     return InkWell(
       onTap: () async {
         if (_currentLocation == 'Detecting location...') return;
-        if (_currentLocation.contains('Disabled') || _currentLocation.contains('Denied') || _currentLocation == 'Select Location') {
+        if (_currentLocation.contains('Disabled') ||
+            _currentLocation.contains('Denied') ||
+            _currentLocation == 'Select Location') {
           _fetchCurrentLocation(promptPermission: true);
           return;
         }
@@ -463,7 +473,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
         final place = _searchResults[index];
         final city = place['city'] ?? '';
         final adminName = place['admin_name'] ?? '';
-        
+
         return InkWell(
           onTap: () => Navigator.pop(context, city),
           child: Container(

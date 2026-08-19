@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_state.dart';
+import 'package:cell_it/core/services/marketplace_analytics_service.dart';
 
 class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
   final HomeProductData product;
@@ -40,7 +41,8 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
             ShareHelper.shareAd(
               context: context,
               imageUrl: product.imageUrl,
-              text: 'Check out this amazing product: ${product.title} for ${product.price} on Cell It!\n\nTap the link below to view it in the app:\ncellit://ad/${product.id}',
+              text:
+                  'Check out this amazing product: ${product.title} for ${product.price} on Cell It!\n\nTap the link below to view it in the app:\ncellit://ad/${product.id}',
             );
           },
           child: Container(
@@ -68,6 +70,9 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
                   context.read<FavoriteBloc>().add(
                     ToggleFavorite(product.id, optimisticItem: product),
                   );
+                  if (!isFav) {
+                    MarketplaceAnalyticsService().trackInteraction(product.id, 'save');
+                  }
                 });
               },
               child: Container(

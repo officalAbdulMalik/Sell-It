@@ -417,9 +417,7 @@ class _SearchScreenState extends State<SearchScreen> {
       padding: EdgeInsets.only(right: isLast ? 0 : 12.w),
       child: GestureDetector(
         onTap: () {
-          _searchBloc.add(
-            SearchFilterApplied({'category': categoryName}),
-          );
+          _searchBloc.add(SearchFilterApplied({'category': categoryName}));
         },
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
@@ -556,7 +554,7 @@ class _SearchScreenState extends State<SearchScreen> {
           ),
         ),
         Expanded(
-          child: GridView.builder(
+          child: SingleChildScrollView(
             controller: _scrollController,
             padding: EdgeInsets.only(
               left: 16.w,
@@ -564,39 +562,51 @@ class _SearchScreenState extends State<SearchScreen> {
               top: 8.h,
               bottom: 160.h,
             ),
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              crossAxisSpacing: 12.w,
-              mainAxisSpacing: 12.h,
-              childAspectRatio: AppLayout.adGridAspectRatio,
-            ),
-            itemCount:
-                state.results.length +
-                (state.hasReachedMax ? 0 : 2), // Add mock spaces for loading
-            itemBuilder: (context, index) {
-              if (index >= state.results.length) {
-                return const SearchCardShimmer();
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                final crossAxisCount = 2;
+                final spacing = 12.w;
+                final itemWidth = (constraints.maxWidth - spacing) / crossAxisCount;
+                
+                final itemCount = state.results.length + (state.hasReachedMax ? 0 : 2);
+
+                return Wrap(
+                  spacing: spacing,
+                  runSpacing: 12.h,
+                  children: List.generate(itemCount, (index) {
+                    if (index >= state.results.length) {
+                      return SizedBox(
+                        width: itemWidth,
+                        child: const SearchCardShimmer(),
+                      );
+                    }
+                    final item = state.results[index];
+                    return SizedBox(
+                      width: itemWidth,
+                      child: UniversalProductCard(
+                        id: item.id,
+                        title: item.displayTitle,
+                        price: item.displayPrice,
+                        location: item.location,
+                        timeAgo: item.timeAgo,
+                        tag: item.aiAnalysis.detectedCondition,
+                        imageUrl: item.firstImage,
+                        videoUrl: item.videoUrl,
+                        rawItem: item,
+                        onTap: () {
+                          Navigator.of(context, rootNavigator: true).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  FeedAdDetailScreen(id: item.id, previewItem: item),
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  }),
+                );
               }
-              final item = state.results[index];
-              return UniversalProductCard(
-                id: item.id,
-                title: item.displayTitle,
-                price: item.displayPrice,
-                location: item.location,
-                timeAgo: item.timeAgo,
-                tag: item.aiAnalysis.detectedCondition,
-                imageUrl: item.firstImage,
-                videoUrl: item.videoUrl,
-                rawItem: item,
-                onTap: () {
-                  Navigator.of(context, rootNavigator: true).push(
-                    MaterialPageRoute(
-                      builder: (_) => FeedAdDetailScreen(id: item.id, previewItem: item),
-                    ),
-                  );
-                },
-              );
-            },
+            ),
           ),
         ),
       ],

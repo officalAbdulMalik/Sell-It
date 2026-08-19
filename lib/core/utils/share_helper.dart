@@ -18,12 +18,17 @@ class ShareHelper {
       return;
     }
 
+    bool isDialogShowing = true;
+
     try {
       showDialog(
         context: context,
         barrierDismissible: false,
+        useRootNavigator: true,
         builder: (_) => const Center(child: CircularProgressIndicator()),
-      );
+      ).then((_) {
+        isDialogShowing = false;
+      });
 
       final tempDir = await getTemporaryDirectory();
       final file = File('${tempDir.path}/share_ad_image.jpg');
@@ -38,11 +43,17 @@ class ShareHelper {
 
       await file.writeAsBytes(bytes);
 
-      if (context.mounted) Navigator.pop(context); // dismiss loading dialog
+      if (isDialogShowing && context.mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+        isDialogShowing = false;
+      }
 
       await Share.shareXFiles([XFile(file.path)], text: text);
     } catch (e) {
-      if (context.mounted) Navigator.pop(context); // dismiss loading dialog
+      if (isDialogShowing && context.mounted) {
+        Navigator.of(context, rootNavigator: true).pop();
+        isDialogShowing = false;
+      }
       Share.share(text);
     }
   }

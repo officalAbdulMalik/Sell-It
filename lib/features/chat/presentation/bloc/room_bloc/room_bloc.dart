@@ -97,7 +97,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
             createdAt: DateTime.now().toIso8601String(),
             updatedAt: DateTime.now().toIso8601String(),
           );
-          final newMessages = List<ChatMessageModel>.from(currentState.messages)..add(tempMessage);
+          final newMessages = List<ChatMessageModel>.from(currentState.messages)
+            ..add(tempMessage);
           emit(currentState.copyWith(messages: newMessages));
         } else {
           emit(currentState.copyWith(isSending: true));
@@ -114,8 +115,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         String mimeType = 'application/octet-stream';
         String? uploadFilename;
         if (event.messageType == 'audio') {
-          mimeType = 'audio/mpeg'; 
-          uploadFilename = 'voice_note.mp3'; 
+          mimeType = 'audio/mpeg';
+          uploadFilename = 'voice_note.mp3';
         } else if (event.messageType == 'image') {
           final ext = event.filePath.split('.').last.toLowerCase();
           if (ext == 'png')
@@ -159,7 +160,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
                 try {
                   final data = jsonMap['data'];
                   final messageData =
-                      data is Map<String, dynamic> && data.containsKey('message')
+                      data is Map<String, dynamic> &&
+                          data.containsKey('message')
                       ? data['message']
                       : data;
                   final message = ChatMessageModel.fromJson(messageData);
@@ -172,10 +174,10 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
               }
             }
           } else if (event.messageType == 'image') {
-             _setErrorForMessage(tempId, currentState, emit);
+            _setErrorForMessage(tempId, currentState, emit);
           }
         } else if (event.messageType == 'image') {
-           _setErrorForMessage(tempId, currentState, emit);
+          _setErrorForMessage(tempId, currentState, emit);
         }
       } catch (e) {
         print("Error sending media message: $e");
@@ -188,7 +190,11 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     }
   }
 
-  void _setErrorForMessage(String messageId, RoomLoaded currentState, Emitter<RoomState> emit) {
+  void _setErrorForMessage(
+    String messageId,
+    RoomLoaded currentState,
+    Emitter<RoomState> emit,
+  ) {
     final idx = currentState.messages.indexWhere((m) => m.id == messageId);
     if (idx != -1) {
       final msgs = List<ChatMessageModel>.from(currentState.messages);
@@ -203,7 +209,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   ) async {
     if (state is RoomLoaded) {
       final currentState = state as RoomLoaded;
-      
+
       String tempId = 'temp_${DateTime.now().millisecondsSinceEpoch}';
       String currentUserId = '';
       final userStr = SharedPref.instance.getUser();
@@ -227,8 +233,9 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         latitude: event.latitude,
         longitude: event.longitude,
       );
-      
-      final newMessages = List<ChatMessageModel>.from(currentState.messages)..add(tempMessage);
+
+      final newMessages = List<ChatMessageModel>.from(currentState.messages)
+        ..add(tempMessage);
       emit(currentState.copyWith(messages: newMessages));
 
       try {
@@ -257,16 +264,18 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
               final data = jsonMap['data'];
               final messageData =
                   data is Map<String, dynamic> && data.containsKey('message')
-                      ? data['message']
-                      : data;
+                  ? data['message']
+                  : data;
               final message = ChatMessageModel.fromJson(messageData);
               if (state is RoomLoaded) {
                 final st = state as RoomLoaded;
                 final updatedMsgs = List<ChatMessageModel>.from(st.messages);
-                
-                final socketAlreadyAdded = updatedMsgs.any((m) => m.id == message.id);
+
+                final socketAlreadyAdded = updatedMsgs.any(
+                  (m) => m.id == message.id,
+                );
                 final idx = updatedMsgs.indexWhere((m) => m.id == tempId);
-                
+
                 if (socketAlreadyAdded) {
                   if (idx != -1) {
                     updatedMsgs.removeAt(idx);
@@ -432,7 +441,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   ) async {
     if (state is RoomLoaded) {
       final currentState = state as RoomLoaded;
-      
+
       String tempId = 'temp_${DateTime.now().millisecondsSinceEpoch}';
       String currentUserId = '';
       final userStr = SharedPref.instance.getUser();
@@ -454,7 +463,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         updatedAt: DateTime.now().toIso8601String(),
       );
 
-      final newMessages = List<ChatMessageModel>.from(currentState.messages)..add(tempMessage);
+      final newMessages = List<ChatMessageModel>.from(currentState.messages)
+        ..add(tempMessage);
       emit(currentState.copyWith(messages: newMessages));
 
       try {
@@ -486,14 +496,16 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
                   ? data['message']
                   : data;
               final realMessage = ChatMessageModel.fromJson(messageData);
-              
+
               if (state is RoomLoaded) {
                 final st = state as RoomLoaded;
                 final updatedMsgs = List<ChatMessageModel>.from(st.messages);
-                
-                final socketAlreadyAdded = updatedMsgs.any((m) => m.id == realMessage.id);
+
+                final socketAlreadyAdded = updatedMsgs.any(
+                  (m) => m.id == realMessage.id,
+                );
                 final idx = updatedMsgs.indexWhere((m) => m.id == tempId);
-                
+
                 if (socketAlreadyAdded) {
                   if (idx != -1) {
                     updatedMsgs.removeAt(idx);
@@ -803,7 +815,9 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       final currentState = state as RoomLoaded;
       // avoid duplicates
       if (!currentState.messages.any((m) => m.id == event.message.id)) {
-        final updatedMessages = List<ChatMessageModel>.from(currentState.messages);
+        final updatedMessages = List<ChatMessageModel>.from(
+          currentState.messages,
+        );
 
         String currentUserId = '';
         final userStr = SharedPref.instance.getUser();
@@ -817,7 +831,10 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         bool replacedTemp = false;
         if (event.message.senderId == currentUserId) {
           final tempIdx = updatedMessages.indexWhere(
-            (m) => m.id.startsWith('temp_') && m.message == event.message.message && m.messageType == event.message.messageType,
+            (m) =>
+                m.id.startsWith('temp_') &&
+                m.message == event.message.message &&
+                m.messageType == event.message.messageType,
           );
           if (tempIdx != -1) {
             updatedMessages[tempIdx] = event.message;

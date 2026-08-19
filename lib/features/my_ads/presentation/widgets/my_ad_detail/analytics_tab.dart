@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';
@@ -41,8 +42,8 @@ class AnalyticsTab extends StatelessWidget {
         ),
         StatData(
           imagePath: AppImages.saves,
-          value: a.shareCount.toString(),
-          label: 'Total Shares',
+          value: a.totalSaves.toString(),
+          label: 'Total Saves',
           change: '-',
           isPositive: true,
         ),
@@ -115,12 +116,11 @@ class AnalyticsTab extends StatelessWidget {
                   ),
                 ),
                 SizedBox(height: 12.h),
-                Expanded(
-                  child: _buildWeeklyChart(),
-                ),
+                Expanded(child: _buildWeeklyChart()),
               ],
             ),
           ),
+          SizedBox(height: 70.h),
         ],
       ),
     );
@@ -128,8 +128,9 @@ class AnalyticsTab extends StatelessWidget {
 
   Widget _buildWeeklyChart() {
     final apiWeekly = detailResponse?.analytics?.weeklyViews ?? [];
-    if (apiWeekly.isEmpty) {
-      // API hasn't returned weekly data yet — show a friendly placeholder
+    final bool isAllZeros = apiWeekly.every((e) => e == 0);
+    if (apiWeekly.isEmpty || isAllZeros) {
+      // API hasn't returned weekly data yet, or all data for this week is zero
       return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -247,142 +248,101 @@ class AnalyticCard extends StatelessWidget {
 class WeeklyChart extends StatelessWidget {
   final List<double> data;
   final List<String> labels;
-  const WeeklyChart({required this.data, required this.labels});
+  const WeeklyChart({super.key, required this.data, required this.labels});
 
   @override
   Widget build(BuildContext context) {
-    return CustomPaint(
-      painter: LinePainter(data: data, labels: labels),
-      child: const SizedBox.expand(),
-    );
-  }
-}
+    if (data.isEmpty) return const SizedBox.expand();
 
-class LinePainter extends CustomPainter {
-  final List<double> data;
-  final List<String> labels;
-
-  LinePainter({required this.data, required this.labels});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (data.isEmpty) return;
-
-    const double labelHeight = 20;
-    const double topPadding = 30;
-    final chartHeight = size.height - labelHeight - topPadding;
-    final chartWidth = size.width;
-    final maxVal = data.reduce(max);
-
-    final stepX = chartWidth / (data.length - 1);
-
-    // Convert data to points
-    List<Offset> points = [];
-    for (int i = 0; i < data.length; i++) {
-      final x = i * stepX;
-      final y = topPadding + chartHeight * (1 - data[i] / maxVal);
-      points.add(Offset(x, y));
+    // Ensure data length is up to 7
+    final List<double> chartData = List.from(data);
+    while (chartData.length < 7) {
+      chartData.add(0.0);
     }
 
-    // ── Gradient fill removed as per design ──────────────────────────
+    final maxVal = chartData.reduce(max);
+    final maxY = maxVal == 0 ? 10.0 : maxVal + (maxVal * 0.2);
 
-    // ── Line ─────────────────────────────────────────────────────────
-    final linePaint = Paint()
-      ..color = const Color(0xFF4C6FFF)
-      ..strokeWidth = 2.5
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round;
+    final spots = List.generate(7, (i) => FlSpot(i.toDouble(), chartData[i]));
 
-    final linePath = Path();
-    linePath.moveTo(points.first.dx, points.first.dy);
-    for (int i = 1; i < points.length; i++) {
-      linePath.lineTo(points[i].dx, points[i].dy);
-    }
-    canvas.drawPath(linePath, linePaint);
-
-    // ── Tooltip on max point ──────────────────────────────────────────
-    final maxIndex = data.indexOf(maxVal);
-    final maxPt = points[maxIndex];
-
-    // Tooltip bubble
-    final tooltipText = maxVal.toInt().toString();
-    final tpStyle = TextStyle(
-      color: AppColors.stepperTextColor,
-      fontSize: 10.sp,
-      fontWeight: FontWeight.w600,
-      fontFamily: 'PlusJakartaSans',
-      letterSpacing: 0.18,
-      height: 1.0,
-    );
-    final tpPainter = TextPainter(
-      text: TextSpan(text: tooltipText, style: tpStyle),
-      textDirection: TextDirection.ltr,
-    )..layout();
-
-    final tpW = 52.w;
-    final tpH = 30.h;
-    final tpLeft = (maxPt.dx - tpW / 2).clamp(0.0, size.width - tpW);
-    final tpTop = maxPt.dy - tpH - 10.h;
-
-    final tpBgColor = AppColors.containercolor;
-
-    final tpRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(tpLeft.toDouble(), tpTop, tpW, tpH),
-      Radius.circular(6.r),
-    );
-
-    final arrowPath = Path();
-    arrowPath.moveTo(maxPt.dx - 6.w, tpTop + tpH);
-    arrowPath.lineTo(maxPt.dx + 6.w, tpTop + tpH);
-    arrowPath.lineTo(maxPt.dx, tpTop + tpH + 6.h);
-    arrowPath.close();
-
-    final fullTooltipPath = Path()
-      ..addRRect(tpRect)
-      ..addPath(arrowPath, Offset.zero);
-
-    // Shadow
-    canvas.drawPath(
-      fullTooltipPath.shift(const Offset(0, 2)),
-      Paint()
-        ..color = const Color(0xFF040622).withValues(alpha: 0.0566)
-        ..maskFilter = const MaskFilter.blur(
-          BlurStyle.normal,
-          5,
-        ), // sigma approx blurRadius / 2
-    );
-
-    // Bubble and arrow body
-    canvas.drawPath(fullTooltipPath, Paint()..color = tpBgColor);
-
-    // Text centered in the bubble
-    tpPainter.paint(
-      canvas,
-      Offset(
-        tpLeft + (tpW - tpPainter.width) / 2,
-        tpTop + (tpH - tpPainter.height) / 2,
+    return LineChart(
+      LineChartData(
+        gridData: const FlGridData(show: false),
+        titlesData: FlTitlesData(
+          show: true,
+          rightTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          topTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          leftTitles: const AxisTitles(
+            sideTitles: SideTitles(showTitles: false),
+          ),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              reservedSize: 22.h,
+              interval: 1,
+              getTitlesWidget: (value, meta) {
+                if (value < 0 || value >= labels.length) {
+                  return const SizedBox();
+                }
+                final label = labels[value.toInt()];
+                // Mockup adjustment
+                final displayLabel = label == 'Wed' ? 'Web' : label;
+                return Padding(
+                  padding: EdgeInsets.only(top: 8.h),
+                  child: Text(
+                    displayLabel,
+                    style: const TextStyle(
+                      color: Color(0xFF8B8E97),
+                      fontSize: 10,
+                      fontFamily: 'PlusJakartaSans',
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        borderData: FlBorderData(show: false),
+        minX: 0,
+        maxX: 6,
+        minY: 0,
+        maxY: maxY,
+        lineBarsData: [
+          LineChartBarData(
+            spots: spots,
+            isCurved: false,
+            color: const Color(0xFF4C6FFF),
+            barWidth: 2.5,
+            isStrokeCapRound: true,
+            dotData: const FlDotData(show: false),
+            belowBarData: BarAreaData(show: false),
+          ),
+        ],
+        lineTouchData: LineTouchData(
+          handleBuiltInTouches: true,
+          touchTooltipData: LineTouchTooltipData(
+            getTooltipColor: (_) => const Color(0xFFD5E9FF),
+            tooltipBorderRadius: BorderRadius.circular(6.r),
+            getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
+              return touchedBarSpots.map((barSpot) {
+                return LineTooltipItem(
+                  barSpot.y.toInt().toString(),
+                  TextStyle(
+                    color: const Color(0xFF4C6FFF),
+                    fontSize: 10.sp,
+                    fontWeight: FontWeight.w600,
+                    fontFamily: 'PlusJakartaSans',
+                  ),
+                );
+              }).toList();
+            },
+          ),
+        ),
       ),
     );
-
-    // ── X-axis labels ─────────────────────────────────────────────────
-    final labelStyle = TextStyle(
-      color: const Color(0xFF8B8E97),
-      fontSize: 10,
-      fontFamily: 'PlusJakartaSans',
-    );
-    for (int i = 0; i < labels.length; i++) {
-      final lp = TextPainter(
-        text: TextSpan(text: labels[i], style: labelStyle),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      lp.paint(
-        canvas,
-        Offset(points[i].dx - lp.width / 2, size.height - labelHeight + 4),
-      );
-    }
   }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

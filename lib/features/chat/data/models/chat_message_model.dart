@@ -2,6 +2,7 @@ class ChatMessageModel {
   final String id;
   final String roomId;
   final String senderId;
+  final String? senderName;
   final String message;
   final String? messageType;
   final String? mediaUrl;
@@ -16,6 +17,7 @@ class ChatMessageModel {
     required this.id,
     required this.roomId,
     required this.senderId,
+    this.senderName,
     required this.message,
     this.messageType,
     this.mediaUrl,
@@ -31,6 +33,7 @@ class ChatMessageModel {
     String? id,
     String? roomId,
     String? senderId,
+    String? senderName,
     String? message,
     String? messageType,
     String? mediaUrl,
@@ -45,6 +48,7 @@ class ChatMessageModel {
       id: id ?? this.id,
       roomId: roomId ?? this.roomId,
       senderId: senderId ?? this.senderId,
+      senderName: senderName ?? this.senderName,
       message: message ?? this.message,
       messageType: messageType ?? this.messageType,
       mediaUrl: mediaUrl ?? this.mediaUrl,
@@ -62,6 +66,9 @@ class ChatMessageModel {
     final sId = senderData is Map<String, dynamic>
         ? senderData['_id'] ?? senderData['id'] ?? ''
         : senderData?.toString() ?? '';
+    final sName = senderData is Map<String, dynamic>
+        ? senderData['name'] ?? senderData['username'] ?? senderData['fullName']?.toString()
+        : null;
 
     double? lat;
     double? lng;
@@ -77,6 +84,7 @@ class ChatMessageModel {
       id: json['_id'] ?? '',
       roomId: json['roomId'] ?? '',
       senderId: sId,
+      senderName: sName,
       message: json['message'] ?? '',
       messageType: json['messageType'],
       mediaUrl: json['mediaUrl'],
@@ -95,6 +103,7 @@ class ChatMessageModel {
       '_id': id,
       'roomId': roomId,
       'senderId': senderId,
+      'senderName': senderName,
       'message': message,
       'messageType': messageType,
       'mediaUrl': mediaUrl,

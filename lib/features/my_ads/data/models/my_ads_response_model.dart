@@ -110,6 +110,8 @@ class MyAdItemModel {
   final int clickCount;
   final int shareCount;
   final int chatCount;
+  final int saveCount;
+  final int viewCount;
   final int engagementScore;
   final String createdAt;
   final String updatedAt;
@@ -127,6 +129,8 @@ class MyAdItemModel {
     required this.clickCount,
     required this.shareCount,
     required this.chatCount,
+    required this.saveCount,
+    required this.viewCount,
     required this.engagementScore,
     required this.createdAt,
     required this.updatedAt,
@@ -146,6 +150,8 @@ class MyAdItemModel {
       clickCount: json['clickCount'] ?? 0,
       shareCount: json['shareCount'] ?? 0,
       chatCount: json['chatCount'] ?? 0,
+      saveCount: json['saveCount'] ?? 0,
+      viewCount: json['viewCount'] ?? 0,
       engagementScore: json['engagementScore'] ?? 0,
       createdAt: json['createdAt'] ?? '',
       updatedAt: json['updatedAt'] ?? '',
@@ -183,8 +189,8 @@ class MyAdItemModel {
       videoUrl: videoUrl,
       thumbnailUrl: thumbnailUrl,
       status: status,
-      views: clickCount, // Map click count to views
-      likes: engagementScore, // Map engagement score to likes
+      views: viewCount,
+      likes: saveCount,
       comments: chatCount,
       shares: shareCount,
       badge: null,

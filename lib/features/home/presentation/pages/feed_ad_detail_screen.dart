@@ -258,7 +258,8 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
                   fadeInDuration: Duration.zero,
                   fadeOutDuration: Duration.zero,
                   placeholderFadeInDuration: Duration.zero,
-                  errorWidget: (context, url, error) => _imagePlaceholder(height: 240.h),
+                  errorWidget: (context, url, error) =>
+                      _imagePlaceholder(height: 240.h),
                 ),
               ),
             )

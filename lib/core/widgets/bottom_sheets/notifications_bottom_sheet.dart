@@ -1,6 +1,7 @@
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/help_center_bottom_sheet.dart';
+import 'package:cell_it/core/services/notification_service.dart';
 import 'package:cell_it/features/notifications/data/models/notification_model.dart';
 import 'package:cell_it/features/notifications/presentation/bloc/notification_bloc.dart';
 import 'package:cell_it/features/notifications/presentation/bloc/notification_event.dart';
@@ -329,13 +330,24 @@ class _NotificationsBottomSheetView extends StatelessWidget {
         child: Icon(Icons.delete_outline, color: Colors.white, size: 24.sp),
       ),
       child: GestureDetector(
-        onTap: () {
+        onTap: () async {
+          print('🔔 NOTIFICATION TAPPED type=${item.type} chatId=${item.chatId} senderId=${item.senderId}');
           // Mark as read
           if (item.isUnread) {
             context.read<NotificationBloc>().add(MarkAsRead(item.id));
           }
-          // Optional deep linking stub
-          print('Deep linking to notification context: ${item.id}');
+          // Determine screen from type
+          final isChatNotification = item.type == 'CHAT' || item.type == 'MESSAGE';
+          final screen = isChatNotification ? 'ChatScreen' : '';
+
+          // Close the bottom sheet first, then navigate
+          Navigator.pop(context);
+          await NotificationService().handleNotificationNavigation({
+            'type': 'CHAT',          // normalize to CHAT so the router picks it up
+            'screen': screen,
+            'senderId': item.senderId ?? '',
+            'chatId': item.chatId ?? '',
+          });
         },
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),

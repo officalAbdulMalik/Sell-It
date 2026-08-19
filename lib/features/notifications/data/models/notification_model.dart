@@ -6,6 +6,9 @@ enum NotificationIconType { text, icon, image }
 
 class NotificationModel {
   final String id;
+  final String type;        // e.g. 'CHAT', 'OFFER'
+  final String? senderId;   // used for CHAT routing
+  final String? chatId;     // used for CHAT routing
   final NotificationIconType iconType;
   final String? iconText;
   final IconData? iconData;
@@ -19,6 +22,9 @@ class NotificationModel {
 
   NotificationModel({
     required this.id,
+    required this.type,
+    this.senderId,
+    this.chatId,
     required this.iconType,
     this.iconText,
     this.iconData,
@@ -34,6 +40,9 @@ class NotificationModel {
   factory NotificationModel.fromJson(Map<String, dynamic> json) {
     final String type = json['type']?.toString().toUpperCase() ?? '';
     final String title = json['title']?.toString() ?? 'Notification';
+    // Extract routing data — backend uses 'dataPayload' key
+    final String? senderId = json['dataPayload']?['senderId']?.toString() ?? json['senderId']?.toString();
+    final String? chatId = json['dataPayload']?['chatId']?.toString() ?? json['chatId']?.toString();
     
     // Default fallback values
     NotificationIconType iconType = NotificationIconType.image;
@@ -106,6 +115,9 @@ class NotificationModel {
 
     return NotificationModel(
       id: json['_id']?.toString() ?? '',
+      type: type,
+      senderId: senderId,
+      chatId: chatId,
       iconType: iconType,
       iconText: iconText,
       iconData: iconData,
@@ -123,6 +135,9 @@ class NotificationModel {
 
   NotificationModel copyWith({
     String? id,
+    String? type,
+    String? senderId,
+    String? chatId,
     NotificationIconType? iconType,
     String? iconText,
     IconData? iconData,
@@ -136,6 +151,9 @@ class NotificationModel {
   }) {
     return NotificationModel(
       id: id ?? this.id,
+      type: type ?? this.type,
+      senderId: senderId ?? this.senderId,
+      chatId: chatId ?? this.chatId,
       iconType: iconType ?? this.iconType,
       iconText: iconText ?? this.iconText,
       iconData: iconData ?? this.iconData,

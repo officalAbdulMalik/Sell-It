@@ -44,27 +44,30 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
     if (shouldPlay) {
       if (_videoController == null && !_isInitializing) {
         _isInitializing = true;
-        VideoCacheManager().getController(widget.videoUrl).then((controller) {
-          if (!mounted) return;
-          setState(() {
-            _videoController = controller;
-            _isVideoInitialized = true;
-            _isInitializing = false;
-          });
-          _videoController?.setLooping(true);
-          // Double check if we still should play after initialization
-          if (_isVisible || _isHolding) {
-            _videoController?.setVolume(0.0).then((_) {
-              _videoController?.play();
+        VideoCacheManager()
+            .getController(widget.videoUrl)
+            .then((controller) {
+              if (!mounted) return;
+              setState(() {
+                _videoController = controller;
+                _isVideoInitialized = true;
+                _isInitializing = false;
+              });
+              _videoController?.setLooping(true);
+              // Double check if we still should play after initialization
+              if (_isVisible || _isHolding) {
+                _videoController?.setVolume(0.0).then((_) {
+                  _videoController?.play();
+                });
+              }
+            })
+            .catchError((_) {
+              if (mounted) {
+                setState(() {
+                  _isInitializing = false;
+                });
+              }
             });
-          }
-        }).catchError((_) {
-          if (mounted) {
-            setState(() {
-              _isInitializing = false;
-            });
-          }
-        });
       } else if (_isVideoInitialized) {
         _videoController?.setVolume(0.0).then((_) {
           _videoController?.play();
@@ -130,7 +133,9 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
           }
         },
         child: AnimatedOpacity(
-          opacity: shouldPlay && _isVideoInitialized && _videoController != null ? 1.0 : 0.0,
+          opacity: shouldPlay && _isVideoInitialized && _videoController != null
+              ? 1.0
+              : 0.0,
           duration: const Duration(milliseconds: 300),
           child: _isVideoInitialized && _videoController != null
               ? SizedBox.expand(

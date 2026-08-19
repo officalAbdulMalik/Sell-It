@@ -74,8 +74,10 @@ class _EditAdScreenState extends State<EditAdScreen> {
   String? _videoUrl;
   String? _status;
   Map<String, dynamic>? _rawLocation;
+  File? _localThumbnailFile;
 
   bool _initialized = false;
+  bool _isUploadingThumbnail = false;
 
   void _initializeData(MyAdDetailLoaded state) {
     if (_initialized) return;
@@ -105,6 +107,16 @@ class _EditAdScreenState extends State<EditAdScreen> {
   }
 
   void _saveEdit() {
+    if (_isUploadingThumbnail) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please wait, image is still uploading...'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+
     final payload = {
       "suggestedTitle": _title,
       if (_thumbnailUrl != null) "thumbnailUrl": _thumbnailUrl,
@@ -136,10 +148,10 @@ class _EditAdScreenState extends State<EditAdScreen> {
     final picked = await picker.pickImage(source: ImageSource.gallery);
     if (picked == null || !mounted) return;
 
-    // Show loading indicator or toast if needed
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Uploading thumbnail...')));
+    setState(() {
+      _localThumbnailFile = File(picked.path);
+      _isUploadingThumbnail = true;
+    });
 
     try {
       final url = await ImageUploadService.upload(
@@ -149,12 +161,13 @@ class _EditAdScreenState extends State<EditAdScreen> {
       if (!mounted) return;
       setState(() {
         _thumbnailUrl = url;
+        _isUploadingThumbnail = false;
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Thumbnail updated successfully')),
-      );
     } catch (e) {
       if (!mounted) return;
+      setState(() {
+        _isUploadingThumbnail = false;
+      });
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(SnackBar(content: Text('Upload failed: ${e.toString()}')));
@@ -370,6 +383,9 @@ class _EditAdScreenState extends State<EditAdScreen> {
       child: BlocListener<EditAdBloc, EditAdState>(
         listener: (context, state) {
           if (state is EditAdSuccess) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(content: Text('Ad updated successfully!')),
+            );
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
                 builder: (context) =>
@@ -428,25 +444,31 @@ class _EditAdScreenState extends State<EditAdScreen> {
                           children: [
                             ClipRRect(
                               borderRadius: BorderRadius.circular(12.r),
-                              child:
-                                  (_thumbnailUrl != null &&
-                                      _thumbnailUrl!.isNotEmpty)
-                                  ? Image.network(
-                                      _thumbnailUrl!,
+                              child: _localThumbnailFile != null
+                                  ? Image.file(
+                                      _localThumbnailFile!,
                                       width: double.infinity,
                                       height: 200.h,
                                       fit: BoxFit.cover,
                                     )
-                                  : Container(
-                                      width: double.infinity,
-                                      height: 200.h,
-                                      color: Colors.grey.shade200,
-                                      child: Icon(
-                                        Icons.image,
-                                        size: 40.sp,
-                                        color: Colors.grey.shade400,
-                                      ),
-                                    ),
+                                  : (_thumbnailUrl != null &&
+                                          _thumbnailUrl!.isNotEmpty)
+                                      ? Image.network(
+                                          _thumbnailUrl!,
+                                          width: double.infinity,
+                                          height: 200.h,
+                                          fit: BoxFit.cover,
+                                        )
+                                      : Container(
+                                          width: double.infinity,
+                                          height: 200.h,
+                                          color: Colors.grey.shade200,
+                                          child: Icon(
+                                            Icons.image,
+                                            size: 40.sp,
+                                            color: Colors.grey.shade400,
+                                          ),
+                                        ),
                             ),
                             Positioned(
                               top: 8.h,
@@ -730,7 +752,8 @@ class _EditAdScreenState extends State<EditAdScreen> {
                     builder: (context, editState) {
                       final isSubmitting = editState is EditAdLoading;
                       return ReviewBottomButton(
-                        label: isSubmitting ? 'Saving...' : 'Save',
+                        label: 'Save',
+                        isLoading: isSubmitting,
                         isFixed: false,
                         onPressed: isSubmitting ? () {} : _saveEdit,
                       );

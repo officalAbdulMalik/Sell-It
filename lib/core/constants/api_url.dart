@@ -14,6 +14,7 @@ class ApiUrl {
   static const String resetPassword = '$baseUrl/auth/reset-password';
   static const String changePassword = '$baseUrl/user/change-password';
   static const String deleteAccount = '$baseUrl/user/delete-account';
+  static const String trackMarketplaceInteraction = '$baseUrl/actions/marketplace/track';
   static const String search = '$baseUrl/search';
   static const String recentSearches = '$baseUrl/search/recent';
   static const String clearRecentSearches = '$baseUrl/search/recent/clear';

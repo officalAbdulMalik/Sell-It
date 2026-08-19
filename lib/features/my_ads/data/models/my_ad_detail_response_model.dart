@@ -123,6 +123,7 @@ class AdAnalyticsModel {
   final int chatCount;
   final int engagementScore;
   final int totalLeads;
+  final int totalSaves;
   final String conversionRate;
 
   /// 7 values (Mon–Sun) for the weekly views chart.
@@ -135,6 +136,7 @@ class AdAnalyticsModel {
     required this.chatCount,
     required this.engagementScore,
     required this.totalLeads,
+    required this.totalSaves,
     required this.conversionRate,
     required this.weeklyViews,
   });
@@ -155,6 +157,7 @@ class AdAnalyticsModel {
       chatCount: json['chatCount'] ?? 0,
       engagementScore: json['engagementScore'] ?? 0,
       totalLeads: json['totalLeads'] ?? 0,
+      totalSaves: json['totalSaves'] ?? json['saveCount'] ?? 0,
       conversionRate: json['conversionRate'] ?? '0.0%',
       weeklyViews: parsedWeekly,
     );

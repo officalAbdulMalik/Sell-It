@@ -4,7 +4,6 @@ import 'package:cell_it/features/search/presentation/bloc/search_state.dart';
 import 'package:cell_it/features/search/data/repository/search_repository.dart';
 import 'package:cell_it/features/search/data/models/recent_search_model.dart';
 
-
 class SearchBloc extends Bloc<SearchEvent, SearchState> {
   final SearchRepository repository;
 
@@ -18,7 +17,12 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   int _totalPages = 1;
 
   int get activeFiltersCount => _currentFilters.keys
-      .where((k) => k != 'category' && _currentFilters[k] != null && _currentFilters[k].toString().isNotEmpty)
+      .where(
+        (k) =>
+            k != 'category' &&
+            _currentFilters[k] != null &&
+            _currentFilters[k].toString().isNotEmpty,
+      )
       .length;
 
   SearchBloc({required this.repository})
@@ -41,7 +45,8 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     Emitter<SearchState> emit,
   ) async {
     _recentSearches = await repository.getRecentSearches();
-    if ((state is SearchInitial || _currentQuery.isEmpty) && _currentFilters.isEmpty) {
+    if ((state is SearchInitial || _currentQuery.isEmpty) &&
+        _currentFilters.isEmpty) {
       emit(SearchInitial(recentSearches: _recentSearches));
     }
   }
@@ -190,7 +195,8 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   ) async {
     final success = await repository.deleteRecentSearch(event.id);
     if (success) {
-      _recentSearches = List.from(_recentSearches)..removeWhere((item) => item.id == event.id);
+      _recentSearches = List.from(_recentSearches)
+        ..removeWhere((item) => item.id == event.id);
       if (state is SearchInitial) {
         emit(SearchInitial(recentSearches: _recentSearches));
       }

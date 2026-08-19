@@ -175,7 +175,8 @@ class _LoginScreenState extends State<LoginScreen> {
                       }
                     },
                     builder: (context, state) {
-                      final isLoading = state is LoginLoading;
+                      final isLoading =
+                          state is LoginLoading && state.provider == 'email';
                       return ButtonComponent(
                         text: 'Sign in',
                         width: double.infinity,
@@ -209,24 +210,41 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   SizedBox(height: 34.h),
 
-                  SocialButtonComponent(
-                    image: AppImages.googleIcon,
-                    text: 'Continue with google',
-                    onTap: () {
-                      context.read<LoginBloc>().add(
-                        const SocialLoginRequestEvent(authProvider: 'google'),
+                  BlocBuilder<LoginBloc, LoginState>(
+                    builder: (context, state) {
+                      return SocialButtonComponent(
+                        image: AppImages.googleIcon,
+                        text: 'Continue with google',
+                        isLoading:
+                            state is LoginLoading && state.provider == 'google',
+                        onTap: () {
+                          context.read<LoginBloc>().add(
+                            const SocialLoginRequestEvent(
+                              authProvider: 'google',
+                            ),
+                          );
+                        },
                       );
                     },
                   ),
 
                   if (Platform.isIOS) ...[
                     SizedBox(height: 12.h),
-                    SocialButtonComponent(
-                      image: AppImages.appleIcon,
-                      text: 'Continue with Apple',
-                      onTap: () {
-                        context.read<LoginBloc>().add(
-                          const SocialLoginRequestEvent(authProvider: 'apple'),
+                    BlocBuilder<LoginBloc, LoginState>(
+                      builder: (context, state) {
+                        return SocialButtonComponent(
+                          image: AppImages.appleIcon,
+                          text: 'Continue with Apple',
+                          isLoading:
+                              state is LoginLoading &&
+                              state.provider == 'apple',
+                          onTap: () {
+                            context.read<LoginBloc>().add(
+                              const SocialLoginRequestEvent(
+                                authProvider: 'apple',
+                              ),
+                            );
+                          },
                         );
                       },
                     ),

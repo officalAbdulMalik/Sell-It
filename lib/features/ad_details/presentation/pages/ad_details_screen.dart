@@ -40,6 +40,7 @@ import 'package:cell_it/core/di/injection_container.dart' as di;
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_event.dart';
 import 'package:cell_it/features/profile/presentation/screens/public_profile_screen.dart';
+import 'package:cell_it/core/services/marketplace_analytics_service.dart';
 
 class SpecificAdsScreen extends StatefulWidget {
   final HomeProductData product;
@@ -52,6 +53,12 @@ class SpecificAdsScreen extends StatefulWidget {
 
 class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
   int _selectedTabIndex = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    MarketplaceAnalyticsService().trackInteraction(widget.product.id, 'view');
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -491,6 +498,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
   }
 
   void _onChatTapped(BuildContext context) {
+    MarketplaceAnalyticsService().trackInteraction(widget.product.id, 'chat');
     AuthGate.check(context, () {
       final id = widget.product.id.isNotEmpty
           ? widget.product.id

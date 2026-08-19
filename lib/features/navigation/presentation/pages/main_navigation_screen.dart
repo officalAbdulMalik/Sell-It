@@ -25,16 +25,19 @@ class MainNavigationScreen extends StatefulWidget {
 
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   late final PersistentTabController _controller;
+  late final MyAdsBloc _myAdsBloc;
 
   @override
   void initState() {
     super.initState();
     _controller = PersistentTabController(initialIndex: widget.initialIndex);
+    _myAdsBloc = MyAdsBloc(repository: MyAdsRepository())..add(GetMyAdsRequested());
   }
 
   @override
   void dispose() {
     _controller.dispose();
+    _myAdsBloc.close();
     super.dispose();
   }
 
@@ -74,6 +77,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     // Auth-guard for Chat (1), My Ads (3), Account (4)
     if (index == 1 || index == 3 || index == 4) {
       AuthGate.check(context, () {
+        if (index == 3 && _controller.index != 3) {
+          _myAdsBloc.add(GetMyAdsRequested());
+        }
         setState(() => _controller.index = index);
       });
     } else {
@@ -92,9 +98,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) =>
-          MyAdsBloc(repository: MyAdsRepository())..add(GetMyAdsRequested()),
+    return BlocProvider.value(
+      value: _myAdsBloc,
       child: PersistentTabView.custom(
         context,
         controller: _controller,

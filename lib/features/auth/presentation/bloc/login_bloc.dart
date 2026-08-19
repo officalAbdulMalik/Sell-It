@@ -140,7 +140,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     SocialLoginRequestEvent event,
     Emitter<LoginState> emit,
   ) async {
-    emit(LoginLoading());
+    emit(LoginLoading(provider: event.authProvider));
     try {
       final socialAuthService = SocialAuthService();
       Map<String, String>? socialData;

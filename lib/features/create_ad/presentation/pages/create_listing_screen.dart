@@ -460,14 +460,14 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
             // SizedBox(height: 14.h),
 
             // Choose from library
-            // TextButton.icon(
-            //   onPressed: _pickFromLibrary,
-            //   icon: Image.asset(AppImages.upload, height: 15.h, width: 14.w),
-            //   label: Text(
-            //     'Choose from library',
-            //     style: AppTextStyles.buttonText5,
-            //   ),
-            // ),
+            TextButton.icon(
+              onPressed: _pickFromLibrary,
+              icon: Image.asset(AppImages.upload, height: 15.h, width: 14.w),
+              label: Text(
+                'Choose from library',
+                style: AppTextStyles.buttonText5,
+              ),
+            ),
             SizedBox(height: 30.h),
           ],
         ),

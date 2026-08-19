@@ -16,7 +16,6 @@ import 'package:share_plus/share_plus.dart';
 import 'package:cell_it/l10n/app_localizations.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
-
 class PublicProfileScreen extends StatelessWidget {
   const PublicProfileScreen({super.key});
 
@@ -26,13 +25,16 @@ class PublicProfileScreen extends StatelessWidget {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
     return Scaffold(
-        backgroundColor: AppColors.bgColor,
+      backgroundColor: AppColors.bgColor,
       appBar: AppBar(
         backgroundColor: AppColors.whiteColor,
         elevation: 0,
-        leadingWidth: 70.w, // Increase leading width so the icon has room to move without shrinking
+        leadingWidth: 70
+            .w, // Increase leading width so the icon has room to move without shrinking
         leading: Padding(
-          padding: EdgeInsets.only(left: 15.w), // Apply padding to the IconButton, not the icon itself
+          padding: EdgeInsets.only(
+            left: 15.w,
+          ), // Apply padding to the IconButton, not the icon itself
           child: IconButton(
             icon: Image.asset(
               AppImages.arrowleft,
@@ -63,8 +65,7 @@ class PublicProfileScreen extends StatelessWidget {
                     if (state is PublicProfileLoaded) {
                       final profile = state.profileData.profile;
                       final name = profile?.name ?? l10n.unknownUser;
-                      final url =
-                          'cellit://user/${profile?.id ?? ''}';
+                      final url = 'cellit://user/${profile?.id ?? ''}';
                       SharePlus.instance.share(
                         ShareParams(
                           text:
@@ -173,7 +174,8 @@ class PublicProfileScreen extends StatelessWidget {
                     ],
 
                     // About Card
-                    if (profile?.about != null && profile!.about!.isNotEmpty) ...[
+                    if (profile?.about != null &&
+                        profile!.about!.isNotEmpty) ...[
                       AboutCard(about: profile.about!),
                       SizedBox(height: 24.h),
                     ],

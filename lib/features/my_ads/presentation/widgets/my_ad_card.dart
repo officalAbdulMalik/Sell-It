@@ -100,15 +100,16 @@ class _MyAdCardState extends State<MyAdCard> {
                     : CrossAxisAlignment.start,
                 children: [
                   // ── Rejected: Policy Violation box ────────────────────────────
-                  if (_isRejected && ad.rejectionReason != null) ...[
+                  if (_isRejected) ...[
                     SizedBox(height: 10.h),
                     _PolicyViolationBox(
                       title: ad.rejectionTitle ?? 'Policy Violation',
-                      reason: ad.rejectionReason!,
+                      reason:
+                          ad.rejectionReason ?? 'Fix the issues and resubmit.',
                     ),
                     SizedBox(height: 10.h),
                     Align(
-                      alignment: Alignment.centerRight,
+                      alignment: Alignment.centerLeft,
                       child: _ResubmitButton(
                         onTap: () async {
                           if (_isDeleting) return;
@@ -677,7 +678,7 @@ class _MyAdCardState extends State<MyAdCard> {
                                   fit: StackFit.expand,
                                   children: [
                                     CachedNetworkImage(
-                                      imageUrl: ad.imageUrl,
+                                      imageUrl: ad.thumbnailUrl!,
                                       fit: BoxFit.cover,
                                       fadeInDuration: Duration.zero,
                                       fadeOutDuration: Duration.zero,

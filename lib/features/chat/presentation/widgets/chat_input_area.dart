@@ -30,6 +30,8 @@ class ChatInputArea extends StatefulWidget {
   final VoidCallback? onLocationFetchEnd;
   final bool isSending;
   final bool isChatEmpty;
+  final bool showOfferButton;
+  final int adPrice;
 
   const ChatInputArea({
     super.key,
@@ -42,6 +44,8 @@ class ChatInputArea extends StatefulWidget {
     this.onLocationFetchEnd,
     this.isSending = false,
     this.isChatEmpty = false,
+    this.showOfferButton = false,
+    this.adPrice = 0,
   });
 
   @override
@@ -337,33 +341,35 @@ class _ChatInputAreaState extends State<ChatInputArea> {
           ),
         ),
         SizedBox(width: 9.w),
-        GestureDetector(
-          onTap: () => _showOfferBottomSheet(context),
-          behavior: HitTestBehavior.opaque,
-          child: Container(
-            height: Responsive.isTablet(context) ? 36.h : 30.h,
-            alignment: Alignment.center,
-            padding: EdgeInsets.symmetric(
-              horizontal: Responsive.isTablet(context) ? 12.59.w : 7.w,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.stepperTextColor.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(18.r),
-              border: Border.all(
-                width: 1.5,
-                color: AppColors.stepperTextColor.withValues(alpha: 0.19),
+        if (widget.showOfferButton) ...[
+          GestureDetector(
+            onTap: () => _showOfferBottomSheet(context),
+            behavior: HitTestBehavior.opaque,
+            child: Container(
+              height: Responsive.isTablet(context) ? 36.h : 30.h,
+              alignment: Alignment.center,
+              padding: EdgeInsets.symmetric(
+                horizontal: Responsive.isTablet(context) ? 12.59.w : 7.w,
               ),
-            ),
-            child: Text(
-              'Offer',
-              style: AppTextStyles.title3.copyWith(
-                color: AppColors.stepperTextColor,
-                fontSize: Responsive.isTablet(context) ? 13.sp : 12.sp,
+              decoration: BoxDecoration(
+                color: AppColors.stepperTextColor.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(18.r),
+                border: Border.all(
+                  width: 1.5,
+                  color: AppColors.stepperTextColor.withValues(alpha: 0.19),
+                ),
+              ),
+              child: Text(
+                'Offer',
+                style: AppTextStyles.title3.copyWith(
+                  color: AppColors.stepperTextColor,
+                  fontSize: Responsive.isTablet(context) ? 13.sp : 12.sp,
+                ),
               ),
             ),
           ),
-        ),
-        SizedBox(width: 9.w),
+          SizedBox(width: 9.w),
+        ],
         GestureDetector(
           onTap: () {
             if (widget.isSending) return;
@@ -726,7 +732,10 @@ class _ChatInputAreaState extends State<ChatInputArea> {
           elevation: 0,
           insetPadding: EdgeInsets.zero,
           alignment: Alignment.bottomCenter,
-          child: OfferBottomSheet(onSendOffer: widget.onSendOffer),
+          child: OfferBottomSheet(
+            onSendOffer: widget.onSendOffer,
+            adPrice: widget.adPrice,
+          ),
         ),
       );
     } else {
@@ -739,7 +748,10 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               MediaQuery.of(context).size.height * (isLandscape ? 0.92 : 0.85),
         ),
         builder: (context) {
-          return OfferBottomSheet(onSendOffer: widget.onSendOffer);
+          return OfferBottomSheet(
+            onSendOffer: widget.onSendOffer,
+            adPrice: widget.adPrice,
+          );
         },
       );
     }

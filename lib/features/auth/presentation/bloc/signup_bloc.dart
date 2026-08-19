@@ -78,7 +78,7 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
     SocialSignupRequestEvent event,
     Emitter<SignupState> emit,
   ) async {
-    emit(SignupLoading());
+    emit(SignupLoading(provider: event.authProvider));
     try {
       final socialAuthService = SocialAuthService();
       Map<String, String>? socialData;

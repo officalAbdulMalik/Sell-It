@@ -73,8 +73,10 @@ class Routes {
           settings: settings,
         );
       case RoutesName.home:
+        final homeArgs = settings.arguments as Map<String, dynamic>? ?? {};
+        final initialIndex = homeArgs['initialIndex'] as int? ?? 0;
         return MaterialPageRoute(
-          builder: (context) => const MainNavigationScreen(),
+          builder: (context) => MainNavigationScreen(initialIndex: initialIndex),
           settings: settings,
         );
       case RoutesName.onboarding:

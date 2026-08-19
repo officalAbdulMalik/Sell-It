@@ -7,7 +7,9 @@ class LocationService {
 
   /// Fetches the current location string (e.g. "Lahore, Pakistan").
   /// Returns the cached location if available, otherwise prompts for GPS.
-  static Future<String> getCurrentLocation({bool promptPermission = false}) async {
+  static Future<String> getCurrentLocation({
+    bool promptPermission = false,
+  }) async {
     final prefs = await SharedPreferences.getInstance();
     final cached = prefs.getString(_locationCacheKey);
     if (cached != null && cached.isNotEmpty) {
@@ -23,7 +25,9 @@ class LocationService {
     await prefs.setString(_locationCacheKey, locationStr);
   }
 
-  static Future<String> _fetchAndCacheLocation({bool promptPermission = false}) async {
+  static Future<String> _fetchAndCacheLocation({
+    bool promptPermission = false,
+  }) async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
@@ -46,20 +50,24 @@ class LocationService {
       }
 
       // Fetch actual position
-      Position? position = await getRawPosition(promptPermission: promptPermission);
+      Position? position = await getRawPosition(
+        promptPermission: promptPermission,
+      );
       if (position == null) return 'Location Not Available';
 
       // Reverse geocode
-      List<Placemark> placemarks =
-          await placemarkFromCoordinates(position.latitude, position.longitude);
+      List<Placemark> placemarks = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
 
       if (placemarks.isNotEmpty) {
         Placemark place = placemarks[0];
-        
+
         // Extract useful parts, e.g. "Lahore, Pakistan" or "Gulberg, Lahore"
         String city = place.locality ?? place.subAdministrativeArea ?? '';
         String country = place.country ?? '';
-        
+
         String locationStr = '';
         if (city.isNotEmpty && country.isNotEmpty) {
           locationStr = '$city, $country';
@@ -80,12 +88,14 @@ class LocationService {
     } catch (e) {
       print('Location fetch error: $e');
     }
-    
+
     return 'Location Not Available';
   }
 
   /// Gets the raw Position if permissions are granted, otherwise requests them if promptPermission is true.
-  static Future<Position?> getRawPosition({bool promptPermission = false}) async {
+  static Future<Position?> getRawPosition({
+    bool promptPermission = false,
+  }) async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) return null;
@@ -100,7 +110,8 @@ class LocationService {
       if (permission == LocationPermission.deniedForever) return null;
 
       return await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.medium);
+        desiredAccuracy: LocationAccuracy.medium,
+      );
     } catch (e) {
       print('Error getting raw position: $e');
       return null;
@@ -108,13 +119,19 @@ class LocationService {
   }
 
   /// Gets the raw Position and reverse geocodes it, returning a detailed map.
-  static Future<Map<String, dynamic>?> getCurrentLocationDetails({bool promptPermission = true}) async {
+  static Future<Map<String, dynamic>?> getCurrentLocationDetails({
+    bool promptPermission = true,
+  }) async {
     try {
-      Position? position = await getRawPosition(promptPermission: promptPermission);
+      Position? position = await getRawPosition(
+        promptPermission: promptPermission,
+      );
       if (position == null) return null;
 
       List<Placemark> placemarks = await placemarkFromCoordinates(
-          position.latitude, position.longitude);
+        position.latitude,
+        position.longitude,
+      );
 
       if (placemarks.isNotEmpty) {
         Placemark place = placemarks[0];

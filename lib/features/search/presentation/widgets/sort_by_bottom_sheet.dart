@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -80,9 +82,12 @@ class SortByBottomSheet extends StatelessWidget {
             child: Column(
               children: sortOptions.entries.map((entry) {
                 final isSelected = entry.key == currentSort;
+
                 return InkWell(
                   onTap: () {
-                    context.read<SearchBloc>().add(SearchSortChanged(entry.key));
+                    context.read<SearchBloc>().add(
+                      SearchSortChanged(entry.key),
+                    );
                     Navigator.pop(context);
                   },
                   child: Container(

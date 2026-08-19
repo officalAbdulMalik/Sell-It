@@ -1,5 +1,7 @@
+import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
 import 'package:cell_it/core/widgets/universal_product_card.dart';
@@ -62,42 +64,55 @@ class CategoryProductsScreen extends StatelessWidget {
       ),
       body: items.isEmpty
           ? _EmptyState(categoryName: categoryName)
-          : GridView.builder(
-              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 160.h),
-              itemCount: items.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 14.h,
-                crossAxisSpacing: 12.w,
-                childAspectRatio: AppLayout.adGridAspectRatio,
+          : SingleChildScrollView(
+              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final crossAxisCount = 2;
+                  final spacing = 12.w;
+                  final itemWidth =
+                      (constraints.maxWidth - spacing) / crossAxisCount;
+
+                  return Wrap(
+                    spacing: spacing,
+                    runSpacing: 12.h,
+                    children: items.map((item) {
+                      return SizedBox(
+                        width: itemWidth,
+                        child: UniversalProductCard(
+                          id: item.id,
+                          title: item.displayTitle,
+                          price: item.displayPrice,
+                          location: item.location,
+                          timeAgo: item.timeAgo,
+                          tag: item.aiAnalysis.detectedCondition.isNotEmpty
+                              ? item.aiAnalysis.detectedCondition
+                              : 'Used',
+                          imageUrl: item.firstImage.isNotEmpty
+                              ? ApiUrl.resolveUrl(item.firstImage)
+                              : AppImages.notfound,
+                          videoUrl: item.videoUrl,
+                          rawItem: item,
+                          onTap: () {
+                            Navigator.of(context, rootNavigator: true).push(
+                              MaterialPageRoute(
+                                builder: (_) => FeedAdDetailScreen(
+                                  id: item.id,
+                                  previewItem: item,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      );
+                    }).toList(),
+                  );
+                },
               ),
-              itemBuilder: (_, i) {
-                final item = items[i];
-                return UniversalProductCard(
-                  id: item.id,
-                  title: item.displayTitle,
-                  price: item.displayPrice,
-                  location: item.location,
-                  timeAgo: item.timeAgo,
-                  tag: item.aiAnalysis.detectedCondition,
-                  imageUrl: item.firstImage,
-                  videoUrl: item.videoUrl,
-                  rawItem: item,
-                  onTap: () {
-                    Navigator.of(context, rootNavigator: true).push(
-                      MaterialPageRoute(
-                        builder: (_) => FeedAdDetailScreen(id: item.id, previewItem: item),
-                      ),
-                    );
-                  },
-                );
-              },
             ),
     );
   }
 }
-
-
 
 // ── Empty state ───────────────────────────────────────────────────────────────
 

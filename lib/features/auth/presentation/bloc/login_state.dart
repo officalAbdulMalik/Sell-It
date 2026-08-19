@@ -9,7 +9,12 @@ sealed class LoginState extends Equatable {
 
 final class LoginInitial extends LoginState {}
 
-final class LoginLoading extends LoginState {}
+final class LoginLoading extends LoginState {
+  final String provider;
+  const LoginLoading({this.provider = 'email'});
+  @override
+  List<Object> get props => [provider];
+}
 
 final class LoginLoaded extends LoginState {
   final LoginResponseModel loginResponseModel;

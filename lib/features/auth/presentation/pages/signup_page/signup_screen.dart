@@ -108,7 +108,11 @@ class _SignupScreenState extends State<SignupScreen> {
                   CustomTextField(
                     controller: nameController,
                     hintText: 'e.g., Alex Doe',
-                    prefixIcon: Image.asset(AppImages.personIcon, width: 24.r, height: 24.r),
+                    prefixIcon: Image.asset(
+                      AppImages.personIcon,
+                      width: 24.r,
+                      height: 24.r,
+                    ),
                     onChanged: (_) {
                       if (_errorMessage != null) {
                         setState(() => _errorMessage = null);
@@ -126,7 +130,11 @@ class _SignupScreenState extends State<SignupScreen> {
                     keyboardType: TextInputType.emailAddress,
                     controller: emailController,
                     hintText: 'alex@example.com',
-                    prefixIcon: Image.asset(AppImages.emailIcon, width: 24.r, height: 24.r),
+                    prefixIcon: Image.asset(
+                      AppImages.emailIcon,
+                      width: 24.r,
+                      height: 24.r,
+                    ),
                     onChanged: (_) {
                       if (_errorMessage != null) {
                         setState(() => _errorMessage = null);
@@ -191,7 +199,9 @@ class _SignupScreenState extends State<SignupScreen> {
                         );
                       }
                       if (state is SignupLoaded) {
-                        context.read<ProfileBloc>().add(FetchUserProfileEvent());
+                        context.read<ProfileBloc>().add(
+                          FetchUserProfileEvent(),
+                        );
                         Navigator.pushReplacementNamed(
                           context,
                           RoutesName.home,
@@ -205,7 +215,8 @@ class _SignupScreenState extends State<SignupScreen> {
                       return ButtonComponent(
                         text: 'Create Account',
                         showIconLeft: false,
-                        isLoading: state is SignupLoading,
+                        isLoading:
+                            state is SignupLoading && state.provider == 'email',
                         onPressed: () {
                           if (_validateForm()) {
                             context.read<SignupBloc>().add(
@@ -228,24 +239,42 @@ class _SignupScreenState extends State<SignupScreen> {
                   const AuthOrDivider(),
                   SizedBox(height: 34.h),
 
-                  SocialButtonComponent(
-                    image: AppImages.googleIcon,
-                    text: 'Continue with google',
-                    onTap: () {
-                      context.read<SignupBloc>().add(
-                        const SocialSignupRequestEvent(authProvider: 'google'),
+                  BlocBuilder<SignupBloc, SignupState>(
+                    builder: (context, state) {
+                      return SocialButtonComponent(
+                        image: AppImages.googleIcon,
+                        text: 'Continue with google',
+                        isLoading:
+                            state is SignupLoading &&
+                            state.provider == 'google',
+                        onTap: () {
+                          context.read<SignupBloc>().add(
+                            const SocialSignupRequestEvent(
+                              authProvider: 'google',
+                            ),
+                          );
+                        },
                       );
                     },
                   ),
 
                   if (Platform.isIOS) ...[
                     SizedBox(height: 12.h),
-                    SocialButtonComponent(
-                      image: AppImages.appleIcon,
-                      text: 'Continue with Apple',
-                      onTap: () {
-                        context.read<SignupBloc>().add(
-                          const SocialSignupRequestEvent(authProvider: 'apple'),
+                    BlocBuilder<SignupBloc, SignupState>(
+                      builder: (context, state) {
+                        return SocialButtonComponent(
+                          image: AppImages.appleIcon,
+                          text: 'Continue with Apple',
+                          isLoading:
+                              state is SignupLoading &&
+                              state.provider == 'apple',
+                          onTap: () {
+                            context.read<SignupBloc>().add(
+                              const SocialSignupRequestEvent(
+                                authProvider: 'apple',
+                              ),
+                            );
+                          },
                         );
                       },
                     ),

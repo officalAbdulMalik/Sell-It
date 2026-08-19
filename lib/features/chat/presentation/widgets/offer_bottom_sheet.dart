@@ -15,7 +15,10 @@ class OfferBottomSheet extends StatefulWidget {
   )?
   onSendOffer;
 
-  const OfferBottomSheet({super.key, this.onSendOffer});
+  /// The actual listing price in whole units (e.g. 850 for Rs 850).
+  final int adPrice;
+
+  const OfferBottomSheet({super.key, this.onSendOffer, this.adPrice = 0});
 
   @override
   State<OfferBottomSheet> createState() => _OfferBottomSheetState();
@@ -24,11 +27,40 @@ class OfferBottomSheet extends StatefulWidget {
 class _OfferBottomSheetState extends State<OfferBottomSheet> {
   int _selectedOfferIndex = 0;
   bool _isLoading = false;
-  final List<Map<String, dynamic>> _offers = [
-    {'amount': '765', 'percentage': '90%', 'label': 'Best Chance'},
-    {'amount': '723', 'percentage': '85%', 'label': 'Fair Offer'},
-    {'amount': '680', 'percentage': '80%', 'label': 'Low Offer'},
-  ];
+  late List<Map<String, dynamic>> _offers;
+
+  @override
+  void initState() {
+    super.initState();
+    _offers = _buildOffers(widget.adPrice);
+  }
+
+  List<Map<String, dynamic>> _buildOffers(int adPrice) {
+    if (adPrice <= 0) {
+      return [
+        {'amount': '0', 'percentage': '90%', 'label': 'Best Chance'},
+        {'amount': '0', 'percentage': '85%', 'label': 'Fair Offer'},
+        {'amount': '0', 'percentage': '80%', 'label': 'Low Offer'},
+      ];
+    }
+    return [
+      {
+        'amount': (adPrice * 0.90).round().toString(),
+        'percentage': '90%',
+        'label': 'Best Chance',
+      },
+      {
+        'amount': (adPrice * 0.85).round().toString(),
+        'percentage': '85%',
+        'label': 'Fair Offer',
+      },
+      {
+        'amount': (adPrice * 0.80).round().toString(),
+        'percentage': '80%',
+        'label': 'Low Offer',
+      },
+    ];
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +80,7 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
                   color: Colors.black.withValues(alpha: 0.1),
                   blurRadius: 20,
                   spreadRadius: 5,
-                )
+                ),
               ]
             : null,
         borderRadius: isTablet
@@ -196,7 +228,7 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
                   });
                   widget.onSendOffer!(
                     _offers[_selectedOfferIndex]['amount'],
-                    'Rs 450',
+                    'Rs ${widget.adPrice}',
                     _offers[_selectedOfferIndex]['percentage'],
                     (success) {
                       if (mounted) {

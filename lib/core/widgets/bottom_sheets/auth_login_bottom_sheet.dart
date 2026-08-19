@@ -179,10 +179,7 @@ class _AuthLoginBottomSheetState extends State<AuthLoginBottomSheet> {
               CustomTextField(
                 controller: passwordController,
                 hintText: '**********',
-                prefixIcon: Image.asset(
-                  AppImages.passwordIcon,
-                  scale: 4.sp,
-                ),
+                prefixIcon: Image.asset(AppImages.passwordIcon, scale: 4.sp),
                 obscureText: true,
                 onChanged: (value) {
                   if (_errorMessage != null) {
@@ -222,7 +219,8 @@ class _AuthLoginBottomSheetState extends State<AuthLoginBottomSheet> {
                   }
                 },
                 builder: (context, state) {
-                  final isLoading = state is LoginLoading;
+                  final isLoading =
+                      state is LoginLoading && state.provider == 'email';
                   return ButtonComponent(
                     text: 'Sign in',
                     width: double.infinity,
@@ -236,10 +234,7 @@ class _AuthLoginBottomSheetState extends State<AuthLoginBottomSheet> {
                               final password = passwordController.text.trim();
                               context.read<LoginBloc>().add(
                                 LoginRequestEvent(
-                                  data: {
-                                    'email': email,
-                                    'password': password,
-                                  },
+                                  data: {'email': email, 'password': password},
                                 ),
                               );
                             }
@@ -255,29 +250,41 @@ class _AuthLoginBottomSheetState extends State<AuthLoginBottomSheet> {
 
               SizedBox(height: 24.h),
 
-              SocialButtonComponent(
-                image: AppImages.googleIcon,
-                text: 'Continue with Google',
-                onTap: () {
-                  context.read<LoginBloc>().add(
-                    const SocialLoginRequestEvent(authProvider: 'google'),
+              BlocBuilder<LoginBloc, LoginState>(
+                builder: (context, state) {
+                  return SocialButtonComponent(
+                    image: AppImages.googleIcon,
+                    text: 'Continue with Google',
+                    isLoading:
+                        state is LoginLoading && state.provider == 'google',
+                    onTap: () {
+                      context.read<LoginBloc>().add(
+                        const SocialLoginRequestEvent(authProvider: 'google'),
+                      );
+                    },
                   );
                 },
               ),
 
               if (Platform.isIOS) ...[
                 SizedBox(height: 12.h),
-                SocialButtonComponent(
-                  image: AppImages.appleIcon,
-                  text: 'Continue with Apple',
-                  onTap: () {
-                    context.read<LoginBloc>().add(
-                      const SocialLoginRequestEvent(authProvider: 'apple'),
+                BlocBuilder<LoginBloc, LoginState>(
+                  builder: (context, state) {
+                    return SocialButtonComponent(
+                      image: AppImages.appleIcon,
+                      text: 'Continue with Apple',
+                      isLoading:
+                          state is LoginLoading && state.provider == 'apple',
+                      onTap: () {
+                        context.read<LoginBloc>().add(
+                          const SocialLoginRequestEvent(authProvider: 'apple'),
+                        );
+                      },
                     );
                   },
                 ),
               ],
-              
+
               SizedBox(height: 24.h),
 
               AuthFooterLink(

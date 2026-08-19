@@ -34,7 +34,7 @@ class VideoCacheManager {
       await controller.dispose();
       rethrow;
     }
-    
+
     // Check again in case multiple requests for the same URL were fired concurrently
     if (_cache.containsKey(url)) {
       await controller.dispose(); // discard the duplicate
@@ -48,11 +48,11 @@ class VideoCacheManager {
 
     return controller;
   }
-  
+
   void removeController(String url) {
-     final controller = _cache.remove(url);
-     _usageOrder.remove(url);
-     controller?.dispose();
+    final controller = _cache.remove(url);
+    _usageOrder.remove(url);
+    controller?.dispose();
   }
 
   void clearCache() {
