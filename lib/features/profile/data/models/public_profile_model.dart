@@ -95,12 +95,16 @@ class Performance {
 
 class PublishedListings {
   int? count;
+  int? totalPages;
+  int? page;
   List<ListingData>? data;
 
-  PublishedListings({this.count, this.data});
+  PublishedListings({this.count, this.totalPages, this.page, this.data});
 
   PublishedListings.fromJson(Map<String, dynamic> json) {
     count = json['count'];
+    totalPages = json['totalPages'];
+    page = json['page'];
     if (json['data'] != null) {
       data = <ListingData>[];
       json['data'].forEach((v) {
