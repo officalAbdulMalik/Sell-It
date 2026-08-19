@@ -53,7 +53,7 @@ class SearchRepository {
 
     final uri = Uri.parse(baseEndpoint).replace(queryParameters: queryParams);
 
-    final response = await _api.getApiOptionalAuth(uri.toString(), token);
+    final response = await _api.getApiAuthorized(uri.toString(), token ?? '');
 
     return SearchResponseModel.fromJson(response as Map<String, dynamic>);
   }

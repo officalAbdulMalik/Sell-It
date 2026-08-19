@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:cell_it/features/search/presentation/bloc/search_event.dart';
 import 'package:cell_it/features/search/presentation/bloc/search_state.dart';
 import 'package:cell_it/features/search/data/repository/search_repository.dart';
@@ -100,6 +101,38 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     SearchSortChanged event,
     Emitter<SearchState> emit,
   ) async {
+    if (event.sortOption == 'nearest' && (_currentFilters['lat'] == null || _currentFilters['lng'] == null)) {
+      emit(SearchLoading());
+      try {
+        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        if (!serviceEnabled) {
+          emit(const SearchError('Location services are disabled. Cannot sort by nearest.'));
+          return;
+        }
+        LocationPermission permission = await Geolocator.checkPermission();
+        if (permission == LocationPermission.denied) {
+          permission = await Geolocator.requestPermission();
+          if (permission == LocationPermission.denied) {
+            emit(const SearchError('Location permissions are denied. Cannot sort by nearest.'));
+            return;
+          }
+        }
+        if (permission == LocationPermission.deniedForever) {
+          emit(const SearchError('Location permissions are permanently denied. Cannot sort by nearest.'));
+          return;
+        }
+        Position position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.low,
+        );
+        _currentFilters = Map.from(_currentFilters);
+        _currentFilters['lat'] = position.latitude;
+        _currentFilters['lng'] = position.longitude;
+      } catch (e) {
+        emit(SearchError('Failed to get location: $e'));
+        return;
+      }
+    }
+
     _currentSort = event.sortOption;
     _currentPage = 1;
     emit(SearchLoading());
@@ -165,6 +198,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
                 filters: _currentFilters,
                 currentPage: _currentPage,
                 totalPages: _totalPages,
+                totalResults: response.total,
                 hasReachedMax: _currentPage >= _totalPages,
               ),
             );
@@ -233,6 +267,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
               filters: _currentFilters,
               currentPage: _currentPage,
               totalPages: _totalPages,
+              totalResults: response.total,
               hasReachedMax: _currentPage >= _totalPages,
             ),
           );

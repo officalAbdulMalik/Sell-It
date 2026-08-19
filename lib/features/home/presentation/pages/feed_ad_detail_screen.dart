@@ -50,17 +50,35 @@ import 'package:cell_it/features/home/presentation/widgets/home_top_bar.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
 import 'package:cell_it/features/home/presentation/widgets/tablet_navigation_bar.dart';
 
-class FeedAdDetailScreen extends StatefulWidget {
+class FeedAdDetailScreen extends StatelessWidget {
   final String id;
   final FeedItemModel? previewItem;
 
   const FeedAdDetailScreen({super.key, required this.id, this.previewItem});
 
   @override
-  State<FeedAdDetailScreen> createState() => _FeedAdDetailScreenState();
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => FeedAdBloc()),
+        BlocProvider(create: (_) => RecommendedAdsBloc()),
+      ],
+      child: FeedAdDetailView(id: id, previewItem: previewItem),
+    );
+  }
 }
 
-class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
+class FeedAdDetailView extends StatefulWidget {
+  final String id;
+  final FeedItemModel? previewItem;
+
+  const FeedAdDetailView({super.key, required this.id, this.previewItem});
+
+  @override
+  State<FeedAdDetailView> createState() => _FeedAdDetailViewState();
+}
+
+class _FeedAdDetailViewState extends State<FeedAdDetailView> {
   int _selectedTabIndex = 0;
 
   @override

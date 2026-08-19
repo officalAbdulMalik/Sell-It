@@ -41,6 +41,7 @@ class SearchLoaded extends SearchState {
   final Map<String, dynamic> filters;
   final int currentPage;
   final int totalPages;
+  final int totalResults;
   final bool hasReachedMax;
 
   const SearchLoaded({
@@ -50,6 +51,7 @@ class SearchLoaded extends SearchState {
     required this.filters,
     this.currentPage = 1,
     this.totalPages = 1,
+    this.totalResults = 0,
     this.hasReachedMax = false,
   });
 
@@ -60,6 +62,7 @@ class SearchLoaded extends SearchState {
     Map<String, dynamic>? filters,
     int? currentPage,
     int? totalPages,
+    int? totalResults,
     bool? hasReachedMax,
   }) {
     return SearchLoaded(
@@ -69,6 +72,7 @@ class SearchLoaded extends SearchState {
       filters: filters ?? this.filters,
       currentPage: currentPage ?? this.currentPage,
       totalPages: totalPages ?? this.totalPages,
+      totalResults: totalResults ?? this.totalResults,
       hasReachedMax: hasReachedMax ?? this.hasReachedMax,
     );
   }
@@ -81,6 +85,7 @@ class SearchLoaded extends SearchState {
     filters,
     currentPage,
     totalPages,
+    totalResults,
     hasReachedMax,
   ];
 }

@@ -349,7 +349,7 @@ class _FilterScreenState extends State<FilterScreen> {
 
             String apiPosted = '';
             if (_selectedPosted == 'Today')
-              apiPosted = 'day';
+              apiPosted = 'today';
             else if (_selectedPosted == 'This week')
               apiPosted = 'week';
             else if (_selectedPosted == 'This month')
@@ -397,6 +397,7 @@ class _FilterScreenState extends State<FilterScreen> {
                 'radius': apiRadius,
             };
             if (context.mounted) {
+              FocusScope.of(context).unfocus();
               final searchBloc = context.read<SearchBloc>();
               searchBloc.add(SearchFilterApplied(filters));
 

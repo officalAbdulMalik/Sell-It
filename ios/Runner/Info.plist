@@ -49,5 +49,27 @@
 	<string>This app needs access to location when open to show your current city and country in the home screen.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
 	<string>This app needs access to location to show your current city and country.</string>
+	<key>NSCameraUsageDescription</key>
+	<string>This app requires access to the camera to allow you to take photos and videos for your ads or profile.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This app requires access to the photo library to allow you to upload images and videos for your ads or profile.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app requires access to the microphone to allow you to record audio for videos or voice notes in chat.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+		<string>remote-notification</string>
+	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.283848642540-gaiecmef95j1nlprmkr8pp94ugd45isu</string>
+			</array>
+		</dict>
+	</array>
 </dict>
 </plist>
