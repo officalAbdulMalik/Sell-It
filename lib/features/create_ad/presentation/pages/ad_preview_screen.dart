@@ -18,7 +18,6 @@ import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_bloc.
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_event.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
 
 class AdPreviewScreen extends StatefulWidget {
@@ -103,12 +102,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
           },
           builder: (context, state) {
             final isLoading = state is UpdateAssessmentLoading;
-            if (Responsive.isTablet(context)) {
-              return Scaffold(
-                backgroundColor: AppColors.bgColor,
-                body: _buildTabletLayout(isLoading, context),
-              );
-            }
+            
             return _buildMobileLayout(isLoading, context);
           },
         ),
@@ -135,8 +129,8 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
               child: SingleChildScrollView(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: 33.w,
-                    vertical: 40.h,
+                    horizontal: 33.sp,
+                    vertical: 40.sp,
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -149,7 +143,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                             if (widget.videoPath != null)
                               AppVideoPlayer(
                                 videoPath: widget.videoPath!,
-                                height: 400.h,
+                                height: 400.sp,
                               )
                             else
                               VideoPlayerPlaceholder(
@@ -157,7 +151,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                                 progress: 0.25,
                                 timeText: '0:36 / 3:47',
                               ),
-                            SizedBox(height: 32.h),
+                            SizedBox(height: 32.sp),
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton(
@@ -181,7 +175,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12.r),
                                   ),
-                                  padding: EdgeInsets.symmetric(vertical: 24.h),
+                                  padding: EdgeInsets.symmetric(vertical: 24.sp),
                                 ),
                                 child: isLoading
                                     ? const CircularProgressIndicator(
@@ -200,7 +194,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                           ],
                         ),
                       ),
-                      SizedBox(width: 32.w),
+                      SizedBox(width: 32.sp),
                       // Right Column: Details & Tabs
                       Expanded(
                         flex: 15,
@@ -208,13 +202,13 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             AdPreviewInfoCard(data: widget.data),
-                            SizedBox(height: 24.h),
+                            SizedBox(height: 24.sp),
                             AdPreviewTabBar(
                               selectedIndex: _selectedTabIndex,
                               onTabChanged: (index) =>
                                   setState(() => _selectedTabIndex = index),
                             ),
-                            SizedBox(height: 24.h),
+                            SizedBox(height: 24.sp),
                             if (_selectedTabIndex == 0)
                               AdPreviewOverviewTab(data: widget.data),
                             if (_selectedTabIndex == 1)
@@ -247,7 +241,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
       body: Stack(
         children: [
           SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 200.h),
+            padding: EdgeInsets.fromLTRB(16.sp, 16.sp, 16.sp, 200.sp),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -259,15 +253,15 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                     progress: 0.25,
                     timeText: '0:36 / 3:47',
                   ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 16.sp),
                 AdPreviewInfoCard(data: widget.data),
-                SizedBox(height: 10.h),
+                SizedBox(height: 10.sp),
                 AdPreviewTabBar(
                   selectedIndex: _selectedTabIndex,
                   onTabChanged: (index) =>
                       setState(() => _selectedTabIndex = index),
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 16.sp),
                 if (_selectedTabIndex == 0)
                   AdPreviewOverviewTab(data: widget.data),
                 if (_selectedTabIndex == 1)

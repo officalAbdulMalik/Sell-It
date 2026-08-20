@@ -1,9 +1,9 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/configs/components/custom_app_bar.dart';
+import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:cell_it/core/services/image_upload_service.dart';
-import 'package:cell_it/core/utils/responsive.dart';
-import 'package:cell_it/core/widgets/bottom_sheets/help_center_bottom_sheet.dart';
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_event.dart';
@@ -12,9 +12,6 @@ import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_det
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_event.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_state.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
-import 'package:cell_it/configs/components/custom_text_field.dart';
-import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_preview_screen.dart';
-import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/city_search_bottom_sheet.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -201,13 +198,13 @@ class _EditAdScreenState extends State<EditAdScreen> {
           borderRadius: BorderRadius.circular(16.r),
         ),
         child: Container(
-          width: 327.w,
-          padding: EdgeInsets.fromLTRB(10.w, 28.h, 10.w, 28.h),
+          width: 327.sp,
+          padding: EdgeInsets.fromLTRB(10.sp, 28.sp, 10.sp, 28.sp),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Image.asset(AppImages.danger, height: 125.h, width: 125.w),
-              SizedBox(height: 24.h),
+              Image.asset(AppImages.danger, height: 125.sp, width: 125.sp),
+              SizedBox(height: 24.sp),
               Text(
                 'Leave ad editing?',
                 textAlign: TextAlign.center,
@@ -220,7 +217,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                   color: const Color(0xFF343A40),
                 ),
               ),
-              SizedBox(height: 8.h),
+              SizedBox(height: 8.sp),
               Text(
                 "Your unsaved changes will be lost.",
                 textAlign: TextAlign.center,
@@ -233,11 +230,11 @@ class _EditAdScreenState extends State<EditAdScreen> {
                   color: const Color(0xFF6C6C6C),
                 ),
               ),
-              SizedBox(height: 32.h),
+              SizedBox(height: 32.sp),
               // Yes — leave
               SizedBox(
                 width: double.infinity,
-                height: 50.h,
+                height: 50.sp,
                 child: ElevatedButton(
                   onPressed: () {
                     Navigator.of(dialogContext).pop(); // close dialog
@@ -261,11 +258,11 @@ class _EditAdScreenState extends State<EditAdScreen> {
                   ),
                 ),
               ),
-              SizedBox(height: 12.h),
+              SizedBox(height: 12.sp),
               // No — stay
               SizedBox(
                 width: double.infinity,
-                height: 50.h,
+                height: 50.sp,
                 child: TextButton(
                   onPressed: () => Navigator.of(dialogContext).pop(),
                   style: TextButton.styleFrom(
@@ -401,21 +398,9 @@ class _EditAdScreenState extends State<EditAdScreen> {
         },
         child: Scaffold(
           backgroundColor: AppColors.bgColor,
-          appBar: AppBar(
-            backgroundColor: AppColors.whiteColor,
-            elevation: 0,
-            leading: Padding(
-              padding: EdgeInsets.only(left: 32.w),
-              child: const BackIconWidget(),
-            ),
-            title: Text(
-              'Edit Ad',
-              style: AppTextStyles.description.copyWith(
-                fontSize: 18.sp,
-                color: AppColors.blackTextColor,
-              ),
-            ),
-            centerTitle: false,
+          appBar: CustomAppBar(
+            title: 'Edit Ad',
+            onBackPressed: () => _showLeaveDialog(),
           ),
           body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
             builder: (context, state) {
@@ -439,7 +424,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const _SectionLabel('THUMBNAIL'),
-                        SizedBox(height: 8.h),
+                        SizedBox(height: 8.sp),
                         Stack(
                           children: [
                             ClipRRect(
@@ -448,7 +433,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                                   ? Image.file(
                                       _localThumbnailFile!,
                                       width: double.infinity,
-                                      height: 200.h,
+                                      height: 200.sp,
                                       fit: BoxFit.cover,
                                     )
                                   : (_thumbnailUrl != null &&
@@ -456,12 +441,12 @@ class _EditAdScreenState extends State<EditAdScreen> {
                                       ? Image.network(
                                           _thumbnailUrl!,
                                           width: double.infinity,
-                                          height: 200.h,
+                                          height: 200.sp,
                                           fit: BoxFit.cover,
                                         )
                                       : Container(
                                           width: double.infinity,
-                                          height: 200.h,
+                                          height: 200.sp,
                                           color: Colors.grey.shade200,
                                           child: Icon(
                                             Icons.image,
@@ -471,12 +456,12 @@ class _EditAdScreenState extends State<EditAdScreen> {
                                         ),
                             ),
                             Positioned(
-                              top: 8.h,
-                              right: 8.w,
+                              top: 8.sp,
+                              right: 8.sp,
                               child: GestureDetector(
                                 onTap: _pickThumbnail,
                                 child: Container(
-                                  padding: EdgeInsets.all(6.w),
+                                  padding: EdgeInsets.all(6.sp),
                                   decoration: BoxDecoration(
                                     color: AppColors.whiteColor.withOpacity(
                                       0.8,
@@ -503,7 +488,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const _SectionLabel('TITLE'),
-                        SizedBox(height: 4.h),
+                        SizedBox(height: 4.sp),
                         TextFormField(
                           initialValue: _title,
                           onChanged: (val) => _title = val,
@@ -535,7 +520,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const _SectionLabel('PRICE'),
-                              SizedBox(height: 4.h),
+                              SizedBox(height: 4.sp),
                               Text(
                                 'Rs $_price',
                                 style: AppTextStyles.description.copyWith(
@@ -547,18 +532,18 @@ class _EditAdScreenState extends State<EditAdScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: 8.w),
+                      SizedBox(width: 8.sp),
                       Expanded(
                         child: _ReviewCard(
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               const _SectionLabel('CONDITION'),
-                              SizedBox(height: 8.h),
+                              SizedBox(height: 8.sp),
                               Container(
                                 padding: EdgeInsets.symmetric(
-                                  horizontal: 12.w,
-                                  vertical: 4.h,
+                                  horizontal: 12.sp,
+                                  vertical: 4.sp,
                                 ),
                                 decoration: BoxDecoration(
                                   color: AppColors.stepperTextColor.withValues(
@@ -589,7 +574,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const _SectionLabel('CATEGORY'),
-                        SizedBox(height: 4.h),
+                        SizedBox(height: 4.sp),
                         TextFormField(
                           initialValue: _category,
                           onChanged: (val) => _category = val,
@@ -618,7 +603,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const _SectionLabel('DESCRIPTION'),
-                        SizedBox(height: 4.h),
+                        SizedBox(height: 4.sp),
                         TextFormField(
                           initialValue: _description,
                           onChanged: (val) => _description = val,
@@ -668,7 +653,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           const _SectionLabel('LOCATION'),
-                          SizedBox(height: 8.h),
+                          SizedBox(height: 8.sp),
                           Row(
                             children: [
                               Icon(
@@ -676,7 +661,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                                 color: AppColors.stepperTextColor,
                                 size: 20.sp,
                               ),
-                              SizedBox(width: 8.w),
+                              SizedBox(width: 8.sp),
                               Expanded(
                                 child: Text(
                                   _location.isNotEmpty
@@ -705,19 +690,19 @@ class _EditAdScreenState extends State<EditAdScreen> {
 
                   // DETAILS Card
                   _ReviewCard(
-                    padding: EdgeInsets.only(top: 11.h, bottom: 10.h),
+                    padding: EdgeInsets.only(top: 11.sp, bottom: 10.sp),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 14.w),
+                          padding: EdgeInsets.symmetric(horizontal: 14.sp),
                           child: const _SectionLabel('DETAILS'),
                         ),
-                        SizedBox(height: 12.h),
+                        SizedBox(height: 12.sp),
 
                         ..._buildDetailsList(),
 
-                        SizedBox(height: 12.h),
+                        SizedBox(height: 12.sp),
                         Center(
                           child: GestureDetector(
                             onTap: _addNewField,
@@ -729,7 +714,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                                   color: AppColors.stepperTextColor,
                                   size: 18.sp,
                                 ),
-                                SizedBox(width: 4.w),
+                                SizedBox(width: 4.sp),
                                 Text(
                                   'Add new field',
                                   style: TextStyle(
@@ -743,11 +728,11 @@ class _EditAdScreenState extends State<EditAdScreen> {
                             ),
                           ),
                         ),
-                        SizedBox(height: 4.h),
+                        SizedBox(height: 4.sp),
                       ],
                     ),
                   ),
-                  SizedBox(height: 24.h),
+                  SizedBox(height: 24.sp),
                   BlocBuilder<EditAdBloc, EditAdState>(
                     builder: (context, editState) {
                       final isSubmitting = editState is EditAdLoading;
@@ -761,26 +746,9 @@ class _EditAdScreenState extends State<EditAdScreen> {
                   ),
                 ];
 
-                final isTablet = Responsive.isTablet(context);
-
                 return SingleChildScrollView(
-                  padding: isTablet
-                      ? EdgeInsets.symmetric(horizontal: 90.w, vertical: 30.h)
-                      : EdgeInsets.fromLTRB(16.w, 19.h, 16.w, 32.h),
-                  child: isTablet
-                      ? Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Expanded(
-                              flex: 10,
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: formFields,
-                              ),
-                            ),
-                          ],
-                        )
-                      : Column(
+                  padding: EdgeInsets.fromLTRB(16.sp, 19.sp, 16.sp, 32.sp),
+                  child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [...formFields],
                         ),
@@ -807,10 +775,10 @@ class _ReviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.only(bottom: 12.h),
+      margin: EdgeInsets.only(bottom: 12.sp),
       padding:
           padding ??
-          EdgeInsets.only(top: 11.h, left: 14.w, right: 14.w, bottom: 10.h),
+          EdgeInsets.only(top: 11.sp, left: 14.sp, right: 14.sp, bottom: 10.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(10.r),
@@ -852,7 +820,7 @@ class _ReviewDetailRow extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.symmetric(vertical: 14.h, horizontal: 14.w),
+          padding: EdgeInsets.symmetric(vertical: 14.sp, horizontal: 14.sp),
           child: Row(
             children: [
               Expanded(
@@ -891,14 +859,14 @@ class _ReviewDetailRow extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: 12.sp),
               if (onDelete != null)
                 GestureDetector(
                   onTap: onDelete,
                   child: Image.asset(
                     AppImages.deleteIcon,
-                    height: 18.h,
-                    width: 18.w,
+                    height: 18.sp,
+                    width: 18.sp,
                   ),
                 ),
             ],
@@ -939,8 +907,8 @@ class _AddDetailDialogState extends State<_AddDetailDialog> {
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
       child: Container(
-        width: 327.w,
-        padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 24.h),
+        width: 327.sp,
+        padding: EdgeInsets.fromLTRB(16.sp, 24.sp, 16.sp, 24.sp),
         child: Form(
           key: _formKey,
           child: Column(
@@ -954,12 +922,12 @@ class _AddDetailDialogState extends State<_AddDetailDialog> {
                   fontWeight: FontWeight.w700,
                 ),
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 16.sp),
               Text(
                 'Field Name',
                 style: AppTextStyles.labelText.copyWith(fontSize: 12.sp),
               ),
-              SizedBox(height: 6.h),
+              SizedBox(height: 6.sp),
               CustomTextField(
                 controller: _labelController,
                 hintText: 'e.g. Warranty',
@@ -970,12 +938,12 @@ class _AddDetailDialogState extends State<_AddDetailDialog> {
                   return null;
                 },
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 16.sp),
               Text(
                 'Value',
                 style: AppTextStyles.labelText.copyWith(fontSize: 12.sp),
               ),
-              SizedBox(height: 6.h),
+              SizedBox(height: 6.sp),
               CustomTextField(
                 controller: _valueController,
                 hintText: 'e.g. 1 Year Apple Care',
@@ -986,12 +954,12 @@ class _AddDetailDialogState extends State<_AddDetailDialog> {
                   return null;
                 },
               ),
-              SizedBox(height: 24.h),
+              SizedBox(height: 24.sp),
               Row(
                 children: [
                   Expanded(
                     child: SizedBox(
-                      height: 44.h,
+                      height: 44.sp,
                       child: TextButton(
                         onPressed: () => Navigator.of(context).pop(),
                         style: TextButton.styleFrom(
@@ -1013,10 +981,10 @@ class _AddDetailDialogState extends State<_AddDetailDialog> {
                       ),
                     ),
                   ),
-                  SizedBox(width: 12.w),
+                  SizedBox(width: 12.sp),
                   Expanded(
                     child: SizedBox(
-                      height: 44.h,
+                      height: 44.sp,
                       child: ElevatedButton(
                         onPressed: () {
                           if (_formKey.currentState!.validate()) {

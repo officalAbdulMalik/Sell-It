@@ -4,7 +4,6 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
-import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:video_player/video_player.dart';
@@ -22,7 +21,7 @@ class RejectedOverviewTab extends StatelessWidget {
       children: [
         // Description Block
         Container(
-          padding: EdgeInsets.all(16.w),
+          padding: EdgeInsets.all(16.sp),
           decoration: BoxDecoration(
             color: AppColors.whiteColor,
             borderRadius: BorderRadius.circular(12.r),
@@ -37,7 +36,7 @@ class RejectedOverviewTab extends StatelessWidget {
                   fontSize: 14.sp,
                 ),
               ),
-              SizedBox(height: 8.h),
+              SizedBox(height: 8.sp),
               Text(
                 'Selling my personal MacBook Pro 16" with M3 Pro chip — purchased directly from Apple in December 2023. My daily driver for video editing and software development, performing flawlessly.',
                 style: AppTextStyles.descriptions.copyWith(
@@ -46,7 +45,7 @@ class RejectedOverviewTab extends StatelessWidget {
                   height: 1.5,
                 ),
               ),
-              SizedBox(height: 8.h),
+              SizedBox(height: 8.sp),
               GestureDetector(
                 onTap: () {},
                 child: Row(
@@ -60,7 +59,7 @@ class RejectedOverviewTab extends StatelessWidget {
                         fontWeight: FontWeight.w600,
                       ),
                     ),
-                    SizedBox(width: 4.w),
+                    SizedBox(width: 4.sp),
                     Icon(
                       Icons.chevron_right,
                       size: 16.sp,
@@ -72,12 +71,12 @@ class RejectedOverviewTab extends StatelessWidget {
             ],
           ),
         ),
-        SizedBox(height: 12.h),
+        SizedBox(height: 12.sp),
 
-        if (!Responsive.isTablet(context)) ...[
+        ...[
           // Seller Profile
           Container(
-            padding: EdgeInsets.all(16.w),
+            padding: EdgeInsets.all(16.sp),
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
               borderRadius: BorderRadius.circular(12.r),
@@ -87,8 +86,8 @@ class RejectedOverviewTab extends StatelessWidget {
                 Stack(
                   children: [
                     Container(
-                      width: 44.w,
-                      height: 44.w,
+                      width: 44.sp,
+                      height: 44.sp,
                       decoration: BoxDecoration(
                         color: AppColors.stepperTextColor, // #4C6FFF
                         shape: BoxShape.circle,
@@ -108,8 +107,8 @@ class RejectedOverviewTab extends StatelessWidget {
                       bottom: 0,
                       right: 0,
                       child: Container(
-                        width: 12.w,
-                        height: 12.w,
+                        width: 12.sp,
+                        height: 12.sp,
                         decoration: BoxDecoration(
                           color: AppColors.liveColor, // #22C55E
                           shape: BoxShape.circle,
@@ -122,7 +121,7 @@ class RejectedOverviewTab extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(width: 12.w),
+                SizedBox(width: 12.sp),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,7 +134,7 @@ class RejectedOverviewTab extends StatelessWidget {
                           color: AppColors.titleTextColor,
                         ),
                       ),
-                      SizedBox(height: 2.h),
+                      SizedBox(height: 2.sp),
                       Text(
                         'Member since Jan 2022 · 47 listings',
                         style: AppTextStyles.descriptions.copyWith(
@@ -149,11 +148,11 @@ class RejectedOverviewTab extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
 
           // Safety Tips
           Container(
-            padding: EdgeInsets.all(16.w),
+            padding: EdgeInsets.all(16.sp),
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
               borderRadius: BorderRadius.circular(12.r),
@@ -168,7 +167,7 @@ class RejectedOverviewTab extends StatelessWidget {
                       size: 16.sp,
                       color: AppColors.titleTextColor,
                     ),
-                    SizedBox(width: 6.w),
+                    SizedBox(width: 6.sp),
                     Text(
                       'SAFETY TIPS',
                       style: AppTextStyles.title2.copyWith(
@@ -180,7 +179,7 @@ class RejectedOverviewTab extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 12.sp),
                 SafetyTipItem(text: 'Meet in a safe, public place to inspect.'),
                 SafetyTipItem(text: 'Never go alone to meet a buyer / seller.'),
                 SafetyTipItem(text: 'Never pay without seeing the item first.'),
@@ -191,7 +190,7 @@ class RejectedOverviewTab extends StatelessWidget {
             ),
           ),
         ],
-        SizedBox(height: 40.h),
+        SizedBox(height: 40.sp),
       ],
     );
   }
@@ -204,7 +203,7 @@ class SafetyTipItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 6.h),
+      padding: EdgeInsets.only(bottom: 6.sp),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

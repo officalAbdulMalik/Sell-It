@@ -3,6 +3,8 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:cell_it/core/utils/responsive.dart';
+
 // ─────────────────────────────────────────────────────────────────────────────
 /// Data model for a promote package.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -55,6 +57,8 @@ class PromotePackageCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
     return GestureDetector(
       onTap: onTap,
       child: Stack(
@@ -65,7 +69,7 @@ class PromotePackageCard extends StatelessWidget {
             width: double.infinity,
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
-              borderRadius: BorderRadius.circular(16.r),
+              borderRadius: BorderRadius.circular(isTablet ? 10.r : 16.r),
               border: Border.all(
                 color: isSelected
                     ? data.borderColor
@@ -74,30 +78,30 @@ class PromotePackageCard extends StatelessWidget {
               ),
             ),
             child: Padding(
-              padding: EdgeInsets.fromLTRB(14.w, 14.h, 12.w, 12.h),
+              padding: EdgeInsets.all(isTablet ? 8.sp : 12.sp),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Leave space at top for the badge when most popular
-                  if (data.isMostPopular) SizedBox(height: 8.h),
+                  if (data.isMostPopular) SizedBox(height: isTablet ? 4.sp : 8.sp),
 
                   // ── Icon ──────────────────────────────────────────────────
                   Container(
-                    width: 40.w,
-                    height: 40.w,
+                    width: isTablet ? 20.sp : 40.sp,
+                    height: isTablet ? 20.sp : 40.sp,
                     decoration: BoxDecoration(
                       color: data.imageContainerColor,
-                      borderRadius: BorderRadius.circular(8.r),
+                      borderRadius: BorderRadius.circular(isTablet ? 4.r : 8.r),
                     ),
                     child: Center(
                       child: Image.asset(
                         data.imagePath,
-                        width: 20.w,
-                        height: 20.w,
+                        width: isTablet ? 10.sp : 20.sp,
+                        height: isTablet ? 10.sp : 20.sp,
                       ),
                     ),
                   ),
-                  SizedBox(height: 12.h),
+                  SizedBox(height: isTablet ? 6.sp : 12.sp),
 
                   // ── Title & Subtitle ──────────────────────────────────────
                   Text(
@@ -105,35 +109,34 @@ class PromotePackageCard extends StatelessWidget {
                     style: AppTextStyles.title9.copyWith(
                       color: AppColors.blackColor,
                       fontWeight: FontWeight.w700,
-                      fontSize: 14.sp,
+                      fontSize: isTablet ? 5.5.sp : 14.sp,
                     ),
                   ),
-                  SizedBox(height: 2.h),
+                  SizedBox(height: 2.sp),
                   Text(
                     data.subtitle,
                     style: AppTextStyles.bodyMedium19.copyWith(
-                      fontSize: 10.sp,
-                      color: AppColors
-                          .cardLightTextColor, // A grey color is better here
+                      fontSize: isTablet ? 4.5.sp : 10.sp,
+                      color: AppColors.cardLightTextColor,
                     ),
                   ),
-                  SizedBox(height: 12.h),
+                  SizedBox(height: isTablet ? 6.sp : 12.sp),
 
                   // ── Price ─────────────────────────────────────────────────
                   Text(
                     data.price,
                     style: AppTextStyles.bodyMedium15.copyWith(
-                      fontSize: 18.sp,
+                      fontSize: isTablet ? 7.sp : 18.sp,
                       color: AppColors.blackColor,
                       fontWeight: FontWeight.bold,
                     ),
                   ),
-                  SizedBox(height: 12.h),
+                  SizedBox(height: isTablet ? 6.sp : 12.sp),
 
                   // ── Feature bullets ───────────────────────────────────────
                   ...data.features.map(
                     (f) => Padding(
-                      padding: EdgeInsets.only(bottom: 6.h),
+                      padding: EdgeInsets.only(bottom: isTablet ? 3.sp : 6.sp),
                       child: _FeatureBullet(
                         label: f,
                         bulletColor: data.borderColor,
@@ -156,25 +159,27 @@ class PromotePackageCard extends StatelessWidget {
             ),
           ),
 
-          // ── "MOST POPULAR" badge — overlaid at top-right, zero layout cost ─
+          // ── "MOST POPULAR" badge ───────────────────────────────────────────
           if (data.isMostPopular)
             Positioned(
               top: 0,
               right: 0,
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                padding: EdgeInsets.symmetric(
+                  horizontal: isTablet ? 6.sp : 10.sp,
+                  vertical: isTablet ? 2.sp : 4.sp,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.primaryColor,
                   borderRadius: BorderRadius.only(
-                    topRight: Radius.circular(16.r),
-                    bottomLeft: Radius.circular(16.r),
+                    topRight: Radius.circular(isTablet ? 10.r : 16.r),
+                    bottomLeft: Radius.circular(isTablet ? 10.r : 16.r),
                   ),
                 ),
                 child: Text(
                   'MOST POPULAR',
                   style: AppTextStyles.bodyMedium15.copyWith(
-                    fontSize: 10.sp,
-
+                    fontSize: isTablet ? 4.5.sp : 10.sp,
                     color: AppColors.whiteColor,
                   ),
                 ),
@@ -197,16 +202,22 @@ class _FeatureBullet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Icon(Icons.check_circle, color: bulletColor, size: 11.sp),
-        SizedBox(width: 6.w),
+        Icon(
+          Icons.check_circle,
+          color: bulletColor,
+          size: isTablet ? 5.5.sp : 11.sp,
+        ),
+        SizedBox(width: isTablet ? 3.sp : 6.sp),
         Expanded(
           child: Text(
             label,
             style: AppTextStyles.bodyMedium19.copyWith(
               color: AppColors.blackColor,
+              fontSize: isTablet ? 4.5.sp : null,
             ),
           ),
         ),
@@ -217,8 +228,6 @@ class _FeatureBullet extends StatelessWidget {
 
 // ─────────────────────────────────────────────────────────────────────────────
 /// Bottom boost button.
-/// • Outlined  → light `backgroundColor` + colored `outlineColor` border + colored text
-/// • Filled    → solid `backgroundColor` + white text
 // ─────────────────────────────────────────────────────────────────────────────
 class _BoostButton extends StatelessWidget {
   final String label;
@@ -239,27 +248,22 @@ class _BoostButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     return GestureDetector(
       onTap: onTap,
       child: SizedBox(
         width: double.infinity,
-        height: 47.h,
+        height: isTablet ? 24.sp : 47.sp,
         child: DecoratedBox(
           decoration: BoxDecoration(
-            // Always use backgroundColor (light tint for outlined, solid for filled)
             color: backgroundColor,
-            borderRadius: BorderRadius.circular(8.r),
-            // border: isOutlined
-            //     ? Border.all(color: outlineColor, width: 1.5)
-            //     : null,
+            borderRadius: BorderRadius.circular(isTablet ? 4.r : 8.r),
           ),
           child: Center(
             child: Text(
               label,
               style: AppTextStyles.buttonText5.copyWith(
-                fontSize: 15.sp,
-
-                // Outlined → use outlineColor for text; Filled → use textColor
+                fontSize: isTablet ? 5.5.sp : 15.sp,
                 color: isOutlined ? outlineColor : textColor,
               ),
             ),

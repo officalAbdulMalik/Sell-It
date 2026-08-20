@@ -18,7 +18,7 @@ class AppVideoPlayer extends StatefulWidget {
   /// Remote URL. Used only when [videoPath] is null.
   final String? videoUrl;
 
-  /// Fixed display height. Defaults to 200.h.
+  /// Fixed display height. Defaults to 200.sp.
   final double? height;
 
   final bool isFullscreen;
@@ -148,7 +148,7 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
 
   @override
   Widget build(BuildContext context) {
-    final h = widget.height ?? 200.h;
+    final h = widget.height ?? 200.sp;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(12.r),
@@ -206,7 +206,7 @@ class _ErrorPlaceholder extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.error_outline, color: AppColors.redColor, size: 32.sp),
-            SizedBox(height: 8.h),
+            SizedBox(height: 8.sp),
             Text(
               'Could not load video',
               style: AppTextStyles.cardText.copyWith(
@@ -265,7 +265,7 @@ class _PlayerBody extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 0,
-            height: 70.h,
+            height: 70.sp,
             child: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -284,7 +284,7 @@ class _PlayerBody extends StatelessWidget {
           if (!value.isPlaying)
             Center(
               child: Container(
-                padding: EdgeInsets.all(12.w),
+                padding: EdgeInsets.all(12.sp),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: AppColors.blackColor.withValues(alpha: 0.45),
@@ -299,15 +299,15 @@ class _PlayerBody extends StatelessWidget {
 
           // ── Controls bar ─────────────────────────────────────────────────
           Positioned(
-            bottom: 10.h,
-            left: 10.w,
-            right: 10.w,
+            bottom: 10.sp,
+            left: 10.sp,
+            right: 10.sp,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Seek bar
                 _SeekBar(controller: controller, progress: progress),
-                SizedBox(height: 4.h),
+                SizedBox(height: 4.sp),
                 // Play · Volume · Time · Fullscreen row
                 Row(
                   children: [
@@ -319,7 +319,7 @@ class _PlayerBody extends StatelessWidget {
                         size: 20.sp,
                       ),
                     ),
-                    SizedBox(width: 7.w),
+                    SizedBox(width: 7.sp),
                     GestureDetector(
                       onTap: () {
                         controller.setVolume(
@@ -334,7 +334,7 @@ class _PlayerBody extends StatelessWidget {
                         size: 20.sp,
                       ),
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 8.sp),
                     Text(
                       '${formatDuration(position)} / ${formatDuration(duration)}',
                       style: TextStyle(
@@ -348,7 +348,7 @@ class _PlayerBody extends StatelessWidget {
                     GestureDetector(
                       onTap: onToggleFullScreen,
                       child: Container(
-                        padding: EdgeInsets.all(4.w),
+                        padding: EdgeInsets.all(4.sp),
                         color: Colors.transparent, // expand hit area
                         child: Icon(
                           isFullscreen
@@ -390,13 +390,13 @@ class _SeekBar extends StatelessWidget {
         controller.seekTo(target);
       },
       child: SizedBox(
-        height: 14.h, // larger touch target
+        height: 14.sp, // larger touch target
         child: Stack(
           alignment: Alignment.center,
           children: [
             // Track
             Container(
-              height: 2.h,
+              height: 2.sp,
               decoration: BoxDecoration(
                 color: AppColors.whiteColor.withValues(alpha: 0.35),
                 borderRadius: BorderRadius.circular(2.r),
@@ -408,7 +408,7 @@ class _SeekBar extends StatelessWidget {
               child: FractionallySizedBox(
                 widthFactor: progress,
                 child: Container(
-                  height: 2.h,
+                  height: 2.sp,
                   decoration: BoxDecoration(
                     color: AppColors.whiteColor,
                     borderRadius: BorderRadius.circular(2.r),
@@ -420,8 +420,8 @@ class _SeekBar extends StatelessWidget {
             Align(
               alignment: Alignment(progress * 2 - 1, 0),
               child: Container(
-                width: 10.w,
-                height: 10.w,
+                width: 10.sp,
+                height: 10.sp,
                 decoration: const BoxDecoration(
                   color: AppColors.whiteColor,
                   shape: BoxShape.circle,

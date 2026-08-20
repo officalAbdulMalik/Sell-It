@@ -36,17 +36,17 @@ class AccountScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(24.w, 24.h, 24.w, 140.h),
+      padding: EdgeInsets.fromLTRB(24.sp, 24.sp, 24.sp, 140.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Account', style: AppTextStyles.bodyMedium10),
-          SizedBox(height: 8.h),
+          SizedBox(height: 8.sp),
           Text(
             'Profile and settings will appear here.',
             style: AppTextStyles.description,
           ),
-          SizedBox(height: 28.h),
+          SizedBox(height: 28.sp),
           Expanded(
             child: Container(
               width: double.infinity,
@@ -54,7 +54,7 @@ class AccountScreen extends StatelessWidget {
                 color: AppColors.whiteColor.withValues(alpha: 0.72),
                 borderRadius: BorderRadius.circular(28.r),
               ),
-              padding: EdgeInsets.all(24.w),
+              padding: EdgeInsets.all(24.sp),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
@@ -65,7 +65,7 @@ class AccountScreen extends StatelessWidget {
                     backgroundColor: AppColors.redColor,
                     onPressed: () => _logout(context),
                   ),
-                  SizedBox(height: 12.h),
+                  SizedBox(height: 12.sp),
                   ElevatedButton(
                     onPressed: () async {
                       await SocialAuthService().signInWithGoogle();

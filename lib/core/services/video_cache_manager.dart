@@ -12,10 +12,11 @@ class VideoCacheManager {
 
   Future<VideoPlayerController> getController(String url) async {
     // If it's already in the cache, mark it as recently used and return it
-    if (_cache.containsKey(url)) {
+    final cached = _cache[url];
+    if (cached != null) {
       _usageOrder.remove(url);
       _usageOrder.add(url);
-      return _cache[url]!;
+      return cached;
     }
 
     // If cache is full, dispose the oldest controller
@@ -36,11 +37,12 @@ class VideoCacheManager {
     }
 
     // Check again in case multiple requests for the same URL were fired concurrently
-    if (_cache.containsKey(url)) {
+    final doubleCheck = _cache[url];
+    if (doubleCheck != null) {
       await controller.dispose(); // discard the duplicate
       _usageOrder.remove(url);
       _usageOrder.add(url);
-      return _cache[url]!;
+      return doubleCheck;
     }
 
     _cache[url] = controller;

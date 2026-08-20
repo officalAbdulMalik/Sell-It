@@ -1,6 +1,5 @@
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_bloc.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_event.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state.dart';
@@ -55,12 +54,7 @@ class AnalyzingVideoScreen extends StatelessWidget {
           }
         },
         builder: (context, state) {
-          if (Responsive.isTablet(context)) {
-            return Scaffold(
-              backgroundColor: AppColors.bgColor,
-              body: _buildTabletLayout(context, state),
-            );
-          }
+          
           return _buildMobileLayout(context, state);
         },
       ),
@@ -85,12 +79,12 @@ class AnalyzingVideoScreen extends StatelessWidget {
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 33.w, vertical: 40.h),
+                  padding: EdgeInsets.symmetric(horizontal: 33.sp, vertical: 40.sp),
                   child: Column(
                     children: [
                       // Video Player
-                      AppVideoPlayer(videoPath: videoPath, height: 400.h),
-                      SizedBox(height: 24.h),
+                      AppVideoPlayer(videoPath: videoPath, height: 400.sp),
+                      SizedBox(height: 24.sp),
                       // AI Extraction Card
                       if (state is AnalyzeVideoLoading || state is AnalyzeVideoInitial)
                         const AiExtractionCard(),
@@ -100,7 +94,7 @@ class AnalyzingVideoScreen extends StatelessWidget {
                           currentStep: state.currentStep,
                           statusMatrix: state.statusMatrix,
                         ),
-                      SizedBox(height: 100.h),
+                      SizedBox(height: 100.sp),
                     ],
                   ),
                 ),
@@ -122,11 +116,11 @@ class AnalyzingVideoScreen extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.all(16.w),
+          padding: EdgeInsets.all(16.sp),
           child: Column(
             children: [
               AppVideoPlayer(videoPath: videoPath),
-              SizedBox(height: 20.h),
+              SizedBox(height: 20.sp),
               if (state is AnalyzeVideoLoading || state is AnalyzeVideoInitial)
                 const AiExtractionCard(),
               if (state is AnalyzeVideoProgressState)

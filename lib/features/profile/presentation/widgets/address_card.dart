@@ -25,8 +25,8 @@ class AddressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: 16.h),
-      padding: EdgeInsets.all(16.w),
+      margin: EdgeInsets.only(bottom: 16.sp),
+      padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(12.r),
@@ -49,11 +49,11 @@ class AddressCard extends StatelessWidget {
                       ),
                     ),
                     if (isDefault) ...[
-                      SizedBox(width: 8.w),
+                      SizedBox(width: 8.sp),
                       Container(
                         padding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
-                          vertical: 4.h,
+                          horizontal: 8.sp,
+                          vertical: 4.sp,
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.containercolor,
@@ -70,7 +70,7 @@ class AddressCard extends StatelessWidget {
                     ],
                   ],
                 ),
-                SizedBox(height: 4.h),
+                SizedBox(height: 4.sp),
                 Text(
                   phone,
                   style: AppTextStyles.profileTitle.copyWith(
@@ -78,7 +78,7 @@ class AddressCard extends StatelessWidget {
                     fontSize: 12.sp,
                   ),
                 ),
-                SizedBox(height: 2.h),
+                SizedBox(height: 2.sp),
                 Text(
                   address,
                   style: AppTextStyles.profileTitle.copyWith(
@@ -98,12 +98,12 @@ class AddressCard extends StatelessWidget {
                   backgroundColor: AppColors.containercolor,
                   child: Image.asset(
                     AppImages.resubmit,
-                    height: 12.h,
-                    width: 12.w,
+                    height: 12.sp,
+                    width: 12.sp,
                   ),
                 ),
               ),
-              SizedBox(width: 8.w),
+              SizedBox(width: 8.sp),
               GestureDetector(
                 onTap: onDelete,
                 child: CircleAvatar(
@@ -111,8 +111,8 @@ class AddressCard extends StatelessWidget {
                   backgroundColor: AppColors.bannerColor1,
                   child: Image.asset(
                     AppImages.deleteAd,
-                    height: 12.h,
-                    width: 12.w,
+                    height: 12.sp,
+                    width: 12.sp,
                   ),
                 ),
               ),

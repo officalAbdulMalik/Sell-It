@@ -109,7 +109,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
       behavior: HitTestBehavior.opaque,
       onTap: () => Navigator.pop(context),
       child: Padding(
-        padding: EdgeInsets.only(top: 100.h),
+        padding: EdgeInsets.only(top: 100.sp),
         child: GestureDetector(
           onTap: () {},
           child: Container(
@@ -122,7 +122,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
               children: [
                 _buildHeader(context),
                 Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 20.w),
+                  padding: EdgeInsets.symmetric(horizontal: 20.sp),
                   child: CustomSearchTextField(
                     imagePath: AppImages.searchIcon,
                     searchController: _searchController,
@@ -136,7 +136,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                     },
                   ),
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 16.sp),
                 Expanded(
                   child: _isSearching
                       ? _buildSearchResults()
@@ -144,7 +144,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                           padding: EdgeInsets.zero,
                           children: [
                             _buildCurrentLocationTile(),
-                            SizedBox(height: 13.h),
+                            SizedBox(height: 13.sp),
                             _buildSectionHeader('RECENT'),
                             _buildRecentLocationTile(
                               'Brooklyn, New York',
@@ -158,10 +158,10 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                               'Austin, Texas',
                               'Texas, USA',
                             ),
-                            SizedBox(height: 13.h),
+                            SizedBox(height: 13.sp),
                             _buildSectionHeader('POPULAR CITIES'),
                             _buildPopularCitiesGrid(),
-                            SizedBox(height: 100.h),
+                            SizedBox(height: 100.sp),
                           ],
                         ),
                 ),
@@ -175,13 +175,13 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
 
   Widget _buildHeader(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
+      padding: EdgeInsets.fromLTRB(20.sp, 16.sp, 20.sp, 16.sp),
       child: Column(
         children: [
           Container(
-            width: 40.w,
-            height: 4.h,
-            margin: EdgeInsets.only(bottom: 16.h),
+            width: 40.sp,
+            height: 4.sp,
+            margin: EdgeInsets.only(bottom: 16.sp),
             decoration: BoxDecoration(
               color: const Color(0xFFE2E8F0),
               borderRadius: BorderRadius.circular(2.r),
@@ -193,11 +193,11 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                 onTap: () => Navigator.pop(context),
                 child: Image.asset(
                   AppImages.arrowleft,
-                  height: 24.h,
-                  width: 24.w,
+                  height: 24.sp,
+                  width: 24.sp,
                 ),
               ),
-              SizedBox(width: 16.w),
+              SizedBox(width: 16.sp),
               Text('Locations', style: AppTextStyles.labelText1),
               const Spacer(),
               GestureDetector(
@@ -237,17 +237,17 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
           border: Border.symmetric(
             horizontal: BorderSide(
               color: AppColors.locationBorderColor,
-              width: 1.w,
+              width: 1.sp,
             ),
           ),
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+          padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 16.sp),
           child: Row(
             children: [
               Container(
-                width: 48.w,
-                height: 48.w,
+                width: 48.sp,
+                height: 48.sp,
                 decoration: const BoxDecoration(
                   color: Color(0xFFE8F0FF),
                   shape: BoxShape.circle,
@@ -255,11 +255,11 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                 alignment: Alignment.center,
                 child: Image.asset(
                   AppImages.currentlocation,
-                  width: 20.w,
-                  height: 20.h,
+                  width: 20.sp,
+                  height: 20.sp,
                 ),
               ),
-              SizedBox(width: 16.w),
+              SizedBox(width: 16.sp),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -270,7 +270,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                         color: AppColors.blackTextColor,
                       ),
                     ),
-                    SizedBox(height: 4.h),
+                    SizedBox(height: 4.sp),
                     Text(
                       'Detected: $_currentLocation',
                       style: AppTextStyles.bodyMedium20.copyWith(
@@ -295,7 +295,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
 
   Widget _buildSectionHeader(String title) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w),
+      padding: EdgeInsets.symmetric(horizontal: 20.sp),
       child: Text(
         title,
         style: TextStyle(
@@ -316,17 +316,17 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
           border: Border.symmetric(
             horizontal: BorderSide(
               color: AppColors.locationBorderColor,
-              width: 1.w,
+              width: 1.sp,
             ),
           ),
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
+          padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 12.sp),
           child: Row(
             children: [
               Container(
-                width: 48.w,
-                height: 48.w,
+                width: 48.sp,
+                height: 48.sp,
                 decoration: const BoxDecoration(
                   color: Color(0xFFF5F6F8),
                   shape: BoxShape.circle,
@@ -338,7 +338,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                   size: 22.sp,
                 ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: 12.sp),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -349,7 +349,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                         color: AppColors.blackTextColor,
                       ),
                     ),
-                    SizedBox(height: 5.h),
+                    SizedBox(height: 5.sp),
                     Text(
                       country,
                       style: AppTextStyles.bodyMedium20.copyWith(
@@ -383,7 +383,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
     ];
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+      padding: EdgeInsets.fromLTRB(20.sp, 16.sp, 20.sp, 0),
       child: GridView.builder(
         itemCount: popularCities.length,
         shrinkWrap: true,
@@ -391,8 +391,8 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
         padding: EdgeInsets.zero,
         gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
           crossAxisCount: 3,
-          mainAxisSpacing: 12.h,
-          crossAxisSpacing: 12.w,
+          mainAxisSpacing: 12.sp,
+          crossAxisSpacing: 12.sp,
           childAspectRatio: 0.95,
         ),
         itemBuilder: (context, index) {
@@ -406,13 +406,13 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                 borderRadius: BorderRadius.circular(14.r),
                 border: Border.all(color: AppColors.locationBorderColor),
               ),
-              padding: EdgeInsets.all(11.w),
+              padding: EdgeInsets.all(11.sp),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    width: 28.w,
-                    height: 28.w,
+                    width: 28.sp,
+                    height: 28.sp,
                     decoration: const BoxDecoration(
                       color: Color(0xFFF5F6F8),
                       shape: BoxShape.circle,
@@ -420,8 +420,8 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                     alignment: Alignment.center,
                     child: Image.asset(
                       AppImages.greylocation,
-                      width: 13.w,
-                      height: 13.h,
+                      width: 13.sp,
+                      height: 13.sp,
                     ),
                   ),
                   const Spacer(),
@@ -432,7 +432,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                       color: AppColors.blackTextColor,
                     ),
                   ),
-                  SizedBox(height: 2.h),
+                  SizedBox(height: 2.sp),
                   Text(
                     country,
                     style: AppTextStyles.bodyMedium20.copyWith(
@@ -481,16 +481,16 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
               border: Border(
                 bottom: BorderSide(
                   color: AppColors.locationBorderColor,
-                  width: 1.w,
+                  width: 1.sp,
                 ),
               ),
             ),
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+            padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 16.sp),
             child: Row(
               children: [
                 Container(
-                  width: 48.w,
-                  height: 48.w,
+                  width: 48.sp,
+                  height: 48.sp,
                   decoration: const BoxDecoration(
                     color: Color(0xFFF5F6F8),
                     shape: BoxShape.circle,
@@ -498,11 +498,11 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                   alignment: Alignment.center,
                   child: Image.asset(
                     AppImages.greylocation,
-                    width: 20.w,
-                    height: 20.h,
+                    width: 20.sp,
+                    height: 20.sp,
                   ),
                 ),
-                SizedBox(width: 16.w),
+                SizedBox(width: 16.sp),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -513,7 +513,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                           color: AppColors.blackTextColor,
                         ),
                       ),
-                      SizedBox(height: 4.h),
+                      SizedBox(height: 4.sp),
                       Text(
                         adminName,
                         style: AppTextStyles.bodyMedium20.copyWith(

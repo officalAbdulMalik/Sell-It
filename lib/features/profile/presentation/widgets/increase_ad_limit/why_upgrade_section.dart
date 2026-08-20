@@ -22,13 +22,13 @@ class WhyUpgradeSection extends StatelessWidget {
             color: AppColors.limitColor,
           ),
         ),
-        SizedBox(height: 10.h),
+        SizedBox(height: 10.sp),
         GridView.count(
           crossAxisCount: 2,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          mainAxisSpacing: 12.h,
-          crossAxisSpacing: 12.w,
+          mainAxisSpacing: 12.sp,
+          crossAxisSpacing: 12.sp,
           childAspectRatio: 1.25,
           children: [
             _buildGridItem(
@@ -68,7 +68,7 @@ class WhyUpgradeSection extends StatelessWidget {
     required String subtitle,
   }) {
     return Container(
-      padding: EdgeInsets.all(12.w),
+      padding: EdgeInsets.all(12.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(14.r),
@@ -78,17 +78,17 @@ class WhyUpgradeSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            height: 40.h,
-            width: 40.w,
+            height: 40.sp,
+            width: 40.sp,
             alignment: Alignment.center,
-            //  padding: EdgeInsets.symmetric(vertical: 14.w, horizontal: 14.h),
+            //  padding: EdgeInsets.symmetric(vertical: 14.sp, horizontal: 14.sp),
             decoration: BoxDecoration(
               color: bgColor,
               borderRadius: BorderRadius.circular(11.r),
             ),
-            child: Image.asset(imagePath, height: 22.w, width: 22.w),
+            child: Image.asset(imagePath, height: 22.sp, width: 22.sp),
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: 10.sp),
           Text(
             title,
             style: AppTextStyles.profileTitle.copyWith(
@@ -97,7 +97,7 @@ class WhyUpgradeSection extends StatelessWidget {
               color: AppColors.limitColor,
             ),
           ),
-          SizedBox(height: 4.h),
+          SizedBox(height: 4.sp),
           Text(
             subtitle,
             style: AppTextStyles.profileSubtitle.copyWith(

@@ -22,17 +22,17 @@ class AdDetailsBottomBar extends StatelessWidget {
         MediaQuery.of(context).orientation == Orientation.landscape;
     return Container(
       padding: EdgeInsets.fromLTRB(
-        14.w,
-        isLandscape ? 12 : 16.h,
-        16.w,
-        isLandscape ? 16 : 32.h,
+        14.sp,
+        isLandscape ? 12 : 16.sp,
+        16.sp,
+        isLandscape ? 16 : 32.sp,
       ),
       decoration: BoxDecoration(
         color: AppColors.whiteColor.withValues(alpha: 0.96),
         border: Border(
           top: BorderSide(
             color: AppColors.whiteColor.withValues(alpha: 0.07),
-            width: 1.h,
+            width: 1.sp,
           ),
         ),
       ),
@@ -41,7 +41,7 @@ class AdDetailsBottomBar extends StatelessWidget {
           Expanded(
             flex: 1,
             child: SizedBox(
-              height: isLandscape ? 52 : 44.h,
+              height: isLandscape ? 52 : 44.sp,
               child: ElevatedButton.icon(
                 onPressed: onCallTapped,
                 style: ElevatedButton.styleFrom(
@@ -55,8 +55,8 @@ class AdDetailsBottomBar extends StatelessWidget {
                 ),
                 icon: Image.asset(
                   AppImages.phone,
-                  height: isLandscape ? 13 : 14.h,
-                  width: isLandscape ? 13 : 14.w,
+                  height: isLandscape ? 13 : 14.sp,
+                  width: isLandscape ? 13 : 14.sp,
                 ),
                 label: Text(
                   'Call',
@@ -67,11 +67,11 @@ class AdDetailsBottomBar extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: 12.sp),
           Expanded(
             flex: 2,
             child: SizedBox(
-              height: isLandscape ? 52 : 44.h,
+              height: isLandscape ? 52 : 44.sp,
               child: ElevatedButton.icon(
                 onPressed: isChatLoading ? null : onChatTapped,
                 style: ElevatedButton.styleFrom(
@@ -87,8 +87,8 @@ class AdDetailsBottomBar extends StatelessWidget {
                 ),
                 icon: isChatLoading
                     ? SizedBox(
-                        width: isLandscape ? 14 : 14.w,
-                        height: isLandscape ? 14 : 14.w,
+                        width: isLandscape ? 14 : 14.sp,
+                        height: isLandscape ? 14 : 14.sp,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: AppColors.whiteColor,
@@ -96,8 +96,8 @@ class AdDetailsBottomBar extends StatelessWidget {
                       )
                     : Image.asset(
                         AppImages.chatbuttonicon,
-                        height: isLandscape ? 13 : 14.63.h,
-                        width: isLandscape ? 13 : 14.63.w,
+                        height: isLandscape ? 13 : 14.63.sp,
+                        width: isLandscape ? 13 : 14.63.sp,
                       ),
                 label: Text(
                   'Chat',

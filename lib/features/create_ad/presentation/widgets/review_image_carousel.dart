@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/core/services/image_upload_service.dart';
-import 'package:cell_it/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
@@ -111,32 +110,10 @@ class _ReviewImageCarouselState extends State<ReviewImageCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    if (Responsive.isTablet(context)) {
-      return LayoutBuilder(
-        builder: (context, constraints) {
-          final spacing = 12.w;
-          final itemWidth = (constraints.maxWidth - spacing) / 2;
-          return Wrap(
-            spacing: spacing,
-            runSpacing: 12.h,
-            children: List.generate(_slots.length + 1, (index) {
-              if (index == _slots.length) {
-                return _AddImageTile(onTap: _pickAndUpload, width: itemWidth);
-              }
-              final slot = _slots[index];
-              return _ImageTile(
-                slot: slot,
-                onDelete: () => _deleteSlot(index),
-                width: itemWidth,
-              );
-            }),
-          );
-        },
-      );
-    }
+    
 
     return SizedBox(
-      height: 120.h,
+      height: 120.sp,
       child: ListView.builder(
         scrollDirection: Axis.horizontal,
         itemCount: _slots.length + 1,
@@ -164,13 +141,13 @@ class _ImageTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isNetworkUrl = slot.localPath.startsWith('http');
-    final actualWidth = width ?? 150.w;
-    final actualHeight = width ?? 150.h; // keep it square if width is provided
+    final actualWidth = width ?? 150.sp;
+    final actualHeight = width ?? 150.sp; // keep it square if width is provided
 
     return Container(
       width: actualWidth,
       height: actualHeight,
-      margin: width == null ? EdgeInsets.only(right: 7.w) : null,
+      margin: width == null ? EdgeInsets.only(right: 7.sp) : null,
       child: Stack(
         children: [
           // Image (local or network)
@@ -211,14 +188,14 @@ class _ImageTile extends StatelessWidget {
 
           // Delete button — top right
           Positioned(
-            top: 6.h,
-            right: 6.w,
+            top: 6.sp,
+            right: 6.sp,
             child: GestureDetector(
               onTap: onDelete,
               child: Image.asset(
                 AppImages.deleteIcon,
-                height: 25.h,
-                width: 25.w,
+                height: 25.sp,
+                width: 25.sp,
               ),
             ),
           ),
@@ -243,8 +220,8 @@ class _AddImageTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final actualWidth = width ?? 150.w;
-    final actualHeight = width ?? 150.h; // keep it square
+    final actualWidth = width ?? 150.sp;
+    final actualHeight = width ?? 150.sp; // keep it square
 
     return GestureDetector(
       onTap: onTap,
@@ -252,7 +229,7 @@ class _AddImageTile extends StatelessWidget {
         width: actualWidth,
         height: actualHeight,
         color: Color(0xffEDF1FF),
-        margin: width == null ? EdgeInsets.only(right: 7.w) : null,
+        margin: width == null ? EdgeInsets.only(right: 7.sp) : null,
         child: CustomPaint(
           painter: _DashedBorderPainter(
             borderRadius: 12.r,
@@ -263,8 +240,8 @@ class _AddImageTile extends StatelessWidget {
           ),
           child: Center(
             child: Container(
-              width: 50.w,
-              height: 50.w,
+              width: 50.sp,
+              height: 50.sp,
               decoration: const BoxDecoration(
                 color: Color(0xFF4C6FFF),
                 shape: BoxShape.circle,

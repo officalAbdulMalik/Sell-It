@@ -15,7 +15,7 @@ class PaymentFailedScreen extends StatelessWidget {
         child: Stack(
           children: [
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.w),
+              padding: EdgeInsets.symmetric(horizontal: 24.sp),
               child: Column(
                 children: [
                   Expanded(
@@ -24,15 +24,15 @@ class PaymentFailedScreen extends StatelessWidget {
                       children: [
                         // Decorative Failed Icon
                         SizedBox(
-                          width: 100.w,
-                          height: 100.w,
+                          width: 100.sp,
+                          height: 100.sp,
                           child: Stack(
                             alignment: Alignment.center,
                             children: [
                               // Light red halo
                               Container(
-                                width: 80.w,
-                                height: 80.w,
+                                width: 80.sp,
+                                height: 80.sp,
                                 decoration: BoxDecoration(
                                   color: const Color(
                                     0xFFEF4444,
@@ -42,8 +42,8 @@ class PaymentFailedScreen extends StatelessWidget {
                               ),
                               // Dark red circle
                               Container(
-                                width: 56.w,
-                                height: 56.w,
+                                width: 56.sp,
+                                height: 56.sp,
                                 decoration: const BoxDecoration(
                                   color: Color(0xFFEF4444),
                                   shape: BoxShape.circle,
@@ -57,7 +57,7 @@ class PaymentFailedScreen extends StatelessWidget {
                             ],
                           ),
                         ),
-                        SizedBox(height: 16.h),
+                        SizedBox(height: 16.sp),
                         Text(
                           'Payment failed',
                           style: AppTextStyles.profileTitle.copyWith(
@@ -66,7 +66,7 @@ class PaymentFailedScreen extends StatelessWidget {
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        SizedBox(height: 8.h),
+                        SizedBox(height: 8.sp),
                         Text(
                           'We couldn\'t process your payment. No charge was made — please try again or use a different method.',
                           style: AppTextStyles.profileSubtitle.copyWith(
@@ -76,11 +76,11 @@ class PaymentFailedScreen extends StatelessWidget {
                           ),
                           textAlign: TextAlign.center,
                         ),
-                        SizedBox(height: 16.h),
+                        SizedBox(height: 16.sp),
                         Container(
                           padding: EdgeInsets.symmetric(
-                            horizontal: 16.w,
-                            vertical: 12.h,
+                            horizontal: 16.sp,
+                            vertical: 12.sp,
                           ),
                           decoration: BoxDecoration(
                             color: const Color(0xFFF3F4F6),
@@ -120,7 +120,7 @@ class PaymentFailedScreen extends StatelessWidget {
                       Navigator.pop(context); // Go back
                     },
                   ),
-                  SizedBox(height: 12.h),
+                  SizedBox(height: 12.sp),
                   ButtonComponent(
                     text: 'Contact Support',
                     backgroundColor: const Color(0xFFDBEAFE),
@@ -131,13 +131,13 @@ class PaymentFailedScreen extends StatelessWidget {
                       Navigator.pop(context); // Go back
                     },
                   ),
-                  SizedBox(height: 24.h),
+                  SizedBox(height: 24.sp),
                 ],
               ),
             ),
             Positioned(
-              left: 16.w,
-              top: 16.w,
+              left: 16.sp,
+              top: 16.sp,
               child: GestureDetector(
                 onTap: () {
                   Navigator.pop(context);

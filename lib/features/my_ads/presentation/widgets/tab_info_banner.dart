@@ -20,7 +20,7 @@ class TabInfoBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 12.sp),
       decoration: BoxDecoration(
         color: bgColor,
         borderRadius: BorderRadius.circular(12.r),
@@ -29,8 +29,8 @@ class TabInfoBanner extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Image.asset(imagePath, height: 16.h, width: 16.w),
-          SizedBox(width: 8.w),
+          Image.asset(imagePath, height: 16.sp, width: 16.sp),
+          SizedBox(width: 8.sp),
           Expanded(
             child: Text(
               message,

@@ -43,7 +43,7 @@ class SocialButtonComponent extends StatelessWidget {
               ? [ThreeDotLoading(color: AppColors.stepperTextColor, size: 8.r)]
               : [
                   Image.asset(image, width: 24.r, height: 24.r),
-                  SizedBox(width: 8.w),
+                  SizedBox(width: 8.sp),
                   Text(
                     text,
                     style: AppTextStyles.buttonText2.copyWith(

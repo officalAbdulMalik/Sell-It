@@ -11,12 +11,16 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/price_formatter.dart';
 
+import 'package:cell_it/core/utils/responsive.dart';
+
 class AdRecommendedSection extends StatelessWidget {
   final String adId;
   const AdRecommendedSection({super.key, required this.adId});
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
     return BlocBuilder<RecommendedAdsBloc, RecommendedAdsState>(
       builder: (context, state) {
         if (state is RecommendedAdsLoading) {
@@ -24,12 +28,13 @@ class AdRecommendedSection extends StatelessWidget {
         } else if (state is RecommendedAdsError) {
           print('AdRecommendedSection Error: ${state.message}');
           return Container(
-            padding: EdgeInsets.all(16.h),
+            padding: EdgeInsets.all(16.sp),
             alignment: Alignment.center,
             child: Text(
               'Error: ${state.message}',
               style: AppTextStyles.descriptions.copyWith(
                 color: AppColors.errorTextColor,
+                fontSize: isTablet ? 4.5.sp : null,
               ),
               textAlign: TextAlign.center,
             ),
@@ -38,12 +43,12 @@ class AdRecommendedSection extends StatelessWidget {
           if (state.ads.isEmpty) {
             return Center(
               child: Padding(
-                padding: EdgeInsets.all(16.h),
+                padding: EdgeInsets.all(16.sp),
                 child: Text(
-                  'not recommded ads',
+                  'No recommended ads',
                   style: AppTextStyles.descriptions.copyWith(
                     color: AppColors.cardLightTextColor,
-                    fontSize: 14.sp,
+                    fontSize: isTablet ? 4.5.sp : 14.sp,
                   ),
                 ),
               ),
@@ -74,8 +79,13 @@ class AdRecommendedSection extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Recommended for you', style: AppTextStyles.labelText),
-              SizedBox(height: 10.h),
+              Text(
+                'Recommended for you',
+                style: AppTextStyles.labelText.copyWith(
+                  fontSize: isTablet ? 6.sp : null,
+                ),
+              ),
+              SizedBox(height: isTablet ? 6.sp : 10.sp),
               HomeProductGrid(
                 products: recommendedProducts,
                 visibilityKeyPrefix: 'recommended-ad-',

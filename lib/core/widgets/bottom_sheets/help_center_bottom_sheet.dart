@@ -88,12 +88,13 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
       behavior: HitTestBehavior.opaque,
       onTap: () => Navigator.pop(context),
       child: Padding(
-        padding: EdgeInsets.only(top: 54.h),
+        padding: EdgeInsets.only(top: 54.sp),
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
           child: Container(
             height: double.infinity,
+            width: double.infinity,
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
               borderRadius: BorderRadius.vertical(top: Radius.circular(38.r)),
@@ -102,11 +103,11 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(height: 5.h),
+                SizedBox(height: 5.sp),
                 Center(
                   child: Container(
-                    width: 36.w,
-                    height: 5.h,
+                    width: 36.sp,
+                    height: 5.sp,
                     decoration: BoxDecoration(
                       color: const Color(0xFFE2E8F0),
                       borderRadius: BorderRadius.circular(100.r),
@@ -125,25 +126,25 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
 
   Widget _buildHeader(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 5.h, 20.w, 16.h),
+      padding: EdgeInsets.fromLTRB(16.sp, 5.sp, 20.sp, 16.sp),
       decoration: const BoxDecoration(
         border: Border(bottom: BorderSide(color: Color(0xFFF1F5F9))),
       ),
       child: Column(
         children: [
-          SizedBox(height: 20.h),
+          SizedBox(height: 20.sp),
           Row(
             children: [
               const BackIconWidget(),
-              SizedBox(width: 12.w),
+              SizedBox(width: 12.sp),
               Text('Help Center', style: AppTextStyles.labelText1),
             ],
           ),
-          SizedBox(height: 27.h),
+          SizedBox(height: 27.sp),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 8.w),
+            padding: EdgeInsets.symmetric(horizontal: 8.sp),
             child: CustomSearchTextField(
-              height: 48.h,
+              height: 48.sp,
               hasShadow: false,
               imagePath: AppImages.searchIcon,
               searchController: _searchController,
@@ -151,7 +152,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
               hintText: "Search topics",
             ),
           ),
-          SizedBox(height: 25.h),
+          SizedBox(height: 25.sp),
         ],
       ),
     );
@@ -161,16 +162,16 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
     if (faqs.isEmpty && _searchQuery.isNotEmpty) {
       return ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.fromLTRB(20.w, 24.h, 20.w, 24.h),
+        padding: EdgeInsets.fromLTRB(20.sp, 24.sp, 20.sp, 24.sp),
         children: [
-          SizedBox(height: 50.h),
+          SizedBox(height: 50.sp),
           Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  height: 80.h,
-                  width: 80.w,
+                  height: 80.sp,
+                  width: 80.sp,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
@@ -178,18 +179,18 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
                   ),
                   child: Image.asset(
                     AppImages.notfound,
-                    height: 48.w,
-                    width: 48.w,
+                    height: 48.sp,
+                    width: 48.sp,
                   ),
                 ),
-                SizedBox(height: 24.h),
+                SizedBox(height: 24.sp),
                 Text(
                   'No Result Found',
                   style: AppTextStyles.headerText.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
-                SizedBox(height: 8.h),
+                SizedBox(height: 8.sp),
                 Text(
                   'We couldn\'t find any articles matching "$_searchQuery". Try a different term or get in touch with us.',
                   textAlign: TextAlign.center,
@@ -202,7 +203,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
               ],
             ),
           ),
-          SizedBox(height: 32.h),
+          SizedBox(height: 32.sp),
           _buildContactButtons(context),
         ],
       );
@@ -210,10 +211,10 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
 
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 24.h),
+      padding: EdgeInsets.fromLTRB(16.sp, 16.sp, 16.sp, 24.sp),
       children: [
         Text('FAQs', style: AppTextStyles.title.copyWith(fontSize: 24.sp)),
-        SizedBox(height: 20.h),
+        SizedBox(height: 20.sp),
         ...faqs.map((faq) => _buildFaqItem(faq['question']!, faq['answer']!)),
       ],
     );
@@ -224,7 +225,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
       children: [
         SizedBox(
           width: double.infinity,
-          height: 47.h,
+          height: 47.sp,
           child: ElevatedButton.icon(
             onPressed: () {
               Navigator.pop(context);
@@ -246,7 +247,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
                 borderRadius: BorderRadius.circular(12.r),
               ),
             ),
-            icon: Image.asset(AppImages.sss, height: 18.h, width: 18.w),
+            icon: Image.asset(AppImages.sss, height: 18.sp, width: 18.sp),
             label: Text(
               'Contact Support',
               style: AppTextStyles.buttonText.copyWith(
@@ -257,10 +258,10 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
             ),
           ),
         ),
-        SizedBox(height: 18.h),
+        SizedBox(height: 18.sp),
         SizedBox(
           width: double.infinity,
-          height: 47.h,
+          height: 47.sp,
           child: OutlinedButton.icon(
             onPressed: () {
               Navigator.pop(context);
@@ -281,8 +282,8 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
             ),
             icon: Image.asset(
               AppImages.bot,
-              height: 20.h,
-              width: 20.w,
+              height: 20.sp,
+              width: 20.sp,
               color: AppColors.titleTextColor,
             ),
             label: Text(
@@ -303,7 +304,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
     return Builder(
       builder: (context) {
         return Container(
-          margin: EdgeInsets.only(bottom: 12.h),
+          margin: EdgeInsets.only(bottom: 12.sp),
           decoration: BoxDecoration(
             color: AppColors.bgColor,
             borderRadius: BorderRadius.circular(12.r),
@@ -345,7 +346,7 @@ class BackIconWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => Navigator.pop(context),
-      child: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
+      child: Image.asset(AppImages.arrowleft, height: 24.sp, width: 24.sp),
     );
   }
 }
@@ -356,9 +357,9 @@ class wrapperContainer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 36.w,
-      height: 5.h,
-      margin: EdgeInsets.only(bottom: 16.h),
+      width: 36.sp,
+      height: 5.sp,
+      margin: EdgeInsets.only(bottom: 16.sp),
       decoration: BoxDecoration(
         color: const Color(0xFFE2E8F0),
         borderRadius: BorderRadius.circular(2.r),

@@ -71,8 +71,8 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
               final value = field.values.first;
               return Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: 15.w,
-                  vertical: 10.5.h,
+                  horizontal: 15.sp,
+                  vertical: 10.5.sp,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -106,7 +106,7 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
                 });
               },
               child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 16.h),
+                padding: EdgeInsets.symmetric(vertical: 16.sp),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -119,7 +119,7 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
                         color: AppColors.stepperTextColor,
                       ),
                     ),
-                    SizedBox(width: 4.w),
+                    SizedBox(width: 4.sp),
                     Icon(
                       _showAll ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
                       color: AppColors.stepperTextColor,

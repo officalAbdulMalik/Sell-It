@@ -47,7 +47,7 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
         backgroundColor: AppColors.whiteColor,
         elevation: 0,
         leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
+          icon: Image.asset(AppImages.arrowleft, width: 24.sp, height: 24.sp),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -63,36 +63,36 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.all(20.w),
+              padding: EdgeInsets.all(20.sp),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Name', style: AppTextStyles.labelText),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
                   CustomTextField(
                     controller: _nameController,
                     hintText: 'Enter your name',
                   ),
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 16.sp),
 
                   Text('Phone No.', style: AppTextStyles.labelText),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
                   PhoneField(
                     phoneController: _phoneController,
                     initialCountryCode: 'PK',
                   ),
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 16.sp),
 
                   Text('Address', style: AppTextStyles.labelText),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
                   CustomTextField(
                     controller: _addressController,
                     hintText: 'Enter your address',
                   ),
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 16.sp),
 
                   Text('City/Area', style: AppTextStyles.labelText),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
                   CustomTextField(
                     controller: _cityController,
                     hintText: 'Select city/area',
@@ -112,12 +112,12 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
                       color: AppColors.stepperTextColor,
                     ),
                   ),
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 16.sp),
                   Row(
                     children: [
                       SizedBox(
-                        width: 24.w,
-                        height: 24.h,
+                        width: 24.sp,
+                        height: 24.sp,
                         child: Checkbox(
                           value: _isDefault,
                           onChanged: (val) {
@@ -131,7 +131,7 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(width: 8.w),
+                      SizedBox(width: 8.sp),
                       Text(
                         'Set as default address',
                         style: AppTextStyles.buttonText1.copyWith(
@@ -146,7 +146,7 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
           ),
           SafeArea(
             child: Padding(
-              padding: EdgeInsets.all(20.w),
+              padding: EdgeInsets.all(20.sp),
               child: BlocConsumer<AddressBloc, AddressState>(
                 listener: (context, state) {
                   if (state.status == AddressStatus.error) {
@@ -167,7 +167,7 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
                     showIconLeft: false,
                     showIcon: false,
                     borderRadius: 12.r,
-                    height: 52.h,
+                    height: 52.sp,
                     isLoading: state.status == AddressStatus.actionLoading,
                     onPressed: () {
                       if (_nameController.text.trim().isEmpty ||

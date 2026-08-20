@@ -21,12 +21,12 @@ class HelpAndSupportScreen extends StatelessWidget {
         backgroundColor: AppColors.bgColor,
         elevation: 0,
         leading: IconButton(
-          padding: EdgeInsets.only(left: 32.w),
-          icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
+          padding: EdgeInsets.only(left: 32.sp),
+          icon: Image.asset(AppImages.arrowleft, height: 24.sp, width: 24.sp),
           onPressed: () => Navigator.pop(context),
         ),
         title: Padding(
-          padding: EdgeInsets.only(left: 10.w),
+          padding: EdgeInsets.only(left: 10.sp),
           child: Text(
             'Help & Support',
             style: AppTextStyles.labelText1.copyWith(
@@ -40,7 +40,7 @@ class HelpAndSupportScreen extends StatelessWidget {
       body: SafeArea(
         child: SingleChildScrollView(
           child: Padding(
-            padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 100.h),
+            padding: EdgeInsets.fromLTRB(16.sp, 16.sp, 16.sp, 100.sp),
             child: Container(
               decoration: BoxDecoration(
                 color: AppColors.whiteColor,

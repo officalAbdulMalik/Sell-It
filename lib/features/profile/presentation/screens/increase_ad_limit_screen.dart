@@ -26,28 +26,28 @@ class IncreaseAdLimitScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+          padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 14.sp),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const AdUsageCard(),
-              SizedBox(height: 10.h),
+              SizedBox(height: 10.sp),
               const ExtraAdPackCard(),
-              SizedBox(height: 10.h),
+              SizedBox(height: 10.sp),
               const DiscountBanner(),
-              SizedBox(height: 10.h),
+              SizedBox(height: 10.sp),
               const WhyUpgradeSection(),
-              SizedBox(height: 24.h),
+              SizedBox(height: 24.sp),
               const AboutAdLimitsBox(),
-              SizedBox(height: 24.h),
+              SizedBox(height: 24.sp),
               const ChecklistSection(),
-              SizedBox(height: 32.h),
+              SizedBox(height: 32.sp),
             ],
           ),
         ),
       ),
       bottomNavigationBar: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 16.sp),
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           boxShadow: [

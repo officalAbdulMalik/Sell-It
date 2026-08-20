@@ -26,7 +26,7 @@ class _AdPreviewOverviewTabState extends State<AdPreviewOverviewTab> {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(12.r),
@@ -35,7 +35,7 @@ class _AdPreviewOverviewTabState extends State<AdPreviewOverviewTab> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('Description', style: AppTextStyles.title4),
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
           Text(
             _isExpanded || !isLong
                 ? description
@@ -43,7 +43,7 @@ class _AdPreviewOverviewTabState extends State<AdPreviewOverviewTab> {
             style: AppTextStyles.bodyMedium19,
           ),
           if (isLong) ...[
-            SizedBox(height: 8.h),
+            SizedBox(height: 8.sp),
             GestureDetector(
               onTap: () => setState(() => _isExpanded = !_isExpanded),
               behavior: HitTestBehavior.opaque,

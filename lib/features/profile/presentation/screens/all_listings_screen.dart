@@ -44,16 +44,16 @@ class AllListingsScreen extends StatelessWidget {
               ),
             )
           : SingleChildScrollView(
-              padding: EdgeInsets.all(16.w),
+              padding: EdgeInsets.all(16.sp),
               child: LayoutBuilder(
                 builder: (context, constraints) {
                   final crossAxisCount = 2;
-                  final spacing = 12.w;
+                  final spacing = 12.sp;
                   final itemWidth = (constraints.maxWidth - spacing) / crossAxisCount;
                   
                   return Wrap(
                     spacing: spacing,
-                    runSpacing: 12.h,
+                    runSpacing: 12.sp,
                     children: listings.map((item) {
                       return SizedBox(
                         width: itemWidth,

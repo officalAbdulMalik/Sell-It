@@ -1,5 +1,3 @@
-import 'dart:math';
-import 'package:share_plus/share_plus.dart';
 import 'package:cell_it/core/utils/share_helper.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
@@ -15,7 +13,6 @@ import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/condit
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/details_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/image_header.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/overview_tab.dart';
-import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/photos_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/rejected_overview_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/tab_bar_delegate.dart';
 import 'package:flutter/material.dart';
@@ -26,16 +23,9 @@ import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_det
 import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
 import 'package:cell_it/features/ad_details/presentation/bloc/recommended_ads_bloc/recommended_ads_bloc.dart';
 import 'package:cell_it/features/ad_details/presentation/bloc/recommended_ads_bloc/recommended_ads_event.dart';
-import 'package:cell_it/features/ad_details/presentation/widgets/ad_recommended_section.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/seller_profile_card.dart';
-import 'package:cell_it/features/home/presentation/widgets/home_top_bar.dart';
-import 'package:cell_it/features/home/presentation/widgets/tablet_navigation_bar.dart';
-import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
-import 'package:cell_it/features/search/presentation/pages/search_screen.dart';
-import 'package:cell_it/core/utils/auth_gate.dart';
-import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 import 'package:cell_it/core/widgets/dialogs/action_confirmation_dialog.dart';
 // ── Stat data ─────────────────────────────────────────────────────────────────
 
@@ -44,8 +34,9 @@ import 'package:cell_it/core/widgets/dialogs/action_confirmation_dialog.dart';
 // ────────────────────────────────────────────────────────────────────────────
 class MyAdDetailScreen extends StatefulWidget {
   final MyAdModel ad;
+  final VoidCallback? onBackTap;
 
-  const MyAdDetailScreen({super.key, required this.ad});
+  const MyAdDetailScreen({super.key, required this.ad, this.onBackTap});
 
   @override
   State<MyAdDetailScreen> createState() => _MyAdDetailScreenState();
@@ -142,14 +133,18 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
     }
   }
 
-  Widget _buildInfoCard(MyAdModel ad, MyAdDetailResponseModel? detailResponse) {
+  Widget _buildInfoCard(
+    MyAdModel ad,
+    MyAdDetailResponseModel? detailResponse, [
+    bool isTablet = false,
+  ]) {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(10.r),
+        borderRadius: BorderRadius.circular(isTablet ? 10.r : 10.r),
         border: Border.all(color: AppColors.whiteColor.withValues(alpha: 0.7)),
       ),
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      padding: EdgeInsets.all(isTablet ? 10.sp : 16.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -160,7 +155,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                 child: Text(
                   ad.price,
                   style: AppTextStyles.title.copyWith(
-                    fontSize: 24.sp,
+                    fontSize: isTablet ? 10.sp : 24.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColors.titleTextColor,
                   ),
@@ -171,34 +166,34 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
               ),
             ],
           ),
-          SizedBox(height: 4.h),
+          SizedBox(height: isTablet ? 2.sp : 4.sp),
           Text(
             ad.title,
             style: AppTextStyles.title2.copyWith(
               color: AppColors.titleTextColor,
               fontWeight: FontWeight.w600,
-              fontSize: 14.sp,
+              fontSize: isTablet ? 5.5.sp : 14.sp,
             ),
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: isTablet ? 6.sp : 10.sp),
           Row(
             children: [
               Icon(
                 Icons.location_on_outlined,
-                size: 14.sp,
+                size: isTablet ? 5.sp : 14.sp,
                 color: AppColors.stepperTextColor,
               ),
-              SizedBox(width: 4.w),
+              SizedBox(width: 2.sp),
               Text(
                 '${ad.location}  ',
                 style: AppTextStyles.descriptions.copyWith(
                   color: AppColors.cardLightTextColor,
-                  fontSize: 12.sp,
+                  fontSize: isTablet ? 4.5.sp : 12.sp,
                 ),
               ),
               Icon(
                 Icons.chevron_right,
-                size: 14.sp,
+                size: isTablet ? 5.sp : 14.sp,
                 color: AppColors.stepperTextColor,
               ),
               const Spacer(),
@@ -206,7 +201,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                 ad.date,
                 style: AppTextStyles.descriptions.copyWith(
                   color: AppColors.cardLightTextColor,
-                  fontSize: 12.sp,
+                  fontSize: isTablet ? 4.5.sp : 12.sp,
                 ),
               ),
             ],
@@ -225,7 +220,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
         ad.status == 'rejected' || ad.status == 'pending';
 
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 10.sp),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -237,7 +232,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12.r),
                   child: SizedBox(
-                    height: 380.h,
+                    height: 180.sp,
                     width: double.infinity,
                     child: ImageHeader(
                       imageUrl: ad.imageUrl,
@@ -245,18 +240,19 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                     ),
                   ),
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 10.sp),
                 Container(
+                  height: 32.sp,
                   decoration: BoxDecoration(
                     color: AppColors.whiteColor,
-                    borderRadius: BorderRadius.circular(10.r),
+                    borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: TabBar(
                     controller: _tabController,
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
                     padding: EdgeInsets.zero,
-                    labelPadding: EdgeInsets.symmetric(horizontal: 16.w),
+                    labelPadding: EdgeInsets.symmetric(horizontal: 12.sp),
                     indicator: UnderlineTabIndicator(
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(99.r),
@@ -265,23 +261,23 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                         color: AppColors.stepperTextColor,
                         width: 2.0,
                       ),
-                      insets: EdgeInsets.symmetric(horizontal: -4.w),
+                      insets: EdgeInsets.symmetric(horizontal: -4.sp),
                     ),
                     labelColor: AppColors.stepperTextColor,
                     unselectedLabelColor: AppColors.cardLightTextColor,
                     labelStyle: AppTextStyles.descriptions2.copyWith(
                       fontWeight: FontWeight.w700,
-                      fontSize: 13.sp,
+                      fontSize: 5.5.sp,
                     ),
                     unselectedLabelStyle: AppTextStyles.descriptions.copyWith(
                       fontWeight: FontWeight.w500,
-                      fontSize: 13.sp,
+                      fontSize: 5.5.sp,
                     ),
                     dividerColor: Colors.transparent,
-                    tabs: _tabs.map((t) => Tab(text: t, height: 44.h)).toList(),
+                    tabs: _tabs.map((t) => Tab(text: t, height: 32.sp)).toList(),
                   ),
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 10.sp),
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 250),
                   child: isRejectedOrPending
@@ -291,14 +287,14 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
               ],
             ),
           ),
-          SizedBox(width: 24.w),
+          SizedBox(width: 12.sp),
           Expanded(
             flex: 4,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _buildInfoCard(ad, detailResponse),
-                SizedBox(height: 16.h),
+                _buildInfoCard(ad, detailResponse, true),
+                SizedBox(height: 10.sp),
                 SellerProfileCard(
                   userName: detailResponse?.data?.user?.name ?? 'Unknown User',
                   memberSince: _formatDate(
@@ -315,6 +311,82 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
   }
 
   Widget _buildMainContent(BuildContext context, MyAdModel ad) {
+    final isTablet = Responsive.isTablet(context);
+    if (isTablet) {
+      return Scaffold(
+        backgroundColor: AppColors.bgColor,
+        appBar: AppBar(
+          backgroundColor: AppColors.whiteColor,
+          elevation: 0,
+          leading: IconButton(
+            icon: Image.asset(AppImages.arrowleft, height: 12.sp, width: 12.sp),
+            onPressed: () {
+              if (widget.onBackTap != null) {
+                widget.onBackTap!();
+              } else if (Navigator.canPop(context)) {
+                Navigator.pop(context, true);
+              }
+            },
+          ),
+          actions: [
+            AppBarAction(
+              imagePath: AppImages.boster,
+              bg: AppColors.boosterColor,
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => PromoteAdScreen(ad: ad),
+                ),
+              ),
+            ),
+            SizedBox(width: 8.sp),
+            AppBarAction(
+              imagePath: AppImages.editAd,
+              imageColor: AppColors.stepperTextColor,
+              bg: AppColors.containercolor,
+              onTap: () => _navigateToEdit(context, ad),
+            ),
+            SizedBox(width: 8.sp),
+            AppBarAction(
+              imagePath: AppImages.share,
+              bg: AppColors.containerColor,
+              isBgSolid: true,
+              onTap: () {
+                ShareHelper.shareAd(
+                  context: context,
+                  imageUrl: ad.imageUrl,
+                  text: 'Check out this amazing product: ${ad.title} for ${ad.price} on Cell It!\n\nTap the link below to view it in the app:\ncellit://ad/${ad.id}',
+                );
+              },
+            ),
+            SizedBox(width: 8.sp),
+            Builder(
+              builder: (buttonCtx) {
+                return AppBarAction(
+                  imagePath: AppImages.threedots,
+                  bg: AppColors.cardLightTextColor,
+                  isBgSolid: true,
+                  onTap: () {
+                    _showTabletOptionsMenu(buttonCtx);
+                  },
+                );
+              },
+            ),
+            SizedBox(width: 4.sp),
+          ],
+        ),
+        body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
+          builder: (context, state) {
+            MyAdDetailResponseModel? detailResponse;
+            if (state is MyAdDetailLoaded) {
+              detailResponse = state.detail;
+            }
+            return _buildTabletBody(context, ad, detailResponse);
+          },
+        ),
+      );
+    }
+
     if (ad.status == 'rejected' || ad.status == 'pending') {
       return _buildStatusBasedLayout(context, ad);
     }
@@ -328,7 +400,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
       },
       child: Scaffold(
         backgroundColor: AppColors.bgColor,
-        appBar: Responsive.isTablet(context) ? const HomeTopBar() : null,
+        appBar: null,
         body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
           builder: (context, state) {
             MyAdDetailResponseModel? detailResponse;
@@ -338,56 +410,9 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
 
             return NestedScrollView(
               headerSliverBuilder: (context, innerBoxIsScrolled) => [
-                if (Responsive.isTablet(context))
-                  SliverToBoxAdapter(
-                    child: Container(
-                      color: AppColors.whiteColor,
-                      padding: EdgeInsets.fromLTRB(33.w, 17.h, 34.w, 20.h),
-                      child: Column(
-                        children: [
-                          CustomSearchTextField(
-                            imagePath: AppImages.searchIcon,
-                            searchController: TextEditingController(),
-                            hintText: 'Search for products',
-                            readOnly: true,
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => const SearchScreen(),
-                                ),
-                              );
-                            },
-                          ),
-                          SizedBox(height: 15.h),
-                          TabletNavigationBar(
-                            activeIndex: 3,
-                            onHomeTap: () => Navigator.of(
-                              context,
-                            ).popUntil((route) => route.isFirst),
-                            onChatTap: () => Navigator.of(
-                              context,
-                            ).popUntil((route) => route.isFirst),
-                            onMyAdsTap: () => Navigator.of(
-                              context,
-                            ).popUntil((route) => route.isFirst),
-                            onSellTap: () {
-                              AuthGate.check(context, () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => const CreateListingScreen(),
-                                  ),
-                                );
-                              });
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
                 // ── Sliver app bar with image ──────────────────────────────────
                 SliverAppBar(
-                  actionsPadding: EdgeInsets.only(right: 16.w),
+                  actionsPadding: EdgeInsets.only(right: 16.sp),
                   pinned: true,
                   backgroundColor: AppColors.whiteColor,
                   elevation: 0,
@@ -397,8 +422,8 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                       padding: const EdgeInsets.all(16.0),
                       child: Image.asset(
                         AppImages.arrowleft,
-                        height: 24.h,
-                        width: 24.w,
+                        height: 24.sp,
+                        width: 24.sp,
                       ),
                     ),
                   ),
@@ -413,7 +438,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                         ),
                       ),
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 8.sp),
                     AppBarAction(
                       imagePath: AppImages.editAd,
                       imageColor: AppColors.stepperTextColor,
@@ -421,7 +446,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                       bg: AppColors.containercolor,
                       onTap: () => _navigateToEdit(context, ad),
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 8.sp),
                     AppBarAction(
                       imagePath: AppImages.share,
 
@@ -435,7 +460,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                         );
                       },
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 8.sp),
                     Builder(
                       builder: (buttonCtx) {
                         return AppBarAction(
@@ -443,32 +468,26 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                           bg: AppColors.cardLightTextColor,
                           isBgSolid: true,
                           onTap: () {
-                            if (Responsive.isTablet(context)) {
-                              _showTabletOptionsMenu(buttonCtx);
-                            } else {
-                              _showOptionsBottomSheet(context);
-                            }
+                            _showOptionsBottomSheet(context);
                           },
                         );
                       },
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 8.sp),
                   ],
                 ),
               ],
-              body: Responsive.isTablet(context)
-                  ? _buildTabletBody(context, ad, detailResponse)
-                  : CustomScrollView(
+              body: CustomScrollView(
                       slivers: [
                         // ── Image Header (Video Player / Cover) ──────────────────────
                         SliverToBoxAdapter(
                           child: Container(
                             color: AppColors.whiteColor,
-                            padding: EdgeInsets.symmetric(horizontal: 16.w),
+                            padding: EdgeInsets.symmetric(horizontal: 16.sp),
                             child: ClipRRect(
                               borderRadius: BorderRadius.circular(12.r),
                               child: SizedBox(
-                                height: 201.h,
+                                height: 201.sp,
                                 width: double.infinity,
                                 child: ImageHeader(
                                   imageUrl: ad.imageUrl,
@@ -478,13 +497,13 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                             ),
                           ),
                         ),
-                        SliverToBoxAdapter(child: SizedBox(height: 10.h)),
+                        SliverToBoxAdapter(child: SizedBox(height: 10.sp)),
                         // ── Price + status + title + location ──────────────────────
                         SliverToBoxAdapter(
                           child: Container(
                             margin: EdgeInsets.symmetric(
-                              horizontal: 16.w,
-                              vertical: 11.h,
+                              horizontal: 16.sp,
+                              vertical: 11.sp,
                             ),
 
                             decoration: BoxDecoration(
@@ -496,7 +515,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                                 ),
                               ),
                             ),
-                            padding: EdgeInsets.symmetric(horizontal: 16.w),
+                            padding: EdgeInsets.symmetric(horizontal: 16.sp),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -521,7 +540,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                                     ),
                                   ],
                                 ),
-                                SizedBox(height: 5.h),
+                                SizedBox(height: 5.sp),
                                 // Title
                                 Text(
                                   ad.title,
@@ -531,16 +550,16 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                                     fontSize: 12.9.sp,
                                   ),
                                 ),
-                                SizedBox(height: 5.h),
+                                SizedBox(height: 5.sp),
                                 // Location row
                                 Row(
                                   children: [
                                     Image.asset(
                                       AppImages.locationIcon,
-                                      height: 15.h,
-                                      width: 15.w,
+                                      height: 15.sp,
+                                      width: 15.sp,
                                     ),
-                                    SizedBox(width: 2.w),
+                                    SizedBox(width: 2.sp),
                                     Text(
                                       '${ad.location}  ',
                                       style: AppTextStyles.descriptions
@@ -565,7 +584,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                                     ),
                                   ],
                                 ),
-                                SizedBox(height: 14.h),
+                                SizedBox(height: 14.sp),
                               ],
                             ),
                           ),
@@ -573,7 +592,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
 
                         // // ── Sticky tab bar ─────────────────────────────────────────
                         SliverPadding(
-                          padding: EdgeInsets.symmetric(horizontal: 16.w),
+                          padding: EdgeInsets.symmetric(horizontal: 16.sp),
                           sliver: SliverPersistentHeader(
                             pinned: true,
                             delegate: TabBarDelegate(
@@ -581,9 +600,9 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                                 controller: _tabController,
                                 isScrollable: true,
                                 tabAlignment: TabAlignment.start,
-                                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                                padding: EdgeInsets.symmetric(horizontal: 16.sp),
                                 labelPadding: EdgeInsets.symmetric(
-                                  horizontal: 14.w,
+                                  horizontal: 14.sp,
                                 ),
                                 indicator: UnderlineTabIndicator(
                                   borderRadius: BorderRadius.vertical(
@@ -594,7 +613,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                                     width: 2.0,
                                   ),
                                   insets: EdgeInsets.symmetric(
-                                    horizontal: -4.w,
+                                    horizontal: -4.sp,
                                   ),
                                 ),
                                 labelColor: AppColors.stepperTextColor,
@@ -608,7 +627,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                                 dividerColor: AppColors.borderOutlineColor,
                                 dividerHeight: 1,
                                 tabs: _tabs
-                                    .map((t) => Tab(text: t, height: 40.h))
+                                    .map((t) => Tab(text: t, height: 40.sp))
                                     .toList(),
                               ),
                             ),
@@ -618,7 +637,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                         // ── Tab body ───────────────────────────────────────────────
                         SliverToBoxAdapter(
                           child: Padding(
-                            padding: EdgeInsets.only(top: 10.h),
+                            padding: EdgeInsets.only(top: 10.sp),
                             child: AnimatedSwitcher(
                               duration: const Duration(milliseconds: 250),
                               child: _buildTabBody(
@@ -630,7 +649,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                           ),
                         ),
 
-                        SliverToBoxAdapter(child: SizedBox(height: 40.h)),
+                        SliverToBoxAdapter(child: SizedBox(height: 40.sp)),
                       ],
                     ),
             );
@@ -705,38 +724,38 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 5.h),
+              SizedBox(height: 5.sp),
               Center(
                 child: Container(
-                  width: 36.w,
-                  height: 5.h,
+                  width: 36.sp,
+                  height: 5.sp,
                   decoration: BoxDecoration(
                     color: AppColors.ScrollColor, // #D9D9D9
                     borderRadius: BorderRadius.circular(100.r),
                   ),
                 ),
               ),
-              SizedBox(height: 12.h),
+              SizedBox(height: 12.sp),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                padding: EdgeInsets.symmetric(horizontal: 16.sp),
                 child: Row(
                   children: [
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
                       child: Image.asset(
                         AppImages.arrowleft,
-                        width: 24.w,
-                        height: 24.w,
+                        width: 24.sp,
+                        height: 24.sp,
                       ),
                     ),
-                    SizedBox(width: 28.w),
+                    SizedBox(width: 28.sp),
                     Text('Options', style: AppTextStyles.headerText),
                   ],
                 ),
               ),
-              SizedBox(height: 20.h),
+              SizedBox(height: 20.sp),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 42.w),
+                padding: EdgeInsets.symmetric(horizontal: 42.sp),
                 child: Column(
                   children: [
                     BottomSheetOption(
@@ -807,7 +826,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                   ],
                 ),
               ),
-              SizedBox(height: 35.h),
+              SizedBox(height: 35.sp),
             ],
           ),
         );
@@ -821,23 +840,27 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
     String imagePath, {
     bool isDestructive = false,
   }) {
+    final isTablet = Responsive.isTablet(context);
     return PopupMenuItem<String>(
       value: value,
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-      height: 48.h,
+      padding: EdgeInsets.symmetric(
+        horizontal: isTablet ? 8.sp : 16.sp,
+        vertical: isTablet ? 4.sp : 8.sp,
+      ),
+      height: isTablet ? 26.sp : 48.sp,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: 32.w,
-            height: 32.h,
+            width: isTablet ? 14.sp : 32.sp,
+            height: isTablet ? 14.sp : 32.sp,
             decoration: BoxDecoration(
               color: isDestructive
                   ? AppColors.bannerColor1
                   : const Color(0xFFF1F1F1),
-              borderRadius: BorderRadius.circular(10.r),
+              borderRadius: BorderRadius.circular(isTablet ? 4.r : 10.r),
             ),
-            padding: EdgeInsets.all(8.w),
+            padding: EdgeInsets.all(isTablet ? 3.sp : 8.sp),
             child: Image.asset(
               imagePath,
               color: isDestructive
@@ -845,26 +868,30 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                   : AppColors.titleTextColor,
             ),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: isTablet ? 6.sp : 12.sp),
           Text(
             label,
             style: AppTextStyles.bodyMedium19.copyWith(
-              fontSize: 14.sp,
+              fontSize: isTablet ? 5.5.sp : 14.sp,
               color: isDestructive
                   ? AppColors.redColor1
                   : AppColors.titleTextColor,
             ),
           ),
-          SizedBox(width: 24.w),
+          SizedBox(width: isTablet ? 8.sp : 24.sp),
         ],
       ),
     );
   }
 
   void _showTabletOptionsMenu(BuildContext buttonContext) async {
-    final RenderBox renderBox = buttonContext.findRenderObject() as RenderBox;
-    final RenderBox overlay =
-        Navigator.of(context).overlay!.context.findRenderObject() as RenderBox;
+    final RenderBox? renderBox =
+        buttonContext.findRenderObject() as RenderBox?;
+    if (renderBox == null) return;
+    final overlayState = Overlay.maybeOf(context);
+    final RenderBox? overlay =
+        overlayState?.context.findRenderObject() as RenderBox?;
+    if (overlay == null) return;
 
     final Offset topLeft = renderBox.localToGlobal(
       Offset.zero,
@@ -875,12 +902,13 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
       ancestor: overlay,
     );
 
+    final isTablet = Responsive.isTablet(context);
     final RelativeRect position = RelativeRect.fromRect(
       Rect.fromLTRB(
-        topLeft.dx,
-        bottomRight.dy + 8.h,
+        topLeft.dx - (isTablet ? 100.sp : 120.sp),
+        bottomRight.dy + (isTablet ? 4.sp : 8.sp),
         bottomRight.dx,
-        bottomRight.dy + 8.h,
+        bottomRight.dy + (isTablet ? 4.sp : 8.sp),
       ),
       Offset.zero & overlay.size,
     );
@@ -972,7 +1000,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
               onTap: () => _navigateToEdit(context, ad),
             ),
             if (ad.status == 'pending') ...[
-              SizedBox(width: 8.w),
+              SizedBox(width: 8.sp),
               AppBarAction(
                 imagePath: AppImages.click,
 
@@ -981,7 +1009,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                 onTap: () {},
               ),
             ],
-            SizedBox(width: 16.w),
+            SizedBox(width: 16.sp),
           ],
         ),
         body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
@@ -991,29 +1019,26 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
               detailResponse = state.detail;
             }
 
-            if (Responsive.isTablet(context)) {
-              return _buildTabletBody(context, ad, detailResponse);
-            }
 
             return ListView(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 8.sp),
               children: [
                 // 1. Image
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12.r),
                   child: SizedBox(
-                    height: 220.h,
+                    height: 220.sp,
                     child: ImageHeader(
                       imageUrl: ad.imageUrl,
                       videoUrl: detailResponse?.data?.videoUrl,
                     ),
                   ),
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 16.sp),
 
                 // 2. Title Block
                 Container(
-                  padding: EdgeInsets.all(16.w),
+                  padding: EdgeInsets.all(16.sp),
                   decoration: BoxDecoration(
                     color: AppColors.whiteColor,
                     borderRadius: BorderRadius.circular(12.r),
@@ -1040,7 +1065,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                           ),
                         ],
                       ),
-                      SizedBox(height: 4.h),
+                      SizedBox(height: 4.sp),
                       Text(
                         ad.title,
                         style: AppTextStyles.title2.copyWith(
@@ -1049,7 +1074,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                           fontSize: 14.sp,
                         ),
                       ),
-                      SizedBox(height: 10.h),
+                      SizedBox(height: 10.sp),
                       Row(
                         children: [
                           Icon(
@@ -1057,7 +1082,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                             size: 14.sp,
                             color: AppColors.stepperTextColor, // #4C6FFF
                           ),
-                          SizedBox(width: 4.w),
+                          SizedBox(width: 4.sp),
                           Text(
                             '${ad.location}  ',
                             style: AppTextStyles.descriptions.copyWith(
@@ -1083,13 +1108,13 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                     ],
                   ),
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 12.sp),
 
                 // 3. Status Banner
                 Container(
                   padding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 12.h,
+                    horizontal: 16.sp,
+                    vertical: 12.sp,
                   ),
                   decoration: BoxDecoration(
                     color: ad.status == 'pending'
@@ -1109,7 +1134,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                             : AppColors.redColor1,
                         size: 20.sp,
                       ),
-                      SizedBox(width: 8.w),
+                      SizedBox(width: 8.sp),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -1123,7 +1148,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              SizedBox(height: 2.h),
+                              SizedBox(height: 2.sp),
                             ],
                             Text(
                               ad.status == 'pending'
@@ -1146,7 +1171,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                     ],
                   ),
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 12.sp),
 
                 // 4. Tabs
                 Container(
@@ -1159,7 +1184,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
                     padding: EdgeInsets.zero,
-                    labelPadding: EdgeInsets.symmetric(horizontal: 16.w),
+                    labelPadding: EdgeInsets.symmetric(horizontal: 16.sp),
                     indicator: UnderlineTabIndicator(
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(99.r),
@@ -1168,7 +1193,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                         color: AppColors.stepperTextColor,
                         width: 2.0,
                       ),
-                      insets: EdgeInsets.symmetric(horizontal: -4.w),
+                      insets: EdgeInsets.symmetric(horizontal: -4.sp),
                     ),
                     labelColor: AppColors.stepperTextColor,
                     unselectedLabelColor: AppColors.cardLightTextColor,
@@ -1188,14 +1213,14 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                     ],
                   ),
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 12.sp),
 
                 // 5. Tab Body
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 250),
                   child: _buildRejectedTabBody(_tabController.index, ad),
                 ),
-                SizedBox(height: 40.h),
+                SizedBox(height: 40.sp),
               ],
             );
           },

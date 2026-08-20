@@ -68,7 +68,7 @@ class StatusBasedLayout extends StatelessWidget {
               onTap: () {},
             ),
             if (ad.status == 'pending') ...[
-              SizedBox(width: 8.w),
+              SizedBox(width: 8.sp),
               AppBarAction(
                 imagePath: AppImages.click,
 
@@ -77,7 +77,7 @@ class StatusBasedLayout extends StatelessWidget {
                 onTap: () {},
               ),
             ],
-            SizedBox(width: 16.w),
+            SizedBox(width: 16.sp),
           ],
         ),
         body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
@@ -88,24 +88,24 @@ class StatusBasedLayout extends StatelessWidget {
             }
 
             return ListView(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 8.sp),
               children: [
                 // 1. Image
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12.r),
                   child: SizedBox(
-                    height: 220.h,
+                    height: 220.sp,
                     child: ImageHeader(
                       imageUrl: ad.imageUrl,
                       videoUrl: detailResponse?.data?.videoUrl,
                     ),
                   ),
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 16.sp),
 
                 // 2. Title Block
                 Container(
-                  padding: EdgeInsets.all(16.w),
+                  padding: EdgeInsets.all(16.sp),
                   decoration: BoxDecoration(
                     color: AppColors.whiteColor,
                     borderRadius: BorderRadius.circular(12.r),
@@ -132,7 +132,7 @@ class StatusBasedLayout extends StatelessWidget {
                           ),
                         ],
                       ),
-                      SizedBox(height: 4.h),
+                      SizedBox(height: 4.sp),
                       Text(
                         ad.title,
                         style: AppTextStyles.title2.copyWith(
@@ -141,7 +141,7 @@ class StatusBasedLayout extends StatelessWidget {
                           fontSize: 14.sp,
                         ),
                       ),
-                      SizedBox(height: 10.h),
+                      SizedBox(height: 10.sp),
                       Row(
                         children: [
                           Icon(
@@ -149,7 +149,7 @@ class StatusBasedLayout extends StatelessWidget {
                             size: 14.sp,
                             color: AppColors.stepperTextColor, // #4C6FFF
                           ),
-                          SizedBox(width: 4.w),
+                          SizedBox(width: 4.sp),
                           Text(
                             '${ad.location}  ',
                             style: AppTextStyles.descriptions.copyWith(
@@ -175,13 +175,13 @@ class StatusBasedLayout extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 12.sp),
 
                 // 3. Status Banner
                 Container(
                   padding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 12.h,
+                    horizontal: 16.sp,
+                    vertical: 12.sp,
                   ),
                   decoration: BoxDecoration(
                     color: ad.status == 'pending'
@@ -201,7 +201,7 @@ class StatusBasedLayout extends StatelessWidget {
                             : AppColors.redColor1,
                         size: 20.sp,
                       ),
-                      SizedBox(width: 8.w),
+                      SizedBox(width: 8.sp),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -215,7 +215,7 @@ class StatusBasedLayout extends StatelessWidget {
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
-                              SizedBox(height: 2.h),
+                              SizedBox(height: 2.sp),
                             ],
                             Text(
                               ad.status == 'pending'
@@ -238,7 +238,7 @@ class StatusBasedLayout extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 12.sp),
 
                 // 4. Tabs
                 Container(
@@ -251,13 +251,13 @@ class StatusBasedLayout extends StatelessWidget {
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
                     padding: EdgeInsets.zero,
-                    labelPadding: EdgeInsets.symmetric(horizontal: 16.w),
+                    labelPadding: EdgeInsets.symmetric(horizontal: 16.sp),
                     indicator: UnderlineTabIndicator(
                       borderSide: BorderSide(
                         color: AppColors.stepperTextColor,
                         width: 2.5,
                       ),
-                      insets: EdgeInsets.symmetric(horizontal: -4.w),
+                      insets: EdgeInsets.symmetric(horizontal: -4.sp),
                     ),
                     labelColor: AppColors.stepperTextColor,
                     unselectedLabelColor: AppColors.cardLightTextColor,
@@ -277,16 +277,16 @@ class StatusBasedLayout extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 12.sp),
 
                 // 5. Tab Body
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 250),
                   child: _buildRejectedTabBody(tabController.index, ad),
                 ),
-                SizedBox(height: 24.h),
+                SizedBox(height: 24.sp),
                 AdRecommendedSection(adId: ad.id),
-                SizedBox(height: 40.h),
+                SizedBox(height: 40.sp),
               ],
             );
           },

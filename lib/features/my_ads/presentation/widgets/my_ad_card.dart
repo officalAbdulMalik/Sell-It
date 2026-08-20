@@ -13,7 +13,6 @@ import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/my_ad_detail_screen.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_screen.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/promote_ad_screen.dart';
-import 'package:cell_it/features/create_ad/presentation/pages/review_details_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -22,8 +21,9 @@ import 'package:shimmer/shimmer.dart';
 
 class MyAdCard extends StatefulWidget {
   final MyAdModel ad;
+  final VoidCallback? onTap;
 
-  const MyAdCard({super.key, required this.ad});
+  const MyAdCard({super.key, required this.ad, this.onTap});
 
   @override
   State<MyAdCard> createState() => _MyAdCardState();
@@ -57,6 +57,10 @@ class _MyAdCardState extends State<MyAdCard> {
 
     Widget cardContent = GestureDetector(
       onTap: () async {
+        if (widget.onTap != null) {
+          widget.onTap!();
+          return;
+        }
         final result = await Navigator.push(
           context,
           MaterialPageRoute(
@@ -73,7 +77,7 @@ class _MyAdCardState extends State<MyAdCard> {
         }
       },
       child: Container(
-        margin: EdgeInsets.only(bottom: 16.h),
+        margin: EdgeInsets.only(bottom: 16.sp),
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(16.r),
@@ -87,10 +91,10 @@ class _MyAdCardState extends State<MyAdCard> {
         ),
         child: Padding(
           padding: EdgeInsets.only(
-            left: 16.w,
-            top: 19.h,
-            right: 22.w,
-            bottom: 14.h,
+            left: 16.sp,
+            top: 19.sp,
+            right: 22.sp,
+            bottom: 14.sp,
           ),
           child: Builder(
             builder: (innerContext) {
@@ -101,13 +105,13 @@ class _MyAdCardState extends State<MyAdCard> {
                 children: [
                   // ── Rejected: Policy Violation box ────────────────────────────
                   if (_isRejected) ...[
-                    SizedBox(height: 10.h),
+                    SizedBox(height: 10.sp),
                     _PolicyViolationBox(
                       title: ad.rejectionTitle ?? 'Policy Violation',
                       reason:
                           ad.rejectionReason ?? 'Fix the issues and resubmit.',
                     ),
-                    SizedBox(height: 10.h),
+                    SizedBox(height: 10.sp),
                     Align(
                       alignment: Alignment.centerLeft,
                       child: _ResubmitButton(
@@ -142,12 +146,12 @@ class _MyAdCardState extends State<MyAdCard> {
 
                     // ── Pending: Edit Submission + Withdraw ───────────────────────
                   ] else if (_isPending) ...[
-                    SizedBox(height: 12.h),
+                    SizedBox(height: 12.sp),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         _ActionButton(
-                          width: 120.w,
+                          width: 120.sp,
                           imagePath: AppImages.resubmit,
                           label: 'Edit Submission',
                           onTap: () async {
@@ -170,7 +174,7 @@ class _MyAdCardState extends State<MyAdCard> {
                           containerColor: AppColors.containercolor,
                           isOutlined: true,
                         ),
-                        SizedBox(width: 10.w),
+                        SizedBox(width: 10.sp),
                         _WithdrawButton(
                           onTap: () {
                             if (_isDeleting) return;
@@ -221,12 +225,12 @@ class _MyAdCardState extends State<MyAdCard> {
                     ),
                     // ── Inactive: Reactivate + Duplicate + Delete ──────────────────
                   ] else if (_isInactive) ...[
-                    SizedBox(height: 12.h),
+                    SizedBox(height: 12.sp),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.end,
                       children: [
                         _InactiveButton(
-                          width: 95.w,
+                          width: 95.sp,
                           imagePath: AppImages.reactive,
                           label: 'Reactivate',
                           containercolor: const Color(0xFFCDFAD8),
@@ -263,9 +267,9 @@ class _MyAdCardState extends State<MyAdCard> {
                             }
                           },
                         ),
-                        SizedBox(width: 8.w),
+                        SizedBox(width: 8.sp),
                         _InactiveButton(
-                          width: 95.w,
+                          width: 95.sp,
                           imagePath: AppImages.dublicate,
                           label: 'Duplicate',
                           color: AppColors.stepperTextColor,
@@ -318,9 +322,9 @@ class _MyAdCardState extends State<MyAdCard> {
                             }
                           },
                         ),
-                        SizedBox(width: 8.w),
+                        SizedBox(width: 8.sp),
                         _InactiveButton(
-                          width: 95.w,
+                          width: 95.sp,
                           imagePath: AppImages.deleteAd,
                           label: 'Delete',
                           color: AppColors.redColor1,
@@ -375,7 +379,7 @@ class _MyAdCardState extends State<MyAdCard> {
 
                     // ── Active: stats + Edit + Promote ──────────────────────────────
                   ] else ...[
-                    SizedBox(height: 10.h),
+                    SizedBox(height: 10.sp),
                     Builder(
                       builder: (innerContext) {
                         final statsContent = Row(
@@ -384,17 +388,17 @@ class _MyAdCardState extends State<MyAdCard> {
                               imagePath: AppImages.eyeGrey,
                               value: _formatCount(ad.views),
                             ),
-                            SizedBox(width: 14.w),
+                            SizedBox(width: 14.sp),
                             _StatItem(
                               imagePath: AppImages.saveGrey,
                               value: _formatCount(ad.likes),
                             ),
-                            SizedBox(width: 14.w),
+                            SizedBox(width: 14.sp),
                             _StatItem(
                               imagePath: AppImages.chatGrey,
                               value: _formatCount(ad.comments),
                             ),
-                            SizedBox(width: 14.w),
+                            SizedBox(width: 14.sp),
                             _StatItem(
                               imagePath: AppImages.downloadGrey,
                               value: _formatCount(ad.shares),
@@ -407,7 +411,7 @@ class _MyAdCardState extends State<MyAdCard> {
                           child: Row(
                             children: [
                               _ActionButton(
-                                width: 80.w,
+                                width: 80.sp,
                                 imagePath: AppImages.resubmit,
                                 label: 'Edit',
                                 containerColor: const Color(0xFFD5E9FF),
@@ -431,9 +435,9 @@ class _MyAdCardState extends State<MyAdCard> {
                                 },
                                 isOutlined: true,
                               ),
-                              SizedBox(width: 10.w),
+                              SizedBox(width: 10.sp),
                               _ActionButton(
-                                width: 80.w,
+                                width: 80.sp,
                                 imagePath: AppImages.boster,
                                 containerColor: const Color(0xFFFFE4CA),
                                 textColor: const Color(0xFFED6F21),
@@ -448,12 +452,12 @@ class _MyAdCardState extends State<MyAdCard> {
                                 },
                                 isOutlined: false,
                               ),
-                              SizedBox(width: 10.w),
+                              SizedBox(width: 10.sp),
                               _ActionButton(
                                 width:
                                     widget.ad.status.toLowerCase() == 'paused'
-                                    ? 95.w
-                                    : 80.w,
+                                    ? 95.sp
+                                    : 80.sp,
                                 iconData:
                                     widget.ad.status.toLowerCase() == 'paused'
                                     ? Icons.play_arrow
@@ -498,9 +502,9 @@ class _MyAdCardState extends State<MyAdCard> {
                                 },
                                 isOutlined: true,
                               ),
-                              SizedBox(width: 10.w),
+                              SizedBox(width: 10.sp),
                               _ActionButton(
-                                width: 90.w,
+                                width: 90.sp,
                                 iconData: Icons.check_circle_outline,
                                 label: 'Mark Sold',
                                 containerColor: AppColors.containercolor,
@@ -555,7 +559,7 @@ class _MyAdCardState extends State<MyAdCard> {
                           return Column(
                             children: [
                               statsContent,
-                              SizedBox(height: 12.h),
+                              SizedBox(height: 12.sp),
                               buttonsContent,
                             ],
                           );
@@ -586,7 +590,7 @@ class _MyAdCardState extends State<MyAdCard> {
                       _StatusBadge(status: ad.status),
                     ],
                   ),
-                  SizedBox(height: 3.h),
+                  SizedBox(height: 3.sp),
                   // Title
                   Text(
                     ad.title,
@@ -597,17 +601,17 @@ class _MyAdCardState extends State<MyAdCard> {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: 3.h),
+                  SizedBox(height: 3.sp),
                   // Location
                   Row(
                     children: [
                       Image.asset(
                         color: AppColors.cardLightTextColor,
                         AppImages.locationIcon,
-                        height: 12.h,
-                        width: 12.w,
+                        height: 12.sp,
+                        width: 12.sp,
                       ),
-                      SizedBox(width: 1.w),
+                      SizedBox(width: 1.sp),
                       Text(
                         ad.location,
                         style: AppTextStyles.bodyMedium20.copyWith(
@@ -615,7 +619,7 @@ class _MyAdCardState extends State<MyAdCard> {
                           color: AppColors.cardLightTextColor,
                         ),
                       ),
-                      SizedBox(width: 2.w),
+                      SizedBox(width: 2.sp),
                       Text(
                         "• " + ad.date,
                         style: AppTextStyles.bodyMedium20.copyWith(
@@ -625,17 +629,17 @@ class _MyAdCardState extends State<MyAdCard> {
                       ),
                     ],
                   ),
-                  SizedBox(height: 6.h),
+                  SizedBox(height: 6.sp),
                   // Category & ad number
                   Row(
                     children: [
                       Image.asset(
                         color: AppColors.cardLightTextColor,
                         AppImages.categoryIcon,
-                        height: 12.h,
-                        width: 12.w,
+                        height: 12.sp,
+                        width: 12.sp,
                       ),
-                      SizedBox(width: 2.w),
+                      SizedBox(width: 2.sp),
                       Expanded(
                         child: Text(
                           '${ad.category}  ·  ${ad.adNumber}',
@@ -648,10 +652,6 @@ class _MyAdCardState extends State<MyAdCard> {
                       ),
                     ],
                   ),
-                  if (Responsive.isTablet(context)) ...[
-                    const Spacer(),
-                    bottomContent,
-                  ],
                 ],
               );
 
@@ -668,17 +668,16 @@ class _MyAdCardState extends State<MyAdCard> {
                             ClipRRect(
                               borderRadius: BorderRadius.circular(12.r),
                               child: SizedBox(
-                                height: Responsive.isTablet(context)
-                                    ? 140.h
-                                    : 100.h,
-                                width: Responsive.isTablet(context)
-                                    ? 140.w
-                                    : 100.w,
+                                height: 100.sp,
+                                width: 100.sp,
                                 child: Stack(
                                   fit: StackFit.expand,
                                   children: [
                                     CachedNetworkImage(
-                                      imageUrl: ad.thumbnailUrl!,
+                                      imageUrl: (ad.thumbnailUrl != null &&
+                                              ad.thumbnailUrl!.isNotEmpty)
+                                          ? ad.thumbnailUrl!
+                                          : ad.imageUrl,
                                       fit: BoxFit.cover,
                                       fadeInDuration: Duration.zero,
                                       fadeOutDuration: Duration.zero,
@@ -712,12 +711,12 @@ class _MyAdCardState extends State<MyAdCard> {
                             if (ad.badge != null) _BadgeLabel(badge: ad.badge!),
                           ],
                         ),
-                        SizedBox(width: 16.w),
+                        SizedBox(width: 16.sp),
                         Expanded(child: adInfoContent),
                       ],
                     ),
                   ),
-                  if (!Responsive.isTablet(context)) bottomContent,
+                  bottomContent,
                 ],
               );
             },
@@ -728,8 +727,8 @@ class _MyAdCardState extends State<MyAdCard> {
 
     if (_isDeleting) {
       return Shimmer.fromColors(
-        baseColor: Colors.grey[300]!,
-        highlightColor: Colors.grey[100]!,
+        baseColor: Colors.grey[300] ?? const Color(0xFFE0E0E0),
+        highlightColor: Colors.grey[100] ?? const Color(0xFFF5F5F5),
         child: AbsorbPointer(child: cardContent),
       );
     }
@@ -754,7 +753,7 @@ class _PolicyViolationBox extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 10.sp),
       decoration: BoxDecoration(
         color: AppColors.bannerColor1,
         borderRadius: BorderRadius.circular(10.r),
@@ -762,8 +761,8 @@ class _PolicyViolationBox extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Image.asset(AppImages.violation, height: 13.h, width: 13.w),
-          SizedBox(width: 8.w),
+          Image.asset(AppImages.violation, height: 13.sp, width: 13.sp),
+          SizedBox(width: 8.sp),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -776,7 +775,7 @@ class _PolicyViolationBox extends StatelessWidget {
                     fontSize: 12.sp,
                   ),
                 ),
-                SizedBox(height: 3.h),
+                SizedBox(height: 3.sp),
                 Text(
                   reason,
                   style: AppTextStyles.bodyMedium20.copyWith(
@@ -803,8 +802,8 @@ class _ResubmitButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 25.h,
-        width: 100.w,
+        height: 25.sp,
+        width: 100.sp,
         decoration: BoxDecoration(
           color: AppColors.containercolor,
           // border: Border.all(color: AppColors.TextFieldHintColor),
@@ -813,8 +812,8 @@ class _ResubmitButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(AppImages.resubmit, height: 13.h, width: 13.w),
-            SizedBox(width: 5.w),
+            Image.asset(AppImages.resubmit, height: 13.sp, width: 13.sp),
+            SizedBox(width: 5.sp),
             Text(
               'Resubmit',
               style: AppTextStyles.bodyMedium20.copyWith(
@@ -845,8 +844,8 @@ class _BadgeLabel extends StatelessWidget {
       left: 0,
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: Responsive.isTablet(context) ? 22 : 6.w,
-          vertical: Responsive.isTablet(context) ? 8.h : 6.h,
+          horizontal: Responsive.isTablet(context) ? 22 : 6.sp,
+          vertical: Responsive.isTablet(context) ? 8.sp : 6.sp,
         ),
         decoration: BoxDecoration(
           color: color,
@@ -858,7 +857,7 @@ class _BadgeLabel extends StatelessWidget {
         child: Text(
           badge.toUpperCase(),
           style: AppTextStyles.cardText1.copyWith(
-            fontSize: Responsive.isTablet(context) ? 11.sp : 9.sp,
+            fontSize: 9.sp,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -912,7 +911,7 @@ class _StatusBadge extends StatelessWidget {
     }
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.5.h),
+      padding: EdgeInsets.symmetric(horizontal: 8.sp, vertical: 4.5.sp),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(999.r),
@@ -939,8 +938,8 @@ class _StatItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Image.asset(imagePath, height: 14.h, width: 13.w),
-        SizedBox(width: 2.w),
+        Image.asset(imagePath, height: 14.sp, width: 13.sp),
+        SizedBox(width: 2.sp),
         Text(
           value,
           style: AppTextStyles.bodyMedium20.copyWith(
@@ -982,7 +981,7 @@ class _ActionButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: isLandscape ? 28 : 25.h,
+        height: isLandscape ? 28 : 25.sp,
         width: width != null ? (isLandscape ? width! * 0.7 : width) : null,
         decoration: BoxDecoration(
           color: containerColor,
@@ -994,8 +993,8 @@ class _ActionButton extends StatelessWidget {
             if (imagePath != null)
               Image.asset(
                 imagePath!,
-                height: isLandscape ? 12 : 13.h,
-                width: isLandscape ? 12 : 13.w,
+                height: isLandscape ? 12 : 13.sp,
+                width: isLandscape ? 12 : 13.sp,
               )
             else if (iconData != null)
               Icon(
@@ -1005,7 +1004,7 @@ class _ActionButton extends StatelessWidget {
                     ? AppColors.titleTextColor
                     : AppColors.stepperTextColor,
               ),
-            SizedBox(width: 5.w),
+            SizedBox(width: 5.sp),
             Text(
               label,
               style: AppTextStyles.bodyMedium22.copyWith(
@@ -1036,8 +1035,8 @@ class _WithdrawButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: isLandscape ? 28 : 25.h,
-        width: isLandscape ? 85 : 100.w,
+        height: isLandscape ? 28 : 25.sp,
+        width: isLandscape ? 85 : 100.sp,
         decoration: BoxDecoration(
           color: AppColors.redColor.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(10.r),
@@ -1050,7 +1049,7 @@ class _WithdrawButton extends StatelessWidget {
               size: isLandscape ? 12.sp : 15.sp,
               color: AppColors.redColor,
             ),
-            SizedBox(width: 5.w),
+            SizedBox(width: 5.sp),
             Text(
               'Withdraw',
               style: AppTextStyles.descriptions2.copyWith(
@@ -1094,7 +1093,7 @@ class _InactiveButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: isLandscape ? 28 : 25.h,
+        height: isLandscape ? 28 : 25.sp,
         width: width != null ? (isLandscape ? width! * 0.7 : width) : null,
         decoration: BoxDecoration(
           color: containercolor,
@@ -1105,10 +1104,10 @@ class _InactiveButton extends StatelessWidget {
           children: [
             Image.asset(
               imagePath,
-              height: isLandscape ? 12 : 13.h,
-              width: isLandscape ? 12 : 13.w,
+              height: isLandscape ? 12 : 13.sp,
+              width: isLandscape ? 12 : 13.sp,
             ),
-            SizedBox(width: 4.w),
+            SizedBox(width: 4.sp),
             Text(
               label,
               style: AppTextStyles.bodyMedium22.copyWith(

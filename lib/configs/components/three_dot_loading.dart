@@ -46,14 +46,14 @@ class _ThreeDotLoadingState extends State<ThreeDotLoading>
             final offset = (index * 0.4);
             final progress = (_controller.value + offset) % 1.0;
             final opacity = 0.4 + (0.6 * (1.0 - (progress - 0.5).abs() * 2));
-            final translateY = -5.h * (1.0 - (progress - 0.5).abs() * 2);
+            final translateY = -5.sp * (1.0 - (progress - 0.5).abs() * 2);
 
             return Transform.translate(
               offset: Offset(0, translateY),
               child: Opacity(
                 opacity: opacity,
                 child: Container(
-                  margin: EdgeInsets.symmetric(horizontal: 2.w),
+                  margin: EdgeInsets.symmetric(horizontal: 2.sp),
                   width: widget.size.r,
                   height: widget.size.r,
                   decoration: BoxDecoration(

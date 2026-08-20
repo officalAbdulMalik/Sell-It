@@ -4,6 +4,8 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:cell_it/core/utils/responsive.dart';
+
 /// A reusable app bar that implements [PreferredSizeWidget] so it can be
 /// passed directly to [Scaffold.appBar].
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -22,6 +24,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
     return AppBar(
       backgroundColor: AppColors.whiteColor,
       elevation: 0,
@@ -29,9 +33,14 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       centerTitle: false,
       leading: GestureDetector(
         onTap: onBackPressed ?? () => Navigator.pop(context),
-        child: Padding(
-          padding: EdgeInsets.only(left: 32.w),
-          child: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.h),
+        child: Container(
+          alignment: Alignment.center,
+          padding: EdgeInsets.only(left: isTablet ? 8.sp : 16.sp),
+          child: Image.asset(
+            AppImages.arrowleft,
+            width: isTablet ? 12.sp : 24.sp,
+            height: isTablet ? 12.sp : 24.sp,
+          ),
         ),
       ),
       title: Text(
@@ -39,7 +48,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         style:
             titleStyle ??
             AppTextStyles.headerText.copyWith(
-              fontSize: 15.sp,
+              fontSize: isTablet ? 6.sp : 15.sp,
               color: AppColors.blackTextColor,
             ),
       ),

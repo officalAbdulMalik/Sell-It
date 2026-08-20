@@ -39,7 +39,7 @@ class _NotificationSettingsScreenState
         backgroundColor: AppColors.whiteColor,
         elevation: 0,
         leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
+          icon: Image.asset(AppImages.arrowleft, width: 24.sp, height: 24.sp),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -52,7 +52,7 @@ class _NotificationSettingsScreenState
         centerTitle: false,
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 100.h),
+        padding: EdgeInsets.fromLTRB(16.sp, 24.sp, 16.sp, 100.sp),
         child: _hasPermission
             ? _buildSettingsList()
             : _buildPermissionRequest(),
@@ -71,12 +71,12 @@ class _NotificationSettingsScreenState
             color: AppColors.blackTextColor,
           ),
         ),
-        SizedBox(height: 10.h),
+        SizedBox(height: 10.sp),
         _buildCheckItem('Close deals, whether you sell or buy'),
         _buildCheckItem('Get updates about you ads'),
         _buildCheckItem('New ads in your search'),
         _buildCheckItem('Get profile and status updates'),
-        SizedBox(height: 20.h),
+        SizedBox(height: 20.sp),
         Text(
           'You can always deactivate them in your device settings',
           style: AppTextStyles.bodyMedium19.copyWith(
@@ -107,17 +107,17 @@ class _NotificationSettingsScreenState
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.only(
-          left: 16.w,
-          right: 16.w,
-          top: 16.h,
-          bottom: 10.h,
+          left: 16.sp,
+          right: 16.sp,
+          top: 16.sp,
+          bottom: 10.sp,
         ),
         child: ButtonComponent(
           text: 'Go to Settings',
           showIconLeft: false,
           showIcon: false,
           borderRadius: 12.r,
-          height: 52.h,
+          height: 52.sp,
           onPressed: () {
             Geolocator.openAppSettings();
           },
@@ -128,7 +128,7 @@ class _NotificationSettingsScreenState
 
   Widget _buildCheckItem(String text) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 8.h),
+      padding: EdgeInsets.only(bottom: 8.sp),
       child: Row(
         children: [
           Icon(
@@ -136,7 +136,7 @@ class _NotificationSettingsScreenState
             color: AppColors.stepperTextColor,
             size: 16.sp,
           ),
-          SizedBox(width: 6.w),
+          SizedBox(width: 6.sp),
           Text(
             text,
             style: AppTextStyles.bodyMedium19.copyWith(
@@ -152,7 +152,7 @@ class _NotificationSettingsScreenState
     return Column(
       children: [
         ListTile(
-          contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 4.h),
+          contentPadding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 4.sp),
           title: Text(
             title,
             style: AppTextStyles.title2.copyWith(
@@ -177,8 +177,8 @@ class _NotificationSettingsScreenState
           Divider(
             height: 1,
             color: AppColors.borderOutlineColor,
-            indent: 16.w,
-            endIndent: 16.w,
+            indent: 16.sp,
+            endIndent: 16.sp,
           ),
       ],
     );

@@ -49,36 +49,36 @@ class SortByBottomSheet extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          SizedBox(height: 5.h),
+          SizedBox(height: 5.sp),
           Container(
-            width: 36.w,
-            height: 5.h,
+            width: 36.sp,
+            height: 5.sp,
             decoration: BoxDecoration(
               color: AppColors.ScrollColor,
               borderRadius: BorderRadius.circular(100.r),
             ),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            padding: EdgeInsets.symmetric(horizontal: 16.sp),
             child: Row(
               children: [
                 GestureDetector(
                   onTap: () => Navigator.pop(context),
                   child: Image.asset(
                     AppImages.arrowleft,
-                    width: 24.w,
-                    height: 24.h,
+                    width: 24.sp,
+                    height: 24.sp,
                   ),
                 ),
-                SizedBox(width: 9.w),
+                SizedBox(width: 9.sp),
                 Text('Sort by', style: AppTextStyles.headerText),
               ],
             ),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            padding: EdgeInsets.symmetric(horizontal: 16.sp),
             child: Column(
               children: sortOptions.entries.map((entry) {
                 final isSelected = entry.key == currentSort;
@@ -91,12 +91,12 @@ class SortByBottomSheet extends StatelessWidget {
                     Navigator.pop(context);
                   },
                   child: Container(
-                    height: 40.h,
+                    height: 40.sp,
                     padding: EdgeInsets.symmetric(
-                      vertical: 12.h,
-                      horizontal: 16.w,
+                      vertical: 12.sp,
+                      horizontal: 16.sp,
                     ),
-                    margin: EdgeInsets.only(bottom: 10.h),
+                    margin: EdgeInsets.only(bottom: 10.sp),
                     decoration: BoxDecoration(
                       color: isSelected
                           ? AppColors.stepperTextColor.withValues(alpha: 0.07)
@@ -106,8 +106,8 @@ class SortByBottomSheet extends StatelessWidget {
                     child: Row(
                       children: [
                         Container(
-                          width: 18.w,
-                          height: 18.w,
+                          width: 18.sp,
+                          height: 18.sp,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             color: isSelected
@@ -124,8 +124,8 @@ class SortByBottomSheet extends StatelessWidget {
                           child: isSelected
                               ? Center(
                                   child: Container(
-                                    width: 7.w,
-                                    height: 7.w,
+                                    width: 7.sp,
+                                    height: 7.sp,
                                     decoration: const BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: AppColors.whiteColor,
@@ -134,7 +134,7 @@ class SortByBottomSheet extends StatelessWidget {
                                 )
                               : null,
                         ),
-                        SizedBox(width: 11.w),
+                        SizedBox(width: 11.sp),
                         Text(
                           entry.value,
                           style: AppTextStyles.bodyMedium19.copyWith(
@@ -148,7 +148,7 @@ class SortByBottomSheet extends StatelessWidget {
               }).toList(),
             ),
           ),
-          SizedBox(height: 24.h),
+          SizedBox(height: 24.sp),
         ],
       ),
     );

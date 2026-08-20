@@ -10,7 +10,7 @@ class ConditionBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+      padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 4.sp),
       decoration: BoxDecoration(
         color: AppColors.stepperTextColor,
         borderRadius: BorderRadius.circular(20.r),

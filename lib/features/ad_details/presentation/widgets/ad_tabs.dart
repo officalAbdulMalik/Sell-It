@@ -16,9 +16,9 @@ class AdTabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      // height: 35.h,
+      // height: 35.sp,
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 10.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(10.r),
@@ -26,9 +26,9 @@ class AdTabs extends StatelessWidget {
       child: Row(
         children: [
           _buildTab(title: 'Overview', isActive: selectedIndex == 0, index: 0),
-          SizedBox(width: 24.w),
+          SizedBox(width: 24.sp),
           _buildTab(title: 'Details', isActive: selectedIndex == 1, index: 1),
-          // SizedBox(width: 24.w),
+          // SizedBox(width: 24.sp),
           // _buildTab(title: 'Photos', isActive: selectedIndex == 2, index: 2),
         ],
       ),
@@ -57,10 +57,10 @@ class AdTabs extends StatelessWidget {
             ),
           ),
           if (isActive) ...[
-            SizedBox(height: 6.h),
+            SizedBox(height: 6.sp),
             Container(
-              height: 2.h,
-              width: 45.w,
+              height: 2.sp,
+              width: 45.sp,
               decoration: BoxDecoration(
                 color: AppColors.stepperTextColor,
                 borderRadius: BorderRadius.only(
@@ -71,7 +71,7 @@ class AdTabs extends StatelessWidget {
             ),
           ] else ...[
             SizedBox(
-              height: 9.h,
+              height: 9.sp,
             ), // Placeholder for the indicator height to prevent shifting
           ],
         ],

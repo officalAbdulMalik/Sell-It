@@ -16,7 +16,7 @@ class AdPreviewTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 12.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(12.r),
@@ -29,14 +29,14 @@ class AdPreviewTabBar extends StatelessWidget {
             selectedIndex: selectedIndex,
             onTap: onTabChanged,
           ),
-          SizedBox(width: 24.w),
+          SizedBox(width: 24.sp),
           _TabItem(
             title: 'Details',
             index: 1,
             selectedIndex: selectedIndex,
             onTap: onTabChanged,
           ),
-          // SizedBox(width: 24.w),
+          // SizedBox(width: 24.sp),
           // _TabItem(
           //   title: 'Photos',
           //   index: 2,
@@ -76,15 +76,15 @@ class _TabItem extends StatelessWidget {
               color: isActive ? AppColors.stepperTextColor : AppColors.TabColor,
             ),
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 8.sp),
           if (isActive)
             Container(
-              height: 2.h,
-              width: 50.w,
+              height: 2.sp,
+              width: 50.sp,
               color: AppColors.stepperTextColor,
             )
           else
-            Container(height: 2.h),
+            Container(height: 2.sp),
         ],
       ),
     );

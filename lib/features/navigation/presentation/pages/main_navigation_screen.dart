@@ -6,13 +6,14 @@ import 'package:cell_it/features/profile/presentation/screens/profile_screen.dar
 import 'package:cell_it/features/navigation/presentation/widgets/app_bottom_bar.dart';
 import 'package:cell_it/features/navigation/presentation/widgets/navigation_placeholder.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
-import 'package:cell_it/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   final int initialIndex;
@@ -98,6 +99,8 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
     return BlocProvider.value(
       value: _myAdsBloc,
       child: PersistentTabView.custom(
@@ -109,19 +112,11 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         handleAndroidBackButtonPress: true,
         resizeToAvoidBottomInset: false,
         hideNavigationBarWhenKeyboardAppears: true,
-        navBarHeight: Responsive.isTablet(context)
-            ? 0
-            : 98, // Increased from 68 to accommodate the Sell button's hit area
-        // confineToSafeArea: false prevents the package from adding an extra
-        // safe-area gap (device bottom inset) on top of navBarHeight, which
-        // was causing an empty strip below the bar.
+        navBarHeight: isTablet ? 0 : 98,
         confineToSafeArea: false,
         backgroundColor: Colors.transparent,
-        // ── Existing AppBottomBar passed as-is — style completely unchanged ──
-        // Material wrapper is required because InkWell (inside BottomBarItem)
-        // needs a Material ancestor, which PersistentTabView.custom doesn't provide.
-        customWidget: Responsive.isTablet(context)
-            ? const SizedBox.shrink()
+        customWidget: isTablet
+            ? const SizedBox()
             : Material(
                 color: Colors.transparent,
                 child: AppBottomBar(

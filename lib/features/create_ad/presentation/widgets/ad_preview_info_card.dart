@@ -13,7 +13,7 @@ class AdPreviewInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(12.r),
@@ -32,7 +32,7 @@ class AdPreviewInfoCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 4.sp),
                 decoration: BoxDecoration(
                   color: AppColors.stepperTextColor,
                   borderRadius: BorderRadius.circular(12.r),
@@ -50,7 +50,7 @@ class AdPreviewInfoCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 8.sp),
           Text(
             data.title.isNotEmpty ? data.title : 'No Title',
             style: AppTextStyles.title.copyWith(
@@ -58,7 +58,7 @@ class AdPreviewInfoCard extends StatelessWidget {
               fontWeight: FontWeight.w600,
             ),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
         ],
       ),
     );

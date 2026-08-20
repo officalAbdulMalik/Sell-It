@@ -95,7 +95,7 @@ class _FilterScreenState extends State<FilterScreen> {
         backgroundColor: AppColors.whiteColor,
         elevation: 0,
         leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.h),
+          icon: Image.asset(AppImages.arrowleft, width: 24.sp, height: 24.sp),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
@@ -127,24 +127,24 @@ class _FilterScreenState extends State<FilterScreen> {
               ),
             ),
           ),
-          SizedBox(width: 8.w),
+          SizedBox(width: 8.sp),
         ],
       ),
       body: SingleChildScrollView(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+        padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 10.sp),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildSectionTitle('PRICE RANGE'),
-            SizedBox(height: 10.h),
+            SizedBox(height: 10.sp),
             Row(
               children: [
                 Expanded(
                   child: Container(
-                    height: 44.h,
+                    height: 44.sp,
                     width: double.infinity,
                     alignment: Alignment.centerLeft,
-                    padding: EdgeInsets.symmetric(horizontal: 14.w),
+                    padding: EdgeInsets.symmetric(horizontal: 14.sp),
                     decoration: BoxDecoration(
                       color: AppColors.colorF1F1F3,
                       borderRadius: BorderRadius.circular(12.r),
@@ -186,13 +186,13 @@ class _FilterScreenState extends State<FilterScreen> {
                     ),
                   ),
                 ),
-                SizedBox(width: 8.w),
+                SizedBox(width: 8.sp),
                 Expanded(
                   child: Container(
-                    height: 44.h,
+                    height: 44.sp,
                     width: double.infinity,
                     alignment: Alignment.centerLeft,
-                    padding: EdgeInsets.symmetric(horizontal: 14.w),
+                    padding: EdgeInsets.symmetric(horizontal: 14.sp),
                     decoration: BoxDecoration(
                       color: AppColors.colorF1F1F3,
                       borderRadius: BorderRadius.circular(12.r),
@@ -238,14 +238,14 @@ class _FilterScreenState extends State<FilterScreen> {
                 ),
               ],
             ),
-            SizedBox(height: 10.h),
+            SizedBox(height: 10.sp),
             SliderTheme(
               data: SliderTheme.of(context).copyWith(
                 activeTrackColor: const Color(0xFF4C6FFF),
                 inactiveTrackColor: const Color(0xFFECECEF),
                 thumbColor: AppColors.whiteColor,
                 overlayColor: const Color(0xFF4C6FFF).withValues(alpha: 0.15),
-                trackHeight: 4.h,
+                trackHeight: 4.sp,
                 rangeTrackShape: _CustomRangeSliderTrackShape(
                   thumbRadius: 12.r,
                 ),
@@ -278,18 +278,18 @@ class _FilterScreenState extends State<FilterScreen> {
                 },
               ),
             ),
-            SizedBox(height: 20.h),
+            SizedBox(height: 20.sp),
             _buildSectionTitle('LOCATION'),
-            SizedBox(height: 10.h),
+            SizedBox(height: 10.sp),
             Row(
               children: [
-                Image.asset(AppImages.locationIcon, width: 15.w, height: 15.h),
-                SizedBox(width: 2.w),
+                Image.asset(AppImages.locationIcon, width: 15.sp, height: 15.sp),
+                SizedBox(width: 2.sp),
                 Text(
                   'Peshawar, Pakistan',
                   style: AppTextStyles.title4.copyWith(fontSize: 12.sp),
                 ),
-                SizedBox(width: 2.w),
+                SizedBox(width: 2.sp),
                 Icon(
                   Icons.keyboard_arrow_right,
                   color: AppColors.stepperTextColor,
@@ -297,46 +297,46 @@ class _FilterScreenState extends State<FilterScreen> {
                 ),
               ],
             ),
-            SizedBox(height: 10.h),
+            SizedBox(height: 10.sp),
             _buildSegmentedControl(
               options: ['5 km', '25 km', '50 km', 'Anywhere'],
               selectedValue: _selectedDistance,
               onChanged: (val) => setState(() => _selectedDistance = val),
             ),
-            SizedBox(height: 20.h),
+            SizedBox(height: 20.sp),
             _buildSectionTitle('CONDITION'),
-            SizedBox(height: 10.h),
+            SizedBox(height: 10.sp),
             _buildSegmentedControl(
               options: ['Any', 'New', 'Used'],
               selectedValue: _selectedCondition,
               onChanged: (val) => setState(() => _selectedCondition = val),
             ),
-            SizedBox(height: 20.h),
+            SizedBox(height: 20.sp),
             _buildSectionTitle('POSTED'),
-            SizedBox(height: 10.h),
+            SizedBox(height: 10.sp),
             _buildSegmentedControl(
               options: ['Today', 'This week', 'This month', 'Any'],
               selectedValue: _selectedPosted,
               onChanged: (val) => setState(() => _selectedPosted = val),
             ),
-            SizedBox(height: 20.h),
+            SizedBox(height: 20.sp),
             _buildSwitchTile(
               title: 'Featured listings',
               value: _featuredListings,
               onChanged: (val) => setState(() => _featuredListings = val),
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
             _buildSwitchTile(
               title: 'Trending listings',
               value: _trendingListings,
               onChanged: (val) => setState(() => _trendingListings = val),
             ),
-            SizedBox(height: 100.h), // space for bottom button
+            SizedBox(height: 100.sp), // space for bottom button
           ],
         ),
       ),
       bottomSheet: Container(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+        padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 16.sp),
         color: AppColors.whiteColor,
         child: ElevatedButton(
           onPressed: () async {
@@ -412,7 +412,7 @@ class _FilterScreenState extends State<FilterScreen> {
           },
           style: ElevatedButton.styleFrom(
             backgroundColor: AppColors.stepperTextColor,
-            minimumSize: Size(double.infinity, 47.h),
+            minimumSize: Size(double.infinity, 47.sp),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(8.r),
             ),
@@ -422,8 +422,8 @@ class _FilterScreenState extends State<FilterScreen> {
             builder: (context, state) {
               if (state is SearchLoading) {
                 return SizedBox(
-                  height: 24.h,
-                  width: 24.h,
+                  height: 24.sp,
+                  width: 24.sp,
                   child: const CircularProgressIndicator(
                     color: AppColors.whiteColor,
                     strokeWidth: 2,
@@ -461,9 +461,9 @@ class _FilterScreenState extends State<FilterScreen> {
     required ValueChanged<String> onChanged,
   }) {
     return Container(
-      height: 35.h,
+      height: 35.sp,
       alignment: Alignment.centerLeft,
-      padding: EdgeInsets.symmetric(horizontal: 27.w),
+      padding: EdgeInsets.symmetric(horizontal: 27.sp),
       decoration: BoxDecoration(
         color: AppColors.bgColor,
         borderRadius: BorderRadius.circular(10.r),
@@ -477,9 +477,9 @@ class _FilterScreenState extends State<FilterScreen> {
               onTap: () => onChanged(option),
               behavior: HitTestBehavior.opaque,
               child: Container(
-                height: 30.h,
+                height: 30.sp,
                 alignment: Alignment.center,
-                // padding: EdgeInsets.symmetric(vertical: 10.h),
+                // padding: EdgeInsets.symmetric(vertical: 10.sp),
                 decoration: isSelected
                     ? BoxDecoration(
                         color: AppColors.whiteColor,

@@ -2,7 +2,6 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 
-import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/analyzing_video_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'dart:io';
@@ -117,12 +116,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    if (Responsive.isTablet(context)) {
-      return Scaffold(
-        backgroundColor: AppColors.bgColor,
-        body: _buildTabletLayout(),
-      );
-    }
+    
     return _buildMobileLayout();
   }
 
@@ -144,10 +138,10 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 58.w),
+                  padding: EdgeInsets.symmetric(horizontal: 58.sp),
                   child: Column(
                     children: [
-                      SizedBox(height: 160.h),
+                      SizedBox(height: 160.sp),
                       // Upload Box
                       DottedBorder(
                         color: AppColors.stepperTextColor.withValues(alpha: 55),
@@ -161,12 +155,12 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                             color: const Color(0xFFF2F4FE),
                             borderRadius: BorderRadius.circular(22.r),
                           ),
-                          padding: EdgeInsets.symmetric(vertical: 60.h),
+                          padding: EdgeInsets.symmetric(vertical: 60.sp),
                           child: Column(
                             children: [
                               Container(
-                                width: 66.w,
-                                height: 66.w,
+                                width: 66.sp,
+                                height: 66.sp,
                                 decoration: BoxDecoration(
                                   color: AppColors.stepperTextColor,
                                   shape: BoxShape.circle,
@@ -184,14 +178,14 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                                 child: Padding(
                                   padding: const EdgeInsets.all(18.0),
                                   child: Image.asset(
-                                    // height: 26.h,
-                                    // width: 26.w,
+                                    // height: 26.sp,
+                                    // width: 26.sp,
                                     //  fit: BoxFit.contain,
                                     AppImages.uploadprofile,
                                   ),
                                 ),
                               ),
-                              SizedBox(height: 15.h),
+                              SizedBox(height: 15.sp),
                               Text(
                                 'Drag & drop your video here',
                                 style: AppTextStyles.title1.copyWith(
@@ -199,7 +193,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                                   color: AppColors.black17191F,
                                 ),
                               ),
-                              SizedBox(height: 15.h),
+                              SizedBox(height: 15.sp),
                               Text(
                                 'Add one video up to 60 seconds and up to 10 photos—\nyou can select multiple files at once',
                                 textAlign: TextAlign.center,
@@ -208,7 +202,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                                   color: AppColors.textColor7D828F,
                                 ),
                               ),
-                              SizedBox(height: 15.h),
+                              SizedBox(height: 15.sp),
                               ElevatedButton(
                                 onPressed: _pickFromLibrary,
                                 style: ElevatedButton.styleFrom(
@@ -217,8 +211,8 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                                     borderRadius: BorderRadius.circular(12.r),
                                   ),
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: 27.w,
-                                    vertical: 14.h,
+                                    horizontal: 27.sp,
+                                    vertical: 14.sp,
                                   ),
                                 ),
                                 child: Text(
@@ -229,7 +223,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                                   ),
                                 ),
                               ),
-                              SizedBox(height: 15.h),
+                              SizedBox(height: 15.sp),
                               Text(
                                 'MP4 · MOV · MKV · WebM · AVI',
                                 style: AppTextStyles.bodyMedium15.copyWith(
@@ -241,17 +235,17 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                           ),
                         ),
                       ),
-                      SizedBox(height: 15.h),
+                      SizedBox(height: 15.sp),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Container(
                             height: 1.5,
-                            width: 220.w,
+                            width: 220.sp,
                             color: AppColors.textColorA6ABB8,
                           ),
                           Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16.w),
+                            padding: EdgeInsets.symmetric(horizontal: 16.sp),
                             child: Text(
                               'OR',
                               style: AppTextStyles.bodyMedium18.copyWith(
@@ -262,17 +256,17 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                           ),
                           Container(
                             height: 1.5,
-                            width: 220.w,
+                            width: 220.sp,
                             color: AppColors.textColorA6ABB8,
                           ),
                         ],
                       ),
-                      SizedBox(height: 15.h),
+                      SizedBox(height: 15.sp),
                       OutlinedButton.icon(
                         onPressed: _recordVideo,
                         icon: Container(
-                          height: 18.h,
-                          width: 18.w,
+                          height: 18.sp,
+                          width: 18.sp,
                           decoration: BoxDecoration(
                             // color: AppColors.black17191F,
                             borderRadius: BorderRadius.circular(4.r),
@@ -280,8 +274,8 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                           child: Image.asset(
                             AppImages.videoIcon,
                             // color: AppColors.whiteColor,
-                            height: 17.h,
-                            width: 19.w,
+                            height: 17.sp,
+                            width: 19.sp,
                           ),
                         ),
                         label: Text(
@@ -297,8 +291,8 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                             borderRadius: BorderRadius.circular(12.r),
                           ),
                           padding: EdgeInsets.symmetric(
-                            horizontal: 22.w,
-                            vertical: 13.h,
+                            horizontal: 22.sp,
+                            vertical: 13.sp,
                           ),
                         ),
                       ),
@@ -324,12 +318,12 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
 
             // Camera Viewfinder area (static preview / placeholder)
             Expanded(
               child: Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                padding: EdgeInsets.symmetric(horizontal: 16.sp),
                 child: Container(
                   width: double.infinity,
                   decoration: const BoxDecoration(
@@ -367,15 +361,15 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
               ),
             ),
 
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
 
             // ── Selected images strip ──────────────────────────────────────
             if (_selectedImagePaths.isNotEmpty) ...[
               SizedBox(
-                height: 72.h,
+                height: 72.sp,
                 child: ListView.builder(
                   scrollDirection: Axis.horizontal,
-                  padding: EdgeInsets.symmetric(horizontal: 16.w),
+                  padding: EdgeInsets.symmetric(horizontal: 16.sp),
                   itemCount: _selectedImagePaths.length + 1,
                   itemBuilder: (context, index) {
                     // Last item: "+ Add more" tile
@@ -383,9 +377,9 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                       return GestureDetector(
                         onTap: _pickImages,
                         child: Container(
-                          width: 64.w,
-                          height: 64.h,
-                          margin: EdgeInsets.only(right: 8.w),
+                          width: 64.sp,
+                          height: 64.sp,
+                          margin: EdgeInsets.only(right: 8.sp),
                           decoration: BoxDecoration(
                             color: AppColors.ScrollColor,
                             borderRadius: BorderRadius.circular(8.r),
@@ -406,9 +400,9 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                     return Stack(
                       children: [
                         Container(
-                          width: 64.w,
-                          height: 64.h,
-                          margin: EdgeInsets.only(right: 8.w),
+                          width: 64.sp,
+                          height: 64.sp,
+                          margin: EdgeInsets.only(right: 8.sp),
                           decoration: BoxDecoration(
                             borderRadius: BorderRadius.circular(8.r),
                             image: DecorationImage(
@@ -418,13 +412,13 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                           ),
                         ),
                         Positioned(
-                          top: 2.h,
-                          right: 10.w,
+                          top: 2.sp,
+                          right: 10.sp,
                           child: GestureDetector(
                             onTap: () => _removeImage(index),
                             child: Container(
-                              width: 18.w,
-                              height: 18.h,
+                              width: 18.sp,
+                              height: 18.sp,
                               decoration: const BoxDecoration(
                                 color: Colors.black54,
                                 shape: BoxShape.circle,
@@ -442,7 +436,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                   },
                 ),
               ),
-              SizedBox(height: 8.h),
+              SizedBox(height: 8.sp),
             ],
 
             // Record Button
@@ -452,23 +446,23 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                 child: Image.asset(
                   AppImages.capture,
                   fit: BoxFit.contain,
-                  height: 84.h,
+                  height: 84.sp,
                 ),
               ),
             ),
 
-            // SizedBox(height: 14.h),
+            // SizedBox(height: 14.sp),
 
             // Choose from library
             TextButton.icon(
               onPressed: _pickFromLibrary,
-              icon: Image.asset(AppImages.upload, height: 15.h, width: 14.w),
+              icon: Image.asset(AppImages.upload, height: 15.sp, width: 14.sp),
               label: Text(
                 'Choose from library',
                 style: AppTextStyles.buttonText5,
               ),
             ),
-            SizedBox(height: 30.h),
+            SizedBox(height: 30.sp),
           ],
         ),
       ),
@@ -493,8 +487,8 @@ class _Corner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final double size = 30.w;
-    final double thickness = 2.w;
+    final double size = 30.sp;
+    final double thickness = 2.sp;
     final Color color = AppColors.stepperTextColor;
 
     return SizedBox(

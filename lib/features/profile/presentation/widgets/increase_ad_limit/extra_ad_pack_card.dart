@@ -28,7 +28,7 @@ class ExtraAdPackCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.only(left: 16.w, right: 16.w, top: 16.w),
+            padding: EdgeInsets.only(left: 16.sp, right: 16.sp, top: 16.sp),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -41,18 +41,18 @@ class ExtraAdPackCard extends StatelessWidget {
                         color: AppColors.limitColor,
                       ),
                     ),
-                    SizedBox(width: 3.w),
-                    Image.asset(AppImages.limit, height: 16.h, width: 12.w),
+                    SizedBox(width: 3.sp),
+                    Image.asset(AppImages.limit, height: 16.sp, width: 12.sp),
                   ],
                 ),
-                SizedBox(height: 5.h),
+                SizedBox(height: 5.sp),
                 Text(
                   l10n.addMoreAdsSubtitle,
                   style: AppTextStyles.profileSubtitle.copyWith(
                     color: AppColors.subtitleTextColor,
                   ),
                 ),
-                SizedBox(height: 7.h),
+                SizedBox(height: 7.sp),
                 Row(
                   children: [
                     Text(
@@ -63,9 +63,9 @@ class ExtraAdPackCard extends StatelessWidget {
                         color: AppColors.limitColor,
                       ),
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 8.sp),
                     Container(
-                      padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                      padding: EdgeInsets.symmetric(horizontal: 8.sp, vertical: 4.sp),
                       decoration: BoxDecoration(
                         color: const Color(0xffECFDF5),
                         borderRadius: BorderRadius.circular(7.r),
@@ -80,7 +80,7 @@ class ExtraAdPackCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: 7.h),
+                SizedBox(height: 7.sp),
                 Text(
                   l10n.lifetimeValidity,
                   style: AppTextStyles.profileSubtitle.copyWith(
@@ -90,11 +90,11 @@ class ExtraAdPackCard extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           Divider(color: AppColors.borderOutlineColor, height: 1),
-          SizedBox(height: 7.h),
+          SizedBox(height: 7.sp),
           Padding(
-            padding: EdgeInsets.only(left: 16.w, right: 16.w, bottom: 16.w),
+            padding: EdgeInsets.only(left: 16.sp, right: 16.sp, bottom: 16.sp),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -103,7 +103,7 @@ class ExtraAdPackCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildCheckItem(l10n.additionalAdsCheck1),
-                      SizedBox(height: 8.h),
+                      SizedBox(height: 8.sp),
                       _buildCheckItem(l10n.additionalAdsCheck2),
                     ],
                   ),
@@ -113,7 +113,7 @@ class ExtraAdPackCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildCheckItem(l10n.additionalAdsCheck3),
-                      SizedBox(height: 8.h),
+                      SizedBox(height: 8.sp),
                       _buildCheckItem(l10n.additionalAdsCheck4),
                     ],
                   ),
@@ -131,7 +131,7 @@ class ExtraAdPackCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: EdgeInsets.all(4.w),
+          padding: EdgeInsets.all(4.sp),
           decoration: const BoxDecoration(
             color: Color(0xffECFDF5),
             shape: BoxShape.circle,
@@ -142,7 +142,7 @@ class ExtraAdPackCard extends StatelessWidget {
             size: 12.sp,
           ),
         ),
-        SizedBox(width: 7.w),
+        SizedBox(width: 7.sp),
         Expanded(
           child: Text(
             text,

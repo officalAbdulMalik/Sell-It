@@ -52,7 +52,7 @@ class FeedContent extends StatelessWidget {
 
     if (isEmpty) {
       return Container(
-        height: 200.h,
+        height: 200.sp,
         alignment: Alignment.center,
         child: Text(
           state.searchQuery.isNotEmpty
@@ -74,17 +74,17 @@ class FeedContent extends StatelessWidget {
         // Recently Viewed
         if (state.recentlyViewed.isNotEmpty) ...[
           SectionHeader(title: AppLocalizations.of(context)!.recentlyViewed),
-          SizedBox(height: 10.h),
+          SizedBox(height: 10.sp),
           FeedHorizontalList(items: state.recentlyViewed, listId: 'recent'),
-          SizedBox(height: 20.h),
+          SizedBox(height: 20.sp),
         ],
 
         // Popular Products
         if (state.popularProducts.isNotEmpty) ...[
           SectionHeader(title: AppLocalizations.of(context)!.popularProducts),
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
           FeedHorizontalList(items: state.popularProducts, listId: 'popular'),
-          SizedBox(height: 20.h),
+          SizedBox(height: 20.sp),
         ],
 
         // ── Known category sections (Phones, Cars, Electronics …) ──────────
@@ -114,12 +114,12 @@ class FeedContent extends StatelessWidget {
               );
             },
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: 10.sp),
           FeedHorizontalList(
             items: state.otherCategories.values.expand((e) => e).toList(),
             listId: 'other-categories',
           ),
-          SizedBox(height: 20.h),
+          SizedBox(height: 20.sp),
         ],
       ],
     );
@@ -147,11 +147,11 @@ class FeedContent extends StatelessWidget {
           ),
         ),
       );
-      widgets.add(SizedBox(height: 10.h));
+      widgets.add(SizedBox(height: 10.sp));
       widgets.add(
         FeedHorizontalList(items: entry.value, listId: 'category-${entry.key}'),
       );
-      widgets.add(SizedBox(height: 20.h));
+      widgets.add(SizedBox(height: 20.sp));
     }
     return widgets;
   }

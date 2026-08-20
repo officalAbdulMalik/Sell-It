@@ -64,7 +64,7 @@ class _DetailsTabState extends State<DetailsTab> {
 
     if (fields.isEmpty) {
       return Padding(
-        padding: EdgeInsets.all(16.w),
+        padding: EdgeInsets.all(16.sp),
         child: const Center(child: Text('No details available')),
       );
     }
@@ -76,7 +76,7 @@ class _DetailsTabState extends State<DetailsTab> {
         : defaultShowCount;
 
     return Padding(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(16.sp),
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
@@ -100,7 +100,7 @@ class _DetailsTabState extends State<DetailsTab> {
                 },
                 behavior: HitTestBehavior.opaque,
                 child: Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16.h),
+                  padding: EdgeInsets.symmetric(vertical: 16.sp),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
@@ -114,7 +114,7 @@ class _DetailsTabState extends State<DetailsTab> {
                           color: const Color(0xFF4C6FFF),
                         ),
                       ),
-                      SizedBox(width: 4.w),
+                      SizedBox(width: 4.sp),
                       Icon(
                         _isExpanded
                             ? Icons.keyboard_arrow_up_rounded
@@ -150,7 +150,7 @@ class _DetailRow extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
-          padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
+          padding: EdgeInsets.symmetric(vertical: 16.sp, horizontal: 16.sp),
           child: Row(
             children: [
               Expanded(

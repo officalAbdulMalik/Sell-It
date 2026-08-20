@@ -12,15 +12,15 @@ class AuthOrDivider extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         SizedBox(
-          width: 117.w,
+          width: 117.sp,
           child: Divider(color: AppColors.TextFieldHintColor, thickness: 1),
         ),
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: 10.w),
+          padding: EdgeInsets.symmetric(horizontal: 10.sp),
           child: Text('OR', style: AppTextStyles.buttonText3),
         ),
         SizedBox(
-          width: 117.w,
+          width: 117.sp,
           child: Divider(color: AppColors.TextFieldHintColor, thickness: 1),
         ),
       ],

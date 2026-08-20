@@ -4,8 +4,6 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ads_response_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:cell_it/core/utils/responsive.dart';
-
 // ── Overview stat data model ───────────────────────────────────────────────
 class StatData {
   final String imagePath;
@@ -88,42 +86,42 @@ class MyAdsOverviewSection extends StatelessWidget {
         : [
             StatData(
               imagePath: AppImages.view,
-              value: _formatNumber(overview!.totalViews),
+              value: _formatNumber(overview?.totalViews ?? 0),
               label: 'Total Views',
               change: '0%',
               isPositive: true,
             ),
             StatData(
               imagePath: AppImages.click,
-              value: _formatNumber(overview!.totalClicks),
+              value: _formatNumber(overview?.totalClicks ?? 0),
               label: 'Total Clicks',
               change: '0%',
               isPositive: true,
             ),
             StatData(
               imagePath: AppImages.saves,
-              value: _formatNumber(overview!.totalSaves),
+              value: _formatNumber(overview?.totalSaves ?? 0),
               label: 'Total Saves',
               change: '0%',
               isPositive: true,
             ),
             StatData(
               imagePath: AppImages.chats,
-              value: _formatNumber(overview!.totalChats),
+              value: _formatNumber(overview?.totalChats ?? 0),
               label: 'Total Chats',
               change: '0%',
               isPositive: true,
             ),
             StatData(
               imagePath: AppImages.leads,
-              value: _formatNumber(overview!.totalLeads),
+              value: _formatNumber(overview?.totalLeads ?? 0),
               label: 'Total Leads',
               change: '0%',
               isPositive: true,
             ),
             StatData(
               imagePath: AppImages.rate,
-              value: overview!.conversionRate,
+              value: overview?.conversionRate ?? '0%',
               label: 'Conv. Rate',
               change: '0%',
               isPositive: true,
@@ -132,21 +130,19 @@ class MyAdsOverviewSection extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: Responsive.isTablet(context) ? 33.w : 24.w,
+        horizontal: 24.sp,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             'Overview',
-            style: Responsive.isTablet(context)
-                ? AppTextStyles.title.copyWith(fontSize: 20.sp)
-                : AppTextStyles.title2.copyWith(
+            style: AppTextStyles.title2.copyWith(
                     color: AppColors.blackTextColor,
                     fontSize: 16.sp,
                   ),
           ),
-          SizedBox(height: 7.h),
+          SizedBox(height: 7.sp),
           // 3-column grid of stat cards
           GridView.builder(
             shrinkWrap: true,
@@ -154,9 +150,9 @@ class MyAdsOverviewSection extends StatelessWidget {
             itemCount: currentStats.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
-              mainAxisSpacing: Responsive.isTablet(context) ? 8.h : 5.h,
-              crossAxisSpacing: Responsive.isTablet(context) ? 43.w : 6.w,
-              childAspectRatio: Responsive.isTablet(context) ? 1.8 : 1.2,
+              mainAxisSpacing: 5.sp,
+              crossAxisSpacing: 6.sp,
+              childAspectRatio: 1.2,
             ),
             itemBuilder: (_, i) => _OverviewCard(data: currentStats[i]),
           ),
@@ -193,8 +189,8 @@ class _OverviewCard extends StatelessWidget {
         ],
       ),
       padding: EdgeInsets.symmetric(
-        vertical: Responsive.isTablet(context) ? 8.h : 10.h,
-        horizontal: Responsive.isTablet(context) ? 8.w : 10.h,
+        vertical: 10.sp,
+        horizontal: 10.sp,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -205,8 +201,8 @@ class _OverviewCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                height: Responsive.isTablet(context) ? 32.h : 20.h,
-                width: Responsive.isTablet(context) ? 32.w : 20.w,
+                height: 20.sp,
+                width: 20.sp,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   color: AppColors.containercolor,
@@ -214,16 +210,16 @@ class _OverviewCard extends StatelessWidget {
                 ),
                 child: Image.asset(
                   data.imagePath,
-                  height: Responsive.isTablet(context) ? 18.h : 13.h,
-                  width: Responsive.isTablet(context) ? 18.w : 13.w,
+                  height: 13.sp,
+                  width: 13.sp,
                 ),
               ),
               const Spacer(),
               Container(
-                height: Responsive.isTablet(context) ? 21.h : 14.h,
+                height: 14.sp,
                 alignment: Alignment.center,
                 padding: EdgeInsets.symmetric(
-                  horizontal: Responsive.isTablet(context) ? 8.w : 7.w,
+                  horizontal: 7.sp,
                 ),
                 decoration: BoxDecoration(
                   color: changeBg,
@@ -233,7 +229,7 @@ class _OverviewCard extends StatelessWidget {
                   data.change,
                   style: AppTextStyles.cardText.copyWith(
                     color: changeColor,
-                    fontSize: Responsive.isTablet(context) ? 11.sp : 8.sp,
+                    fontSize: 8.sp,
                   ),
                 ),
               ),
@@ -245,7 +241,7 @@ class _OverviewCard extends StatelessWidget {
             data.value,
             style: AppTextStyles.title2.copyWith(
               color: AppColors.blackColor,
-              fontSize: Responsive.isTablet(context) ? 22.sp : 16.sp,
+              fontSize: 16.sp,
             ),
           ),
           // Label
@@ -254,7 +250,7 @@ class _OverviewCard extends StatelessWidget {
             data.label,
             style: AppTextStyles.bodyMedium20.copyWith(
               color: AppColors.blackColor,
-              fontSize: Responsive.isTablet(context) ? 13.sp : 10.sp,
+              fontSize: 10.sp,
             ),
           ),
         ],

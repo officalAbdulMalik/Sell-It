@@ -51,17 +51,17 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
         body: SafeArea(
           child: SingleChildScrollView(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 10.sp),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Check your Email', style: AppTextStyles.title),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
                   Text(
                     'We sent a code to ${widget.email.trim()}',
                     style: AppTextStyles.description,
                   ),
-                  SizedBox(height: 32.h),
+                  SizedBox(height: 32.sp),
                   AuthErrorContainer(errorMessage: _errorMessage),
 
                   /// OTP Boxes
@@ -73,7 +73,7 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
                     ),
                   ),
 
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 16.sp),
 
                   BlocConsumer<LoginBloc, LoginState>(
                     listener: (context, state) {

@@ -18,7 +18,7 @@ class AdPreviewPhotosTab extends StatelessWidget {
     if (images.isEmpty) {
       return Container(
         width: double.infinity,
-        padding: EdgeInsets.all(32.w),
+        padding: EdgeInsets.all(32.sp),
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(12.r),
@@ -30,7 +30,7 @@ class AdPreviewPhotosTab extends StatelessWidget {
               color: AppColors.cardLightTextColor,
               size: 40.sp,
             ),
-            SizedBox(height: 8.h),
+            SizedBox(height: 8.sp),
             Text(
               'No photos available',
               style: TextStyle(
@@ -59,7 +59,7 @@ class AdPreviewPhotosTab extends StatelessWidget {
         ),
 
         if (images.length > 1) ...[
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
           GridView.builder(
             padding: EdgeInsets.zero,
             shrinkWrap: true,
@@ -67,8 +67,8 @@ class AdPreviewPhotosTab extends StatelessWidget {
             itemCount: images.length - 1,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              crossAxisSpacing: 12.w,
-              mainAxisSpacing: 12.h,
+              crossAxisSpacing: 12.sp,
+              mainAxisSpacing: 12.sp,
               childAspectRatio: 4 / 3,
             ),
             itemBuilder: (_, i) => GestureDetector(

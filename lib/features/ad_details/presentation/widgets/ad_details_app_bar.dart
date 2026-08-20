@@ -30,8 +30,8 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: IconButton(
         icon: Image.asset(
           AppImages.arrowleft,
-          height: isLandscape ? 24 : 24.h,
-          width: isLandscape ? 24 : 24.w,
+          height: isLandscape ? 24 : 24.sp,
+          width: isLandscape ? 24 : 24.sp,
         ),
         onPressed: () => Navigator.pop(context),
       ),
@@ -46,8 +46,8 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
             );
           },
           child: Container(
-            width: isLandscape ? 36 : 36.w,
-            height: isLandscape ? 36 : 36.w,
+            width: isLandscape ? 36 : 36.sp,
+            height: isLandscape ? 36 : 36.sp,
             decoration: const BoxDecoration(
               color: AppColors.containerColor, // Dark circle
               shape: BoxShape.circle,
@@ -55,12 +55,12 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
             alignment: Alignment.center,
             child: Image.asset(
               AppImages.share,
-              height: isLandscape ? 13 : 13.h,
-              width: isLandscape ? 13 : 13.w,
+              height: isLandscape ? 13 : 13.sp,
+              width: isLandscape ? 13 : 13.sp,
             ),
           ),
         ),
-        SizedBox(width: 8.w),
+        SizedBox(width: 8.sp),
         BlocBuilder<FavoriteBloc, FavoriteState>(
           builder: (context, favState) {
             final isFav = favState.isFavorite(product.id);
@@ -76,8 +76,8 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
                 });
               },
               child: Container(
-                width: isLandscape ? 36 : 36.w,
-                height: isLandscape ? 36 : 36.w,
+                width: isLandscape ? 36 : 36.sp,
+                height: isLandscape ? 36 : 36.sp,
                 decoration: const BoxDecoration(
                   color: Color(0xFFE0E7FF), // Light indigo circle
                   shape: BoxShape.circle,
@@ -94,7 +94,7 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
             );
           },
         ),
-        SizedBox(width: 16.w),
+        SizedBox(width: 16.sp),
       ],
     );
   }

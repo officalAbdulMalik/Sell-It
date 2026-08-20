@@ -45,7 +45,9 @@ void main() async {
     // DeviceOrientation.landscapeLeft,
     // DeviceOrientation.landscapeRight,
   ]);
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(
+   // options: DefaultFirebaseOptions.currentPlatform
+    );
   await di.init();
 
   await NotificationService().init();
@@ -56,9 +58,7 @@ void main() async {
   // Initialize DeepLinkService so it starts listening for URIs
   DeepLinkService().init(navigatorKey);
 
-  runApp(
-    DevicePreview(enabled: kDebugMode, builder: (context) => const MyApp()),
-  );
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {

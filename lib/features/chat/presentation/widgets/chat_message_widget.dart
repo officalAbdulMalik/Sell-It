@@ -5,7 +5,6 @@ import 'package:audioplayers/audioplayers.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/core/widgets/dialogs/action_confirmation_dialog.dart';
 
 import 'package:cell_it/features/report/presentation/bloc/report_bloc.dart';
@@ -17,6 +16,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class ChatMessageData {
   final String text;
@@ -96,20 +96,26 @@ class ChatMessageWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
     if (isDeleting) {
       return Align(
         alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
         child: Container(
-          margin: EdgeInsets.only(bottom: 12, left: 16, right: 16),
-          width: 150,
-          height: 60,
+          margin: EdgeInsets.only(
+            bottom: isTablet ? 6.sp : 12.sp,
+            left: isTablet ? 10.sp : 16.sp,
+            right: isTablet ? 10.sp : 16.sp,
+          ),
+          width: isTablet ? 100.sp : 150.sp,
+          height: isTablet ? 40.sp : 60.sp,
           decoration: BoxDecoration(
             color: AppColors.borderOutlineColor,
             borderRadius: BorderRadius.only(
-              topLeft: Radius.circular(18),
-              topRight: Radius.circular(18),
-              bottomLeft: Radius.circular(message.isMe ? 16 : 4),
-              bottomRight: Radius.circular(message.isMe ? 4 : 16),
+              topLeft: Radius.circular(18.r),
+              topRight: Radius.circular(18.r),
+              bottomLeft: Radius.circular(message.isMe ? 16.r : 4.r),
+              bottomRight: Radius.circular(message.isMe ? 4.r : 16.r),
             ),
           ),
         ),
@@ -120,7 +126,11 @@ class ChatMessageWidget extends StatelessWidget {
       return Align(
         alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
         child: Padding(
-          padding: EdgeInsets.only(bottom: 12, left: 16, right: 16),
+          padding: EdgeInsets.only(
+            bottom: isTablet ? 6.sp : 12.sp,
+            left: isTablet ? 10.sp : 16.sp,
+            right: isTablet ? 10.sp : 16.sp,
+          ),
           child: _buildLocationContent(context),
         ),
       );
@@ -131,11 +141,18 @@ class ChatMessageWidget extends StatelessWidget {
       child: GestureDetector(
         onLongPress: () => _showOptionsBottomSheet(context),
         child: Container(
-          margin: EdgeInsets.only(bottom: 12.h, left: 15.w, right: 15.w),
+          margin: EdgeInsets.only(
+            bottom: isTablet ? 6.sp : 12.sp,
+            left: isTablet ? 10.sp : 15.sp,
+            right: isTablet ? 10.sp : 15.sp,
+          ),
           padding: message.isImage
               ? EdgeInsets.zero
-              : EdgeInsets.symmetric(horizontal: 14.w, vertical: 10.h),
-          width: 240.w,
+              : EdgeInsets.symmetric(
+                  horizontal: isTablet ? 10.sp : 14.sp,
+                  vertical: isTablet ? 6.sp : 10.sp,
+                ),
+          width: isTablet ? 160.sp : 240.sp,
           decoration: BoxDecoration(
             color: message.isImage
                 ? Colors.transparent
@@ -161,18 +178,19 @@ class ChatMessageWidget extends StatelessWidget {
                     Text(
                       message.text,
                       style: AppTextStyles.ChatTextStyle.copyWith(
+                        fontSize: isTablet ? 4.5.sp : null,
                         color: message.isMe
                             ? AppColors.whiteColor
                             : AppColors.chatIconColor,
                       ),
                     ),
-                    SizedBox(height: 6.h),
+                    SizedBox(height: isTablet ? 2.sp : 6.sp),
                     Align(
                       alignment: Alignment.centerRight,
                       child: Text(
                         message.time,
                         style: AppTextStyles.descriptions.copyWith(
-                          fontSize: 11,
+                          fontSize: isTablet ? 3.5.sp : 11,
                           color: message.isMe
                               ? AppColors.whiteColor.withValues(alpha: 0.7)
                               : AppColors.timeTextColor,
@@ -206,8 +224,8 @@ class ChatMessageWidget extends StatelessWidget {
           borderRadius: borderRadius,
           child: Image.file(
             File(message.imageUrl!.substring(6)),
-            width: 240.w,
-            height: 140.h,
+            width: 240.sp,
+            height: 140.sp,
             fit: BoxFit.cover,
           ),
         );
@@ -216,15 +234,15 @@ class ChatMessageWidget extends StatelessWidget {
           borderRadius: borderRadius,
           child: CachedNetworkImage(
             imageUrl: message.imageUrl!,
-            width: 240.w,
-            height: 140.h,
+            width: 240.sp,
+            height: 140.sp,
             fit: BoxFit.cover,
             fadeInDuration: Duration.zero,
             fadeOutDuration: Duration.zero,
             placeholderFadeInDuration: Duration.zero,
             errorWidget: (context, url, error) => Container(
-              width: 240.w,
-              height: 140.h,
+              width: 240.sp,
+              height: 140.sp,
               color: AppColors.stepperTextColor.withValues(alpha: 0.2),
               child: Icon(
                 Icons.broken_image,
@@ -235,8 +253,8 @@ class ChatMessageWidget extends StatelessWidget {
               baseColor: Colors.grey.withValues(alpha: 0.3),
               highlightColor: Colors.grey.withValues(alpha: 0.1),
               child: Container(
-                width: 240.w,
-                height: 140.h,
+                width: 240.sp,
+                height: 140.sp,
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: borderRadius,
@@ -248,8 +266,8 @@ class ChatMessageWidget extends StatelessWidget {
       }
     } else {
       imageWidget = Container(
-        width: 240.w,
-        height: 140.h,
+        width: 240.sp,
+        height: 140.sp,
         decoration: BoxDecoration(
           color: AppColors.stepperTextColor.withValues(alpha: 0.1),
           borderRadius: borderRadius,
@@ -264,8 +282,8 @@ class ChatMessageWidget extends StatelessWidget {
         children: [
           imageWidget,
           Container(
-            width: 240.w,
-            height: 140.h,
+            width: 240.sp,
+            height: 140.sp,
             color: Colors.black.withValues(alpha: 0.5),
             child: Icon(
               Icons.error_outline,
@@ -292,7 +310,7 @@ class ChatMessageWidget extends StatelessWidget {
             fontSize: 11.sp,
           ),
         ),
-        SizedBox(height: 8.h),
+        SizedBox(height: 8.sp),
         Text(
           'Rs ${message.offerAmount}',
           style: AppTextStyles.title.copyWith(
@@ -300,7 +318,7 @@ class ChatMessageWidget extends StatelessWidget {
             color: isMe ? AppColors.whiteColor : AppColors.chatIconColor,
           ),
         ),
-        SizedBox(height: 2.h),
+        SizedBox(height: 2.sp),
         Text(
           'Listed at ${message.originalPrice ?? 'Rs 450'} · ${message.percentage} of asking',
           style: AppTextStyles.bodyMedium19.copyWith(
@@ -309,7 +327,7 @@ class ChatMessageWidget extends StatelessWidget {
                 : AppColors.timeTextColor,
           ),
         ),
-        SizedBox(height: 9.h),
+        SizedBox(height: 9.sp),
         Align(
           alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
           child: Text(
@@ -344,8 +362,8 @@ class ChatMessageWidget extends StatelessWidget {
       },
       onLongPress: () => _showOptionsBottomSheet(context),
       child: Container(
-        height: 110.h,
-        width: 240.w,
+        height: 110.sp,
+        width: 240.sp,
         decoration: BoxDecoration(
           border: Border.all(color: AppColors.stepperTextColor, width: 3),
           borderRadius: BorderRadius.circular(22),
@@ -443,8 +461,8 @@ class MessageOptionsBottomSheet extends StatelessWidget {
         MediaQuery.of(context).orientation == Orientation.landscape;
     return Container(
       padding: EdgeInsets.only(
-        top: 12.h,
-        bottom: MediaQuery.of(context).padding.bottom + 16.h,
+        top: 12.sp,
+        bottom: MediaQuery.of(context).padding.bottom + 16.sp,
       ),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
@@ -456,17 +474,17 @@ class MessageOptionsBottomSheet extends StatelessWidget {
         children: [
           Center(
             child: Container(
-              width: 40.w,
-              height: 4.h,
+              width: 40.sp,
+              height: 4.sp,
               decoration: BoxDecoration(
                 color: AppColors.ScrollColor,
                 borderRadius: BorderRadius.circular(4.r),
               ),
             ),
           ),
-          SizedBox(height: isLandscape ? 10.h : 24.h),
+          SizedBox(height: isLandscape ? 10.sp : 24.sp),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            padding: EdgeInsets.symmetric(horizontal: 16.sp),
             child: Row(
               children: [
                 GestureDetector(
@@ -474,11 +492,11 @@ class MessageOptionsBottomSheet extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   child: Image.asset(
                     AppImages.arrowleft,
-                    height: isLandscape ? 18.h : 24.h,
-                    width: isLandscape ? 18.w : 24.w,
+                    height: isLandscape ? 18.sp : 24.sp,
+                    width: isLandscape ? 18.sp : 24.sp,
                   ),
                 ),
-                SizedBox(width: 16.w),
+                SizedBox(width: 16.sp),
                 Text(
                   'Options',
                   style: AppTextStyles.headerText.copyWith(
@@ -488,7 +506,7 @@ class MessageOptionsBottomSheet extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(height: isLandscape ? 6.h : 16.h),
+          SizedBox(height: isLandscape ? 6.sp : 16.sp),
           if (onDeleteMessage != null)
             _buildOptionItem(
               context: context,
@@ -576,7 +594,7 @@ class MessageOptionsBottomSheet extends StatelessWidget {
               );
             },
           ),
-          SizedBox(height: isLandscape ? 4.h : 8.h),
+          SizedBox(height: isLandscape ? 4.sp : 8.sp),
         ],
       ),
     );
@@ -594,17 +612,17 @@ class MessageOptionsBottomSheet extends StatelessWidget {
       onTap: onTap,
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: 32.w,
-          vertical: isLandscape ? 8.h : 16.h,
+          horizontal: 32.sp,
+          vertical: isLandscape ? 8.sp : 16.sp,
         ),
         child: Row(
           children: [
             Image.asset(
               imagePath,
-              height: isLandscape ? 20.h : 24.h,
-              width: isLandscape ? 20.w : 24.w,
+              height: isLandscape ? 20.sp : 24.sp,
+              width: isLandscape ? 20.sp : 24.sp,
             ),
-            SizedBox(width: 28.w),
+            SizedBox(width: 28.sp),
             Text(
               label,
               style: AppTextStyles.bodyMedium19.copyWith(
@@ -669,21 +687,17 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
         final isLoading = reportState.status == ReportStatus.loading;
         return Container(
           width: double.infinity,
-          margin: Responsive.isTablet(context)
-              ? EdgeInsets.symmetric(horizontal: 142.w)
-              : EdgeInsets.zero,
+          margin: EdgeInsets.zero,
           padding: EdgeInsets.only(
-            top: 12.h,
+            top: 12.sp,
             bottom:
                 MediaQuery.of(context).viewInsets.bottom +
                 MediaQuery.of(context).padding.bottom +
-                16.h,
+                16.sp,
           ),
           decoration: BoxDecoration(
             color: AppColors.whiteColor,
-            borderRadius: Responsive.isTablet(context)
-                ? BorderRadius.circular(32.r)
-                : BorderRadius.vertical(top: Radius.circular(32.r)),
+            borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -691,17 +705,17 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
             children: [
               Center(
                 child: Container(
-                  width: 36.w,
-                  height: 5.h,
+                  width: 36.sp,
+                  height: 5.sp,
                   decoration: BoxDecoration(
                     color: AppColors.ScrollColor,
                     borderRadius: BorderRadius.circular(100.r),
                   ),
                 ),
               ),
-              SizedBox(height: 18.h),
+              SizedBox(height: 18.sp),
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 24.w),
+                padding: EdgeInsets.symmetric(horizontal: 24.sp),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -729,10 +743,10 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                   ],
                 ),
               ),
-              SizedBox(height: 14.h),
+              SizedBox(height: 14.sp),
               Flexible(
                 child: SingleChildScrollView(
-                  padding: EdgeInsets.symmetric(horizontal: 24.w),
+                  padding: EdgeInsets.symmetric(horizontal: 24.sp),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -743,12 +757,12 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                           fontWeight: FontWeight.w500,
                         ),
                       ),
-                      SizedBox(height: 8.h),
+                      SizedBox(height: 8.sp),
                       Container(
-                        height: 120.h,
+                        height: 120.sp,
                         padding: EdgeInsets.symmetric(
-                          horizontal: 16.w,
-                          vertical: 12.h,
+                          horizontal: 16.sp,
+                          vertical: 12.sp,
                         ),
                         decoration: BoxDecoration(
                           border: Border.all(
@@ -778,7 +792,7 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                           ),
                         ),
                       ),
-                      SizedBox(height: 16.h),
+                      SizedBox(height: 16.sp),
                       ...List.generate(_options.length, (index) {
                         final isSelected = _selectedOptionIndex == index;
                         return GestureDetector(
@@ -788,10 +802,10 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                             });
                           },
                           child: Container(
-                            margin: EdgeInsets.only(bottom: 10.h),
+                            margin: EdgeInsets.only(bottom: 10.sp),
                             padding: EdgeInsets.symmetric(
-                              horizontal: 18.w,
-                              vertical: 11.h,
+                              horizontal: 18.sp,
+                              vertical: 11.sp,
                             ),
                             decoration: BoxDecoration(
                               color: isSelected
@@ -805,8 +819,8 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                               children: [
                                 isSelected
                                     ? Container(
-                                        height: 18.h,
-                                        width: 18.w,
+                                        height: 18.sp,
+                                        width: 18.sp,
                                         decoration: BoxDecoration(
                                           border: Border.all(
                                             color: AppColors.stepperTextColor,
@@ -817,8 +831,8 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                                         ),
                                         alignment: Alignment.center,
                                         child: Container(
-                                          height: 7.h,
-                                          width: 7.w,
+                                          height: 7.sp,
+                                          width: 7.sp,
                                           decoration: BoxDecoration(
                                             color: AppColors.whiteColor,
                                             shape: BoxShape.circle,
@@ -826,8 +840,8 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                                         ),
                                       )
                                     : Container(
-                                        height: 18.h,
-                                        width: 18.w,
+                                        height: 18.sp,
+                                        width: 18.sp,
                                         decoration: BoxDecoration(
                                           color: Colors.transparent,
                                           shape: BoxShape.circle,
@@ -838,7 +852,7 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                                           ),
                                         ),
                                       ),
-                                SizedBox(width: 11.w),
+                                SizedBox(width: 11.sp),
                                 Expanded(
                                   child: Text(
                                     _options[index],
@@ -856,7 +870,7 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                   ),
                 ),
               ),
-              SizedBox(height: 20.h),
+              SizedBox(height: 20.sp),
               Padding(
                 padding: EdgeInsets.all(16.sp),
                 child: GestureDetector(
@@ -879,8 +893,8 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                         },
                   child: Container(
                     width: double.infinity,
-                    height: 47.h,
-                    //  padding: EdgeInsets.symmetric(vertical: 16.h),
+                    height: 47.sp,
+                    //  padding: EdgeInsets.symmetric(vertical: 16.sp),
                     decoration: BoxDecoration(
                       color: AppColors.reportColor,
                       borderRadius: BorderRadius.circular(8.r),
@@ -888,8 +902,8 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                     alignment: Alignment.center,
                     child: isLoading
                         ? SizedBox(
-                            height: 22.h,
-                            width: 22.h,
+                            height: 22.sp,
+                            width: 22.sp,
                             child: CircularProgressIndicator(
                               strokeWidth: 2.5,
                               color: AppColors.whiteColor,
@@ -932,8 +946,8 @@ class _LocationBottomSheetState extends State<_LocationBottomSheet> {
   Widget build(BuildContext context) {
     return Container(
       padding: EdgeInsets.only(
-        top: 12.h,
-        bottom: MediaQuery.of(context).padding.bottom + 16.h,
+        top: 12.sp,
+        bottom: MediaQuery.of(context).padding.bottom + 16.sp,
       ),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
@@ -945,17 +959,17 @@ class _LocationBottomSheetState extends State<_LocationBottomSheet> {
         children: [
           Center(
             child: Container(
-              width: 40.w,
-              height: 4.h,
+              width: 40.sp,
+              height: 4.sp,
               decoration: BoxDecoration(
                 color: AppColors.ScrollColor,
                 borderRadius: BorderRadius.circular(4.r),
               ),
             ),
           ),
-          SizedBox(height: 24.h),
+          SizedBox(height: 24.sp),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            padding: EdgeInsets.symmetric(horizontal: 24.sp),
             child: Row(
               children: [
                 GestureDetector(
@@ -967,7 +981,7 @@ class _LocationBottomSheetState extends State<_LocationBottomSheet> {
                     size: 24.sp,
                   ),
                 ),
-                SizedBox(width: 16.w),
+                SizedBox(width: 16.sp),
                 Text(
                   'Location',
                   style: AppTextStyles.headerText.copyWith(
@@ -979,9 +993,9 @@ class _LocationBottomSheetState extends State<_LocationBottomSheet> {
               ],
             ),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            padding: EdgeInsets.symmetric(horizontal: 20.sp),
             child: Column(
               children: List.generate(_options.length, (index) {
                 final isSelected = _selectedOptionIndex == index;
@@ -992,10 +1006,10 @@ class _LocationBottomSheetState extends State<_LocationBottomSheet> {
                     });
                   },
                   child: Container(
-                    margin: EdgeInsets.only(bottom: 8.h),
+                    margin: EdgeInsets.only(bottom: 8.sp),
                     padding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 14.h,
+                      horizontal: 16.sp,
+                      vertical: 14.sp,
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
@@ -1035,7 +1049,7 @@ class _LocationBottomSheetState extends State<_LocationBottomSheet> {
                                   ),
                                 ),
                               ),
-                        SizedBox(width: 16.w),
+                        SizedBox(width: 16.sp),
                         Expanded(
                           child: Text(
                             _options[index],
@@ -1052,16 +1066,16 @@ class _LocationBottomSheetState extends State<_LocationBottomSheet> {
               }),
             ),
           ),
-          SizedBox(height: 24.h),
+          SizedBox(height: 24.sp),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            padding: EdgeInsets.symmetric(horizontal: 20.sp),
             child: GestureDetector(
               onTap: () {
                 Navigator.pop(context);
               },
               child: Container(
                 width: double.infinity,
-                padding: EdgeInsets.symmetric(vertical: 16.h),
+                padding: EdgeInsets.symmetric(vertical: 16.sp),
                 decoration: BoxDecoration(
                   color: AppColors.stepperTextColor,
                   borderRadius: BorderRadius.circular(12.r),

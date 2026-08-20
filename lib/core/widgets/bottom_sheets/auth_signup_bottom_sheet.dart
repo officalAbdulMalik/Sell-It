@@ -99,10 +99,10 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
           borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
         ),
         padding: EdgeInsets.only(
-          left: 24.w,
-          right: 24.w,
-          top: 20.h,
-          bottom: MediaQuery.of(context).viewInsets.bottom + 20.h,
+          left: 24.sp,
+          right: 24.sp,
+          top: 20.sp,
+          bottom: MediaQuery.of(context).viewInsets.bottom + 20.sp,
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -112,15 +112,15 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
               // Top drag handle and header
               Center(
                 child: Container(
-                  width: 40.w,
-                  height: 4.h,
+                  width: 40.sp,
+                  height: 4.sp,
                   decoration: BoxDecoration(
                     color: AppColors.borderOutlineColor,
                     borderRadius: BorderRadius.circular(4.r),
                   ),
                 ),
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 16.sp),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -134,7 +134,7 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
                     child: Container(
-                      padding: EdgeInsets.all(8.w),
+                      padding: EdgeInsets.all(8.sp),
                       decoration: BoxDecoration(
                         color: AppColors.bgColor,
                         shape: BoxShape.circle,
@@ -148,23 +148,23 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
                   ),
                 ],
               ),
-              SizedBox(height: 24.h),
+              SizedBox(height: 24.sp),
 
               Text('Create Account', style: AppTextStyles.title),
-              SizedBox(height: 8.h),
+              SizedBox(height: 8.sp),
               Text(
                 'Login or sign up to access full app',
                 style: AppTextStyles.bodyMedium16,
               ),
-              SizedBox(height: 24.h),
+              SizedBox(height: 24.sp),
 
               AuthErrorContainer(errorMessage: _errorMessage),
 
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4.w),
+                padding: EdgeInsets.symmetric(horizontal: 4.sp),
                 child: Text('Full Name', style: AppTextStyles.labelText),
               ),
-              SizedBox(height: 10.h),
+              SizedBox(height: 10.sp),
               CustomTextField(
                 controller: nameController,
                 hintText: 'e.g., Alex Doe',
@@ -175,13 +175,13 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
                   }
                 },
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 16.sp),
 
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4.w),
+                padding: EdgeInsets.symmetric(horizontal: 4.sp),
                 child: Text('Email', style: AppTextStyles.labelText),
               ),
-              SizedBox(height: 10.h),
+              SizedBox(height: 10.sp),
               CustomTextField(
                 keyboardType: TextInputType.emailAddress,
                 controller: emailController,
@@ -193,26 +193,26 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
                   }
                 },
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 16.sp),
 
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4.w),
+                padding: EdgeInsets.symmetric(horizontal: 4.sp),
                 child: Text('Phone', style: AppTextStyles.labelText),
               ),
-              SizedBox(height: 10.h),
+              SizedBox(height: 10.sp),
               PhoneField(
                 phoneController: phoneController,
                 onCountryChanged: (country) {
                   setState(() => _selectedPhoneCode = country.phoneCode);
                 },
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 16.sp),
 
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 4.w),
+                padding: EdgeInsets.symmetric(horizontal: 4.sp),
                 child: Text('Password', style: AppTextStyles.labelText),
               ),
-              SizedBox(height: 10.h),
+              SizedBox(height: 10.sp),
               CustomTextField(
                 controller: passwordController,
                 hintText: '**********',
@@ -224,7 +224,7 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
                   }
                 },
               ),
-              SizedBox(height: 24.h),
+              SizedBox(height: 24.sp),
 
               BlocConsumer<SignupBloc, SignupState>(
                 listener: (context, state) {
@@ -280,10 +280,10 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
                 },
               ),
 
-              SizedBox(height: 24.h),
+              SizedBox(height: 24.sp),
 
               const AuthOrDivider(),
-              SizedBox(height: 24.h),
+              SizedBox(height: 24.sp),
 
               BlocBuilder<SignupBloc, SignupState>(
                 builder: (context, state) {
@@ -302,7 +302,7 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
               ),
 
               if (Platform.isIOS) ...[
-                SizedBox(height: 12.h),
+                SizedBox(height: 12.sp),
                 BlocBuilder<SignupBloc, SignupState>(
                   builder: (context, state) {
                     return SocialButtonComponent(
@@ -320,7 +320,7 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
                 ),
               ],
 
-              SizedBox(height: 24.h),
+              SizedBox(height: 24.sp),
 
               AuthFooterLink(
                 leadingText: 'Already have an account? ',
@@ -330,7 +330,7 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
                   AuthLoginBottomSheet.show(context);
                 },
               ),
-              SizedBox(height: 8.h),
+              SizedBox(height: 8.sp),
             ],
           ),
         ),

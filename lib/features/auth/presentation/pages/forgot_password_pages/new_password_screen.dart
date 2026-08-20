@@ -45,26 +45,26 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
         body: SafeArea(
           child: SingleChildScrollView(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 10.sp),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('New Password', style: AppTextStyles.title),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
                   Text(
                     'Create a new secure password',
                     style: AppTextStyles.description,
                   ),
-                  SizedBox(height: 32.h),
+                  SizedBox(height: 32.sp),
 
                   AuthErrorContainer(errorMessage: _errorMessage),
 
                   /// Password
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4.w),
+                    padding: EdgeInsets.symmetric(horizontal: 4.sp),
                     child: Text('New Password', style: AppTextStyles.labelText),
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
                   CustomTextField(
                     controller: _passwordController,
                     hintText: '********',
@@ -81,17 +81,17 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                     obscureText: true,
                   ),
 
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 16.sp),
 
                   /// Confirm Password
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4.w),
+                    padding: EdgeInsets.symmetric(horizontal: 4.sp),
                     child: Text(
                       'Confirm New Password',
                       style: AppTextStyles.labelText,
                     ),
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
                   CustomTextField(
                     controller: _confirmPasswordController,
                     hintText: '********',
@@ -108,7 +108,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                     obscureText: true,
                   ),
 
-                  SizedBox(height: 24.h),
+                  SizedBox(height: 24.sp),
 
                   BlocConsumer<LoginBloc, LoginState>(
                     listener: (context, state) {

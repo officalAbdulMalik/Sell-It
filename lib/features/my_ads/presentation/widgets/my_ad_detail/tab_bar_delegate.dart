@@ -16,7 +16,7 @@ class TabBarDelegate extends SliverPersistentHeaderDelegate {
   final TabBar tabBar;
   const TabBarDelegate({required this.tabBar});
 
-  double get _extent => max(tabBar.preferredSize.height, 48.h);
+  double get _extent => max(tabBar.preferredSize.height, 48.sp);
 
   @override
   Widget build(

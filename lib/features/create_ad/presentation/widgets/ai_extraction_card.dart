@@ -40,7 +40,7 @@ class AiExtractionCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: double.infinity,
-        padding: EdgeInsets.all(20.w),
+        padding: EdgeInsets.all(20.sp),
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(16.r),
@@ -59,14 +59,14 @@ class AiExtractionCard extends StatelessWidget {
             Row(
               children: [
                 Container(
-                  padding: EdgeInsets.all(10.w),
+                  padding: EdgeInsets.all(10.sp),
                   decoration: BoxDecoration(
                     color: AppColors.colorWith10Opacity,
                     borderRadius: BorderRadius.circular(10.r),
                   ),
-                  child: Image.asset(AppImages.ai, height: 36.h, width: 36.w),
+                  child: Image.asset(AppImages.ai, height: 36.sp, width: 36.sp),
                 ),
-                SizedBox(width: 10.w),
+                SizedBox(width: 10.sp),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -78,7 +78,7 @@ class AiExtractionCard extends StatelessWidget {
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      SizedBox(height: 4.h),
+                      SizedBox(height: 4.sp),
                       Text(
                         'Extracting details...',
                         style: AppTextStyles.description1.copyWith(
@@ -97,7 +97,7 @@ class AiExtractionCard extends StatelessWidget {
                 ),
               ],
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
             // Global Progress Bar
             LinearProgressIndicator(
               value: percent / 100.0,
@@ -105,12 +105,12 @@ class AiExtractionCard extends StatelessWidget {
               valueColor: AlwaysStoppedAnimation<Color>(
                 AppColors.stepperTextColor,
               ),
-              minHeight: 4.h,
+              minHeight: 4.sp,
               borderRadius: BorderRadius.circular(4.r),
             ),
-            SizedBox(height: 20.h),
+            SizedBox(height: 20.sp),
             const Divider(color: AppColors.ScrollColor, height: 1),
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
             // Status Items
             ExtractionStatusItem(
               title: 'Title',

@@ -198,7 +198,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         backgroundColor: AppColors.whiteColor,
         elevation: 0,
         leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
+          icon: Image.asset(AppImages.arrowleft, height: 24.sp, width: 24.sp),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
@@ -233,8 +233,8 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               Expanded(
                 child: SingleChildScrollView(
                   padding: EdgeInsets.symmetric(
-                    horizontal: 16.w,
-                    vertical: 16.h,
+                    horizontal: 16.sp,
+                    vertical: 16.sp,
                   ),
                   child: Form(
                     key: _formKey,
@@ -272,14 +272,14 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                 child: GestureDetector(
                                   onTap: _showImageSourceDialog,
                                   child: Container(
-                                    padding: EdgeInsets.all(6.w),
+                                    padding: EdgeInsets.all(6.sp),
                                     decoration: const BoxDecoration(
                                       color: Color(0xFF4C6FFF),
                                       shape: BoxShape.circle,
                                     ),
                                     child: Image.asset(
                                       AppImages.uploadprofile,
-                                      height: 16.h,
+                                      height: 16.sp,
                                     ),
                                   ),
                                 ),
@@ -288,7 +288,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           ),
                         ),
 
-                        SizedBox(height: 8.h),
+                        SizedBox(height: 8.sp),
 
                         // Full Name
                         FieldLabelWidget(label: l10n.fullNameLabel),
@@ -392,7 +392,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             _authProvider == 'apple') ...[
                           FieldLabelWidget(label: l10n.linkedAccountsLabel),
                           Container(
-                            padding: EdgeInsets.all(16.w),
+                            padding: EdgeInsets.all(16.sp),
                             decoration: BoxDecoration(
                               color: AppColors.whiteColor,
                               borderRadius: BorderRadius.circular(12.r),
@@ -425,7 +425,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             ),
                           ),
                         ],
-                        SizedBox(height: 24.h),
+                        SizedBox(height: 24.sp),
                       ],
                     ),
                   ),
@@ -433,7 +433,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               ),
               // Save Button
               Padding(
-                padding: EdgeInsets.all(16.w),
+                padding: EdgeInsets.all(16.sp),
                 child: ButtonComponent(
                   text: l10n.saveButton,
                   showIconLeft: false,

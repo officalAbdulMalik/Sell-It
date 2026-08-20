@@ -1,6 +1,7 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/chat/presentation/pages/conversation_screen.dart';
 import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_bloc.dart';
 import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_event.dart';
@@ -60,6 +61,9 @@ class ChatItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+    final imgSize = isTablet ? 50.sp : 62.sp;
+
     return GestureDetector(
       onTap: () {
         if (onChatSelected != null) {
@@ -84,11 +88,14 @@ class ChatItemWidget extends StatelessWidget {
         }
       },
       child: Container(
-        margin: EdgeInsets.only(bottom: 12),
-        padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 14.h),
+        margin: EdgeInsets.only(bottom: isTablet ? 8.sp : 12.sp),
+        padding: EdgeInsets.symmetric(
+          horizontal: isTablet ? 8.sp : 10.sp,
+          vertical: isTablet ? 10.sp : 14.sp,
+        ),
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
-          borderRadius: BorderRadius.circular(20.r),
+          borderRadius: BorderRadius.circular(isTablet ? 14.r : 20.r),
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
@@ -99,8 +106,8 @@ class ChatItemWidget extends StatelessWidget {
               child: data.imageUrl.startsWith('http')
                   ? CachedNetworkImage(
                       imageUrl: data.imageUrl,
-                      width: 62.w,
-                      height: 62.h,
+                      width: imgSize,
+                      height: imgSize,
                       fit: BoxFit.cover,
                       fadeInDuration: Duration.zero,
                       fadeOutDuration: Duration.zero,
@@ -109,15 +116,15 @@ class ChatItemWidget extends StatelessWidget {
                         baseColor: Colors.grey.withValues(alpha: 0.3),
                         highlightColor: Colors.grey.withValues(alpha: 0.1),
                         child: Container(
-                          width: 62.w,
-                          height: 62.h,
+                          width: imgSize,
+                          height: imgSize,
                           color: Colors.white,
                         ),
                       ),
                       errorWidget: (context, url, error) => Image.asset(
                         AppImages.notfound,
-                        width: 62.w,
-                        height: 62.h,
+                        width: imgSize,
+                        height: imgSize,
                         fit: BoxFit.cover,
                       ),
                     )
@@ -125,19 +132,19 @@ class ChatItemWidget extends StatelessWidget {
                       data.imageUrl.isEmpty
                           ? AppImages.notfound
                           : data.imageUrl,
-                      width: 62.w,
-                      height: 62.h,
+                      width: imgSize,
+                      height: imgSize,
                       fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) {
                         return Container(
-                          width: 62.w,
-                          height: 62.h,
+                          width: imgSize,
+                          height: imgSize,
                           color: AppColors.ScrollColor,
                         );
                       },
                     ),
             ),
-            SizedBox(width: 10.w),
+            SizedBox(width: isTablet ? 8.sp : 10.sp),
             // Content
             Expanded(
               child: Column(
@@ -152,62 +159,70 @@ class ChatItemWidget extends StatelessWidget {
                         child: Text(
                           data.title,
                           style: AppTextStyles.title2.copyWith(
-                            fontSize: 13.sp,
+                            fontSize: isTablet ? 4.5.sp : 13.sp,
                             overflow: TextOverflow.ellipsis,
                           ),
                           maxLines: 1,
                         ),
                       ),
-                      // SizedBox(width: 8),
+                      SizedBox(width: 4.sp),
                       Text(
                         data.time,
                         style: AppTextStyles.title5.copyWith(
                           color: AppColors.timeTextColor,
-                          fontSize: 11.sp,
+                          fontSize: isTablet ? 3.5.sp : 11.sp,
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 4.h),
+                  SizedBox(height: 4.sp),
                   // Price and Category
                   Row(
                     children: [
-                      Text(
-                        data.price,
-                        style: AppTextStyles.title3.copyWith(
-                          fontSize: 13.sp,
-                          color: AppColors.stepperTextColor,
+                      Flexible(
+                        child: Text(
+                          data.price,
+                          style: AppTextStyles.title3.copyWith(
+                            fontSize: isTablet ? 4.5.sp : 13.sp,
+                            color: AppColors.stepperTextColor,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      SizedBox(width: 8.w),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
-                          vertical: 2.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.colorWith10Opacity,
-                          borderRadius: BorderRadius.circular(12.r),
-                        ),
-                        child: Text(
-                          data.category,
-                          style: AppTextStyles.title3.copyWith(
-                            fontSize: 10.sp,
-                            fontWeight: FontWeight.w400,
-                            color: AppColors.stepperTextColor,
+                      SizedBox(width: 6.sp),
+                      Flexible(
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: isTablet ? 4.sp : 8.sp,
+                            vertical: 2.sp,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.colorWith10Opacity,
+                            borderRadius: BorderRadius.circular(12.r),
+                          ),
+                          child: Text(
+                            data.category,
+                            style: AppTextStyles.title3.copyWith(
+                              fontSize: isTablet ? 3.5.sp : 10.sp,
+                              fontWeight: FontWeight.w400,
+                              color: AppColors.stepperTextColor,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 7.h),
+                  SizedBox(height: 6.sp),
                   // User Info and Badge
                   Row(
                     children: [
                       // Avatar
                       Container(
-                        width: 22.w,
-                        height: 22.w,
+                        width: isTablet ? 14.sp : 22.sp,
+                        height: isTablet ? 14.sp : 22.sp,
                         decoration: BoxDecoration(
                           color: data.avatarColor,
                           shape: BoxShape.circle,
@@ -216,38 +231,49 @@ class ChatItemWidget extends StatelessWidget {
                         child: Text(
                           data.userInitials,
                           style: AppTextStyles.title1.copyWith(
-                            fontSize: 8.sp,
+                            fontSize: isTablet ? 3.sp : 8.sp,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
-                      SizedBox(width: 8.w),
+                      SizedBox(width: 6.sp),
                       // Name
-                      Text(
-                        data.userName,
-                        style: AppTextStyles.title3.copyWith(
-                          fontSize: 12.sp,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.dotsColor,
+                      Expanded(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Flexible(
+                              child: Text(
+                                data.userName,
+                                style: AppTextStyles.title3.copyWith(
+                                  fontSize: isTablet ? 4.sp : 12.sp,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.dotsColor,
+                                ),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            if (data.isOnline) ...[
+                              SizedBox(width: 4.sp),
+                              Container(
+                                width: isTablet ? 4.sp : 8.sp,
+                                height: isTablet ? 4.sp : 8.sp,
+                                decoration: const BoxDecoration(
+                                  color: Color(0xFF22C55E),
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            ],
+                          ],
                         ),
                       ),
-                      SizedBox(width: 6.w),
-                      // Online Dot
-                      if (data.isOnline)
-                        Container(
-                          width: 8.w,
-                          height: 8.w,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF22C55E), // Green color
-                            shape: BoxShape.circle,
-                          ),
-                        ),
-                      const Spacer(),
+                      SizedBox(width: 4.sp),
                       // Unread Badge
                       if (data.unreadCount > 0)
                         Container(
-                          width: 22.w,
-                          height: 22.w,
+                          width: isTablet ? 14.sp : 22.sp,
+                          height: isTablet ? 14.sp : 22.sp,
                           decoration: BoxDecoration(
                             color: AppColors.stepperTextColor,
                             shape: BoxShape.circle,
@@ -256,7 +282,7 @@ class ChatItemWidget extends StatelessWidget {
                           child: Text(
                             data.unreadCount.toString(),
                             style: AppTextStyles.title1.copyWith(
-                              fontSize: 11.sp,
+                              fontSize: isTablet ? 3.5.sp : 11.sp,
                               color: AppColors.whiteColor,
                             ),
                           ),

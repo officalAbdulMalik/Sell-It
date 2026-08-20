@@ -3,8 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
-import 'package:cell_it/core/utils/responsive.dart';
-
 class ActionConfirmationDialog extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -25,28 +23,24 @@ class ActionConfirmationDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isTablet = Responsive.isTablet(context);
-
     return Dialog(
-      insetPadding: isTablet
-          ? EdgeInsets.symmetric(horizontal: MediaQuery.sizeOf(context).width * 0.25)
-          : const EdgeInsets.symmetric(horizontal: 40.0),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 40.0),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
       backgroundColor: AppColors.whiteColor,
       child: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 26.w, vertical: 28.h),
+          padding: EdgeInsets.symmetric(horizontal: 26.sp, vertical: 28.sp),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (isDestructive)
                 Padding(
-                  padding: EdgeInsets.only(bottom: 20.h),
+                  padding: EdgeInsets.only(bottom: 20.sp),
                   child: Image.asset(
                     AppImages.danger,
-                    width: 120.w,
-                    height: 120.h,
+                    width: 120.sp,
+                    height: 120.sp,
                     fit: BoxFit.contain,
                   ),
                 ),
@@ -58,7 +52,7 @@ class ActionConfirmationDialog extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              SizedBox(height: 8.h),
+              SizedBox(height: 8.sp),
               Text(
                 subtitle,
                 style: AppTextStyles.descriptions.copyWith(
@@ -66,7 +60,7 @@ class ActionConfirmationDialog extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              SizedBox(height: 15.h),
+              SizedBox(height: 15.sp),
               GestureDetector(
                 onTap: isLoading
                     ? null
@@ -77,7 +71,7 @@ class ActionConfirmationDialog extends StatelessWidget {
                         onYes();
                       },
                 child: Container(
-                  height: 56.h,
+                  height: 56.sp,
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: isDestructive
@@ -88,8 +82,8 @@ class ActionConfirmationDialog extends StatelessWidget {
                   alignment: Alignment.center,
                   child: isLoading
                       ? SizedBox(
-                          height: 20.h,
-                          width: 20.h,
+                          height: 20.sp,
+                          width: 20.sp,
                           child: const CircularProgressIndicator(
                             color: AppColors.whiteColor,
                             strokeWidth: 2.5,
@@ -104,12 +98,12 @@ class ActionConfirmationDialog extends StatelessWidget {
                         ),
                 ),
               ),
-              SizedBox(height: 15.h),
+              SizedBox(height: 15.sp),
               GestureDetector(
                 onTap: isLoading ? null : () => Navigator.pop(context),
                 child: Container(
                   width: double.infinity,
-                  height: 56.h,
+                  height: 56.sp,
                   decoration: BoxDecoration(
                     color: isDestructive
                         ? AppColors.redColor1.withValues(alpha: 0.20)

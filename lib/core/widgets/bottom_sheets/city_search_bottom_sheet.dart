@@ -5,7 +5,6 @@ import 'package:cell_it/features/home/presentation/widgets/custom_search_text_fi
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
-
 class CitySearchBottomSheet extends StatefulWidget {
   final ValueChanged<String> onCitySelected;
 
@@ -45,7 +44,7 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
   Widget build(BuildContext context) {
     return Container(
       height: MediaQuery.of(context).size.height * 0.9,
-      // padding: EdgeInsets.all(20.w),
+      // padding: EdgeInsets.all(20.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -56,8 +55,8 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
                 child: IconButton(
                   icon: Image.asset(
                     AppImages.arrowleft,
-                    width: 24.w,
-                    height: 24.w,
+                    width: 24.sp,
+                    height: 24.sp,
                   ),
                   onPressed: () => Navigator.pop(context),
                 ),
@@ -71,7 +70,7 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
               ),
             ],
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: CustomSearchTextField(
@@ -81,7 +80,7 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
               fillColor: AppColors.bgColor,
             ),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: ListTile(
@@ -92,8 +91,8 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
                 ),
                 child: Image.asset(
                   AppImages.currentlocation,
-                  width: 20.w,
-                  height: 20.w,
+                  width: 20.sp,
+                  height: 20.sp,
                 ),
               ),
               title: Text(
@@ -114,12 +113,12 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
               },
             ),
           ),
-          SizedBox(height: 24.h),
+          SizedBox(height: 24.sp),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
             child: Text('RESULTS', style: AppTextStyles.descriptions),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           Expanded(
             child: ListView.separated(
               itemCount: 4,
@@ -139,8 +138,8 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
                     contentPadding: EdgeInsets.zero,
                     leading: Image.asset(
                       AppImages.greylocation,
-                      width: 20.w,
-                      height: 20.w,
+                      width: 20.sp,
+                      height: 20.sp,
                     ),
                     title: Text(locText[0], style: AppTextStyles.labelText),
                     subtitle: Text(
@@ -161,7 +160,7 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
             ),
           ),
           SizedBox(
-            height: 80.h,
+            height: 80.sp,
           ), // Extra space for persistent bottom navigation bar
         ],
       ),

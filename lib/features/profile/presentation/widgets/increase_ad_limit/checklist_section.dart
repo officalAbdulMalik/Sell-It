@@ -12,7 +12,7 @@ class ChecklistSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
@@ -21,11 +21,11 @@ class ChecklistSection extends StatelessWidget {
       child: Column(
         children: [
           _buildListItem(AppImages.securePayment, l10n.securePayment),
-          Divider(color: AppColors.borderOutlineColor, height: 24.h),
+          Divider(color: AppColors.borderOutlineColor, height: 24.sp),
           _buildListItem(AppImages.instantActivation, l10n.instantActivationCheck),
-          Divider(color: AppColors.borderOutlineColor, height: 24.h),
+          Divider(color: AppColors.borderOutlineColor, height: 24.sp),
           _buildListItem(AppImages.hidden, l10n.noHiddenCharges),
-          Divider(color: AppColors.borderOutlineColor, height: 24.h),
+          Divider(color: AppColors.borderOutlineColor, height: 24.sp),
           _buildListItem(AppImages.verified, l10n.verifiedMarketplace),
         ],
       ),
@@ -35,8 +35,8 @@ class ChecklistSection extends StatelessWidget {
   Widget _buildListItem(String imagePath, String title) {
     return Row(
       children: [
-        Image.asset(imagePath, height: 18.h, width: 16.w),
-        SizedBox(width: 12.w),
+        Image.asset(imagePath, height: 18.sp, width: 16.sp),
+        SizedBox(width: 12.sp),
         Expanded(
           child: Text(
             title,

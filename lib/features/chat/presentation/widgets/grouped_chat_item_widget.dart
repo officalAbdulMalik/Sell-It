@@ -1,6 +1,7 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/chat/presentation/pages/conversation_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -67,12 +68,15 @@ class GroupedChatItemWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+    final imgSize = isTablet ? 20.sp : 60.sp;
+
     return Container(
-      margin: EdgeInsets.only(bottom: 12.h),
-      padding: EdgeInsets.all(12.w),
+      margin: EdgeInsets.only(bottom: isTablet ? 8.sp : 12.sp),
+      padding: EdgeInsets.all(isTablet ? 8.sp : 12.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(16.r),
+        borderRadius: BorderRadius.circular(isTablet ? 12.r : 16.r),
       ),
       child: Column(
         children: [
@@ -85,8 +89,8 @@ class GroupedChatItemWidget extends StatelessWidget {
                 child: data.imageUrl.startsWith('http')
                     ? CachedNetworkImage(
                         imageUrl: data.imageUrl,
-                        width: 60.w,
-                        height: 60.w,
+                        width: imgSize,
+                        height: imgSize,
                         fit: BoxFit.cover,
                         fadeInDuration: Duration.zero,
                         fadeOutDuration: Duration.zero,
@@ -95,15 +99,15 @@ class GroupedChatItemWidget extends StatelessWidget {
                           baseColor: Colors.grey.withValues(alpha: 0.3),
                           highlightColor: Colors.grey.withValues(alpha: 0.1),
                           child: Container(
-                            width: 60.w,
-                            height: 60.w,
+                            width: imgSize,
+                            height: imgSize,
                             color: Colors.white,
                           ),
                         ),
                         errorWidget: (context, url, error) => Image.asset(
                           AppImages.notfound,
-                          width: 60.w,
-                          height: 60.w,
+                          width: imgSize,
+                          height: imgSize,
                           fit: BoxFit.cover,
                         ),
                       )
@@ -111,19 +115,19 @@ class GroupedChatItemWidget extends StatelessWidget {
                         data.imageUrl.isEmpty
                             ? AppImages.notfound
                             : data.imageUrl,
-                        width: 60.w,
-                        height: 60.w,
+                        width: imgSize,
+                        height: imgSize,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {
                           return Container(
-                            width: 60.w,
-                            height: 60.w,
+                            width: imgSize,
+                            height: imgSize,
                             color: AppColors.ScrollColor,
                           );
                         },
                       ),
               ),
-              SizedBox(width: 14.w),
+              SizedBox(width: isTablet ? 8.sp : 14.sp),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -135,17 +139,17 @@ class GroupedChatItemWidget extends StatelessWidget {
                           child: Text(
                             data.title,
                             style: AppTextStyles.title2.copyWith(
-                              fontSize: 15.sp,
+                              fontSize: isTablet ? 5.sp : 15.sp,
                               overflow: TextOverflow.ellipsis,
                             ),
                             maxLines: 1,
                           ),
                         ),
-                        SizedBox(width: 8.w),
+                        SizedBox(width: 6.sp),
                         Container(
                           padding: EdgeInsets.symmetric(
-                            horizontal: 10.w,
-                            vertical: 4.h,
+                            horizontal: isTablet ? 4.sp : 10.sp,
+                            vertical: 3.sp,
                           ),
                           decoration: BoxDecoration(
                             color: AppColors.stepperTextColor.withValues(
@@ -156,20 +160,22 @@ class GroupedChatItemWidget extends StatelessWidget {
                           child: Text(
                             '${data.chatCount} chats',
                             style: AppTextStyles.title3.copyWith(
-                              fontSize: 11.sp,
+                              fontSize: isTablet ? 3.5.sp : 11.sp,
                               color: AppColors.stepperTextColor,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    SizedBox(height: 4.h),
+                    SizedBox(height: 4.sp),
                     Text(
                       data.priceAndCategory,
                       style: AppTextStyles.title3.copyWith(
-                        fontSize: 13.sp,
+                        fontSize: isTablet ? 4.5.sp : 13.sp,
                         fontWeight: FontWeight.w600,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
@@ -179,15 +185,13 @@ class GroupedChatItemWidget extends StatelessWidget {
 
           // Threads
           ...data.threads.asMap().entries.map((entry) {
-            final index = entry.key;
             final thread = entry.value;
-            final isLast = index == data.threads.length - 1;
 
             return Column(
               children: [
                 Divider(
                   color: AppColors.ScrollColor,
-                  height: 24.h,
+                  height: isTablet ? 12.sp : 24.sp,
                   thickness: 1,
                 ),
                 GestureDetector(
@@ -219,8 +223,8 @@ class GroupedChatItemWidget extends StatelessWidget {
                       Stack(
                         children: [
                           Container(
-                            width: 42.w,
-                            height: 42.w,
+                            width: isTablet ? 20.sp : 42.sp,
+                            height: isTablet ? 20.sp : 42.sp,
                             decoration: BoxDecoration(
                               color: thread.avatarColor,
                               shape: BoxShape.circle,
@@ -229,7 +233,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                             child: Text(
                               thread.userInitials,
                               style: AppTextStyles.title1.copyWith(
-                                fontSize: 14.sp,
+                                fontSize: isTablet ? 4.5.sp : 14.sp,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -238,8 +242,8 @@ class GroupedChatItemWidget extends StatelessWidget {
                             bottom: 0,
                             right: 0,
                             child: Container(
-                              width: 12.w,
-                              height: 12.w,
+                              width: isTablet ? 6.sp : 12.sp,
+                              height: isTablet ? 6.sp : 12.sp,
                               decoration: BoxDecoration(
                                 color: thread.isOnline
                                     ? const Color(0xFF10B981) // Green
@@ -247,14 +251,14 @@ class GroupedChatItemWidget extends StatelessWidget {
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: AppColors.whiteColor,
-                                  width: 2.w,
+                                  width: isTablet ? 1.sp : 2.sp,
                                 ),
                               ),
                             ),
                           ),
                         ],
                       ),
-                      SizedBox(width: 12.w),
+                      SizedBox(width: isTablet ? 6.sp : 12.sp),
                       // Name and Message
                       Expanded(
                         child: Column(
@@ -263,15 +267,17 @@ class GroupedChatItemWidget extends StatelessWidget {
                             Text(
                               thread.userName,
                               style: AppTextStyles.title2.copyWith(
-                                fontSize: 14.sp,
+                                fontSize: isTablet ? 4.5.sp : 14.sp,
                                 fontWeight: FontWeight.w600,
                               ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                             ),
-                            SizedBox(height: 2.h),
+                            SizedBox(height: 2.sp),
                             Text(
                               thread.lastMessage,
                               style: AppTextStyles.descriptions.copyWith(
-                                fontSize: 13.sp,
+                                fontSize: isTablet ? 4.sp : 13.sp,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -279,7 +285,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                           ],
                         ),
                       ),
-                      SizedBox(width: 8.w),
+                      SizedBox(width: 4.sp),
                       // Time and Badge
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.end,
@@ -290,17 +296,17 @@ class GroupedChatItemWidget extends StatelessWidget {
                               color: thread.unreadCount > 0
                                   ? AppColors.stepperTextColor
                                   : const Color(0xFFA1A1AA),
-                              fontSize: 11.sp,
+                              fontSize: isTablet ? 3.5.sp : 11.sp,
                               fontWeight: thread.unreadCount > 0
                                   ? FontWeight.w600
                                   : FontWeight.w500,
                             ),
                           ),
-                          SizedBox(height: 6.h),
+                          SizedBox(height: 4.sp),
                           if (thread.unreadCount > 0)
                             Container(
-                              width: 20.w,
-                              height: 20.w,
+                              width: isTablet ? 12.sp : 20.sp,
+                              height: isTablet ? 12.sp : 20.sp,
                               decoration: BoxDecoration(
                                 color: AppColors.stepperTextColor,
                                 shape: BoxShape.circle,
@@ -309,14 +315,14 @@ class GroupedChatItemWidget extends StatelessWidget {
                               child: Text(
                                 thread.unreadCount.toString(),
                                 style: AppTextStyles.title1.copyWith(
-                                  fontSize: 10.sp,
+                                  fontSize: isTablet ? 3.5.sp : 10.sp,
                                 ),
                               ),
                             )
                           else
                             SizedBox(
-                              height: 20.w,
-                            ), // Placeholder to keep alignment
+                              height: isTablet ? 12.sp : 20.sp,
+                            ),
                         ],
                       ),
                     ],

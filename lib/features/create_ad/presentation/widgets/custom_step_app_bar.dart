@@ -25,7 +25,7 @@ class CustomStepAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       centerTitle: true,
       leading: IconButton(
-        icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
+        icon: Image.asset(AppImages.arrowleft, height: 24.sp, width: 24.sp),
         onPressed:
             onBackPressed ??
             () {
@@ -42,8 +42,8 @@ class CustomStepAppBar extends StatelessWidget implements PreferredSizeWidget {
       actions: [
         Center(
           child: Container(
-            margin: EdgeInsets.only(right: 16.w),
-            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+            margin: EdgeInsets.only(right: 16.sp),
+            padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 4.sp),
             decoration: BoxDecoration(
               color: AppColors.colorWith10Opacity,
               borderRadius: BorderRadius.circular(20.r),
@@ -61,7 +61,7 @@ class CustomStepAppBar extends StatelessWidget implements PreferredSizeWidget {
           value: currentStep / totalSteps,
           backgroundColor: AppColors.ScrollColor,
           valueColor: AlwaysStoppedAnimation<Color>(AppColors.stepperTextColor),
-          minHeight: 2.h,
+          minHeight: 2.sp,
         ),
       ),
     );

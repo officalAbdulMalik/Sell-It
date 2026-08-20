@@ -35,7 +35,7 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
         children: [
           _buildHeader(context),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 16.h),
+            padding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 16.sp),
             child: Column(
               children: List.generate(_options.length, (index) {
                 return _buildRadioOption(
@@ -47,10 +47,10 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
             ),
           ),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            padding: EdgeInsets.symmetric(horizontal: 24.sp),
             child: ButtonComponent(
               text: 'Continue',
-              height: 47.h,
+              height: 47.sp,
               showIconLeft: false,
               showIcon: false,
               backgroundColor: AppColors.stepperTextColor,
@@ -75,7 +75,7 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
               },
             ),
           ),
-          SizedBox(height: MediaQuery.of(context).padding.bottom + 20.h),
+          SizedBox(height: MediaQuery.of(context).padding.bottom + 20.sp),
         ],
       ),
     );
@@ -83,13 +83,13 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
 
   Widget _buildHeader(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 16.h, 20.w, 16.h),
+      padding: EdgeInsets.fromLTRB(16.sp, 16.sp, 20.sp, 16.sp),
       child: Column(
         children: [
           Container(
-            width: 36.w,
-            height: 5.h,
-            margin: EdgeInsets.only(bottom: 12.h),
+            width: 36.sp,
+            height: 5.sp,
+            margin: EdgeInsets.only(bottom: 12.sp),
             decoration: BoxDecoration(
               color: const Color(0xFFE2E8F0),
               borderRadius: BorderRadius.circular(100.r),
@@ -101,11 +101,11 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
                 onTap: () => Navigator.pop(context),
                 child: Image.asset(
                   AppImages.arrowleft,
-                  height: 24.h,
-                  width: 24.w,
+                  height: 24.sp,
+                  width: 24.sp,
                 ),
               ),
-              SizedBox(width: 25.w),
+              SizedBox(width: 25.sp),
               Text('Location', style: AppTextStyles.labelText1),
             ],
           ),
@@ -131,8 +131,8 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
         }
       },
       child: Container(
-        margin: EdgeInsets.only(bottom: 12.h),
-        padding: EdgeInsets.symmetric(horizontal: 18.w, vertical: 11.h),
+        margin: EdgeInsets.only(bottom: 12.sp),
+        padding: EdgeInsets.symmetric(horizontal: 18.sp, vertical: 11.sp),
         decoration: BoxDecoration(
           color: isSelected
               ? AppColors.stepperTextColor.withValues(alpha: 0.07)
@@ -154,7 +154,7 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
                 ),
               ),
             ),
-            SizedBox(width: 11.w),
+            SizedBox(width: 11.sp),
             Expanded(
               child: Text(
                 title,

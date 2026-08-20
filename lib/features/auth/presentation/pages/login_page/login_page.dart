@@ -78,30 +78,30 @@ class _LoginScreenState extends State<LoginScreen> {
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: Padding(
               padding: EdgeInsets.only(
-                left: 16.w,
-                right: 16.w,
-                top: 30.h,
+                left: 16.sp,
+                right: 16.sp,
+                top: 30.sp,
                 bottom: MediaQuery.of(context).viewInsets.bottom,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Welcome Back', style: AppTextStyles.title),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
                   Text(
                     'Please enter your details to sign in.',
                     style: AppTextStyles.bodyMedium16,
                   ),
-                  SizedBox(height: 32.h),
+                  SizedBox(height: 32.sp),
 
                   AuthErrorContainer(errorMessage: _errorMessage),
 
                   /// Email
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4.w),
+                    padding: EdgeInsets.symmetric(horizontal: 4.sp),
                     child: Text('Email', style: AppTextStyles.labelText),
                   ),
-                  SizedBox(height: 10.h),
+                  SizedBox(height: 10.sp),
                   CustomTextField(
                     controller: emailController,
                     hintText: 'alex@example.com',
@@ -118,14 +118,14 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                   ),
 
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 16.sp),
 
                   /// Password
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4.w),
+                    padding: EdgeInsets.symmetric(horizontal: 4.sp),
                     child: Text('Password', style: AppTextStyles.labelText),
                   ),
-                  SizedBox(height: 10.h),
+                  SizedBox(height: 10.sp),
                   CustomTextField(
                     controller: passwordController,
                     hintText: '**********',
@@ -142,7 +142,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                   ),
 
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
 
                   Align(
                     alignment: Alignment.centerRight,
@@ -157,7 +157,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                   ),
 
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 16.sp),
 
                   BlocConsumer<LoginBloc, LoginState>(
                     listener: (context, state) {
@@ -204,11 +204,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                   ),
 
-                  SizedBox(height: 40.h),
+                  SizedBox(height: 40.sp),
 
                   const AuthOrDivider(),
 
-                  SizedBox(height: 34.h),
+                  SizedBox(height: 34.sp),
 
                   BlocBuilder<LoginBloc, LoginState>(
                     builder: (context, state) {
@@ -229,7 +229,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
 
                   if (Platform.isIOS) ...[
-                    SizedBox(height: 12.h),
+                    SizedBox(height: 12.sp),
                     BlocBuilder<LoginBloc, LoginState>(
                       builder: (context, state) {
                         return SocialButtonComponent(
@@ -249,7 +249,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       },
                     ),
                   ],
-                  SizedBox(height: 24.h),
+                  SizedBox(height: 24.sp),
 
                   AuthFooterLink(
                     leadingText: "Don't have an account? ",

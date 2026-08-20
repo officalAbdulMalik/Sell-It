@@ -63,7 +63,7 @@ class _EditAdPreviewScreenState extends State<EditAdPreviewScreen> {
           ),
         ),
         body: SingleChildScrollView(
-          padding: EdgeInsets.only(bottom: 30.h),
+          padding: EdgeInsets.only(bottom: 30.sp),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -72,7 +72,7 @@ class _EditAdPreviewScreenState extends State<EditAdPreviewScreen> {
                   ? Image.network(
                       widget.payload['thumbnailUrl'],
                       width: double.infinity,
-                      height: 250.h,
+                      height: 250.sp,
                       fit: BoxFit.cover,
                     )
                   : widget.data.localImagePaths.isNotEmpty
@@ -90,13 +90,13 @@ class _EditAdPreviewScreenState extends State<EditAdPreviewScreen> {
                       child: Image.network(
                         widget.data.localImagePaths.first,
                         width: double.infinity,
-                        height: 250.h,
+                        height: 250.sp,
                         fit: BoxFit.cover,
                       ),
                     )
                   : Container(
                       width: double.infinity,
-                      height: 250.h,
+                      height: 250.sp,
                       color: Colors.grey.shade300,
                       child: Icon(
                         Icons.image,
@@ -115,12 +115,12 @@ class _EditAdPreviewScreenState extends State<EditAdPreviewScreen> {
               if (_selectedTabIndex == 1)
                 AdPreviewDetailsTab(data: widget.data),
               if (_selectedTabIndex == 2) AdPreviewPhotosTab(data: widget.data),
-              SizedBox(height: 32.h),
+              SizedBox(height: 32.sp),
               BlocBuilder<EditAdBloc, EditAdState>(
                 builder: (context, state) {
                   final isLoading = state is EditAdLoading;
                   return Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 16.w),
+                    padding: EdgeInsets.symmetric(horizontal: 16.sp),
                     child: ReviewBottomButton(
                       label: isLoading ? 'Saving...' : 'Save',
                       isFixed: false,

@@ -9,7 +9,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
-
 class ContactSupportBottomSheet extends StatelessWidget {
   const ContactSupportBottomSheet({super.key});
 
@@ -110,7 +109,6 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
   @override
   Widget build(BuildContext context) {
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
-
     return BlocListener<ContactSupportBloc, ContactSupportState>(
       listener: (context, state) {
         if (state.status == ContactSupportStatus.success) {
@@ -128,7 +126,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
         behavior: HitTestBehavior.opaque,
         onTap: () => Navigator.pop(context),
         child: Padding(
-          padding: EdgeInsets.only(top: 139.h),
+          padding: EdgeInsets.only(top: 139.sp),
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
@@ -148,11 +146,11 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: 5.h),
+                    SizedBox(height: 5.sp),
                     Center(
                       child: Container(
-                        width: 36.w,
-                        height: 5.h,
+                        width: 36.sp,
+                        height: 5.sp,
                         decoration: BoxDecoration(
                           color: const Color(0xFFE2E8F0),
                           borderRadius: BorderRadius.circular(100.r),
@@ -163,12 +161,12 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                     Flexible(
                       child: ListView(
                         padding: EdgeInsets.symmetric(
-                          horizontal: 24.w,
-                          vertical: 10.h,
+                          horizontal: 24.sp,
+                          vertical: 10.sp,
                         ),
                         children: [
                           _buildLabel('Subject'),
-                          SizedBox(height: 10.h),
+                          SizedBox(height: 10.sp),
                           _buildTextField(
                             controller: _subjectController,
                             hint: 'Describe your issue',
@@ -176,9 +174,9 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                             hasShadow: true,
                             borderColor: AppColors.borderOutlineColor,
                           ),
-                          SizedBox(height: 18.h),
+                          SizedBox(height: 18.sp),
                           _buildLabel('Message'),
-                          SizedBox(height: 8.h),
+                          SizedBox(height: 8.sp),
                           _buildTextField(
                             controller: _messageController,
                             hint: 'Please describe your issue in detail...',
@@ -187,15 +185,15 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                             hasShadow: false,
                             borderColor: AppColors.borderDashedOutlineColor,
                           ),
-                          SizedBox(height: 18.h),
+                          SizedBox(height: 18.sp),
                           _buildAttachmentSection(),
-                          SizedBox(height: 32.h),
+                          SizedBox(height: 32.sp),
                         ],
                       ),
                     ),
                     Divider(
                       color: AppColors.borderOutlineColor,
-                      thickness: 1.w,
+                      thickness: 1.sp,
                     ),
                     _buildBottomButton(context),
                   ],
@@ -212,7 +210,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
 
   Widget _buildHeader(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 14.h, 24.w, 12.h),
+      padding: EdgeInsets.fromLTRB(16.sp, 14.sp, 24.sp, 12.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -223,11 +221,11 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                 onTap: () => Navigator.pop(context),
                 child: Image.asset(
                   AppImages.arrowleft,
-                  width: 24.w,
-                  height: 24.h,
+                  width: 24.sp,
+                  height: 24.sp,
                 ),
               ),
-              SizedBox(width: 9.w),
+              SizedBox(width: 9.sp),
               Text('Contact Support', style: AppTextStyles.headerText),
             ],
           ),
@@ -256,7 +254,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
     Color? borderColor,
   }) {
     return Container(
-      height: maxLines == 1 ? 48.h : null,
+      height: maxLines == 1 ? 48.sp : null,
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(12.r),
@@ -285,8 +283,8 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
           border: InputBorder.none,
           counterText: '', // Hide default counter to keep design clean
           contentPadding: EdgeInsets.symmetric(
-            horizontal: 16.w,
-            vertical: 14.h,
+            horizontal: 16.sp,
+            vertical: 14.sp,
           ),
           hintText: hint,
           hintStyle: AppTextStyles.bodyMedium16.copyWith(
@@ -307,8 +305,8 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
             borderRadius: BorderRadius.circular(8.r),
             child: Image.file(
               File(_attachment!.path),
-              width: 80.w,
-              height: 80.w,
+              width: 80.sp,
+              height: 80.sp,
               fit: BoxFit.cover,
             ),
           ),
@@ -322,7 +320,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                   color: Colors.black54,
                   shape: BoxShape.circle,
                 ),
-                padding: EdgeInsets.all(4.w),
+                padding: EdgeInsets.all(4.sp),
                 child: Icon(Icons.close, color: Colors.white, size: 14.sp),
               ),
             ),
@@ -345,13 +343,13 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
             strokeWidth: 1.5,
           ),
           child: SizedBox(
-            width: 75.w,
-            height: 74.h,
+            width: 75.sp,
+            height: 74.sp,
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset(AppImages.attach, width: 20.w, height: 20.h),
-                SizedBox(height: 4.h),
+                Image.asset(AppImages.attach, width: 20.sp, height: 20.sp),
+                SizedBox(height: 4.sp),
                 Text(
                   'Add',
                   style: AppTextStyles.bodyMedium16.copyWith(
@@ -373,11 +371,11 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
         final isLoading = state.status == ContactSupportStatus.loading;
 
         return Container(
-          padding: EdgeInsets.fromLTRB(20.w, 14.h, 20.w, 24.h),
+          padding: EdgeInsets.fromLTRB(20.sp, 14.sp, 20.sp, 24.sp),
           color: AppColors.whiteColor,
           child: SizedBox(
             width: double.infinity,
-            height: 47.h,
+            height: 47.sp,
             child: ElevatedButton(
               onPressed: isLoading ? null : () => _submit(context),
               style: ElevatedButton.styleFrom(
@@ -393,8 +391,8 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
               ),
               child: isLoading
                   ? SizedBox(
-                      width: 22.w,
-                      height: 22.w,
+                      width: 22.sp,
+                      height: 22.sp,
                       child: CircularProgressIndicator(
                         strokeWidth: 2.5,
                         color: AppColors.whiteColor,

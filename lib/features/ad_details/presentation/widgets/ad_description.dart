@@ -23,7 +23,7 @@ class _AdDescriptionState extends State<AdDescription> {
     final bool isLong = description.length > _charLimit;
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 5.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 5.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(10.r),
@@ -38,7 +38,7 @@ class _AdDescriptionState extends State<AdDescription> {
               color: AppColors.blackTextColor,
             ),
           ),
-          SizedBox(height: 7.h),
+          SizedBox(height: 7.sp),
           Text(
             _isExpanded || !isLong
                 ? description
@@ -46,7 +46,7 @@ class _AdDescriptionState extends State<AdDescription> {
             style: AppTextStyles.bodyMedium19,
           ),
           if (isLong) ...[
-            SizedBox(height: 12.h),
+            SizedBox(height: 12.sp),
             GestureDetector(
               onTap: () {
                 setState(() {

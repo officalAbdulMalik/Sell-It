@@ -28,7 +28,7 @@ class ProfileItemWidget extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.symmetric(vertical: 12.h, horizontal: 16.w),
+        padding: EdgeInsets.symmetric(vertical: 12.sp, horizontal: 16.sp),
         decoration: BoxDecoration(
           border: Border(
             bottom: showBottomBorder
@@ -42,22 +42,22 @@ class ProfileItemWidget extends StatelessWidget {
         child: Row(
           children: [
             Container(
-              height: 24.h,
-              width: 24.w,
+              height: 24.sp,
+              width: 24.sp,
               alignment: Alignment.center,
               decoration: const BoxDecoration(
                 color: AppColors.bgColor,
                 shape: BoxShape.circle, // Makes the container circular
               ),
-              child: Image.asset(iconPath, width: iconSize ?? 16.w, height: iconSize ?? 16.w),
+              child: Image.asset(iconPath, width: iconSize ?? 16.sp, height: iconSize ?? 16.sp),
             ),
-            SizedBox(width: 10.w),
+            SizedBox(width: 10.sp),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(title, style: AppTextStyles.profileTitle),
-                  SizedBox(height: 2.h),
+                  SizedBox(height: 2.sp),
                   Text(subtitle, style: AppTextStyles.profileSubtitle),
                 ],
               ),

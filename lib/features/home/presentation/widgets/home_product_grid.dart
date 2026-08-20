@@ -6,6 +6,8 @@ import 'package:cell_it/configs/styles/app_layout.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
 
+import 'package:cell_it/core/utils/responsive.dart';
+
 class HomeProductGrid extends StatelessWidget {
   final List<HomeProductData> products;
   final String visibilityKeyPrefix;
@@ -22,13 +24,14 @@ class HomeProductGrid extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final crossAxisCount = MediaQuery.of(context).size.width > 600 ? 3 : 2;
-        final spacing = 12.w;
-        final itemWidth = (constraints.maxWidth - (spacing * (crossAxisCount - 1))) / crossAxisCount;
+        final isTablet = Responsive.isTablet(context);
+        final crossAxisCount = isTablet ? 3 : 2;
+        final spacing = 12.sp;
+        final itemWidth = ((constraints.maxWidth - (spacing * (crossAxisCount - 1))) / crossAxisCount) - 1.0;
 
         return Wrap(
           spacing: spacing,
-          runSpacing: 12.h,
+          runSpacing: 12.sp,
           children: products.map((product) {
             return SizedBox(
               width: itemWidth,

@@ -19,11 +19,11 @@ class ExtractionStatusItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 12.h),
+      padding: EdgeInsets.symmetric(vertical: 12.sp),
       child: Row(
         children: [
           _buildLeadingIcon(),
-          SizedBox(width: 12.w),
+          SizedBox(width: 12.sp),
           Expanded(
             child: Text(
               title,
@@ -46,7 +46,7 @@ class ExtractionStatusItem extends StatelessWidget {
     switch (status) {
       case ExtractionStatus.done:
         return Container(
-          padding: EdgeInsets.all(4.w),
+          padding: EdgeInsets.all(4.sp),
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
             color: Color(0xFFE6F4EA), // Light green
@@ -59,7 +59,7 @@ class ExtractionStatusItem extends StatelessWidget {
         );
       case ExtractionStatus.working:
         return Container(
-          padding: EdgeInsets.all(4.w),
+          padding: EdgeInsets.all(4.sp),
           child: _SpinningSyncIcon(
             color: AppColors.stepperTextColor,
             size: 14.sp,
@@ -67,7 +67,7 @@ class ExtractionStatusItem extends StatelessWidget {
         );
       case ExtractionStatus.skeleton:
         return Container(
-          margin: EdgeInsets.all(4.w),
+          margin: EdgeInsets.all(4.sp),
           width: 14.sp,
           height: 14.sp,
           decoration: BoxDecoration(
@@ -85,7 +85,7 @@ class ExtractionStatusItem extends StatelessWidget {
     switch (status) {
       case ExtractionStatus.done:
         return Container(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+          padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 4.sp),
           decoration: BoxDecoration(
             color: const Color(0xFFE6F4EA), // Light green
             borderRadius: BorderRadius.circular(12.r),
@@ -101,7 +101,7 @@ class ExtractionStatusItem extends StatelessWidget {
         );
       case ExtractionStatus.working:
         return Container(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+          padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 4.sp),
           decoration: BoxDecoration(
             color: AppColors.stepperTextColor.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(12.r),
@@ -120,8 +120,8 @@ class ExtractionStatusItem extends StatelessWidget {
           baseColor: AppColors.colorF1F1F3,
           highlightColor: AppColors.whiteColor,
           child: Container(
-            width: 45.w,
-            height: 22.h,
+            width: 45.sp,
+            height: 22.sp,
             decoration: BoxDecoration(
               color: AppColors.colorF1F1F3,
               borderRadius: BorderRadius.circular(12.r),

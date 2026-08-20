@@ -56,7 +56,7 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
             titleStyle: AppTextStyles.headerTextstyle,
           ),
           body: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 24.h),
+            padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 24.sp),
             child: Column(
               children: [
                 Container(
@@ -70,8 +70,8 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
                     children: [
                       ListTile(
                         contentPadding: EdgeInsets.symmetric(
-                          horizontal: 16.w,
-                          vertical: 8.h,
+                          horizontal: 16.sp,
+                          vertical: 8.sp,
                         ),
                         title: Text(
                           'Show phone number in ads',
@@ -89,13 +89,13 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
                       Divider(
                         height: 1,
                         color: AppColors.borderOutlineColor,
-                        indent: 16.w,
-                        endIndent: 16.w,
+                        indent: 16.sp,
+                        endIndent: 16.sp,
                       ),
                       ListTile(
                         contentPadding: EdgeInsets.symmetric(
-                          horizontal: 16.w,
-                          vertical: 8.h,
+                          horizontal: 16.sp,
+                          vertical: 8.sp,
                         ),
                         title: Text(
                           'Change password',
@@ -125,7 +125,7 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
                     ],
                   ),
                 ),
-                SizedBox(height: 10.h),
+                SizedBox(height: 10.sp),
                 Container(
                   decoration: BoxDecoration(
                     color: AppColors.whiteColor,
@@ -134,8 +134,8 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
                   ),
                   child: ListTile(
                     contentPadding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 4.h,
+                      horizontal: 16.sp,
+                      vertical: 4.sp,
                     ),
                     leading: Icon(
                       Icons.delete_outline,

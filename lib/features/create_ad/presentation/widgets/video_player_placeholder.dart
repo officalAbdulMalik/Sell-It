@@ -19,7 +19,7 @@ class VideoPlayerPlaceholder extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      height: 200.h,
+      height: 200.sp,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12.r),
         image: DecorationImage(image: AssetImage(imagePath), fit: BoxFit.cover),
@@ -29,7 +29,7 @@ class VideoPlayerPlaceholder extends StatelessWidget {
           // Play icon
           Center(
             child: Container(
-              padding: EdgeInsets.all(12.w),
+              padding: EdgeInsets.all(12.sp),
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppColors.blackColor.withValues(alpha: 0.4),
@@ -43,9 +43,9 @@ class VideoPlayerPlaceholder extends StatelessWidget {
           ),
           // Progress bar and time
           Positioned(
-            bottom: 12.h,
-            left: 12.w,
-            right: 12.w,
+            bottom: 12.sp,
+            left: 12.sp,
+            right: 12.sp,
             child: Row(
               children: [
                 Icon(
@@ -53,9 +53,9 @@ class VideoPlayerPlaceholder extends StatelessWidget {
                   color: AppColors.whiteColor,
                   size: 16.sp,
                 ),
-                SizedBox(width: 4.w),
+                SizedBox(width: 4.sp),
                 Icon(Icons.volume_up, color: AppColors.whiteColor, size: 16.sp),
-                SizedBox(width: 8.w),
+                SizedBox(width: 8.sp),
                 Text(
                   timeText,
                   style: AppTextStyles.cardText.copyWith(
@@ -63,7 +63,7 @@ class VideoPlayerPlaceholder extends StatelessWidget {
                     fontSize: 10.sp,
                   ),
                 ),
-                SizedBox(width: 8.w),
+                SizedBox(width: 8.sp),
                 Expanded(
                   child: LinearProgressIndicator(
                     value: progress,
@@ -73,10 +73,10 @@ class VideoPlayerPlaceholder extends StatelessWidget {
                     valueColor: const AlwaysStoppedAnimation<Color>(
                       AppColors.whiteColor,
                     ),
-                    minHeight: 2.h,
+                    minHeight: 2.sp,
                   ),
                 ),
-                SizedBox(width: 8.w),
+                SizedBox(width: 8.sp),
                 Icon(
                   Icons.fullscreen,
                   color: AppColors.whiteColor,

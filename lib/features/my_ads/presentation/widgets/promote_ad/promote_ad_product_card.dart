@@ -24,7 +24,7 @@ class PromoteAdProductCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 14.w, vertical: 11.h),
+      padding: EdgeInsets.symmetric(horizontal: 14.sp, vertical: 11.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(20.r),
@@ -47,8 +47,8 @@ class PromoteAdProductCard extends StatelessWidget {
               child: ad.imageUrl.isNotEmpty
                   ? CachedNetworkImage(
                       imageUrl: ad.imageUrl,
-                      width: 62.w,
-                      height: 62.h,
+                      width: 62.sp,
+                      height: 62.sp,
                       fit: BoxFit.cover,
                       fadeInDuration: Duration.zero,
                       fadeOutDuration: Duration.zero,
@@ -57,7 +57,7 @@ class PromoteAdProductCard extends StatelessWidget {
                     )
                   : _Placeholder(),
             ),
-            SizedBox(width: 10.w),
+            SizedBox(width: 10.sp),
             // ── Text + stats ───────────────────────────────────────────────
             Expanded(
               child: Column(
@@ -73,7 +73,7 @@ class PromoteAdProductCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  SizedBox(height: 4.h),
+                  SizedBox(height: 4.sp),
                   // Price + Category badge
                   Row(
                     children: [
@@ -85,30 +85,30 @@ class PromoteAdProductCard extends StatelessWidget {
                           color: AppColors.primaryColor,
                         ),
                       ),
-                      SizedBox(width: 4.w),
+                      SizedBox(width: 4.sp),
                       _CategoryBadge(label: ad.category),
                     ],
                   ),
                   // Stats row — pushed to bottom via spaceBetween
                   Padding(
-                    padding: EdgeInsets.only(top: 6.h),
+                    padding: EdgeInsets.only(top: 6.sp),
                     child: Row(
                       children: [
                         _StatChip(
                           imagePath: AppImages.eyeGrey,
                           value: _fmt(ad.views),
                         ),
-                        SizedBox(width: 10.w),
+                        SizedBox(width: 10.sp),
                         _StatChip(
                           imagePath: AppImages.saveGrey,
                           value: _fmt(ad.likes),
                         ),
-                        SizedBox(width: 10.w),
+                        SizedBox(width: 10.sp),
                         _StatChip(
                           imagePath: AppImages.chatGrey,
                           value: _fmt(ad.comments),
                         ),
-                        SizedBox(width: 10.w),
+                        SizedBox(width: 10.sp),
                         _StatChip(
                           imagePath: AppImages.downloadGrey,
                           value: _fmt(ad.shares),
@@ -136,7 +136,7 @@ class _Placeholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 72.w,
+      width: 72.sp,
       decoration: BoxDecoration(
         color: AppColors.borderOutlineColor,
         borderRadius: BorderRadius.circular(10.r),
@@ -158,8 +158,8 @@ class _CategoryBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      height: 16.h,
-      padding: EdgeInsets.symmetric(horizontal: 8.w),
+      height: 16.sp,
+      padding: EdgeInsets.symmetric(horizontal: 8.sp),
       decoration: BoxDecoration(
         color: AppColors.colorWith10Opacity,
         borderRadius: BorderRadius.circular(10.r),
@@ -184,8 +184,8 @@ class _StatChip extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Image.asset(imagePath, width: 13.w, height: 13.w),
-        SizedBox(width: 2.w),
+        Image.asset(imagePath, width: 13.sp, height: 13.sp),
+        SizedBox(width: 2.sp),
         Text(
           value,
           style: AppTextStyles.bodyMedium20.copyWith(

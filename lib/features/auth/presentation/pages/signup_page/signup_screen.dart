@@ -85,26 +85,26 @@ class _SignupScreenState extends State<SignupScreen> {
           child: SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 10.sp),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Create Account', style: AppTextStyles.title),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
                   Text(
                     'Join us to get started.',
                     style: AppTextStyles.description,
                   ),
-                  SizedBox(height: 32.h),
+                  SizedBox(height: 32.sp),
 
                   AuthErrorContainer(errorMessage: _errorMessage),
 
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4.w),
+                    padding: EdgeInsets.symmetric(horizontal: 4.sp),
                     child: Text('Full Name', style: AppTextStyles.labelText),
                   ),
-                  SizedBox(height: 10.h),
+                  SizedBox(height: 10.sp),
                   CustomTextField(
                     controller: nameController,
                     hintText: 'e.g., Alex Doe',
@@ -119,13 +119,13 @@ class _SignupScreenState extends State<SignupScreen> {
                       }
                     },
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
 
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4.w),
+                    padding: EdgeInsets.symmetric(horizontal: 4.sp),
                     child: Text('Email', style: AppTextStyles.labelText),
                   ),
-                  SizedBox(height: 10.h),
+                  SizedBox(height: 10.sp),
                   CustomTextField(
                     keyboardType: TextInputType.emailAddress,
                     controller: emailController,
@@ -141,26 +141,26 @@ class _SignupScreenState extends State<SignupScreen> {
                       }
                     },
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
 
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4.w),
+                    padding: EdgeInsets.symmetric(horizontal: 4.sp),
                     child: Text('Phone', style: AppTextStyles.labelText),
                   ),
-                  SizedBox(height: 10.h),
+                  SizedBox(height: 10.sp),
                   PhoneField(
                     phoneController: phoneController,
                     onCountryChanged: (country) {
                       setState(() => _selectedPhoneCode = country.phoneCode);
                     },
                   ),
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 16.sp),
 
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4.w),
+                    padding: EdgeInsets.symmetric(horizontal: 4.sp),
                     child: Text('Password', style: AppTextStyles.labelText),
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
                   CustomTextField(
                     controller: passwordController,
                     hintText: '**********',
@@ -176,7 +176,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       }
                     },
                   ),
-                  SizedBox(height: 12.h),
+                  SizedBox(height: 12.sp),
 
                   BlocConsumer<SignupBloc, SignupState>(
                     listener: (context, state) {
@@ -234,10 +234,10 @@ class _SignupScreenState extends State<SignupScreen> {
                       );
                     },
                   ),
-                  SizedBox(height: 30.h),
+                  SizedBox(height: 30.sp),
 
                   const AuthOrDivider(),
-                  SizedBox(height: 34.h),
+                  SizedBox(height: 34.sp),
 
                   BlocBuilder<SignupBloc, SignupState>(
                     builder: (context, state) {
@@ -259,7 +259,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   ),
 
                   if (Platform.isIOS) ...[
-                    SizedBox(height: 12.h),
+                    SizedBox(height: 12.sp),
                     BlocBuilder<SignupBloc, SignupState>(
                       builder: (context, state) {
                         return SocialButtonComponent(
@@ -279,7 +279,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       },
                     ),
                   ],
-                  SizedBox(height: 20.h),
+                  SizedBox(height: 20.sp),
 
                   AuthFooterLink(
                     leadingText: 'Already have an account? ',
@@ -289,7 +289,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       RoutesName.login,
                     ),
                   ),
-                  SizedBox(height: 20.h),
+                  SizedBox(height: 20.sp),
                 ],
               ),
             ),

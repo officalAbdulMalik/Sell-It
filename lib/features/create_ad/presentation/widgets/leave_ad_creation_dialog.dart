@@ -12,16 +12,16 @@ class LeaveAdCreationDialog extends StatelessWidget {
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
       child: Container(
-        width: 327.w,
-        padding: EdgeInsets.fromLTRB(10.w, 28.h, 10.w, 28.h),
+        width: 327.sp,
+        padding: EdgeInsets.fromLTRB(10.sp, 28.sp, 10.sp, 28.sp),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Red Icon
             Center(
-              child: Image.asset(AppImages.danger, height: 125.h, width: 125.w),
+              child: Image.asset(AppImages.danger, height: 125.sp, width: 125.sp),
             ),
-            SizedBox(height: 24.h),
+            SizedBox(height: 24.sp),
 
             // Title
             Text(
@@ -36,7 +36,7 @@ class LeaveAdCreationDialog extends StatelessWidget {
                 color: const Color(0xFF343A40),
               ),
             ),
-            SizedBox(height: 8.h),
+            SizedBox(height: 8.sp),
 
             // Subtitle
             Text(
@@ -51,12 +51,12 @@ class LeaveAdCreationDialog extends StatelessWidget {
                 color: const Color(0xFF6C6C6C),
               ),
             ),
-            SizedBox(height: 32.h),
+            SizedBox(height: 32.sp),
 
             // Yes Button
             SizedBox(
               width: double.infinity,
-              height: 50.h,
+              height: 50.sp,
               child: ElevatedButton(
                 onPressed: () {
                   // Pop the dialog
@@ -82,12 +82,12 @@ class LeaveAdCreationDialog extends StatelessWidget {
                 ),
               ),
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 12.sp),
 
             // No Button
             SizedBox(
               width: double.infinity,
-              height: 50.h,
+              height: 50.sp,
               child: TextButton(
                 onPressed: () {
                   // Pop the dialog only

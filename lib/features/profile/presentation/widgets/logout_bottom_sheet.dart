@@ -25,33 +25,33 @@ class LogoutBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+      padding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 20.sp),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           // Drag handle
           Container(
-            width: 40.w,
-            height: 4.h,
+            width: 40.sp,
+            height: 4.sp,
             decoration: BoxDecoration(
               color: AppColors.borderOutlineColor,
               borderRadius: BorderRadius.circular(4.r),
             ),
           ),
-          SizedBox(height: 24.h),
+          SizedBox(height: 24.sp),
           Text(
             'Confirm Logout',
             style: AppTextStyles.title2.copyWith(
               fontSize: 20.sp,
             ),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
           Text(
             'You\'re about to log out of your\naccount',
             textAlign: TextAlign.center,
             style: AppTextStyles.description,
           ),
-          SizedBox(height: 32.h),
+          SizedBox(height: 32.sp),
           Row(
             children: [
               Expanded(
@@ -64,7 +64,7 @@ class LogoutBottomSheet extends StatelessWidget {
                   onPressed: () => Navigator.pop(context),
                 ),
               ),
-              SizedBox(width: 16.w),
+              SizedBox(width: 16.sp),
               Expanded(
                 child: ButtonComponent(
                   text: 'Confirm',
@@ -79,7 +79,7 @@ class LogoutBottomSheet extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 90.h), // Extra space for persistent bottom bar
+          SizedBox(height: 90.sp), // Extra space for persistent bottom bar
         ],
       ),
     );

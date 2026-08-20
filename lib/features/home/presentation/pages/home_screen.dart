@@ -67,9 +67,12 @@ class _HomeScreenState extends State<HomeScreen> {
           },
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: Responsive.isTablet(context)
-                ? EdgeInsets.fromLTRB(33.w, 17.h, 34.w, 160.h)
-                : EdgeInsets.fromLTRB(16.w, 17.h, 16.w, 160.h),
+            padding: EdgeInsets.fromLTRB(
+              16.sp,
+              Responsive.isTablet(context) ? 12.sp : 17.sp,
+              16.sp,
+              160.sp,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -85,7 +88,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     );
                   },
                 ),
-                SizedBox(height: 15.h),
+                SizedBox(height: 15.sp),
                 if (Responsive.isTablet(context)) ...[
                   TabletNavigationBar(
                     onHomeTap: () => widget.onNavigateTab?.call(0),
@@ -102,11 +105,10 @@ class _HomeScreenState extends State<HomeScreen> {
                       });
                     },
                   ),
-                  SizedBox(height: 15.h),
-                ],
-                if (!Responsive.isTablet(context)) ...[
+                  SizedBox(height: 15.sp),
+                ] else ...[
                   const HomeLocationRow(),
-                  SizedBox(height: 15.h),
+                  SizedBox(height: 15.sp),
                 ],
                 HomeBannerCarousel(),
                 HomeCategoriesSection(

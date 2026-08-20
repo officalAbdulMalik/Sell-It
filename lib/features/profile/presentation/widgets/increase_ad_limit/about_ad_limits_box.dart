@@ -12,7 +12,7 @@ class AboutAdLimitsBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
         color: AppColors.containercolor, // Pale indigo
         borderRadius: BorderRadius.circular(16.r),
@@ -22,8 +22,8 @@ class AboutAdLimitsBox extends StatelessWidget {
         children: [
           Row(
             children: [
-              Image.asset(AppImages.adsLimit, height: 18.h, width: 18.w),
-              SizedBox(width: 8.w),
+              Image.asset(AppImages.adsLimit, height: 18.sp, width: 18.sp),
+              SizedBox(width: 8.sp),
               Text(
                 l10n.aboutAdLimitsTitle,
                 style: AppTextStyles.profileTitle.copyWith(
@@ -34,7 +34,7 @@ class AboutAdLimitsBox extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 8.sp),
           Text(
             l10n.aboutAdLimitsDesc,
             style: AppTextStyles.profileSubtitle.copyWith(

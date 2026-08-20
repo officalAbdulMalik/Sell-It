@@ -12,7 +12,7 @@ class FeedError extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 40.h),
+      padding: EdgeInsets.symmetric(vertical: 40.sp),
       child: Center(
         child: Column(
           children: [
@@ -21,14 +21,14 @@ class FeedError extends StatelessWidget {
               size: 48.sp,
               color: AppColors.cardLightTextColor,
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 12.sp),
             Text(
               'Could not load feed',
               style: AppTextStyles.title2.copyWith(
                 color: AppColors.titleTextColor,
               ),
             ),
-            SizedBox(height: 4.h),
+            SizedBox(height: 4.sp),
             Text(
               message,
               textAlign: TextAlign.center,
@@ -37,7 +37,7 @@ class FeedError extends StatelessWidget {
                 fontSize: 12.sp,
               ),
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
             ElevatedButton(
               onPressed: onRetry,
               style: ElevatedButton.styleFrom(

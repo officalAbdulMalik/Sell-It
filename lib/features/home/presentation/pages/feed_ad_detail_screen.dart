@@ -45,10 +45,12 @@ import 'package:shimmer/shimmer.dart';
 import 'package:intl/intl.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
-import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_top_bar.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
 import 'package:cell_it/features/home/presentation/widgets/tablet_navigation_bar.dart';
+import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
+import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 
 class FeedAdDetailScreen extends StatefulWidget {
   final String id;
@@ -76,7 +78,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
     final isTablet = Responsive.isTablet(context);
 
     return Scaffold(
-      backgroundColor: isTablet ? const Color(0xFF222222) : AppColors.bgColor,
+      backgroundColor: AppColors.bgColor,
       appBar: isTablet ? null : _buildAppBar(),
       bottomNavigationBar: isTablet
           ? null
@@ -124,6 +126,9 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
             return _buildError(context, state.message);
           }
           if (state is FeedAdLoaded) {
+            if (isTablet) {
+              return _buildTabletLayout(context, state);
+            }
             return _buildContent(context, state);
           }
           return const SizedBox.shrink();
@@ -140,9 +145,9 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
       elevation: 0,
       scrolledUnderElevation: 0,
       leading: Padding(
-        padding: EdgeInsets.only(left: 16.w),
+        padding: EdgeInsets.only(left: 16.sp),
         child: IconButton(
-          icon: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.w),
+          icon: Image.asset(AppImages.arrowleft, width: 24.sp, height: 24.sp),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -161,19 +166,19 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
               }
             },
             child: Container(
-              height: 34.h,
-              width: 34.w,
+              height: 34.sp,
+              width: 34.sp,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(17.r),
                 color: AppColors.containerColor,
               ),
               child: Center(
-                child: Image.asset(AppImages.share, height: 13.h, width: 13.w),
+                child: Image.asset(AppImages.share, height: 13.sp, width: 13.sp),
               ),
             ),
           ),
         ),
-        SizedBox(width: 7.w),
+        SizedBox(width: 7.sp),
         BlocBuilder<FavoriteBloc, FavoriteState>(
           builder: (context, favState) {
             final isFav = favState.isFavorite(widget.id);
@@ -190,8 +195,8 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
                 });
               },
               child: Container(
-                height: 34.h,
-                width: 34.w,
+                height: 34.sp,
+                width: 34.sp,
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(17.r),
                   color: AppColors.stepperTextColor.withValues(alpha: 0.18),
@@ -210,7 +215,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
             );
           },
         ),
-        SizedBox(width: 12.w),
+        SizedBox(width: 12.sp),
       ],
     );
   }
@@ -242,7 +247,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
   Widget _buildLoadingOrPreview() {
     final preview = widget.previewItem;
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 16.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -250,7 +255,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
             ClipRRect(
               borderRadius: BorderRadius.circular(16.r),
               child: SizedBox(
-                height: 240.h,
+                height: 240.sp,
                 width: double.infinity,
                 child: CachedNetworkImage(
                   imageUrl: preview.firstImage,
@@ -259,13 +264,13 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
                   fadeOutDuration: Duration.zero,
                   placeholderFadeInDuration: Duration.zero,
                   errorWidget: (context, url, error) =>
-                      _imagePlaceholder(height: 240.h),
+                      _imagePlaceholder(height: 240.sp),
                 ),
               ),
             )
           else
-            _imagePlaceholder(height: 240.h),
-          SizedBox(height: 20.h),
+            _imagePlaceholder(height: 240.sp),
+          SizedBox(height: 20.sp),
           Shimmer.fromColors(
             baseColor: Colors.grey[300]!,
             highlightColor: Colors.grey[100]!,
@@ -273,44 +278,44 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  height: 30.h,
-                  width: 200.w,
+                  height: 30.sp,
+                  width: 200.sp,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 12.sp),
                 Container(
-                  height: 20.h,
-                  width: 120.w,
+                  height: 20.sp,
+                  width: 120.sp,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
-                SizedBox(height: 24.h),
+                SizedBox(height: 24.sp),
                 Container(
-                  height: 16.h,
+                  height: 16.sp,
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
-                SizedBox(height: 8.h),
+                SizedBox(height: 8.sp),
                 Container(
-                  height: 16.h,
+                  height: 16.sp,
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
-                SizedBox(height: 8.h),
+                SizedBox(height: 8.sp),
                 Container(
-                  height: 16.h,
-                  width: 250.w,
+                  height: 16.sp,
+                  width: 250.sp,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(8.r),
@@ -327,50 +332,47 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
   // ── Loaded content ─────────────────────────────────────────────────────────
 
   Widget _buildContent(BuildContext context, FeedAdLoaded state) {
-    final isTablet = Responsive.isTablet(context);
-    if (isTablet) {
-      return _buildTabletLayout(context, state);
-    }
+    
 
     final ad = state.ad;
     final adModel = _toAdDetailsModel(ad);
 
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 16.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Media carousel or Video Player
           if (ad.videoUrl != null && ad.videoUrl!.isNotEmpty)
-            AppVideoPlayer(videoUrl: ad.videoUrl, height: 240.h)
+            AppVideoPlayer(videoUrl: ad.videoUrl, height: 240.sp)
           else
             AdMediaCarousel(imageUrl: ad.firstImage),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
 
           // Price + title + seller info
           _InfoCard(ad: ad, seller: state.seller),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
 
           // Tabs
           AdTabs(
             selectedIndex: _selectedTabIndex,
             onTabChanged: (i) => setState(() => _selectedTabIndex = i),
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: 10.sp),
 
           // Tab content
           _buildTabContent(context, adModel),
 
           // Seller card & safety tips (only on Overview tab)
           if (_selectedTabIndex == 0) ...[
-            SizedBox(height: 10.h),
+            SizedBox(height: 10.sp),
             _SellerCard(seller: state.seller, adId: ad.id, adStatus: ad.status),
-            SizedBox(height: 10.h),
+            SizedBox(height: 10.sp),
             SafetyTipsCard(reportedUserId: state.seller.sellerId),
           ],
-          SizedBox(height: 24.h),
+          SizedBox(height: 24.sp),
           AdRecommendedSection(adId: ad.id),
-          SizedBox(height: 100.h),
+          SizedBox(height: 100.sp),
         ],
       ),
     );
@@ -380,94 +382,95 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
     final ad = state.ad;
     final adModel = _toAdDetailsModel(ad);
 
-    return Center(
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 1000),
-        decoration: const BoxDecoration(color: AppColors.bgColor),
-        child: Column(
-          children: [
-            SafeArea(bottom: false, child: _TabletHeader()),
-            Expanded(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 32.w,
-                    vertical: 32.h,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          IconButton(
-                            icon: Icon(
-                              Icons.arrow_back,
-                              size: 24.sp,
-                              color: AppColors.blackTextColor,
-                            ),
-                            onPressed: () => Navigator.pop(context),
+    return Container(
+      width: double.infinity,
+      color: AppColors.bgColor,
+      child: Column(
+        children: [
+          SafeArea(bottom: false, child: _TabletHeader()),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 16.sp,
+                  vertical: 16.sp,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        IconButton(
+                          padding: EdgeInsets.zero,
+                          constraints: const BoxConstraints(),
+                          icon: Icon(
+                            Icons.arrow_back,
+                            size: 12.sp,
+                            color: AppColors.blackTextColor,
                           ),
-                          _buildShareAndFavTablet(context, ad),
-                        ],
-                      ),
-                      SizedBox(height: 24.h),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            flex: 15,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (ad.videoUrl != null &&
-                                    ad.videoUrl!.isNotEmpty)
-                                  AppVideoPlayer(
-                                    videoUrl: ad.videoUrl,
-                                    height: 240.h,
-                                  )
-                                else
-                                  AdMediaCarousel(imageUrl: ad.firstImage),
-                                SizedBox(height: 16.h),
-                                AdTabs(
-                                  selectedIndex: _selectedTabIndex,
-                                  onTabChanged: (i) =>
-                                      setState(() => _selectedTabIndex = i),
+                          onPressed: () => Navigator.pop(context),
+                        ),
+                        _buildShareAndFavTablet(context, ad),
+                      ],
+                    ),
+                    SizedBox(height: 8.sp),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 6,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              if (ad.videoUrl != null &&
+                                  ad.videoUrl!.isNotEmpty)
+                                AppVideoPlayer(
+                                  videoUrl: ad.videoUrl,
+                                  height: 180.sp,
+                                )
+                              else
+                                AdMediaCarousel(imageUrl: ad.firstImage),
+                              SizedBox(height: 10.sp),
+                              AdTabs(
+                                selectedIndex: _selectedTabIndex,
+                                onTabChanged: (i) =>
+                                    setState(() => _selectedTabIndex = i),
+                              ),
+                              SizedBox(height: 10.sp),
+                              _buildTabContent(context, adModel),
+                              if (_selectedTabIndex == 0) ...[
+                                SizedBox(height: 10.sp),
+                                SafetyTipsCard(
+                                  reportedUserId: state.seller.sellerId,
                                 ),
-                                SizedBox(height: 16.h),
-                                _buildTabContent(context, adModel),
-                                if (_selectedTabIndex == 0) ...[
-                                  SizedBox(height: 16.h),
-                                  SafetyTipsCard(
-                                    reportedUserId: state.seller.sellerId,
-                                  ),
-                                ],
                               ],
-                            ),
+                            ],
                           ),
-                          SizedBox(width: 24.w),
-                          Expanded(
-                            flex: 10,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _InfoCard(ad: ad, seller: state.seller),
-                                SizedBox(height: 16.h),
-                                _SellerCard(
-                                  seller: state.seller,
-                                  adId: ad.id,
-                                  adStatus: ad.status,
-                                ),
-                                SizedBox(height: 16.h),
-                                _buildTabletActionButtons(context, ad),
-                              ],
-                            ),
+                        ),
+                        SizedBox(width: 8.sp),
+                        Expanded(
+                          flex: 4,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _InfoCard(ad: ad, seller: state.seller),
+                              SizedBox(height: 8.sp),
+                              _SellerCard(
+                                seller: state.seller,
+                                adId: ad.id,
+                                adStatus: ad.status,
+                              ),
+                              SizedBox(height: 10.sp),
+                              _buildTabletActionButtons(context, ad),
+                            ],
                           ),
-                        ],
-                      ),
-                      SizedBox(height: 32.h),
+                        ),
+                      ],
+                    ),
+                      SizedBox(height: 20.sp),
                       AdRecommendedSection(adId: ad.id),
-                      SizedBox(height: 100.h),
+                      SizedBox(height: 40.sp),
                     ],
                   ),
                 ),
@@ -475,8 +478,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
             ),
           ],
         ),
-      ),
-    );
+      );
   }
 
   Widget _buildShareAndFavTablet(BuildContext context, ad) {
@@ -485,8 +487,8 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
         GestureDetector(
           onTap: () => _handleShare(context, ad),
           child: Container(
-            width: 40.w,
-            height: 40.w,
+            width: 20.sp,
+            height: 20.sp,
             decoration: const BoxDecoration(
               color: AppColors.blackTextColor,
               shape: BoxShape.circle,
@@ -494,13 +496,13 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
             alignment: Alignment.center,
             child: Image.asset(
               AppImages.share,
-              height: 16.h,
-              width: 16.w,
+              height: 9.sp,
+              width: 9.sp,
               color: Colors.white,
             ),
           ),
         ),
-        SizedBox(width: 12.w),
+        SizedBox(width: 6.sp),
         BlocBuilder<FavoriteBloc, FavoriteState>(
           builder: (context, favState) {
             final isFav = favState.isFavorite(widget.id);
@@ -517,8 +519,8 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
                 });
               },
               child: Container(
-                width: 40.w,
-                height: 40.w,
+                width: 20.sp,
+                height: 20.sp,
                 decoration: const BoxDecoration(
                   color: Color(0xFFE0E7FF),
                   shape: BoxShape.circle,
@@ -529,7 +531,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
                       ? Icons.favorite_rounded
                       : Icons.favorite_border_rounded,
                   color: const Color(0xFF6366F1),
-                  size: 20.sp,
+                  size: 10.sp,
                 ),
               ),
             );
@@ -544,26 +546,29 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
       children: [
         SizedBox(
           width: double.infinity,
-          height: 52.h,
+          height: 26.sp,
           child: ElevatedButton.icon(
             onPressed: () => _onCallTapped(),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.blackTextColor,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12.r),
+                borderRadius: BorderRadius.circular(6.r),
               ),
             ),
-            icon: Icon(Icons.phone_outlined, color: Colors.white, size: 20.sp),
+            icon: Icon(Icons.phone_outlined, color: Colors.white, size: 10.sp),
             label: Text(
               'Show phone number',
-              style: AppTextStyles.buttonText4.copyWith(color: Colors.white),
+              style: AppTextStyles.buttonText4.copyWith(
+                color: Colors.white,
+                fontSize: 5.5.sp,
+              ),
             ),
           ),
         ),
-        SizedBox(height: 12.h),
+        SizedBox(height: 6.sp),
         SizedBox(
           width: double.infinity,
-          height: 52.h,
+          height: 26.sp,
           child: BlocBuilder<CreateRoomBloc, CreateRoomState>(
             builder: (context, chatState) {
               final isChatLoading = chatState is CreateRoomLoading;
@@ -572,13 +577,13 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primaryColor,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12.r),
+                    borderRadius: BorderRadius.circular(6.r),
                   ),
                 ),
                 icon: isChatLoading
                     ? SizedBox(
-                        width: 20.sp,
-                        height: 20.sp,
+                        width: 10.sp,
+                        height: 10.sp,
                         child: const CircularProgressIndicator(
                           color: Colors.white,
                           strokeWidth: 2,
@@ -587,12 +592,13 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
                     : Icon(
                         Icons.chat_bubble_outline,
                         color: Colors.white,
-                        size: 20.sp,
+                        size: 10.sp,
                       ),
                 label: Text(
                   'Chat',
                   style: AppTextStyles.buttonText4.copyWith(
                     color: Colors.white,
+                    fontSize: 5.5.sp,
                   ),
                 ),
               );
@@ -625,7 +631,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
   Widget _buildError(BuildContext context, String message) {
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(32.w),
+        padding: EdgeInsets.all(32.sp),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -634,9 +640,9 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
               size: 52.sp,
               color: AppColors.redColor1,
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 12.sp),
             Text('Failed to load ad', style: AppTextStyles.title2),
-            SizedBox(height: 6.h),
+            SizedBox(height: 6.sp),
             Text(
               message,
               textAlign: TextAlign.center,
@@ -644,7 +650,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
                 color: AppColors.cardLightTextColor,
               ),
             ),
-            SizedBox(height: 20.h),
+            SizedBox(height: 20.sp),
             ElevatedButton.icon(
               onPressed: () => context.read<FeedAdBloc>().add(
                 FeedAdFetchRequested(widget.id),
@@ -739,11 +745,12 @@ class _InfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     DateTime createdAtDate = DateTime.tryParse(ad.createdAt) ?? DateTime.now();
     String timeAgoText = DateFormat('dd MMM, yyyy').format(createdAtDate);
 
     return Container(
-      padding: EdgeInsets.symmetric(vertical: 13.h, horizontal: 16.w),
+      padding: EdgeInsets.symmetric(vertical: 13.sp, horizontal: 12.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(10.r),
@@ -760,7 +767,7 @@ class _InfoCard extends StatelessWidget {
                 child: Text(
                   ad.displayPrice,
                   style: AppTextStyles.title.copyWith(
-                    fontSize: 29.sp,
+                    fontSize: isTablet ? 10.sp : 29.sp,
                     color: AppColors.blackTextColor,
                   ),
                 ),
@@ -768,8 +775,8 @@ class _InfoCard extends StatelessWidget {
               if (ad.aiAnalysis.detectedCondition.isNotEmpty)
                 Container(
                   padding: EdgeInsets.symmetric(
-                    horizontal: 6.5.w,
-                    vertical: 4.5.h,
+                    horizontal: 6.5.sp,
+                    vertical: 4.5.sp,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.stepperTextColor,
@@ -780,17 +787,21 @@ class _InfoCard extends StatelessWidget {
                         .split(' ')
                         .first
                         .toUpperCase(),
-                    style: AppTextStyles.cardText1.copyWith(fontSize: 8.sp),
+                    style: AppTextStyles.cardText1.copyWith(
+                      fontSize: isTablet ? 4.sp : 8.sp,
+                    ),
                   ),
                 ),
             ],
           ),
-          SizedBox(height: 5.h),
+          SizedBox(height: 5.sp),
           Text(
             ad.displayTitle,
-            style: AppTextStyles.title2.copyWith(fontSize: 12.sp),
+            style: AppTextStyles.title2.copyWith(
+              fontSize: isTablet ? 6.sp : 12.sp,
+            ),
           ),
-          SizedBox(height: 5.h),
+          SizedBox(height: 5.sp),
           Row(
             children: [
               Expanded(
@@ -809,36 +820,36 @@ class _InfoCard extends StatelessWidget {
                     children: [
                       Image.asset(
                         AppImages.locationIcon,
-                        height: 15.h,
-                        width: 15.w,
+                        height: isTablet ? 6.sp : 15.sp,
+                        width: isTablet ? 6.sp : 15.sp,
                       ),
-                      SizedBox(width: 3.w),
+                      SizedBox(width: 3.sp),
                       Flexible(
                         child: Text(
                           ad.location,
                           style: AppTextStyles.cardText.copyWith(
-                            fontSize: 10.sp,
+                            fontSize: isTablet ? 4.sp : 10.sp,
                             color: AppColors.cardLightTextColor,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      SizedBox(width: 4.w),
+                      SizedBox(width: 4.sp),
                       Icon(
                         Icons.chevron_right_rounded,
-                        size: 20.sp,
+                        size: isTablet ? 10.sp: 20.sp,
                         color: AppColors.stepperTextColor,
                       ),
                     ],
                   ),
                 ),
               ),
-              SizedBox(width: 8.w),
+              SizedBox(width: 8.sp),
               Text(
                 timeAgoText,
                 style: AppTextStyles.cardText.copyWith(
-                  fontSize: 10.sp,
+                  fontSize: isTablet ? 4.sp : 10.sp,
                   color: AppColors.cardLightTextColor,
                 ),
               ),
@@ -885,6 +896,8 @@ class _SellerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
     return GestureDetector(
       onTap: () {
         AuthGate.check(context, () {
@@ -902,7 +915,7 @@ class _SellerCard extends StatelessWidget {
         });
       },
       child: Container(
-        padding: EdgeInsets.all(12.sp),
+        padding: EdgeInsets.all(isTablet ? 8.sp : 12.sp),
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(10.r),
@@ -913,14 +926,14 @@ class _SellerCard extends StatelessWidget {
               clipBehavior: Clip.none,
               children: [
                 Container(
-                  width: 44.w,
-                  height: 44.h,
+                  width: isTablet ? 24.sp : 44.sp,
+                  height: isTablet ? 24.sp : 44.sp,
                   decoration: BoxDecoration(
                     color: AppColors.stepperTextColor,
-                    borderRadius: BorderRadius.circular(11.r),
+                    borderRadius: BorderRadius.circular(isTablet ? 6.r : 11.r),
                     border: Border.all(
                       color: AppColors.whiteColor.withValues(alpha: 0.13),
-                      width: 2.w,
+                      width: 2.sp,
                     ),
                   ),
                   alignment: Alignment.center,
@@ -928,40 +941,46 @@ class _SellerCard extends StatelessWidget {
                     _initials,
                     style: AppTextStyles.title2.copyWith(
                       color: AppColors.whiteColor.withValues(alpha: 0.92),
-                      fontSize: 16.sp,
+                      fontSize: isTablet ? 7.sp : 16.sp,
                     ),
                   ),
                 ),
                 if (adStatus == 'active')
                   Positioned(
-                    right: -2.w,
-                    bottom: -2.h,
+                    right: -2.sp,
+                    bottom: -2.sp,
                     child: Container(
-                      width: 14.w,
-                      height: 14.w,
+                      width: isTablet ? 8.sp : 14.sp,
+                      height: isTablet ? 8.sp : 14.sp,
                       decoration: BoxDecoration(
                         color: AppColors.activeStatusColor,
                         shape: BoxShape.circle,
                         border: Border.all(
                           color: AppColors.whiteColor,
-                          width: 2.w,
+                          width: 1.5.sp,
                         ),
                       ),
                     ),
                   ),
               ],
             ),
-            SizedBox(width: 10.w),
+            SizedBox(width: isTablet ? 6.sp : 10.sp),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(seller.name, style: AppTextStyles.title3),
-                  SizedBox(height: 2.h),
+                  Text(
+                    seller.name,
+                    style: AppTextStyles.title3.copyWith(
+                      fontSize: isTablet ? 5.5.sp : null,
+                    ),
+                  ),
+                  SizedBox(height: 2.sp),
                   Text(
                     _subtitle,
                     style: AppTextStyles.bodyMedium20.copyWith(
                       color: AppColors.TabColor,
+                      fontSize: isTablet ? 4.5.sp : null,
                     ),
                   ),
                 ],
@@ -984,25 +1003,59 @@ class _TabletHeader extends StatelessWidget {
         children: [
           const HomeTopBar(),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 32.w),
+            padding: EdgeInsets.symmetric(horizontal: 16.sp),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(height: 16.h),
+                SizedBox(height: 16.sp),
                 CustomSearchTextField(
                   imagePath: AppImages.searchIcon,
                   searchController: TextEditingController(),
                   readOnly: true,
                   onTap: () {},
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 16.sp),
                 TabletNavigationBar(
-                  onHomeTap: () => Navigator.pop(context),
-                  onChatTap: () {},
-                  onMyAdsTap: () {},
-                  onSellTap: () {},
+                  onHomeTap: () {
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(
+                        builder: (_) => const MainNavigationScreen(initialIndex: 0),
+                      ),
+                      (route) => false,
+                    );
+                  },
+                  onChatTap: () {
+                    AuthGate.check(context, () {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(
+                          builder: (_) => const MainNavigationScreen(initialIndex: 1),
+                        ),
+                        (route) => false,
+                      );
+                    });
+                  },
+                  onMyAdsTap: () {
+                    AuthGate.check(context, () {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(
+                          builder: (_) => const MainNavigationScreen(initialIndex: 3),
+                        ),
+                        (route) => false,
+                      );
+                    });
+                  },
+                  onSellTap: () {
+                    AuthGate.check(context, () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CreateListingScreen(),
+                        ),
+                      );
+                    });
+                  },
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 16.sp),
               ],
             ),
           ),

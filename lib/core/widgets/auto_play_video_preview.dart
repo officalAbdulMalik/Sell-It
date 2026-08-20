@@ -25,7 +25,6 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
   VideoPlayerController? _videoController;
   bool _isVideoInitialized = false;
   bool _isVisible = false;
-  bool _isHovering = false;
   bool _isHolding = false;
   bool _isInitializing = false;
 
@@ -137,7 +136,11 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
               ? 1.0
               : 0.0,
           duration: const Duration(milliseconds: 300),
-          child: _isVideoInitialized && _videoController != null
+          child: (_isVideoInitialized &&
+                  _videoController != null &&
+                  _videoController!.value.isInitialized &&
+                  _videoController!.value.size.width > 0 &&
+                  _videoController!.value.size.height > 0)
               ? SizedBox.expand(
                   child: FittedBox(
                     fit: widget.fit,

@@ -16,14 +16,14 @@ class NavigationPlaceholder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(24.w, 24.h, 24.w, 140.h),
+      padding: EdgeInsets.fromLTRB(24.sp, 24.sp, 24.sp, 140.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(title, style: AppTextStyles.bodyMedium10),
-          SizedBox(height: 8.h),
+          SizedBox(height: 8.sp),
           Text(subtitle, style: AppTextStyles.description),
-          SizedBox(height: 28.h),
+          SizedBox(height: 28.sp),
           Expanded(
             child: Container(
               width: double.infinity,

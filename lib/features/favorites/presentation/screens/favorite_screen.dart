@@ -60,16 +60,16 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
         ),
       ),
       body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20.w),
+        padding: EdgeInsets.symmetric(horizontal: 20.sp),
         child: Column(
           children: [
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
             CustomSearchTextField(
               imagePath: AppImages.searchIcon,
               searchController: searchController,
               hintText: 'Search Ad',
             ),
-            SizedBox(height: 9.h),
+            SizedBox(height: 9.sp),
             Expanded(
               child: BlocBuilder<FavoriteBloc, FavoriteState>(
                 builder: (context, state) {
@@ -115,7 +115,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
               ),
             ),
             if (MediaQuery.of(context).viewInsets.bottom == 0)
-              SizedBox(height: 70.h),
+              SizedBox(height: 70.sp),
           ],
         ),
       ),
@@ -129,8 +129,8 @@ class _FavoriteAdSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: 16.h),
-      padding: EdgeInsets.all(12.w),
+      margin: EdgeInsets.only(bottom: 16.sp),
+      padding: EdgeInsets.all(12.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
@@ -141,14 +141,14 @@ class _FavoriteAdSkeleton extends StatelessWidget {
         children: [
           // Image skeleton
           Container(
-            width: 100.w,
-            height: 100.h,
+            width: 100.sp,
+            height: 100.sp,
             decoration: BoxDecoration(
               color: AppColors.borderOutlineColor,
               borderRadius: BorderRadius.circular(16.r),
             ),
           ),
-          SizedBox(width: 16.w),
+          SizedBox(width: 16.sp),
           // Details skeleton
           Expanded(
             child: Column(
@@ -156,25 +156,25 @@ class _FavoriteAdSkeleton extends StatelessWidget {
               children: [
                 Container(
                   width: double.infinity,
-                  height: 16.h,
+                  height: 16.sp,
                   decoration: BoxDecoration(
                     color: AppColors.borderOutlineColor,
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
-                SizedBox(height: 8.h),
+                SizedBox(height: 8.sp),
                 Container(
-                  width: 100.w,
-                  height: 14.h,
+                  width: 100.sp,
+                  height: 14.sp,
                   decoration: BoxDecoration(
                     color: AppColors.borderOutlineColor,
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 12.sp),
                 Container(
-                  width: 80.w,
-                  height: 12.h,
+                  width: 80.sp,
+                  height: 12.sp,
                   decoration: BoxDecoration(
                     color: AppColors.borderOutlineColor,
                     borderRadius: BorderRadius.circular(6.r),

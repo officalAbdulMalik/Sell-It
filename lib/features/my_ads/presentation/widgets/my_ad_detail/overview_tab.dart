@@ -4,7 +4,6 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
-import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/seller_profile_card.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/safety_tips_card.dart';
 
@@ -42,7 +41,7 @@ class OverviewTab extends StatelessWidget {
     final description = detailResponse?.data?.aiAnalysis.description ?? '';
 
     return Padding(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(16.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -51,14 +50,14 @@ class OverviewTab extends StatelessWidget {
                 ? description
                 : 'No description provided.',
           ),
-          if (!Responsive.isTablet(context)) ...[
-            SizedBox(height: 16.h),
+          ...[
+            SizedBox(height: 16.sp),
             SellerProfileCard(
               userName: detailResponse?.data?.user?.name ?? 'Unknown User',
               memberSince: _formatDate(detailResponse?.data?.user?.createdAt),
               listingCount: detailResponse?.data?.user?.adsCount ?? 0,
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
             SafetyTipsCard(
               reportedUserId: detailResponse?.data?.user?.id ?? '',
               showReportAd: false,
@@ -88,7 +87,7 @@ class _DescriptionCardState extends State<_DescriptionCard> {
     final bool isLong = widget.description.length > _charLimit;
 
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
@@ -104,7 +103,7 @@ class _DescriptionCardState extends State<_DescriptionCard> {
               color: AppColors.blackTextColor,
             ),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
           Text(
             _isExpanded || !isLong
                 ? widget.description
@@ -115,7 +114,7 @@ class _DescriptionCardState extends State<_DescriptionCard> {
             ),
           ),
           if (isLong) ...[
-            SizedBox(height: 12.h),
+            SizedBox(height: 12.sp),
             GestureDetector(
               onTap: () {
                 setState(() {

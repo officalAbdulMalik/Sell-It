@@ -10,12 +10,6 @@ import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/responsive.dart';
-import 'package:cell_it/features/home/presentation/widgets/home_top_bar.dart';
-import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
-import 'package:cell_it/features/home/presentation/widgets/tablet_navigation_bar.dart';
-import 'package:cell_it/features/search/presentation/pages/search_screen.dart';
-import 'package:cell_it/core/utils/auth_gate.dart';
-import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Package definitions (static data)
@@ -95,95 +89,21 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.bgColor,
-      appBar: isTablet
-          ? const HomeTopBar()
-          : const CustomAppBar(title: 'Promote Ad'),
+      appBar: const CustomAppBar(title: 'Promote Ad'),
       body: Column(
         children: [
-          if (isTablet)
-            Container(
-              color: AppColors.whiteColor,
-              padding: EdgeInsets.fromLTRB(33.w, 17.h, 34.w, 20.h),
-              child: Column(
-                children: [
-                  CustomSearchTextField(
-                    imagePath: AppImages.searchIcon,
-                    searchController: TextEditingController(),
-                    hintText: 'Search for products',
-                    readOnly: true,
-                    onTap: () {
-                      Navigator.of(context).push(
-                        MaterialPageRoute(builder: (_) => const SearchScreen()),
-                      );
-                    },
-                  ),
-                  SizedBox(height: 15.h),
-                  TabletNavigationBar(
-                    activeIndex: 3, // My Ads
-                    onHomeTap: () => Navigator.of(
-                      context,
-                    ).popUntil((route) => route.isFirst),
-                    onChatTap: () => Navigator.of(
-                      context,
-                    ).popUntil((route) => route.isFirst),
-                    onMyAdsTap: () => Navigator.of(
-                      context,
-                    ).popUntil((route) => route.isFirst),
-                    onSellTap: () {
-                      AuthGate.check(context, () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => const CreateListingScreen(),
-                          ),
-                        );
-                      });
-                    },
-                  ),
-                ],
-              ),
-            ),
-          if (isTablet)
-            Container(
-              color: AppColors.bgColor,
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 12.h),
-                child: Row(
-                  children: [
-                    GestureDetector(
-                      onTap: () => Navigator.pop(context),
-                      child: Padding(
-                        padding: EdgeInsets.only(left: 32.w, right: 16.w),
-                        child: Image.asset(
-                          AppImages.arrowleft,
-                          width: 24.w,
-                          height: 24.h,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      'Promote Ad',
-                      style: AppTextStyles.headerText.copyWith(
-                        fontSize: 15.sp,
-                        color: AppColors.blackTextColor,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
           Expanded(
             child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(
-                horizontal: isTablet ? 90.w : 16.w,
-                vertical: 16.h,
+                horizontal: 16.sp,
+                vertical: 16.sp,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // ── Ad card ───────────────────────────────────────────────────
                   PromoteAdProductCard(ad: widget.ad),
-                  SizedBox(height: 10.h),
+                  SizedBox(height: 10.sp),
 
                   // ── Section title ─────────────────────────────────────────────
                   Text(
@@ -192,7 +112,7 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
                       color: AppColors.blackColor,
                     ),
                   ),
-                  SizedBox(height: 10.h),
+                  SizedBox(height: 10.sp),
 
                   // ── Package cards list ────────────────────────────────────────
                   GridView.builder(
@@ -201,9 +121,9 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
                     itemCount: _packages.length,
                     gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                       crossAxisCount: 2, // 2 columns exactly, as requested
-                      crossAxisSpacing: 12.w,
-                      mainAxisSpacing: 12.h,
-                      childAspectRatio: 0.58, // Adjust as needed to fit content
+                      crossAxisSpacing: isTablet ? 8.sp : 12.sp,
+                      mainAxisSpacing: isTablet ? 8.sp : 12.sp,
+                      childAspectRatio: isTablet ? 0.80 : 0.50,
                     ),
                     itemBuilder: (context, index) {
                       return PromotePackageCard(
@@ -219,7 +139,7 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
                       );
                     },
                   ),
-                  SizedBox(height: 20.h),
+                  SizedBox(height: 20.sp),
                 ],
               ),
             ),
