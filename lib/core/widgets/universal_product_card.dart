@@ -66,7 +66,6 @@ class UniversalProductCard extends StatelessWidget {
         }
       },
       child: Container(
-        width: 173.sp,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(22.r),
@@ -186,67 +185,66 @@ class UniversalProductCard extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(
-              height: isTablet ? 115.sp : 100.sp,
-              child: Padding(
-                padding: isTablet
-                    ? EdgeInsets.fromLTRB(10.sp, 6.sp, 10.sp, 6.sp)
-                    : EdgeInsets.fromLTRB(10.sp, 6.sp, 10.sp, 8.sp),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      price,
-                      style: AppTextStyles.title2.copyWith(
-                        color: AppColors.blackTextColor,
-                        fontSize: isTablet ? 14.sp : null,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+            Container(
+              padding: isTablet
+                  ? EdgeInsets.fromLTRB(10.sp, 6.sp, 10.sp, 8.sp)
+                  : EdgeInsets.fromLTRB(10.sp, 6.sp, 10.sp, 8.sp),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    price,
+                    style: AppTextStyles.title2.copyWith(
+                      color: AppColors.blackTextColor,
+                      fontSize: isTablet ? 14.sp : 14.sp,
                     ),
-                    SizedBox(height: isTablet ? 2.sp : 2.sp),
-                    Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.descriptions2.copyWith(
-                        fontSize: isTablet ? 12.sp : null,
-                      ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  SizedBox(height: 2.sp),
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.descriptions2.copyWith(
+                      fontSize: isTablet ? 12.sp : 12.sp,
+                      height: 1.2,
                     ),
-                    SizedBox(height: isTablet ? 2.sp : 2.sp),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          size: isTablet ? 12.sp : 13.sp,
-                          color: const Color(0xFFA1A8B7),
-                        ),
-                        SizedBox(width: 2.sp),
-                        Expanded(
-                          child: Text(
-                            location,
-                            style: AppTextStyles.bodyMedium20.copyWith(
-                              fontSize: isTablet ? 10.sp : 11.sp,
-                              color: AppColors.cardLightTextColor,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                  ),
+                  SizedBox(height: 3.sp),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.location_on_outlined,
+                        size: isTablet ? 12.sp : 13.sp,
+                        color: const Color(0xFFA1A8B7),
+                      ),
+                      SizedBox(width: 2.sp),
+                      Expanded(
+                        child: Text(
+                          location,
+                          style: AppTextStyles.bodyMedium20.copyWith(
+                            fontSize: isTablet ? 10.sp : 11.sp,
+                            color: AppColors.cardLightTextColor,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ],
-                    ),
-                    SizedBox(height: isTablet ? 2.sp : 2.sp),
-                    Text(
-                      timeAgo.isNotEmpty
-                          ? timeAgo
-                          : AppLocalizations.of(context)!.justNow,
-                      style: AppTextStyles.bodyMedium20.copyWith(
-                        fontSize: isTablet ? 10.sp : 11.sp,
-                        color: AppColors.cardLightTextColor,
                       ),
+                    ],
+                  ),
+                  SizedBox(height: 2.sp),
+                  Text(
+                    timeAgo.isNotEmpty
+                        ? timeAgo
+                        : AppLocalizations.of(context)!.justNow,
+                    style: AppTextStyles.bodyMedium20.copyWith(
+                      fontSize: isTablet ? 10.sp : 11.sp,
+                      color: AppColors.cardLightTextColor,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],
