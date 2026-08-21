@@ -12,7 +12,6 @@ import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 
 class MainNavigationScreen extends StatefulWidget {
@@ -71,7 +70,13 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         },
       ),
     ),
-    CustomNavBarScreen(screen: const ProfileScreen()),
+    CustomNavBarScreen(
+      screen: ProfileScreen(
+        onNavigateTab: (index) {
+          _handleTabSelection(index);
+        },
+      ),
+    ),
   ];
 
   void _handleTabSelection(int index) {

@@ -3,7 +3,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/ad_preview_details_tab.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/ad_preview_info_card.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/ad_preview_overview_tab.dart';
-import 'package:cell_it/features/create_ad/presentation/widgets/ad_preview_photos_tab.dart';
+// import 'package:cell_it/features/create_ad/presentation/widgets/ad_preview_photos_tab.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/ad_preview_tab_bar.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/app_video_player.dart';
@@ -47,8 +47,20 @@ class AdPreviewScreen extends StatefulWidget {
 }
 
 class _AdPreviewScreenState extends State<AdPreviewScreen> {
+  late final AnalyzeVideoBloc _bloc;
   int _selectedTabIndex = 0;
-  bool _isPublishing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _bloc = AnalyzeVideoBloc();
+  }
+
+  @override
+  void dispose() {
+    _bloc.close();
+    super.dispose();
+  }
 
   void _publish() {
     final url = widget.getThumbnailUrl();
@@ -56,7 +68,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text(
-            'Uploading thumbnail, please wait...',
+            'Thumbnail is still uploading. Please wait a moment...',
             style: TextStyle(color: Colors.white),
           ),
           backgroundColor: Colors.orange,
@@ -71,8 +83,15 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
       return;
     }
 
-    context.read<AnalyzeVideoBloc>().add(
-      UpdateAssessmentRequested(data: widget.data, thumbnailUrl: url),
+    _bloc.add(
+      UpdateAssessmentRequested(
+        data: widget.data,
+        thumbnailUrl: url,
+        city: widget.city,
+        address: widget.address,
+        lat: widget.lat,
+        lng: widget.lng,
+      ),
     );
   }
 
@@ -80,9 +99,10 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: true,
-      child: BlocProvider(
-        create: (context) => AnalyzeVideoBloc(),
+      child: BlocProvider.value(
+        value: _bloc,
         child: BlocConsumer<AnalyzeVideoBloc, AnalyzeVideoState>(
+          bloc: _bloc,
           listener: (context, state) {
             if (state is UpdateAssessmentSuccess) {
               ScaffoldMessenger.of(
@@ -114,39 +134,36 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
   }
 
   Widget _buildTabletLayout(bool isLoading, BuildContext context) {
-    return Center(
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 1000),
-        decoration: const BoxDecoration(color: AppColors.bgColor),
+    return Scaffold(
+      backgroundColor: AppColors.bgColor,
+      body: SafeArea(
         child: Column(
           children: [
-            SafeArea(
-              bottom: false,
-              child: CustomTabletStepHeader(
-                title: 'Preview Ad',
-                currentStep: 4,
-                totalSteps: 4,
-              ),
+            CustomTabletStepHeader(
+              title: 'Preview Listing',
+              currentStep: 4,
+              totalSteps: 4,
             ),
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: 33.sp,
-                    vertical: 40.sp,
+                    vertical: 24.sp,
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Left Column: Video & Publish Button
+                      // Left Column: Video & Tabs
                       Expanded(
-                        flex: 10,
+                        flex: 12,
                         child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             if (widget.videoPath != null)
                               AppVideoPlayer(
                                 videoPath: widget.videoPath!,
-                                height: 400.sp,
+                                height: 280.sp,
                               )
                             else
                               VideoPlayerPlaceholder(
@@ -154,35 +171,57 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                                 progress: 0.25,
                                 timeText: '0:36 / 3:47',
                               ),
-                            SizedBox(height: 32.sp),
+                            SizedBox(height: 16.sp),
+                            AdPreviewTabBar(
+                              selectedIndex: _selectedTabIndex,
+                              onTabChanged: (index) =>
+                                  setState(() => _selectedTabIndex = index),
+                            ),
+                            SizedBox(height: 16.sp),
+                            if (_selectedTabIndex == 0)
+                              AdPreviewOverviewTab(data: widget.data),
+                            if (_selectedTabIndex == 1)
+                              AdPreviewDetailsTab(data: widget.data),
+                            // if (_selectedTabIndex == 2)
+                            //   AdPreviewPhotosTab(data: widget.data),
+                            SizedBox(height: 60.sp),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: 24.sp),
+                      // Right Column: Details & Publish Button
+                      Expanded(
+                        flex: 10,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            AdPreviewInfoCard(
+                              data: widget.data,
+                              city: widget.city,
+                              address: widget.address,
+                            ),
+                            SizedBox(height: 16.sp),
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton(
-                                onPressed: isLoading
-                                    ? null
-                                    : () {
-                                        context.read<AnalyzeVideoBloc>().add(
-                                          UpdateAssessmentRequested(
-                                            data: widget.data,
-                                            thumbnailUrl:
-                                                widget.getThumbnailUrl() ?? '',
-                                            city: widget.city,
-                                            address: widget.address,
-                                            lat: widget.lat,
-                                            lng: widget.lng,
-                                          ),
-                                        );
-                                      },
+                                onPressed: isLoading ? null : _publish,
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.stepperTextColor,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12.r),
                                   ),
-                                  padding: EdgeInsets.symmetric(vertical: 24.sp),
+                                  padding:
+                                      EdgeInsets.symmetric(vertical: 18.sp),
+                                  elevation: 0,
                                 ),
                                 child: isLoading
-                                    ? const CircularProgressIndicator(
-                                        color: Colors.white,
+                                    ? const SizedBox(
+                                        height: 22,
+                                        width: 22,
+                                        child: CircularProgressIndicator(
+                                          color: Colors.white,
+                                          strokeWidth: 2,
+                                        ),
                                       )
                                     : Text(
                                         'Publish',
@@ -190,32 +229,11 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                                             .copyWith(
                                               color: Colors.white,
                                               fontSize: 16.sp,
+                                              fontWeight: FontWeight.w600,
                                             ),
                                       ),
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                      SizedBox(width: 32.sp),
-                      // Right Column: Details & Tabs
-                      Expanded(
-                        flex: 15,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            AdPreviewInfoCard(data: widget.data),
-                            SizedBox(height: 24.sp),
-                            AdPreviewTabBar(
-                              selectedIndex: _selectedTabIndex,
-                              onTabChanged: (index) =>
-                                  setState(() => _selectedTabIndex = index),
-                            ),
-                            SizedBox(height: 24.sp),
-                            if (_selectedTabIndex == 0)
-                              AdPreviewOverviewTab(data: widget.data),
-                            if (_selectedTabIndex == 1)
-                              AdPreviewDetailsTab(data: widget.data),
                           ],
                         ),
                       ),
@@ -277,21 +295,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
           ReviewBottomButton(
             label: 'Publish',
             isLoading: isLoading,
-            onPressed: isLoading
-                ? () {}
-                : () {
-                    print('=== PUBLISH BUTTON CLICKED ===');
-                    context.read<AnalyzeVideoBloc>().add(
-                      UpdateAssessmentRequested(
-                        data: widget.data,
-                        thumbnailUrl: widget.getThumbnailUrl() ?? '',
-                        city: widget.city,
-                        address: widget.address,
-                        lat: widget.lat,
-                        lng: widget.lng,
-                      ),
-                    );
-                  },
+            onPressed: isLoading ? () {} : _publish,
           ),
         ],
       ),

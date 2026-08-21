@@ -8,11 +8,7 @@ import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/ad_preview_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/city_search_bottom_sheet.dart';
-
-import 'package:http/http.dart' as http;
-
 import 'package:dotted_border/dotted_border.dart';
-
 import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -195,33 +191,32 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
         );
         if (picked == null || !mounted) return;
 
+        // Instantly display local image in UI with NO loading spinner!
         setState(() {
           _localThumbnailPath = picked.path;
-          _thumbnailUrl = null; // Reset URL in case it's a re-pick
-          _isUploading = true;
         });
 
-        try {
-          final url = await ImageUploadService.upload(
-            File(picked.path),
-            filename: picked.name,
-          );
-          if (mounted) {
-            setState(() {
-              _thumbnailUrl = url;
-              _isUploading = false;
+        // Run upload asynchronously in background
+        _isUploading = true;
+        ImageUploadService.upload(File(picked.path), filename: picked.name)
+            .then((url) {
+              if (mounted) {
+                setState(() {
+                  _thumbnailUrl = url;
+                  _isUploading = false;
+                });
+              }
+            })
+            .catchError((e) {
+              if (mounted) {
+                setState(() {
+                  _isUploading = false;
+                });
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text('Thumbnail upload failed: $e')),
+                );
+              }
             });
-          }
-        } catch (e) {
-          if (mounted) {
-            setState(() {
-              _isUploading = false;
-            });
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(e.toString())));
-          }
-        }
       },
     );
   }
@@ -239,7 +234,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
         ),
       );
     }
-    
+
     if (_model.isNotEmpty) {
       list.add(
         _ReviewDetailRow(
@@ -256,7 +251,8 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
         _ReviewDetailRow(
           label: 'Storage',
           value: _storage,
-          onEdit: () => _editField('Storage', _storage, (val) => _storage = val),
+          onEdit: () =>
+              _editField('Storage', _storage, (val) => _storage = val),
           onDelete: () => setState(() => _storage = ''),
         ),
       );
@@ -324,36 +320,35 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
   }
 
   Widget _buildTabletLayout() {
-    return Center(
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 1000),
-        decoration: const BoxDecoration(color: AppColors.bgColor),
+    return Scaffold(
+      backgroundColor: AppColors.bgColor,
+      body: SafeArea(
         child: Column(
           children: [
-            SafeArea(
-              bottom: false,
-              child: CustomTabletStepHeader(
-                title: 'Review Details',
-                currentStep: 3,
-                totalSteps: 4,
-              ),
+            CustomTabletStepHeader(
+              title: 'Review Details',
+              currentStep: 3,
+              totalSteps: 4,
             ),
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: 33.sp,
-                    vertical: 40.sp,
+                    vertical: 24.sp,
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Left Column: Photos Grid
-                      Expanded(flex: 10, child: _buildTabletPhotosGrid()),
-                      SizedBox(width: 32.sp),
+                      // Left Column: Thumbnail card
+                      Expanded(
+                        flex: 5,
+                        child: _buildThumbnailCard(isTablet: true),
+                      ),
+                      SizedBox(width: 24.sp),
                       // Right Column: Form Fields
                       Expanded(
-                        flex: 15,
+                        flex: 7,
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
@@ -369,7 +364,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                             _buildDescriptionCard(),
                             _buildLocationCard(),
                             _buildDetailsCard(),
-                            SizedBox(height: 32.sp),
+                            SizedBox(height: 24.sp),
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton(
@@ -379,18 +374,22 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12.r),
                                   ),
-                                  padding: EdgeInsets.symmetric(vertical: 24.sp),
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 18.sp,
+                                  ),
+                                  elevation: 0,
                                 ),
                                 child: Text(
                                   'Preview Listing',
                                   style: AppTextStyles.buttonText4.copyWith(
                                     color: Colors.white,
                                     fontSize: 16.sp,
+                                    fontWeight: FontWeight.w600,
                                   ),
                                 ),
                               ),
                             ),
-                            SizedBox(height: 80.sp),
+                            SizedBox(height: 60.sp),
                           ],
                         ),
                       ),
@@ -405,84 +404,126 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
     );
   }
 
-  Widget _buildTabletPhotosGrid() {
-    final images = widget.imagePaths.isNotEmpty
-        ? widget.imagePaths
-        : (_localThumbnailPath != null ? [_localThumbnailPath!] : []);
+  Widget _buildThumbnailCard({bool isTablet = false}) {
+    final hasLocalImage =
+        _localThumbnailPath != null && _localThumbnailPath!.isNotEmpty;
+    final hasRemoteUrl = _thumbnailUrl != null && _thumbnailUrl!.isNotEmpty;
+    final hasThumbnail = hasLocalImage || hasRemoteUrl;
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: 16.sp,
-        mainAxisSpacing: 16.sp,
-        childAspectRatio: 1.0,
-      ),
-      itemCount: images.length + 1,
-      itemBuilder: (context, index) {
-        if (index == images.length) {
-          return GestureDetector(
-            onTap: _pickAndUploadThumbnail,
-            child: DottedBorder(
-              color: const Color(0xFF8F9BFF),
-              strokeWidth: 1,
-              dashPattern: const [6, 4],
-              borderType: BorderType.RRect,
-              radius: Radius.circular(12.r),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8F9FE),
+    return _ReviewCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const _SectionLabel('THUMBNAIL IMAGE'),
+          SizedBox(height: 10.sp),
+          if (hasThumbnail)
+            Stack(
+              children: [
+                ClipRRect(
                   borderRadius: BorderRadius.circular(12.r),
+                  child: hasLocalImage
+                      ? Image.file(
+                          File(_localThumbnailPath!),
+                          width: double.infinity,
+                          height: isTablet ? 300.sp : 200.sp,
+                          fit: BoxFit.cover,
+                        )
+                      : Image.network(
+                          _thumbnailUrl!,
+                          width: double.infinity,
+                          height: isTablet ? 300.sp : 200.sp,
+                          fit: BoxFit.cover,
+                          errorBuilder: (context, error, stackTrace) =>
+                              Container(
+                                width: double.infinity,
+                                height: isTablet ? 300.sp : 200.sp,
+                                color: Colors.grey.shade200,
+                                child: Icon(
+                                  Icons.image,
+                                  size: isTablet ? 50.sp : 40.sp,
+                                  color: Colors.grey.shade400,
+                                ),
+                              ),
+                        ),
                 ),
-                alignment: Alignment.center,
+                Positioned(
+                  top: 10.sp,
+                  right: 10.sp,
+                  child: GestureDetector(
+                    onTap: _isUploading ? null : _pickAndUploadThumbnail,
+                    child: Container(
+                      padding: EdgeInsets.all(isTablet ? 8.sp : 6.sp),
+                      decoration: BoxDecoration(
+                        color: AppColors.whiteColor.withValues(alpha: 0.90),
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.12),
+                            blurRadius: 6,
+                            offset: const Offset(0, 2),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.edit_outlined,
+                        color: AppColors.stepperTextColor,
+                        size: isTablet ? 20.sp : 18.sp,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            )
+          else
+            GestureDetector(
+              onTap: _isUploading ? null : _pickAndUploadThumbnail,
+              child: DottedBorder(
+                color: const Color(0xFF8F9BFF),
+                strokeWidth: 1.5,
+                dashPattern: const [6, 4],
+                borderType: BorderType.RRect,
+                radius: Radius.circular(12.r),
                 child: Container(
-                  width: 48.sp,
-                  height: 48.sp,
+                  width: double.infinity,
+                  height: isTablet ? 300.sp : 160.sp,
                   decoration: BoxDecoration(
-                    color: AppColors.stepperTextColor,
-                    shape: BoxShape.circle,
+                    color: const Color(0xFFF8F9FE),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
-                  child: Icon(Icons.add, color: Colors.white, size: 32.sp),
-                ),
-              ),
-            ),
-          );
-        }
-
-        return Stack(
-          children: [
-            Container(
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12.r),
-                image: DecorationImage(
-                  image: FileImage(File(images[index])),
-                  fit: BoxFit.cover,
-                ),
-              ),
-            ),
-            Positioned(
-              top: 8.sp,
-              right: 8.sp,
-              child: GestureDetector(
-                onTap: () {},
-                child: Container(
-                  padding: EdgeInsets.all(6.sp),
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.9),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.delete_outline,
-                    color: Colors.red,
-                    size: 20.sp,
+                  alignment: Alignment.center,
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        width: 48.sp,
+                        height: 48.sp,
+                        decoration: BoxDecoration(
+                          color: AppColors.stepperTextColor,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.add,
+                          color: Colors.white,
+                          size: 30.sp,
+                        ),
+                      ),
+                      SizedBox(height: 10.sp),
+                      Text(
+                        'Add Thumbnail Image',
+                        style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          color: AppColors.stepperTextColor,
+                          fontWeight: FontWeight.w600,
+                          fontSize: isTablet ? 14.sp : 13.sp,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
-          ],
-        );
-      },
+        ],
+      ),
     );
   }
 
@@ -624,7 +665,11 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
             SizedBox(height: 8.sp),
             Row(
               children: [
-                Image.asset(AppImages.locationIcon, width: 11.sp, height: 13.sp),
+                Image.asset(
+                  AppImages.locationIcon,
+                  width: 11.sp,
+                  height: 13.sp,
+                ),
                 SizedBox(width: 4.sp),
                 Expanded(
                   child: Text(
@@ -728,7 +773,9 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                                   ),
                                   if (_thumbnailUrl == null)
                                     Container(
-                                      color: Colors.black.withOpacity(0.3),
+                                      color: Colors.black.withValues(
+                                        alpha: 0.3,
+                                      ),
                                     ),
                                   Positioned(
                                     top: 8.sp,
@@ -803,7 +850,12 @@ class _ReviewCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       margin: EdgeInsets.only(bottom: 12.sp),
-      padding: EdgeInsets.only(top: 16, left: 16.sp, right: 16.sp, bottom: 5.sp),
+      padding: EdgeInsets.only(
+        top: 16,
+        left: 16.sp,
+        right: 16.sp,
+        bottom: 5.sp,
+      ),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(12.r),
@@ -884,7 +936,11 @@ class _ReviewDetailRow extends StatelessWidget {
                   onTap: onDelete,
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
-                    padding: EdgeInsets.only(left: 8.sp, top: 4.sp, bottom: 4.sp),
+                    padding: EdgeInsets.only(
+                      left: 8.sp,
+                      top: 4.sp,
+                      bottom: 4.sp,
+                    ),
                     child: Image.asset(
                       AppImages.deleteIcon,
                       width: 15.sp,

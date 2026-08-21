@@ -21,8 +21,6 @@ import 'package:cell_it/features/home/presentation/widgets/feed_content.dart';
 import 'package:cell_it/features/home/presentation/widgets/feed_skeleton.dart';
 import 'package:cell_it/features/home/presentation/widgets/feed_error.dart';
 
-import 'package:cell_it/features/home/presentation/pages/category_products_screen.dart';
-
 class HomeScreen extends StatefulWidget {
   final void Function(int)? onNavigateTab;
 
@@ -59,7 +57,11 @@ class _HomeScreenState extends State<HomeScreen> {
       value: _bloc,
       child: Scaffold(
         backgroundColor: AppColors.bgColor,
-        appBar: const HomeTopBar(),
+        appBar: HomeTopBar(
+          onAvatarTap: () {
+            widget.onNavigateTab?.call(4);
+          },
+        ),
         body: RefreshIndicator(
           color: AppColors.stepperTextColor,
           onRefresh: () async {

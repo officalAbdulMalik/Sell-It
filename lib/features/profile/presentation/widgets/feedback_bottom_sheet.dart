@@ -132,26 +132,15 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                     );
                     return;
                   }
-                  setState(() {
-                    _isLoading = true;
-                  });
+                  final nav = Navigator.of(context);
                   try {
                     await _profileRepository.submitAppReview(
                       _rating,
                       _feedbackController.text,
                     );
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        const SnackBar(content: Text('Thank you for your feedback!')),
-                      );
-                      Navigator.pop(context);
-                    }
+                    nav.pop();
                   } catch (e) {
-                    if (mounted) {
-                      ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Failed to submit feedback: $e')),
-                      );
-                    }
+                    // silently handle or log error
                   } finally {
                     if (mounted) {
                       setState(() {
