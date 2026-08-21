@@ -31,10 +31,10 @@ class AppBarAction extends StatelessWidget {
       child: Container(
         alignment: Alignment.center,
         width: isTablet
-            ? 18.sp
+            ? 36.sp
             : (isLandscape ? 34 : 34.sp),
         height: isTablet
-            ? 18.sp
+            ? 36.sp
             : (isLandscape ? 34 : 34.sp),
         decoration: BoxDecoration(
           color: bg,
@@ -47,10 +47,10 @@ class AppBarAction extends StatelessWidget {
         child: Image.asset(
           imagePath,
           height: isTablet
-              ? 9.sp
+              ? 18.sp
               : (isLandscape ? 17 : 14.sp),
           width: isTablet
-              ? 9.sp
+              ? 18.sp
               : (isLandscape ? 17 : 14.sp),
           color: imageColor,
         ),

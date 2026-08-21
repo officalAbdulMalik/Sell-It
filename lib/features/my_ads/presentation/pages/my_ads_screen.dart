@@ -173,32 +173,27 @@ class _MyAdsScreenState extends State<MyAdsScreen>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 4.sp),
-            child: Text(
-              'Overview',
-              style: AppTextStyles.title.copyWith(fontSize: 16.sp),
-            ),
-          ),
-          SizedBox(height: 10.sp),
           if (state is MyAdsLoaded && state.overview != null)
             MyAdsOverviewSection(overview: state.overview)
           else
             const MyAdsOverviewSection(),
           SizedBox(height: 15.sp),
           Container(
-            height: 35.sp,
-            decoration: const BoxDecoration(color: AppColors.whiteColor),
+            height: 44.sp,
+            decoration: BoxDecoration(
+              color: AppColors.whiteColor,
+              borderRadius: BorderRadius.circular(10.r),
+            ),
             child: TabBar(
               controller: _tabController,
               isScrollable: true,
               tabAlignment: TabAlignment.start,
               padding: EdgeInsets.symmetric(horizontal: 16.sp),
-              labelPadding: EdgeInsets.symmetric(horizontal: 14.sp),
+              labelPadding: EdgeInsets.symmetric(horizontal: 16.sp),
               indicator: UnderlineTabIndicator(
                 borderSide: BorderSide(
                   color: AppColors.stepperTextColor,
-                  width: 2.5,
+                  width: 3.sp,
                 ),
                 insets: EdgeInsets.symmetric(horizontal: -4.sp),
               ),
@@ -206,15 +201,17 @@ class _MyAdsScreenState extends State<MyAdsScreen>
               unselectedLabelColor: AppColors.TabColor,
               labelStyle: AppTextStyles.title1.copyWith(
                 color: AppColors.stepperTextColor,
-                fontSize: 6.sp,
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w700,
               ),
               unselectedLabelStyle: AppTextStyles.title1.copyWith(
                 color: AppColors.TabColor,
-                fontSize: 6.sp,
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w600,
               ),
-              dividerColor: AppColors.borderOutlineColor,
-              dividerHeight: 1,
-              tabs: _tabs.map((t) => Tab(text: t, height: 35.sp)).toList(),
+              dividerColor: Colors.transparent,
+              dividerHeight: 0,
+              tabs: _tabs.map((t) => Tab(text: t, height: 44.sp)).toList(),
             ),
           ),
           SizedBox(height: 12.sp),

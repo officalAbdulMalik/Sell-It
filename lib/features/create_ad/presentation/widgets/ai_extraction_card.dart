@@ -1,6 +1,4 @@
-import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/extraction_status_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -14,7 +12,7 @@ class AiExtractionCard extends StatelessWidget {
   const AiExtractionCard({
     super.key,
     this.percent = 0,
-    this.currentStep = 'Preparing...',
+    this.currentStep = 'AI is extracting details',
     this.statusMatrix = const {},
     this.onTap,
   });
@@ -35,120 +33,131 @@ class AiExtractionCard extends StatelessWidget {
       return ExtractionStatus.working;
     }
 
-
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.all(20.sp),
-        decoration: BoxDecoration(
-          color: AppColors.whiteColor,
-          borderRadius: BorderRadius.circular(16.r),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.blackColor.withValues(alpha: 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // Header Row
-            Row(
-              children: [
-                Container(
-                  padding: EdgeInsets.all(10.sp),
-                  decoration: BoxDecoration(
-                    color: AppColors.colorWith10Opacity,
-                    borderRadius: BorderRadius.circular(10.r),
-                  ),
-                  child: Image.asset(AppImages.ai, height: 36.sp, width: 36.sp),
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(20.sp),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Header Row
+          Row(
+            children: [
+              Container(
+                width: 44.sp,
+                height: 44.sp,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFEEF2FF),
+                  borderRadius: BorderRadius.circular(12.r),
                 ),
-                SizedBox(width: 10.sp),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        currentStep,
-                        style: AppTextStyles.labelText.copyWith(
-                          fontSize: 16.sp,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      SizedBox(height: 4.sp),
-                      Text(
-                        'Extracting details...',
-                        style: AppTextStyles.description1.copyWith(
-                          fontSize: 12.sp,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Text(
-                  '$percent%',
-                  style: AppTextStyles.buttonText2.copyWith(
-                    fontSize: 14.sp,
+                child: Center(
+                  child: Icon(
+                    Icons.auto_awesome,
                     color: AppColors.stepperTextColor,
+                    size: 22.sp,
                   ),
                 ),
-              ],
-            ),
-            SizedBox(height: 16.sp),
-            // Global Progress Bar
-            LinearProgressIndicator(
-              value: percent / 100.0,
-              backgroundColor: AppColors.ScrollColor,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                AppColors.stepperTextColor,
               ),
-              minHeight: 4.sp,
-              borderRadius: BorderRadius.circular(4.r),
+              SizedBox(width: 12.sp),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'AI is extracting details',
+                      style: TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 16.sp,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF1E293B),
+                      ),
+                    ),
+                    SizedBox(height: 3.sp),
+                    Text(
+                      percent >= 100
+                          ? 'Extraction completed'
+                          : 'About ${((100 - percent) * 0.2).clamp(1, 20).toInt()} seconds remaining',
+                      style: TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 12.sp,
+                        color: const Color(0xFF64748B),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Text(
+                '$percent%',
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 15.sp,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.stepperTextColor,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 16.sp),
+          // Global Progress Bar
+          LinearProgressIndicator(
+            value: percent / 100.0,
+            backgroundColor: const Color(0xFFE2E8F0),
+            valueColor: AlwaysStoppedAnimation<Color>(
+              AppColors.stepperTextColor,
             ),
-            SizedBox(height: 20.sp),
-            const Divider(color: AppColors.ScrollColor, height: 1),
-            SizedBox(height: 16.sp),
-            // Status Items
-            ExtractionStatusItem(
-              title: 'Title',
-              status: getStatus('title'),
-            ),
-            ExtractionStatusItem(
-              title: 'Category',
-              status: getStatus('category'),
-            ),
-            ExtractionStatusItem(
-              title: 'Condition',
-              status: getStatus('condition'),
-            ),
-            ExtractionStatusItem(
-              title: 'Price',
-              status: getStatus('price'),
-            ),
-            ExtractionStatusItem(
-              title: 'Description',
-              status: getStatus('description'),
-            ),
-            ExtractionStatusItem(
-              title: 'Details',
-              status: getStatus('details'),
-            ),
-            ExtractionStatusItem(
-              title: 'Photos',
-              status: getStatus('photos'),
-            ),
-          ],
-        ),
+            minHeight: 5.sp,
+            borderRadius: BorderRadius.circular(4.r),
+          ),
+          SizedBox(height: 12.sp),
+          // Status Items
+          ExtractionStatusItem(
+            title: 'Title',
+            status: getStatus('title'),
+            showDivider: true,
+          ),
+          ExtractionStatusItem(
+            title: 'Category',
+            status: getStatus('category'),
+            showDivider: true,
+          ),
+          ExtractionStatusItem(
+            title: 'Condition',
+            status: getStatus('condition'),
+            showDivider: true,
+          ),
+          ExtractionStatusItem(
+            title: 'Price',
+            status: getStatus('price'),
+            showDivider: true,
+          ),
+          ExtractionStatusItem(
+            title: 'Description',
+            status: getStatus('description'),
+            showDivider: true,
+          ),
+          ExtractionStatusItem(
+            title: 'Details',
+            status: getStatus('details'),
+            showDivider: true,
+          ),
+          ExtractionStatusItem(
+            title: 'Photos',
+            status: getStatus('photos'),
+            showDivider: false,
+          ),
+        ],
       ),
     );
-  }
-
-  String _capitalize(String text) {
-    if (text.isEmpty) return text;
-    return text[0].toUpperCase() +
-        text.substring(1).replaceAll(RegExp(r'([A-Z])'), r' $1');
   }
 }

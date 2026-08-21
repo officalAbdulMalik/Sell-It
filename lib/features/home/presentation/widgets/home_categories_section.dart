@@ -22,19 +22,19 @@ class HomeCategoriesSection extends StatelessWidget {
       children: [
         Text(
           AppLocalizations.of(context)!.categories,
-          style: AppTextStyles.title.copyWith(fontSize: isTablet ? 6.sp : 16.sp),
+          style: AppTextStyles.title.copyWith(fontSize: isTablet ? 16.sp : 16.sp),
         ),
-        SizedBox(height: isTablet ? 6.sp : 10.sp),
+        SizedBox(height: isTablet ? 10.sp : 10.sp),
         Container(
           width: double.infinity,
           margin: const EdgeInsets.symmetric(horizontal: 0),
           padding: EdgeInsets.symmetric(
-            horizontal: isTablet ? 12.sp : 16.sp,
-            vertical: isTablet ? 12.sp : 26.sp,
+            horizontal: isTablet ? 16.sp : 16.sp,
+            vertical: isTablet ? 20.sp : 26.sp,
           ),
           decoration: BoxDecoration(
             color: AppColors.whiteColor,
-            borderRadius: BorderRadius.circular(isTablet ? 12.r : 20.r),
+            borderRadius: BorderRadius.circular(isTablet ? 16.r : 20.r),
             boxShadow: [
               BoxShadow(
                 color: AppColors.blackTextColor.withValues(alpha: 0.05),
@@ -62,7 +62,7 @@ class HomeCategoriesSection extends StatelessWidget {
                             7,
                             (index) => Padding(
                               padding: EdgeInsets.only(
-                                right: index == 6 ? 0 : (isTablet ? 8.sp : 12.sp),
+                                right: index == 6 ? 0 : (isTablet ? 12.sp : 12.sp),
                               ),
                               child: _CategoryItem(
                                 category: _categories[index],
@@ -71,7 +71,7 @@ class HomeCategoriesSection extends StatelessWidget {
                             ),
                           ),
                         ),
-                        SizedBox(height: isTablet ? 8.sp : 17.sp),
+                        SizedBox(height: isTablet ? 16.sp : 17.sp),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -79,14 +79,14 @@ class HomeCategoriesSection extends StatelessWidget {
                             final itemIndex = index + 7;
                             return Padding(
                               padding: EdgeInsets.only(
-                                right: index == 6 ? 0 : (isTablet ? 8.sp : 12.sp),
+                                right: index == 6 ? 0 : (isTablet ? 12.sp : 12.sp),
                               ),
                               child: itemIndex < _categories.length
                                   ? _CategoryItem(
                                       category: _categories[itemIndex],
                                       onTap: onCategoryTapped,
                                     )
-                                  : SizedBox(width: isTablet ? 30.sp : 50.sp),
+                                  : SizedBox(width: isTablet ? 90.sp : 50.sp),
                             );
                           }),
                         ),
@@ -98,7 +98,7 @@ class HomeCategoriesSection extends StatelessWidget {
             },
           ),
         ),
-        SizedBox(height: isTablet ? 10.sp : 22.sp),
+        SizedBox(height: isTablet ? 16.sp : 22.sp),
       ],
     );
   }
@@ -121,28 +121,28 @@ class _CategoryItem extends StatelessWidget {
       },
       behavior: HitTestBehavior.opaque,
       child: SizedBox(
-        width: isTablet ? 44.sp : 50.sp,
+        width: isTablet ? 90.sp : 50.sp,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.start,
           children: [
             Container(
-              width: isTablet ? 36.sp : 40.sp,
-              height: isTablet ? 36.sp : 40.sp,
+              width: isTablet ? 60.sp : 40.sp,
+              height: isTablet ? 60.sp : 40.sp,
               decoration: BoxDecoration(
                 color: AppColors.colorWith10Opacity,
-                borderRadius: BorderRadius.circular(isTablet ? 8.r : 10.r),
+                borderRadius: BorderRadius.circular(isTablet ? 12.r : 10.r),
               ),
               alignment: Alignment.center,
               child: Image.asset(
                 category.imagePath,
-                height: isTablet ? 16.sp : 19.sp,
-                width: isTablet ? 16.sp : 19.sp,
+                height: isTablet ? 30.sp : 19.sp,
+                width: isTablet ? 30.sp : 19.sp,
               ),
             ),
-            SizedBox(height: isTablet ? 4.sp : 6.sp),
+            SizedBox(height: isTablet ? 6.sp : 6.sp),
             Container(
-              height: isTablet ? 22.sp : 28.sp,
+              height: isTablet ? 32.sp : 28.sp,
               alignment: Alignment.topCenter,
               child: Text(
                 CategoryL10nHelper.getLocalizedCategory(
@@ -154,7 +154,7 @@ class _CategoryItem extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
-                  fontSize: isTablet ? 7.5.sp : 8.5.sp,
+                  fontSize: isTablet ? 12.sp : 8.5.sp,
                   fontWeight: FontWeight.w700,
                   height: 1.2,
                   color: const Color(0xFF8B8E97),

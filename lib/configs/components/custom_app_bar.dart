@@ -31,15 +31,16 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
+      toolbarHeight: isTablet ? 56.sp : kToolbarHeight,
       leading: GestureDetector(
         onTap: onBackPressed ?? () => Navigator.pop(context),
         child: Container(
           alignment: Alignment.center,
-          padding: EdgeInsets.only(left: isTablet ? 8.sp : 16.sp),
+          padding: EdgeInsets.only(left: isTablet ? 12.sp : 16.sp),
           child: Image.asset(
             AppImages.arrowleft,
-            width: isTablet ? 12.sp : 24.sp,
-            height: isTablet ? 12.sp : 24.sp,
+            width: isTablet ? 24.sp : 24.sp,
+            height: isTablet ? 24.sp : 24.sp,
           ),
         ),
       ),
@@ -48,7 +49,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         style:
             titleStyle ??
             AppTextStyles.headerText.copyWith(
-              fontSize: isTablet ? 6.sp : 15.sp,
+              fontSize: isTablet ? 16.sp : 15.sp,
+              fontWeight: FontWeight.w700,
               color: AppColors.blackTextColor,
             ),
       ),
@@ -58,5 +60,5 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Must be declared so Scaffold knows the height of this app bar.
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(56);
 }

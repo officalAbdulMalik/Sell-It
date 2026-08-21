@@ -84,7 +84,7 @@ class UniversalProductCard extends StatelessWidget {
           children: [
             Container(
               width: double.infinity,
-              height: isTablet ? 60.sp : 130.sp,
+              height: isTablet ? 140.sp : 130.sp,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
               ),
@@ -121,7 +121,7 @@ class UniversalProductCard extends StatelessWidget {
                   Align(
                     alignment: Alignment.topRight,
                     child: Padding(
-                      padding: EdgeInsets.all(isTablet ? 4.sp : 10.sp),
+                      padding: EdgeInsets.all(isTablet ? 8.sp : 10.sp),
                       child: BlocBuilder<FavoriteBloc, FavoriteState>(
                         builder: (context, favState) {
                           final isFav = favState.isFavorite(id);
@@ -135,8 +135,8 @@ class UniversalProductCard extends StatelessWidget {
                               }
                             }),
                             child: Container(
-                              width: isTablet ? 18.sp : 36.sp,
-                              height: isTablet ? 18.sp : 36.sp,
+                              width: isTablet ? 34.sp : 36.sp,
+                              height: isTablet ? 34.sp : 36.sp,
                               decoration: const BoxDecoration(
                                 color: AppColors.whiteColor,
                                 shape: BoxShape.circle,
@@ -145,7 +145,7 @@ class UniversalProductCard extends StatelessWidget {
                                 isFav
                                     ? Icons.favorite_rounded
                                     : Icons.favorite_border_rounded,
-                                size: isTablet ? 8.sp : 17.sp,
+                                size: isTablet ? 16.sp : 17.sp,
                                 color: AppColors.stepperTextColor,
                               ),
                             ),
@@ -155,12 +155,12 @@ class UniversalProductCard extends StatelessWidget {
                     ),
                   ),
                   Positioned(
-                    left: isTablet ? 4.sp : 10.sp,
-                    bottom: isTablet ? 4.sp : 10.sp,
+                    left: isTablet ? 8.sp : 10.sp,
+                    bottom: isTablet ? 8.sp : 10.sp,
                     child: Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: isTablet ? 4.sp : 8.sp,
-                        vertical: isTablet ? 2.sp : 4.sp,
+                        horizontal: isTablet ? 8.sp : 8.sp,
+                        vertical: isTablet ? 4.sp : 4.sp,
                       ),
                       decoration: BoxDecoration(
                         color: AppColors.stepperTextColor,
@@ -177,7 +177,7 @@ class UniversalProductCard extends StatelessWidget {
                                           )!.conditionUsed
                                         : tag.toUpperCase())),
                         style: AppTextStyles.title1.copyWith(
-                          fontSize: isTablet ? 4.sp : 8.sp,
+                          fontSize: isTablet ? 9.sp : 8.sp,
                           color: AppColors.whiteColor,
                         ),
                       ),
@@ -187,10 +187,10 @@ class UniversalProductCard extends StatelessWidget {
               ),
             ),
             SizedBox(
-              height: isTablet ? 48.sp : 100.sp,
+              height: isTablet ? 115.sp : 100.sp,
               child: Padding(
                 padding: isTablet
-                    ? EdgeInsets.fromLTRB(6.sp, 3.sp, 6.sp, 4.sp)
+                    ? EdgeInsets.fromLTRB(10.sp, 6.sp, 10.sp, 6.sp)
                     : EdgeInsets.fromLTRB(10.sp, 6.sp, 10.sp, 8.sp),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -199,26 +199,26 @@ class UniversalProductCard extends StatelessWidget {
                       price,
                       style: AppTextStyles.title2.copyWith(
                         color: AppColors.blackTextColor,
-                        fontSize: isTablet ? 6.5.sp : null,
+                        fontSize: isTablet ? 14.sp : null,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(height: isTablet ? 1.sp : 2.sp),
+                    SizedBox(height: isTablet ? 2.sp : 2.sp),
                     Text(
                       title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: AppTextStyles.descriptions2.copyWith(
-                        fontSize: isTablet ? 5.sp : null,
+                        fontSize: isTablet ? 12.sp : null,
                       ),
                     ),
-                    SizedBox(height: isTablet ? 1.sp : 2.sp),
+                    SizedBox(height: isTablet ? 2.sp : 2.sp),
                     Row(
                       children: [
                         Icon(
                           Icons.location_on_outlined,
-                          size: isTablet ? 4.5.sp : 13.sp,
+                          size: isTablet ? 12.sp : 13.sp,
                           color: const Color(0xFFA1A8B7),
                         ),
                         SizedBox(width: 2.sp),
@@ -226,7 +226,7 @@ class UniversalProductCard extends StatelessWidget {
                           child: Text(
                             location,
                             style: AppTextStyles.bodyMedium20.copyWith(
-                              fontSize: isTablet ? 4.sp : 11.sp,
+                              fontSize: isTablet ? 10.sp : 11.sp,
                               color: AppColors.cardLightTextColor,
                             ),
                             maxLines: 1,
@@ -235,13 +235,13 @@ class UniversalProductCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    SizedBox(height: isTablet ? 1.sp : 2.sp),
+                    SizedBox(height: isTablet ? 2.sp : 2.sp),
                     Text(
                       timeAgo.isNotEmpty
                           ? timeAgo
                           : AppLocalizations.of(context)!.justNow,
                       style: AppTextStyles.bodyMedium20.copyWith(
-                        fontSize: isTablet ? 4.sp : 11.sp,
+                        fontSize: isTablet ? 10.sp : 11.sp,
                         color: AppColors.cardLightTextColor,
                       ),
                     ),
@@ -255,7 +255,7 @@ class UniversalProductCard extends StatelessWidget {
     );
 
     if (useAspectRatioConstraint) {
-      return SizedBox(width: isTablet ? 115.sp : 173.sp, child: card);
+      return SizedBox(width: isTablet ? 255.sp : 173.sp, child: card);
     }
     return card;
   }

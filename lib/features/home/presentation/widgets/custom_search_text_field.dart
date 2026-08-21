@@ -47,9 +47,9 @@ class CustomSearchTextField extends StatelessWidget {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
-    final effectiveHeight = isTablet ? 26.sp : height;
-    final effectiveFontSize = isTablet ? 5.5.sp : null;
-    final iconSize = isTablet ? 6.5.sp : 16.sp;
+    final effectiveHeight = isTablet ? 50.sp : height;
+    final effectiveFontSize = isTablet ? 14.sp : null;
+    final iconSize = isTablet ? 18.sp : 16.sp;
 
     return Container(
       height: effectiveHeight,
@@ -57,7 +57,7 @@ class CustomSearchTextField extends StatelessWidget {
       decoration: hasShadow
           ? BoxDecoration(
               color: AppColors.whiteColor,
-              borderRadius: BorderRadius.circular(isTablet ? 6.r : 8.r),
+              borderRadius: BorderRadius.circular(isTablet ? 10.r : 8.r),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.black5pacity,
@@ -83,31 +83,31 @@ class CustomSearchTextField extends StatelessWidget {
         ),
         decoration: InputDecoration(
           isDense: true,
-          isCollapsed: isTablet,
+          isCollapsed: false,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(isTablet ? 6.r : 8.r),
+            borderRadius: BorderRadius.circular(isTablet ? 10.r : 8.r),
             borderSide: BorderSide.none,
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(isTablet ? 6.r : 8.r),
+            borderRadius: BorderRadius.circular(isTablet ? 10.r : 8.r),
             borderSide: BorderSide.none,
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(isTablet ? 6.r : 8.r),
+            borderRadius: BorderRadius.circular(isTablet ? 10.r : 8.r),
             borderSide: BorderSide.none,
           ),
           filled: true,
           fillColor: fillColor,
           contentPadding: EdgeInsets.symmetric(
-            horizontal: isTablet ? 8.sp : 16.sp,
-            vertical: isTablet ? 2.sp : (isLandscape ? 4.sp : 8.sp),
+            horizontal: isTablet ? 16.sp : 16.sp,
+            vertical: isTablet ? 12.sp : (isLandscape ? 4.sp : 8.sp),
           ),
           hintText: hintText,
           hintStyle: (hintStyle ?? AppTextStyles.description1).copyWith(
             fontSize: effectiveFontSize,
           ),
           prefixIcon: Padding(
-            padding: EdgeInsets.symmetric(horizontal: isTablet ? 6.sp : 12.sp),
+            padding: EdgeInsets.symmetric(horizontal: isTablet ? 12.sp : 12.sp),
             child: Image.asset(
               imagePath,
               height: iconSize,
@@ -117,8 +117,8 @@ class CustomSearchTextField extends StatelessWidget {
             ),
           ),
           prefixIconConstraints: BoxConstraints(
-            minWidth: isTablet ? 20.sp : (isLandscape ? 32.sp : 40.sp),
-            minHeight: isTablet ? 20.sp : (isLandscape ? 32.sp : 40.sp),
+            minWidth: isTablet ? 40.sp : (isLandscape ? 32.sp : 40.sp),
+            minHeight: isTablet ? 40.sp : (isLandscape ? 32.sp : 40.sp),
           ),
           suffixIcon: suffixIcon,
         ),

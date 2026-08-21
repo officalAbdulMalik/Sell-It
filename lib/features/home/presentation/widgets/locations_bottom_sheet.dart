@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
 import 'package:cell_it/core/services/location_service.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class LocationsBottomSheet extends StatefulWidget {
   const LocationsBottomSheet({super.key});
@@ -105,6 +106,83 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
+    if (isTablet) {
+      return Center(
+        child: Material(
+          color: Colors.transparent,
+          child: Container(
+            width: 520.sp,
+            height: 560.sp,
+            decoration: BoxDecoration(
+              color: AppColors.whiteColor,
+              borderRadius: BorderRadius.circular(20.r),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.15),
+                  blurRadius: 24,
+                  offset: const Offset(0, 8),
+                ),
+              ],
+            ),
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(20.r),
+              child: Column(
+                children: [
+                  _buildHeader(context),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 20.sp),
+                    child: CustomSearchTextField(
+                      imagePath: AppImages.searchIcon,
+                      searchController: _searchController,
+                      hintText: 'Search City',
+                      fillColor: AppColors.bgColor,
+                      onChanged: _onSearchChanged,
+                      onSubmitted: (value) {
+                        if (value.trim().isNotEmpty) {
+                          Navigator.pop(context, value.trim());
+                        }
+                      },
+                    ),
+                  ),
+                  SizedBox(height: 16.sp),
+                  Expanded(
+                    child: _isSearching
+                        ? _buildSearchResults()
+                        : ListView(
+                            padding: EdgeInsets.zero,
+                            children: [
+                              _buildCurrentLocationTile(),
+                              SizedBox(height: 13.sp),
+                              _buildSectionHeader('RECENT'),
+                              _buildRecentLocationTile(
+                                'Brooklyn, New York',
+                                'New York, USA',
+                              ),
+                              _buildRecentLocationTile(
+                                'Downtown Dubai',
+                                'Dubai, UAE',
+                              ),
+                              _buildRecentLocationTile(
+                                'Austin, Texas',
+                                'Texas, USA',
+                              ),
+                              SizedBox(height: 13.sp),
+                              _buildSectionHeader('POPULAR CITIES'),
+                              _buildPopularCitiesGrid(),
+                              SizedBox(height: 30.sp),
+                            ],
+                          ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: () => Navigator.pop(context),
@@ -174,31 +252,47 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
     return Container(
       padding: EdgeInsets.fromLTRB(20.sp, 16.sp, 20.sp, 16.sp),
       child: Column(
         children: [
-          Container(
-            width: 40.sp,
-            height: 4.sp,
-            margin: EdgeInsets.only(bottom: 16.sp),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE2E8F0),
-              borderRadius: BorderRadius.circular(2.r),
+          if (!isTablet) ...[
+            Container(
+              width: 40.sp,
+              height: 4.sp,
+              margin: EdgeInsets.only(bottom: 16.sp),
+              decoration: BoxDecoration(
+                color: const Color(0xFFE2E8F0),
+                borderRadius: BorderRadius.circular(2.r),
+              ),
             ),
-          ),
+          ],
           Row(
             children: [
               GestureDetector(
                 onTap: () => Navigator.pop(context),
-                child: Image.asset(
-                  AppImages.arrowleft,
-                  height: 24.sp,
-                  width: 24.sp,
-                ),
+                child: isTablet
+                    ? Icon(
+                        Icons.close,
+                        size: 24.sp,
+                        color: AppColors.blackColor,
+                      )
+                    : Image.asset(
+                        AppImages.arrowleft,
+                        height: 24.sp,
+                        width: 24.sp,
+                      ),
               ),
               SizedBox(width: 16.sp),
-              Text('Locations', style: AppTextStyles.labelText1),
+              Text(
+                'Locations',
+                style: AppTextStyles.labelText1.copyWith(
+                  fontSize: isTablet ? 17.sp : null,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
               const Spacer(),
               GestureDetector(
                 onTap: () {
@@ -208,7 +302,8 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                   'Reset All',
                   style: AppTextStyles.labelText1.copyWith(
                     color: AppColors.primaryColor,
-                    fontSize: 14.sp,
+                    fontSize: isTablet ? 14.sp : 14.sp,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),

@@ -1,5 +1,4 @@
 import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_bloc.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_event.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state.dart';
@@ -11,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class AnalyzingVideoScreen extends StatelessWidget {
   /// The local file path of the video picked by the user.
@@ -54,7 +54,9 @@ class AnalyzingVideoScreen extends StatelessWidget {
           }
         },
         builder: (context, state) {
-          
+          if (Responsive.isTablet(context)) {
+            return _buildTabletLayout(context, state);
+          }
           return _buildMobileLayout(context, state);
         },
       ),
@@ -62,40 +64,44 @@ class AnalyzingVideoScreen extends StatelessWidget {
   }
 
   Widget _buildTabletLayout(BuildContext context, AnalyzeVideoState state) {
-    return Center(
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 1000),
-        decoration: const BoxDecoration(color: AppColors.bgColor),
+    return Scaffold(
+      backgroundColor: AppColors.bgColor,
+      body: SafeArea(
         child: Column(
           children: [
-            SafeArea(
-              bottom: false,
-              child: CustomTabletStepHeader(
-                title: 'Analyze Video',
-                currentStep: 2,
-                totalSteps: 4,
-              ),
+            CustomTabletStepHeader(
+              title: 'Analyze Video',
+              currentStep: 2,
+              totalSteps: 4,
             ),
             Expanded(
               child: SingleChildScrollView(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 33.sp, vertical: 40.sp),
-                  child: Column(
-                    children: [
-                      // Video Player
-                      AppVideoPlayer(videoPath: videoPath, height: 400.sp),
-                      SizedBox(height: 24.sp),
-                      // AI Extraction Card
-                      if (state is AnalyzeVideoLoading || state is AnalyzeVideoInitial)
-                        const AiExtractionCard(),
-                      if (state is AnalyzeVideoProgressState)
-                        AiExtractionCard(
-                          percent: state.percent,
-                          currentStep: state.currentStep,
-                          statusMatrix: state.statusMatrix,
-                        ),
-                      SizedBox(height: 100.sp),
-                    ],
+                padding: EdgeInsets.only(bottom: 32.sp),
+                child: Center(
+                  child: Container(
+                    constraints: BoxConstraints(maxWidth: 680.sp),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24.sp,
+                      vertical: 16.sp,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Video Player
+                        AppVideoPlayer(videoPath: videoPath, height: 340.sp),
+                        SizedBox(height: 16.sp),
+                        // AI Extraction Card
+                        if (state is AnalyzeVideoLoading ||
+                            state is AnalyzeVideoInitial)
+                          const AiExtractionCard(),
+                        if (state is AnalyzeVideoProgressState)
+                          AiExtractionCard(
+                            percent: state.percent,
+                            currentStep: state.currentStep,
+                            statusMatrix: state.statusMatrix,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),

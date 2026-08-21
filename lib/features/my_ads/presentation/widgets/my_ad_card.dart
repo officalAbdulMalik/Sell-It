@@ -799,11 +799,12 @@ class _ResubmitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 25.sp,
-        width: 100.sp,
+        height: isTablet ? 36.sp : 25.sp,
+        width: isTablet ? 110.sp : 100.sp,
         decoration: BoxDecoration(
           color: AppColors.containercolor,
           // border: Border.all(color: AppColors.TextFieldHintColor),
@@ -812,12 +813,17 @@ class _ResubmitButton extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Image.asset(AppImages.resubmit, height: 13.sp, width: 13.sp),
+            Image.asset(
+              AppImages.resubmit,
+              height: isTablet ? 16.sp : 13.sp,
+              width: isTablet ? 16.sp : 13.sp,
+            ),
             SizedBox(width: 5.sp),
             Text(
               'Resubmit',
               style: AppTextStyles.bodyMedium20.copyWith(
                 color: AppColors.stepperTextColor,
+                fontSize: isTablet ? 13.sp : null,
               ),
             ),
           ],
@@ -834,6 +840,7 @@ class _BadgeLabel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     final isFeatured = badge.toLowerCase() == 'featured';
     final color = isFeatured
         ? const Color(0xFFFF9500)
@@ -844,8 +851,8 @@ class _BadgeLabel extends StatelessWidget {
       left: 0,
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: Responsive.isTablet(context) ? 22 : 6.sp,
-          vertical: Responsive.isTablet(context) ? 8.sp : 6.sp,
+          horizontal: isTablet ? 10.sp : 6.sp,
+          vertical: isTablet ? 6.sp : 6.sp,
         ),
         decoration: BoxDecoration(
           color: color,
@@ -857,7 +864,7 @@ class _BadgeLabel extends StatelessWidget {
         child: Text(
           badge.toUpperCase(),
           style: AppTextStyles.cardText1.copyWith(
-            fontSize: 9.sp,
+            fontSize: isTablet ? 10.sp : 9.sp,
             fontWeight: FontWeight.w700,
           ),
         ),
@@ -873,6 +880,7 @@ class _StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     Color bg;
     Color text;
 
@@ -911,7 +919,10 @@ class _StatusBadge extends StatelessWidget {
     }
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 8.sp, vertical: 4.5.sp),
+      padding: EdgeInsets.symmetric(
+        horizontal: isTablet ? 12.sp : 8.sp,
+        vertical: isTablet ? 6.sp : 4.5.sp,
+      ),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(999.r),
@@ -920,7 +931,7 @@ class _StatusBadge extends StatelessWidget {
         status.toUpperCase(),
         style: AppTextStyles.cardText1.copyWith(
           color: text,
-          fontSize: 8.sp,
+          fontSize: isTablet ? 10.sp : 8.sp,
           fontWeight: FontWeight.w700,
         ),
       ),
@@ -936,15 +947,20 @@ class _StatItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     return Row(
       children: [
-        Image.asset(imagePath, height: 14.sp, width: 13.sp),
-        SizedBox(width: 2.sp),
+        Image.asset(
+          imagePath,
+          height: isTablet ? 16.sp : 14.sp,
+          width: isTablet ? 16.sp : 13.sp,
+        ),
+        SizedBox(width: 3.sp),
         Text(
           value,
           style: AppTextStyles.bodyMedium20.copyWith(
             color: AppColors.blackColor,
-            fontSize: 11.sp,
+            fontSize: isTablet ? 13.sp : 11.sp,
           ),
         ),
       ],
@@ -976,16 +992,20 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
+    final btnWidth = width != null ? (isLandscape ? width! * 0.7 : (isTablet ? width! * 1.15 : width)) : null;
+
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: isLandscape ? 28 : 25.sp,
-        width: width != null ? (isLandscape ? width! * 0.7 : width) : null,
+        height: isTablet ? 36.sp : (isLandscape ? 28 : 25.sp),
+        width: btnWidth,
+        padding: EdgeInsets.symmetric(horizontal: isTablet ? 10.sp : 6.sp),
         decoration: BoxDecoration(
           color: containerColor,
-          borderRadius: BorderRadius.circular(7.r),
+          borderRadius: BorderRadius.circular(8.r),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -993,13 +1013,13 @@ class _ActionButton extends StatelessWidget {
             if (imagePath != null)
               Image.asset(
                 imagePath!,
-                height: isLandscape ? 12 : 13.sp,
-                width: isLandscape ? 12 : 13.sp,
+                height: isTablet ? 16.sp : (isLandscape ? 12 : 13.sp),
+                width: isTablet ? 16.sp : (isLandscape ? 12 : 13.sp),
               )
             else if (iconData != null)
               Icon(
                 iconData,
-                size: isLandscape ? 12.sp : 13.sp,
+                size: isTablet ? 16.sp : (isLandscape ? 12.sp : 13.sp),
                 color: isOutlined
                     ? AppColors.titleTextColor
                     : AppColors.stepperTextColor,
@@ -1008,7 +1028,7 @@ class _ActionButton extends StatelessWidget {
             Text(
               label,
               style: AppTextStyles.bodyMedium22.copyWith(
-                fontSize: isLandscape ? 10.sp : null,
+                fontSize: isTablet ? 12.sp : (isLandscape ? 10.sp : null),
                 color:
                     textColor ??
                     (isOutlined
@@ -1030,13 +1050,14 @@ class _WithdrawButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: isLandscape ? 28 : 25.sp,
-        width: isLandscape ? 85 : 100.sp,
+        height: isTablet ? 36.sp : (isLandscape ? 28 : 25.sp),
+        width: isTablet ? 115.sp : (isLandscape ? 85 : 100.sp),
         decoration: BoxDecoration(
           color: AppColors.redColor.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(10.r),

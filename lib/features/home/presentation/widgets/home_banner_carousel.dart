@@ -85,7 +85,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                     ),
                   ),
                   Positioned(
-                    left: isTablet ? 10.sp : 22.sp,
+                    left: isTablet ? 16.sp : 22.sp,
                     top: isTablet ? 24.sp : 50.sp,
                     child: Container(
                       padding: EdgeInsets.symmetric(
@@ -109,7 +109,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                     ),
                   ),
                   Positioned(
-                    left: isTablet ? 10.sp : 22.sp,
+                    left: isTablet ? 16.sp : 22.sp,
                     top: isTablet ? 54.sp : 75.sp,
                     child: Text(
                       'Advertise Your\nCompany On Sell It',
@@ -132,7 +132,9 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
             _itemCount,
             (index) => AnimatedContainer(
               duration: const Duration(milliseconds: 300),
-              width: _currentPage == index ? (isTablet ? 12.sp : 14.sp) : (isTablet ? 6.sp : 8.sp),
+              width: _currentPage == index
+                  ? (isTablet ? 12.sp : 14.sp)
+                  : (isTablet ? 6.sp : 8.sp),
               height: isTablet ? 6.sp : 8.sp,
               margin: EdgeInsets.symmetric(horizontal: 3.sp),
               decoration: BoxDecoration(
@@ -159,14 +161,12 @@ class _BannerSellerIllustration extends StatelessWidget {
       width: double.infinity,
       height: double.infinity,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(
-          12.r,
-        ),
+        borderRadius: BorderRadius.circular(12.r),
         child: Image.asset(
           AppImages.banner,
-          //fit: BoxFit.fill,
+          fit: BoxFit.fill,
           height: 175,
-          width: 206,
+          width: double.infinity,
         ),
       ),
     );

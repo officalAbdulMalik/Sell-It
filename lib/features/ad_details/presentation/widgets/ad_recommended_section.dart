@@ -34,7 +34,7 @@ class AdRecommendedSection extends StatelessWidget {
               'Error: ${state.message}',
               style: AppTextStyles.descriptions.copyWith(
                 color: AppColors.errorTextColor,
-                fontSize: isTablet ? 4.5.sp : null,
+                fontSize: isTablet ? 14.sp : null,
               ),
               textAlign: TextAlign.center,
             ),
@@ -48,7 +48,7 @@ class AdRecommendedSection extends StatelessWidget {
                   'No recommended ads',
                   style: AppTextStyles.descriptions.copyWith(
                     color: AppColors.cardLightTextColor,
-                    fontSize: isTablet ? 4.5.sp : 14.sp,
+                    fontSize: isTablet ? 14.sp : 14.sp,
                   ),
                 ),
               ),
@@ -82,10 +82,11 @@ class AdRecommendedSection extends StatelessWidget {
               Text(
                 'Recommended for you',
                 style: AppTextStyles.labelText.copyWith(
-                  fontSize: isTablet ? 6.sp : null,
+                  fontSize: isTablet ? 16.sp : 14.sp,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
-              SizedBox(height: isTablet ? 6.sp : 10.sp),
+              SizedBox(height: isTablet ? 14.sp : 10.sp),
               HomeProductGrid(
                 products: recommendedProducts,
                 visibilityKeyPrefix: 'recommended-ad-',

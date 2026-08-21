@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -43,7 +44,7 @@ class AppVideoPlayer extends StatefulWidget {
 }
 
 class _AppVideoPlayerState extends State<AppVideoPlayer> {
-  late VideoPlayerController _controller;
+  VideoPlayerController? _controller;
   bool _isInitialized = false;
   bool _isError = false;
 
@@ -55,25 +56,36 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
 
   Future<void> _initController() async {
     try {
+      VideoPlayerController controller;
       if (widget.videoPath != null) {
-        _controller = VideoPlayerController.contentUri(
-          Uri.parse(widget.videoPath!),
+        controller = VideoPlayerController.file(
+          File(widget.videoPath!),
         );
-        await _controller.initialize();
+        await controller.initialize();
+        await controller.setVolume(1.0);
       } else {
-        _controller = await VideoCacheManager().getController(widget.videoUrl!);
-        await _controller.setVolume(1.0);
+        controller = await VideoCacheManager().getController(widget.videoUrl!);
+        await controller.setVolume(1.0);
       }
 
+      if (!mounted) {
+        if (widget.videoPath != null) {
+          controller.dispose();
+        }
+        return;
+      }
+
+      _controller = controller;
+
       if (widget.startPosition != null) {
-        await _controller.seekTo(widget.startPosition!);
+        await _controller!.seekTo(widget.startPosition!);
       }
       if (widget.autoPlay) {
-        _controller.play();
+        _controller!.play();
       }
 
       // Keep UI in sync when position/playing state changes
-      _controller.addListener(_onControllerUpdate);
+      _controller!.addListener(_onControllerUpdate);
 
       if (mounted) setState(() => _isInitialized = true);
     } catch (_) {
@@ -86,17 +98,21 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
   }
 
   void _togglePlay() {
-    _controller.value.isPlaying ? _controller.pause() : _controller.play();
+    if (_controller == null) return;
+    try {
+      _controller!.value.isPlaying ? _controller!.pause() : _controller!.play();
+    } catch (_) {}
   }
 
   void _toggleFullScreen() async {
+    if (_controller == null) return;
     if (widget.isFullscreen) {
-      Navigator.pop(context, _controller.value.position);
+      Navigator.pop(context, _controller!.value.position);
     } else {
-      final wasPlaying = _controller.value.isPlaying;
-      final currentPosition = _controller.value.position;
+      final wasPlaying = _controller!.value.isPlaying;
+      final currentPosition = _controller!.value.position;
 
-      _controller.pause();
+      _controller!.pause();
 
       final returnedPosition = await Navigator.push<Duration>(
         context,
@@ -119,10 +135,10 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
         ),
       );
 
-      if (returnedPosition != null) {
-        await _controller.seekTo(returnedPosition);
+      if (returnedPosition != null && _controller != null) {
+        await _controller!.seekTo(returnedPosition);
         if (wasPlaying) {
-          _controller.play();
+          _controller!.play();
         }
       }
     }
@@ -137,11 +153,17 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
 
   @override
   void dispose() {
-    _controller.removeListener(_onControllerUpdate);
-    if (widget.videoPath != null) {
-      _controller.dispose();
-    } else {
-      _controller.pause();
+    if (_controller != null) {
+      _controller!.removeListener(_onControllerUpdate);
+      if (widget.videoPath != null) {
+        _controller!.dispose();
+      } else {
+        try {
+          if (_controller!.value.isInitialized) {
+            _controller!.pause();
+          }
+        } catch (_) {}
+      }
     }
     super.dispose();
   }
@@ -155,12 +177,12 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
       child: SizedBox(
         width: double.infinity,
         height: h,
-        child: _isError
+        child: _isError || (_isInitialized && _controller == null)
             ? _ErrorPlaceholder(height: h)
-            : !_isInitialized
+            : !_isInitialized || _controller == null
             ? _LoadingPlaceholder(height: h)
             : _PlayerBody(
-                controller: _controller,
+                controller: _controller!,
                 onTogglePlay: _togglePlay,
                 onToggleFullScreen: _toggleFullScreen,
                 formatDuration: _formatDuration,

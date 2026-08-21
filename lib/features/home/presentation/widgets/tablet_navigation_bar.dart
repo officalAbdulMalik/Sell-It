@@ -31,7 +31,7 @@ class TabletNavigationBar extends StatelessWidget {
           isActive: activeIndex == 0,
           onTap: onHomeTap,
         ),
-        SizedBox(width: 8.sp),
+        SizedBox(width: 12.sp),
         // Chat
         _buildNavItem(
           label: 'Chat',
@@ -39,7 +39,7 @@ class TabletNavigationBar extends StatelessWidget {
           isActive: activeIndex == 1,
           onTap: onChatTap,
         ),
-        SizedBox(width: 8.sp),
+        SizedBox(width: 12.sp),
         // My Ads
         _buildNavItem(
           label: 'My Ads',
@@ -54,23 +54,23 @@ class TabletNavigationBar extends StatelessWidget {
         GestureDetector(
           onTap: onSellTap,
           child: Container(
-            width: 76.sp,
-            height: 32.sp,
+            width: 105.sp,
+            height: 42.sp,
             decoration: BoxDecoration(
               color: AppColors.primaryColor, // the blue button color
-              borderRadius: BorderRadius.circular(10.r),
+              borderRadius: BorderRadius.circular(12.r),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.add, color: AppColors.whiteColor, size: 14.sp),
-                SizedBox(width: 3.sp),
+                Icon(Icons.add, color: AppColors.whiteColor, size: 16.sp),
+                SizedBox(width: 4.sp),
                 Text(
                   'Sell',
                   style: AppTextStyles.bodyMedium10.copyWith(
                     color: AppColors.whiteColor,
                     fontWeight: FontWeight.w600,
-                    fontSize: 10.sp,
+                    fontSize: 13.sp,
                   ),
                 ),
               ],
@@ -103,27 +103,27 @@ class TabletNavigationBar extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 6.sp),
+        padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 10.sp),
         decoration: BoxDecoration(
           color: isActive ? AppColors.colorWith10Opacity : Colors.transparent,
-          borderRadius: BorderRadius.circular(10.r),
+          borderRadius: BorderRadius.circular(12.r),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Image.asset(
               currentImagePath,
-              height: 14.sp,
-              width: 14.sp,
+              height: 20.sp,
+              width: 20.sp,
               color: imageColor,
             ),
-            SizedBox(width: 6.sp),
+            SizedBox(width: 8.sp),
             Text(
               label,
               style: AppTextStyles.bodyMedium10.copyWith(
                 color: isActive ? activeColor : inactiveColor,
                 fontWeight: FontWeight.w600,
-                fontSize: 9.sp,
+                fontSize: 13.sp,
               ),
             ),
           ],

@@ -297,13 +297,13 @@ class _ChatInputAreaState extends State<ChatInputArea> {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
 
-    final double plusIconSize = isTablet ? 6.5.sp : 20.sp;
-    final double textFieldFontSize = isTablet ? 4.5.sp : 13.sp;
-    final double offerFontSize = isTablet ? 4.5.sp : 12.sp;
-    final double buttonHeight = isTablet ? 22.sp : 30.sp;
-    final double sendBtnSize = isTablet ? 22.sp : 30.sp;
-    final double micImgHeight = isTablet ? 12.sp : 18.sp;
-    final double micImgWidth = isTablet ? 10.sp : 14.sp;
+    final double plusIconSize = isTablet ? 20.sp : 20.sp;
+    final double textFieldFontSize = isTablet ? 14.sp : 13.sp;
+    final double offerFontSize = isTablet ? 13.sp : 12.sp;
+    final double buttonHeight = isTablet ? 36.sp : 30.sp;
+    final double sendBtnSize = isTablet ? 36.sp : 30.sp;
+    final double micImgHeight = isTablet ? 18.sp : 18.sp;
+    final double micImgWidth = isTablet ? 14.sp : 14.sp;
 
     return Row(
       children: [
@@ -313,7 +313,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
           child: Padding(
             padding: EdgeInsets.symmetric(
               vertical: 4.sp,
-              horizontal: isTablet ? 8.sp : 15.sp,
+              horizontal: isTablet ? 12.sp : 15.sp,
             ),
             child: Icon(
               Icons.add,
@@ -322,10 +322,10 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             ),
           ),
         ),
-        SizedBox(width: isTablet ? 4.sp : 9.sp),
+        SizedBox(width: isTablet ? 8.sp : 9.sp),
         Expanded(
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: isTablet ? 8.sp : 14.sp),
+            padding: EdgeInsets.symmetric(horizontal: isTablet ? 12.sp : 14.sp),
             decoration: BoxDecoration(
               color: AppColors.bgColor,
               borderRadius: BorderRadius.circular(22.r),
@@ -344,14 +344,14 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                 ),
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.symmetric(
-                  vertical: isTablet ? 6.sp : (isLandscape ? 8 : 14.sp),
+                  vertical: isTablet ? 10.sp : (isLandscape ? 8 : 14.sp),
                 ),
                 isDense: true,
               ),
             ),
           ),
         ),
-        SizedBox(width: isTablet ? 4.sp : 9.sp),
+        SizedBox(width: isTablet ? 8.sp : 9.sp),
         if (widget.showOfferButton) ...[
           GestureDetector(
             onTap: () => _showOfferBottomSheet(context),
@@ -360,13 +360,13 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               height: buttonHeight,
               alignment: Alignment.center,
               padding: EdgeInsets.symmetric(
-                horizontal: isTablet ? 6.sp : 7.sp,
+                horizontal: isTablet ? 12.sp : 7.sp,
               ),
               decoration: BoxDecoration(
                 color: AppColors.stepperTextColor.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(18.r),
                 border: Border.all(
-                  width: isTablet ? 1.0 : 1.5,
+                  width: isTablet ? 1.5 : 1.5,
                   color: AppColors.stepperTextColor.withValues(alpha: 0.19),
                 ),
               ),
@@ -379,7 +379,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               ),
             ),
           ),
-          SizedBox(width: isTablet ? 4.sp : 9.sp),
+          SizedBox(width: isTablet ? 8.sp : 9.sp),
         ],
         GestureDetector(
           onTap: () {
@@ -405,8 +405,8 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             alignment: Alignment.center,
             child: widget.isSending
                 ? SizedBox(
-                    height: isTablet ? 12.sp : 20.sp,
-                    width: isTablet ? 12.sp : 20.sp,
+                    height: isTablet ? 18.sp : 20.sp,
+                    width: isTablet ? 18.sp : 20.sp,
                     child: const CircularProgressIndicator(
                       color: AppColors.whiteColor,
                       strokeWidth: 2.0,
@@ -419,7 +419,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                   ),
           ),
         ),
-        SizedBox(width: isTablet ? 6.sp : 9.sp),
+        SizedBox(width: isTablet ? 8.sp : 9.sp),
       ],
     );
   }

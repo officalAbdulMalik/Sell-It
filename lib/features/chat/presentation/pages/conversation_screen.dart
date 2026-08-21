@@ -563,30 +563,30 @@ class _ConversationScreenState extends State<ConversationScreen> {
       backgroundColor: AppColors.whiteColor,
       elevation: 0,
       automaticallyImplyLeading: !widget.isEmbedded,
-      toolbarHeight: isLandscape ? 72 : (isTablet ? 48.sp : kToolbarHeight),
+      toolbarHeight: isLandscape ? 72 : (isTablet ? 56.sp : kToolbarHeight),
       leading: widget.isEmbedded
           ? null
           : IconButton(
-              icon: Image.asset(AppImages.arrowleft, height: 24.sp, width: 24),
+              icon: Image.asset(AppImages.arrowleft, height: isTablet ? 24.sp : 24.sp, width: isTablet ? 24.sp : 24),
               onPressed: () {
                 _handleBackNavigation(context);
               },
             ),
-      titleSpacing: widget.isEmbedded ? 12.sp : 0,
+      titleSpacing: widget.isEmbedded ? 16.sp : 0,
       title: Row(
         children: [
           CircleAvatar(
             backgroundColor: AppColors.intigoColor,
-            radius: isTablet ? 12.r : 20.r,
+            radius: isTablet ? 20.r : 20.r,
             child: Text(
               initials.isNotEmpty ? initials : 'S',
               style: AppTextStyles.title8.copyWith(
                 color: AppColors.whiteColor,
-                fontSize: isTablet ? 6.sp : 14.sp,
+                fontSize: isTablet ? 14.sp : 14.sp,
               ),
             ),
           ),
-          SizedBox(width: isTablet ? 6.sp : 10.sp),
+          SizedBox(width: isTablet ? 10.sp : 10.sp),
           Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -596,7 +596,7 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   finalSellerName,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.title8.copyWith(
-                    fontSize: isTablet ? 5.5.sp : null,
+                    fontSize: isTablet ? 15.sp : null,
                   ),
                 ),
                 BlocBuilder<RoomBloc, RoomState>(
@@ -612,19 +612,19 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: isTablet ? 4.sp : 8.sp,
-                            height: isTablet ? 4.sp : 8.sp,
+                            width: isTablet ? 8.sp : 8.sp,
+                            height: isTablet ? 8.sp : 8.sp,
                             decoration: const BoxDecoration(
                               color: AppColors.liveColor,
                               shape: BoxShape.circle,
                             ),
                           ),
-                          SizedBox(width: 3.sp),
+                          SizedBox(width: 4.sp),
                           Text(
                             'Online now',
                             style: AppTextStyles.descriptions.copyWith(
                               fontWeight: FontWeight.w400,
-                              fontSize: isTablet ? 4.sp : null,
+                              fontSize: isTablet ? 12.sp : null,
                               color: AppColors.liveColor,
                             ),
                           ),
@@ -646,19 +646,19 @@ class _ConversationScreenState extends State<ConversationScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: isTablet ? 4.sp : 8.sp,
-                            height: isTablet ? 4.sp : 8.sp,
+                            width: isTablet ? 8.sp : 8.sp,
+                            height: isTablet ? 8.sp : 8.sp,
                             decoration: const BoxDecoration(
                               color: Colors.grey,
                               shape: BoxShape.circle,
                             ),
                           ),
-                          SizedBox(width: 3.sp),
+                          SizedBox(width: 4.sp),
                           Text(
                             formattedLastSeen,
                             style: AppTextStyles.descriptions.copyWith(
                               fontWeight: FontWeight.w400,
-                              fontSize: isTablet ? 4.sp : null,
+                              fontSize: isTablet ? 12.sp : null,
                               color: Colors.grey,
                             ),
                           ),

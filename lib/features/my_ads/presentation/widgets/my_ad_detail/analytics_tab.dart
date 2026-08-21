@@ -87,23 +87,23 @@ class AnalyticsTab extends StatelessWidget {
             itemCount: displayStats.length,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 3,
-              mainAxisSpacing: isTablet ? 6.sp : 10.sp,
-              crossAxisSpacing: isTablet ? 6.sp : 10.sp,
-              childAspectRatio: isTablet ? 1.4 : 1.10,
+              mainAxisSpacing: isTablet ? 10.sp : 10.sp,
+              crossAxisSpacing: isTablet ? 10.sp : 10.sp,
+              childAspectRatio: isTablet ? 1.25 : 1.10,
             ),
             itemBuilder: (_, i) => AnalyticCard(data: displayStats[i]),
           ),
 
-          SizedBox(height: isTablet ? 12.sp : 24.sp),
+          SizedBox(height: isTablet ? 16.sp : 24.sp),
 
           // ── View this week ──────────────────────────────────────────
           Container(
-            height: isTablet ? 140.sp : 183.sp,
+            height: isTablet ? 190.sp : 183.sp,
             width: double.infinity,
-            padding: EdgeInsets.all(isTablet ? 10.sp : 16.sp),
+            padding: EdgeInsets.all(isTablet ? 14.sp : 16.sp),
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
-              borderRadius: BorderRadius.circular(isTablet ? 10.r : 16.r),
+              borderRadius: BorderRadius.circular(isTablet ? 12.r : 16.r),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -112,11 +112,11 @@ class AnalyticsTab extends StatelessWidget {
                   'View this week',
                   style: AppTextStyles.title2.copyWith(
                     fontWeight: FontWeight.w700,
-                    fontSize: isTablet ? 6.sp : 16.sp,
+                    fontSize: isTablet ? 16.sp : 16.sp,
                     color: AppColors.titleTextColor,
                   ),
                 ),
-                SizedBox(height: isTablet ? 6.sp : 12.sp),
+                SizedBox(height: isTablet ? 10.sp : 12.sp),
                 Expanded(child: _buildWeeklyChart()),
               ],
             ),
@@ -138,35 +138,39 @@ class AnalyticsTab extends StatelessWidget {
           children: [
             Icon(
               Icons.bar_chart_rounded,
-              size: 36.sp,
-              color: AppColors.cardLightTextColor.withValues(alpha: 0.4),
+              size: 40.sp,
+              color: AppColors.cardLightTextColor.withValues(alpha: 0.5),
             ),
-            SizedBox(height: 6.sp),
+            SizedBox(height: 8.sp),
             Text(
-              'No weekly data available yet',
-              style: AppTextStyles.cardText.copyWith(
+              'No views recorded yet this week',
+              style: AppTextStyles.descriptions.copyWith(
                 color: AppColors.cardLightTextColor,
-                fontSize: 11.sp,
+                fontSize: 12.sp,
               ),
             ),
           ],
         ),
       );
     }
-    return WeeklyChart(data: apiWeekly, labels: weekDays);
+    return WeeklyChart(
+      data: apiWeekly.map((e) => e.toDouble()).toList(),
+      labels: const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    );
   }
 }
 
+// ── Analytic Card ───────────────────────────────────────────────────────────
 class AnalyticCard extends StatelessWidget {
   final StatData data;
-  const AnalyticCard({required this.data});
+  const AnalyticCard({super.key, required this.data});
 
   @override
   Widget build(BuildContext context) {
     final isTablet = Responsive.isTablet(context);
     final changeColor = data.isPositive
-        ? AppColors.activeStatusColor
-        : AppColors.redColor1;
+        ? const Color(0xFF22C55E)
+        : const Color(0xffEF4444);
     final changeBg = data.isPositive
         ? AppColors.reactoveColor
         : AppColors.bannerColor1;
@@ -174,7 +178,7 @@ class AnalyticCard extends StatelessWidget {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(isTablet ? 8.r : 12.r),
+        borderRadius: BorderRadius.circular(isTablet ? 12.r : 12.r),
         boxShadow: [
           BoxShadow(
             color: AppColors.titleTextColor.withValues(alpha: 0.05),
@@ -183,7 +187,7 @@ class AnalyticCard extends StatelessWidget {
           ),
         ],
       ),
-      padding: EdgeInsets.all(isTablet ? 6.sp : 10.sp),
+      padding: EdgeInsets.all(isTablet ? 10.sp : 10.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -192,12 +196,12 @@ class AnalyticCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                height: isTablet ? 14.sp : 20.sp,
-                width: isTablet ? 14.sp : 20.sp,
-                padding: EdgeInsets.all(isTablet ? 3.sp : 5.sp),
+                height: isTablet ? 24.sp : 20.sp,
+                width: isTablet ? 24.sp : 20.sp,
+                padding: EdgeInsets.all(isTablet ? 4.sp : 5.sp),
                 decoration: BoxDecoration(
                   color: AppColors.containercolor, // #D5E9FF
-                  borderRadius: BorderRadius.circular(isTablet ? 4.r : 7.r),
+                  borderRadius: BorderRadius.circular(isTablet ? 6.r : 7.r),
                 ),
                 child: Image.asset(
                   data.imagePath,
@@ -208,8 +212,8 @@ class AnalyticCard extends StatelessWidget {
               const Spacer(),
               Container(
                 padding: EdgeInsets.symmetric(
-                  horizontal: isTablet ? 4.sp : 5.sp,
-                  vertical: isTablet ? 1.sp : 2.sp,
+                  horizontal: isTablet ? 6.sp : 5.sp,
+                  vertical: isTablet ? 2.sp : 2.sp,
                 ),
                 decoration: BoxDecoration(
                   color: changeBg,
@@ -221,18 +225,18 @@ class AnalyticCard extends StatelessWidget {
                     color: data.change == '-'
                         ? AppColors.stepperTextColor
                         : changeColor,
-                    fontSize: isTablet ? 4.sp : 9.sp,
+                    fontSize: isTablet ? 10.sp : 9.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ],
           ),
-          SizedBox(height: isTablet ? 2.sp : 6.sp),
+          SizedBox(height: isTablet ? 4.sp : 6.sp),
           Text(
             data.value,
             style: AppTextStyles.title2.copyWith(
-              fontSize: isTablet ? 6.sp : 15.sp,
+              fontSize: isTablet ? 16.sp : 15.sp,
               fontWeight: FontWeight.w700,
               color: AppColors.titleTextColor,
             ),
@@ -241,7 +245,7 @@ class AnalyticCard extends StatelessWidget {
             data.label,
             style: AppTextStyles.cardText.copyWith(
               color: AppColors.cardLightTextColor,
-              fontSize: isTablet ? 4.5.sp : 10.sp,
+              fontSize: isTablet ? 11.sp : 10.sp,
             ),
           ),
         ],

@@ -69,7 +69,7 @@ class PromotePackageCard extends StatelessWidget {
             width: double.infinity,
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
-              borderRadius: BorderRadius.circular(isTablet ? 10.r : 16.r),
+              borderRadius: BorderRadius.circular(isTablet ? 16.r : 16.r),
               border: Border.all(
                 color: isSelected
                     ? data.borderColor
@@ -78,30 +78,27 @@ class PromotePackageCard extends StatelessWidget {
               ),
             ),
             child: Padding(
-              padding: EdgeInsets.all(isTablet ? 8.sp : 12.sp),
+              padding: EdgeInsets.all(isTablet ? 16.sp : 12.sp),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Leave space at top for the badge when most popular
-                  if (data.isMostPopular) SizedBox(height: isTablet ? 4.sp : 8.sp),
-
                   // ── Icon ──────────────────────────────────────────────────
                   Container(
-                    width: isTablet ? 20.sp : 40.sp,
-                    height: isTablet ? 20.sp : 40.sp,
+                    width: isTablet ? 42.sp : 40.sp,
+                    height: isTablet ? 42.sp : 40.sp,
                     decoration: BoxDecoration(
                       color: data.imageContainerColor,
-                      borderRadius: BorderRadius.circular(isTablet ? 4.r : 8.r),
+                      borderRadius: BorderRadius.circular(isTablet ? 10.r : 8.r),
                     ),
                     child: Center(
                       child: Image.asset(
                         data.imagePath,
-                        width: isTablet ? 10.sp : 20.sp,
-                        height: isTablet ? 10.sp : 20.sp,
+                        width: isTablet ? 22.sp : 20.sp,
+                        height: isTablet ? 22.sp : 20.sp,
                       ),
                     ),
                   ),
-                  SizedBox(height: isTablet ? 6.sp : 12.sp),
+                  SizedBox(height: isTablet ? 10.sp : 12.sp),
 
                   // ── Title & Subtitle ──────────────────────────────────────
                   Text(
@@ -109,34 +106,34 @@ class PromotePackageCard extends StatelessWidget {
                     style: AppTextStyles.title9.copyWith(
                       color: AppColors.blackColor,
                       fontWeight: FontWeight.w700,
-                      fontSize: isTablet ? 5.5.sp : 14.sp,
+                      fontSize: isTablet ? 16.sp : 14.sp,
                     ),
                   ),
                   SizedBox(height: 2.sp),
                   Text(
                     data.subtitle,
                     style: AppTextStyles.bodyMedium19.copyWith(
-                      fontSize: isTablet ? 4.5.sp : 10.sp,
+                      fontSize: isTablet ? 12.sp : 10.sp,
                       color: AppColors.cardLightTextColor,
                     ),
                   ),
-                  SizedBox(height: isTablet ? 6.sp : 12.sp),
+                  SizedBox(height: isTablet ? 8.sp : 12.sp),
 
                   // ── Price ─────────────────────────────────────────────────
                   Text(
                     data.price,
                     style: AppTextStyles.bodyMedium15.copyWith(
-                      fontSize: isTablet ? 7.sp : 18.sp,
+                      fontSize: isTablet ? 22.sp : 18.sp,
                       color: AppColors.blackColor,
-                      fontWeight: FontWeight.bold,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  SizedBox(height: isTablet ? 6.sp : 12.sp),
+                  SizedBox(height: isTablet ? 10.sp : 12.sp),
 
                   // ── Feature bullets ───────────────────────────────────────
                   ...data.features.map(
                     (f) => Padding(
-                      padding: EdgeInsets.only(bottom: isTablet ? 3.sp : 6.sp),
+                      padding: EdgeInsets.only(bottom: isTablet ? 6.sp : 6.sp),
                       child: _FeatureBullet(
                         label: f,
                         bulletColor: data.borderColor,
@@ -166,20 +163,21 @@ class PromotePackageCard extends StatelessWidget {
               right: 0,
               child: Container(
                 padding: EdgeInsets.symmetric(
-                  horizontal: isTablet ? 6.sp : 10.sp,
-                  vertical: isTablet ? 2.sp : 4.sp,
+                  horizontal: isTablet ? 12.sp : 10.sp,
+                  vertical: isTablet ? 5.sp : 4.sp,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.primaryColor,
                   borderRadius: BorderRadius.only(
-                    topRight: Radius.circular(isTablet ? 10.r : 16.r),
-                    bottomLeft: Radius.circular(isTablet ? 10.r : 16.r),
+                    topRight: Radius.circular(isTablet ? 16.r : 16.r),
+                    bottomLeft: Radius.circular(isTablet ? 16.r : 16.r),
                   ),
                 ),
                 child: Text(
                   'MOST POPULAR',
                   style: AppTextStyles.bodyMedium15.copyWith(
-                    fontSize: isTablet ? 4.5.sp : 10.sp,
+                    fontSize: isTablet ? 10.sp : 10.sp,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.whiteColor,
                   ),
                 ),
@@ -209,15 +207,16 @@ class _FeatureBullet extends StatelessWidget {
         Icon(
           Icons.check_circle,
           color: bulletColor,
-          size: isTablet ? 5.5.sp : 11.sp,
+          size: isTablet ? 15.sp : 11.sp,
         ),
-        SizedBox(width: isTablet ? 3.sp : 6.sp),
+        SizedBox(width: isTablet ? 6.sp : 6.sp),
         Expanded(
           child: Text(
             label,
             style: AppTextStyles.bodyMedium19.copyWith(
               color: AppColors.blackColor,
-              fontSize: isTablet ? 4.5.sp : null,
+              fontSize: isTablet ? 12.sp : null,
+              fontWeight: FontWeight.w500,
             ),
           ),
         ),
@@ -253,17 +252,18 @@ class _BoostButton extends StatelessWidget {
       onTap: onTap,
       child: SizedBox(
         width: double.infinity,
-        height: isTablet ? 24.sp : 47.sp,
+        height: isTablet ? 44.sp : 47.sp,
         child: DecoratedBox(
           decoration: BoxDecoration(
             color: backgroundColor,
-            borderRadius: BorderRadius.circular(isTablet ? 4.r : 8.r),
+            borderRadius: BorderRadius.circular(isTablet ? 10.r : 8.r),
           ),
           child: Center(
             child: Text(
               label,
               style: AppTextStyles.buttonText5.copyWith(
-                fontSize: isTablet ? 5.5.sp : 15.sp,
+                fontSize: isTablet ? 14.sp : 15.sp,
+                fontWeight: FontWeight.w700,
                 color: isOutlined ? outlineColor : textColor,
               ),
             ),

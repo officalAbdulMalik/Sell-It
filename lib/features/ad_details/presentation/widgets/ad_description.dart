@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
 
+import 'package:cell_it/core/utils/responsive.dart';
+
 class AdDescription extends StatefulWidget {
   final AdDetailsModel? data;
 
@@ -19,14 +21,18 @@ class _AdDescriptionState extends State<AdDescription> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     final description = widget.data?.description ?? '';
     final bool isLong = description.length > _charLimit;
 
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 5.sp),
+      padding: EdgeInsets.symmetric(
+        horizontal: isTablet ? 20.sp : 16.sp,
+        vertical: isTablet ? 14.sp : 10.sp,
+      ),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(10.r),
+        borderRadius: BorderRadius.circular(12.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,16 +40,19 @@ class _AdDescriptionState extends State<AdDescription> {
           Text(
             'Description',
             style: AppTextStyles.title2.copyWith(
-              fontSize: 13.sp,
+              fontSize: isTablet ? 16.sp : 13.sp,
               color: AppColors.blackTextColor,
             ),
           ),
-          SizedBox(height: 7.sp),
+          SizedBox(height: isTablet ? 10.sp : 7.sp),
           Text(
             _isExpanded || !isLong
                 ? description
                 : '${description.substring(0, _charLimit)}...',
-            style: AppTextStyles.bodyMedium19,
+            style: AppTextStyles.bodyMedium19.copyWith(
+              fontSize: isTablet ? 13.sp : null,
+              height: 1.4,
+            ),
           ),
           if (isLong) ...[
             SizedBox(height: 12.sp),
@@ -60,15 +69,15 @@ class _AdDescriptionState extends State<AdDescription> {
                     _isExpanded ? 'Read less' : 'Read more',
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
-                      fontSize: 11.sp,
-                      fontWeight: FontWeight.w500,
+                      fontSize: isTablet ? 13.sp : 11.sp,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.stepperTextColor,
                     ),
                   ),
                   Icon(
                     _isExpanded ? Icons.expand_less_rounded : Icons.chevron_right_rounded,
                     color: AppColors.stepperTextColor,
-                    size: 19.sp,
+                    size: isTablet ? 20.sp : 19.sp,
                   ),
                 ],
               ),

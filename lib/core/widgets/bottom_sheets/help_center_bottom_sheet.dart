@@ -9,6 +9,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
+import 'package:cell_it/core/utils/responsive.dart';
+
 class HelpCenterBottomSheet extends StatefulWidget {
   const HelpCenterBottomSheet({super.key});
 
@@ -81,8 +83,60 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final screenHeight = MediaQuery.of(context).size.height;
+    final isTablet = Responsive.isTablet(context);
     final filteredFaqs = _filteredFaqs;
+
+    final sheetContent = Container(
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        borderRadius: isTablet
+            ? BorderRadius.circular(24.r)
+            : BorderRadius.vertical(top: Radius.circular(38.r)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (!isTablet) ...[
+            SizedBox(height: 5.sp),
+            Center(
+              child: Container(
+                width: 36.sp,
+                height: 5.sp,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE2E8F0),
+                  borderRadius: BorderRadius.circular(100.r),
+                ),
+              ),
+            ),
+          ],
+          _buildHeader(context),
+          Flexible(child: _buildBody(context, filteredFaqs)),
+        ],
+      ),
+    );
+
+    if (isTablet) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Navigator.pop(context),
+        child: Material(
+          color: Colors.transparent,
+          child: Center(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+              child: Container(
+                width: 540.sp,
+                height: 650.sp,
+                margin: EdgeInsets.all(24.sp),
+                child: sheetContent,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -92,32 +146,10 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-          child: Container(
+          child: SizedBox(
             height: double.infinity,
             width: double.infinity,
-            decoration: BoxDecoration(
-              color: AppColors.whiteColor,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(38.r)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 5.sp),
-                Center(
-                  child: Container(
-                    width: 36.sp,
-                    height: 5.sp,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE2E8F0),
-                      borderRadius: BorderRadius.circular(100.r),
-                    ),
-                  ),
-                ),
-                _buildHeader(context),
-                Flexible(child: _buildBody(context, filteredFaqs)),
-              ],
-            ),
+            child: sheetContent,
           ),
         ),
       ),

@@ -30,11 +30,11 @@ class ProductInfoCard extends StatelessWidget {
         ? ApiUrl.resolveUrl(ad.firstImage)
         : '';
 
-    final imgSize = isTablet ? 45.sp : 62.sp;
+    final imgSize = isTablet ? 60.sp : 62.sp;
 
     return Container(
-      margin: EdgeInsets.all(isTablet ? 10.sp : 16.sp),
-      padding: EdgeInsets.all(isTablet ? 8.sp : 12.sp),
+      margin: EdgeInsets.all(isTablet ? 12.sp : 16.sp),
+      padding: EdgeInsets.all(isTablet ? 12.sp : 12.sp),
       decoration: BoxDecoration(
         color: isTablet ? const Color(0xFFF9FAFB) : AppColors.whiteColor,
         borderRadius: BorderRadius.circular(isTablet ? 14.r : 20.r),
@@ -78,7 +78,7 @@ class ProductInfoCard extends StatelessWidget {
                     fit: BoxFit.cover,
                   ),
           ),
-          SizedBox(width: isTablet ? 8.sp : 10.sp),
+          SizedBox(width: isTablet ? 12.sp : 10.sp),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,7 +88,7 @@ class ProductInfoCard extends StatelessWidget {
                   title,
                   style: AppTextStyles.title4.copyWith(
                     color: AppColors.chatIconColor,
-                    fontSize: isTablet ? 5.sp : 14.sp,
+                    fontSize: isTablet ? 14.sp : 14.sp,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -101,7 +101,7 @@ class ProductInfoCard extends StatelessWidget {
                         price,
                         style: AppTextStyles.title4.copyWith(
                           color: AppColors.stepperTextColor,
-                          fontSize: isTablet ? 5.sp : 14.sp,
+                          fontSize: isTablet ? 14.sp : 14.sp,
                         ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -111,8 +111,8 @@ class ProductInfoCard extends StatelessWidget {
                     Flexible(
                       child: Container(
                         padding: EdgeInsets.symmetric(
-                          horizontal: isTablet ? 6.sp : 8.sp,
-                          vertical: isTablet ? 2.sp : 4.sp,
+                          horizontal: isTablet ? 8.sp : 8.sp,
+                          vertical: isTablet ? 4.sp : 4.sp,
                         ),
                         decoration: BoxDecoration(
                           color: AppColors.colorWith10Opacity,
@@ -122,7 +122,7 @@ class ProductInfoCard extends StatelessWidget {
                           category,
                           style: AppTextStyles.cardText3.copyWith(
                             color: AppColors.stepperTextColor,
-                            fontSize: isTablet ? 3.5.sp : 11.sp,
+                            fontSize: isTablet ? 11.sp : 11.sp,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -134,7 +134,7 @@ class ProductInfoCard extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(width: isTablet ? 8.sp : 12.sp),
+          SizedBox(width: isTablet ? 12.sp : 12.sp),
           GestureDetector(
             onTap: () {
               Navigator.push(
@@ -146,20 +146,21 @@ class ProductInfoCard extends StatelessWidget {
               );
             },
             child: Container(
-              height: isTablet ? 26.sp : 30.sp,
+              height: isTablet ? 36.sp : 30.sp,
               padding: EdgeInsets.symmetric(
-                horizontal: isTablet ? 10.sp : 16.sp,
-                vertical: isTablet ? 4.sp : 6.sp,
+                horizontal: isTablet ? 14.sp : 16.sp,
+                vertical: isTablet ? 6.sp : 6.sp,
               ),
               decoration: BoxDecoration(
                 color: AppColors.colorWith10Opacity,
                 borderRadius: BorderRadius.circular(8.r),
                 border: Border.all(color: AppColors.colorWith10Opacity),
               ),
+              alignment: Alignment.center,
               child: Text(
                 'View Ad',
                 style: AppTextStyles.buttonText2.copyWith(
-                  fontSize: isTablet ? 4.5.sp : 12.sp,
+                  fontSize: isTablet ? 12.sp : 12.sp,
                 ),
               ),
             ),

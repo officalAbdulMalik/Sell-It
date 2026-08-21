@@ -103,12 +103,12 @@ class ChatMessageWidget extends StatelessWidget {
         alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
         child: Container(
           margin: EdgeInsets.only(
-            bottom: isTablet ? 6.sp : 12.sp,
-            left: isTablet ? 10.sp : 16.sp,
-            right: isTablet ? 10.sp : 16.sp,
+            bottom: isTablet ? 8.sp : 12.sp,
+            left: isTablet ? 12.sp : 16.sp,
+            right: isTablet ? 12.sp : 16.sp,
           ),
-          width: isTablet ? 100.sp : 150.sp,
-          height: isTablet ? 40.sp : 60.sp,
+          width: isTablet ? 140.sp : 150.sp,
+          height: isTablet ? 50.sp : 60.sp,
           decoration: BoxDecoration(
             color: AppColors.borderOutlineColor,
             borderRadius: BorderRadius.only(
@@ -127,9 +127,9 @@ class ChatMessageWidget extends StatelessWidget {
         alignment: message.isMe ? Alignment.centerRight : Alignment.centerLeft,
         child: Padding(
           padding: EdgeInsets.only(
-            bottom: isTablet ? 6.sp : 12.sp,
-            left: isTablet ? 10.sp : 16.sp,
-            right: isTablet ? 10.sp : 16.sp,
+            bottom: isTablet ? 8.sp : 12.sp,
+            left: isTablet ? 12.sp : 16.sp,
+            right: isTablet ? 12.sp : 16.sp,
           ),
           child: _buildLocationContent(context),
         ),
@@ -142,17 +142,19 @@ class ChatMessageWidget extends StatelessWidget {
         onLongPress: () => _showOptionsBottomSheet(context),
         child: Container(
           margin: EdgeInsets.only(
-            bottom: isTablet ? 6.sp : 12.sp,
-            left: isTablet ? 10.sp : 15.sp,
-            right: isTablet ? 10.sp : 15.sp,
+            bottom: isTablet ? 8.sp : 12.sp,
+            left: isTablet ? 12.sp : 15.sp,
+            right: isTablet ? 12.sp : 15.sp,
           ),
           padding: message.isImage
               ? EdgeInsets.zero
               : EdgeInsets.symmetric(
-                  horizontal: isTablet ? 10.sp : 14.sp,
-                  vertical: isTablet ? 6.sp : 10.sp,
+                  horizontal: isTablet ? 14.sp : 14.sp,
+                  vertical: isTablet ? 10.sp : 10.sp,
                 ),
-          width: isTablet ? 160.sp : 240.sp,
+          constraints: BoxConstraints(
+            maxWidth: isTablet ? 340.sp : 260.sp,
+          ),
           decoration: BoxDecoration(
             color: message.isImage
                 ? Colors.transparent
@@ -178,19 +180,19 @@ class ChatMessageWidget extends StatelessWidget {
                     Text(
                       message.text,
                       style: AppTextStyles.ChatTextStyle.copyWith(
-                        fontSize: isTablet ? 4.5.sp : null,
+                        fontSize: isTablet ? 14.sp : null,
                         color: message.isMe
                             ? AppColors.whiteColor
                             : AppColors.chatIconColor,
                       ),
                     ),
-                    SizedBox(height: isTablet ? 2.sp : 6.sp),
+                    SizedBox(height: isTablet ? 4.sp : 6.sp),
                     Align(
                       alignment: Alignment.centerRight,
                       child: Text(
                         message.time,
                         style: AppTextStyles.descriptions.copyWith(
-                          fontSize: isTablet ? 3.5.sp : 11,
+                          fontSize: isTablet ? 11.sp : 11,
                           color: message.isMe
                               ? AppColors.whiteColor.withValues(alpha: 0.7)
                               : AppColors.timeTextColor,

@@ -9,7 +9,7 @@ import 'package:cell_it/core/utils/responsive.dart';
 
 class VideoPlayerWidget extends StatefulWidget {
   final String videoUrl;
-  const VideoPlayerWidget({required this.videoUrl});
+  const VideoPlayerWidget({super.key, required this.videoUrl});
 
   @override
   State<VideoPlayerWidget> createState() => VideoPlayerWidgetState();
@@ -128,17 +128,17 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             IgnorePointer(
               child: Padding(
                 padding: EdgeInsets.only(
-                  bottom: Responsive.isTablet(context) ? 15.sp : 40.sp,
+                  bottom: Responsive.isTablet(context) ? 30.sp : 40.sp,
                 ),
                 child: Container(
-                  width: Responsive.isTablet(context) ? 28.sp : 52.sp,
-                  height: Responsive.isTablet(context) ? 28.sp : 52.sp,
+                  width: Responsive.isTablet(context) ? 56.sp : 52.sp,
+                  height: Responsive.isTablet(context) ? 56.sp : 52.sp,
                   decoration: BoxDecoration(
-                    color: AppColors.whiteColor.withValues(alpha: 0.10),
+                    color: AppColors.whiteColor.withValues(alpha: 0.15),
                     shape: BoxShape.circle,
                     border: Border.all(
-                      color: AppColors.whiteColor.withValues(alpha: 0.22),
-                      width: 1,
+                      color: AppColors.whiteColor.withValues(alpha: 0.35),
+                      width: 1.5,
                     ),
                     boxShadow: [
                       BoxShadow(
@@ -154,39 +154,39 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                   child: Icon(
                     Icons.play_arrow_rounded,
                     color: AppColors.whiteColor,
-                    size: Responsive.isTablet(context) ? 16.sp : 30.sp,
+                    size: Responsive.isTablet(context) ? 32.sp : 30.sp,
                   ),
                 ),
               ),
             ),
           Positioned(
-            bottom: 10.sp,
-            left: 14.sp,
-            right: 14.sp,
+            bottom: Responsive.isTablet(context) ? 12.sp : 10.sp,
+            left: Responsive.isTablet(context) ? 16.sp : 14.sp,
+            right: Responsive.isTablet(context) ? 16.sp : 14.sp,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
                 Padding(
                   padding: EdgeInsets.symmetric(
-                    vertical: 6.sp,
-                    horizontal: 13.sp,
+                    vertical: Responsive.isTablet(context) ? 4.sp : 6.sp,
+                    horizontal: Responsive.isTablet(context) ? 4.sp : 13.sp,
                   ),
                   child: SizedBox(
-                    height: 16.sp,
+                    height: Responsive.isTablet(context) ? 20.sp : 16.sp,
                     child: SliderTheme(
                       data: SliderTheme.of(context).copyWith(
-                        trackHeight: 2.sp,
+                        trackHeight: Responsive.isTablet(context) ? 3.5.sp : 2.sp,
                         thumbShape: RoundSliderThumbShape(
-                          enabledThumbRadius: 5.r,
+                          enabledThumbRadius: Responsive.isTablet(context) ? 6.r : 5.r,
                           elevation: 0,
                         ),
                         overlayShape: RoundSliderOverlayShape(
-                          overlayRadius: 10.r,
+                          overlayRadius: Responsive.isTablet(context) ? 12.r : 10.r,
                         ),
                         activeTrackColor: AppColors.stepperTextColor,
                         inactiveTrackColor: AppColors.whiteColor.withValues(
-                          alpha: 0.18,
+                          alpha: 0.25,
                         ),
                         thumbColor: AppColors.whiteColor,
                       ),
@@ -210,7 +210,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                     ),
                   ),
                 ),
-                SizedBox(height: Responsive.isTablet(context) ? 3.sp : 7.sp),
+                SizedBox(height: Responsive.isTablet(context) ? 4.sp : 7.sp),
                 Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: Responsive.isTablet(context) ? 6.sp : 10.sp,
@@ -228,10 +228,10 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                               ? Icons.pause_rounded
                               : Icons.play_arrow_rounded,
                           color: Colors.white,
-                          size: Responsive.isTablet(context) ? 12.sp : 22.sp,
+                          size: Responsive.isTablet(context) ? 24.sp : 22.sp,
                         ),
                       ),
-                      SizedBox(width: Responsive.isTablet(context) ? 4.sp : 9.sp),
+                      SizedBox(width: Responsive.isTablet(context) ? 12.sp : 9.sp),
                       GestureDetector(
                         onTap: () {
                           _controller.setVolume(
@@ -243,16 +243,17 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                               ? Icons.volume_up_rounded
                               : Icons.volume_off_rounded,
                           color: Colors.white,
-                          size: Responsive.isTablet(context) ? 12.sp : 22.sp,
+                          size: Responsive.isTablet(context) ? 24.sp : 22.sp,
                         ),
                       ),
-                      SizedBox(width: Responsive.isTablet(context) ? 4.sp : 9.sp),
+                      SizedBox(width: Responsive.isTablet(context) ? 12.sp : 9.sp),
                       Flexible(
                         child: Text(
                           '${_formatDuration(position)} / ${_formatDuration(duration)}',
                           style: AppTextStyles.cardText.copyWith(
                             color: Colors.white,
-                            fontSize: Responsive.isTablet(context) ? 5.5.sp : 12.sp,
+                            fontSize: Responsive.isTablet(context) ? 13.sp : 12.sp,
+                            fontWeight: FontWeight.w600,
                           ),
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -282,7 +283,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                         child: Icon(
                           Icons.fullscreen_rounded,
                           color: Colors.white,
-                          size: Responsive.isTablet(context) ? 12.sp : 22.sp,
+                          size: Responsive.isTablet(context) ? 26.sp : 22.sp,
                         ),
                       ),
                     ],

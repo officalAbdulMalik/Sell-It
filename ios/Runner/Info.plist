@@ -26,6 +26,12 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>This app requires access to the camera to record video for your ad listing.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>This app requires access to the microphone to record audio with your video listing.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>This app requires access to your photo library to select photos and videos for your ad listing.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
 	<string>This app needs access to location to show your current city and country.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>

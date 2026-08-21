@@ -69,14 +69,14 @@ class GroupedChatItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isTablet = Responsive.isTablet(context);
-    final imgSize = isTablet ? 20.sp : 60.sp;
+    final imgSize = isTablet ? 60.sp : 60.sp;
 
     return Container(
-      margin: EdgeInsets.only(bottom: isTablet ? 8.sp : 12.sp),
-      padding: EdgeInsets.all(isTablet ? 8.sp : 12.sp),
+      margin: EdgeInsets.only(bottom: isTablet ? 10.sp : 12.sp),
+      padding: EdgeInsets.all(isTablet ? 12.sp : 12.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(isTablet ? 12.r : 16.r),
+        borderRadius: BorderRadius.circular(isTablet ? 14.r : 16.r),
       ),
       child: Column(
         children: [
@@ -108,7 +108,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                           AppImages.notfound,
                           width: imgSize,
                           height: imgSize,
-                          fit: BoxFit.cover,
+                         // fit: BoxFit.cover,
                         ),
                       )
                     : Image.asset(
@@ -117,7 +117,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                             : data.imageUrl,
                         width: imgSize,
                         height: imgSize,
-                        fit: BoxFit.cover,
+                        //fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {
                           return Container(
                             width: imgSize,
@@ -127,7 +127,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                         },
                       ),
               ),
-              SizedBox(width: isTablet ? 8.sp : 14.sp),
+              SizedBox(width: isTablet ? 12.sp : 14.sp),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,7 +139,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                           child: Text(
                             data.title,
                             style: AppTextStyles.title2.copyWith(
-                              fontSize: isTablet ? 5.sp : 15.sp,
+                              fontSize: isTablet ? 15.sp : 15.sp,
                               overflow: TextOverflow.ellipsis,
                             ),
                             maxLines: 1,
@@ -148,8 +148,8 @@ class GroupedChatItemWidget extends StatelessWidget {
                         SizedBox(width: 6.sp),
                         Container(
                           padding: EdgeInsets.symmetric(
-                            horizontal: isTablet ? 4.sp : 10.sp,
-                            vertical: 3.sp,
+                            horizontal: isTablet ? 8.sp : 10.sp,
+                            vertical: isTablet ? 4.sp : 3.sp,
                           ),
                           decoration: BoxDecoration(
                             color: AppColors.stepperTextColor.withValues(
@@ -160,18 +160,18 @@ class GroupedChatItemWidget extends StatelessWidget {
                           child: Text(
                             '${data.chatCount} chats',
                             style: AppTextStyles.title3.copyWith(
-                              fontSize: isTablet ? 3.5.sp : 11.sp,
+                              fontSize: isTablet ? 11.sp : 11.sp,
                               color: AppColors.stepperTextColor,
                             ),
                           ),
                         ),
                       ],
                     ),
-                    SizedBox(height: 4.sp),
+                  //  SizedBox(height: 4.sp),
                     Text(
                       data.priceAndCategory,
                       style: AppTextStyles.title3.copyWith(
-                        fontSize: isTablet ? 4.5.sp : 13.sp,
+                        fontSize: isTablet ? 13.sp : 13.sp,
                         fontWeight: FontWeight.w600,
                       ),
                       maxLines: 1,
@@ -191,7 +191,7 @@ class GroupedChatItemWidget extends StatelessWidget {
               children: [
                 Divider(
                   color: AppColors.ScrollColor,
-                  height: isTablet ? 12.sp : 24.sp,
+                  height: isTablet ? 20.sp : 24.sp,
                   thickness: 1,
                 ),
                 GestureDetector(
@@ -223,8 +223,8 @@ class GroupedChatItemWidget extends StatelessWidget {
                       Stack(
                         children: [
                           Container(
-                            width: isTablet ? 20.sp : 42.sp,
-                            height: isTablet ? 20.sp : 42.sp,
+                            width: isTablet ? 42.sp : 42.sp,
+                            height: isTablet ? 42.sp : 42.sp,
                             decoration: BoxDecoration(
                               color: thread.avatarColor,
                               shape: BoxShape.circle,
@@ -233,7 +233,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                             child: Text(
                               thread.userInitials,
                               style: AppTextStyles.title1.copyWith(
-                                fontSize: isTablet ? 4.5.sp : 14.sp,
+                                fontSize: isTablet ? 14.sp : 14.sp,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -242,8 +242,8 @@ class GroupedChatItemWidget extends StatelessWidget {
                             bottom: 0,
                             right: 0,
                             child: Container(
-                              width: isTablet ? 6.sp : 12.sp,
-                              height: isTablet ? 6.sp : 12.sp,
+                              width: isTablet ? 12.sp : 12.sp,
+                              height: isTablet ? 12.sp : 12.sp,
                               decoration: BoxDecoration(
                                 color: thread.isOnline
                                     ? const Color(0xFF10B981) // Green
@@ -251,14 +251,14 @@ class GroupedChatItemWidget extends StatelessWidget {
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: AppColors.whiteColor,
-                                  width: isTablet ? 1.sp : 2.sp,
+                                  width: isTablet ? 1.5.sp : 2.sp,
                                 ),
                               ),
                             ),
                           ),
                         ],
                       ),
-                      SizedBox(width: isTablet ? 6.sp : 12.sp),
+                      SizedBox(width: isTablet ? 10.sp : 12.sp),
                       // Name and Message
                       Expanded(
                         child: Column(
@@ -267,7 +267,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                             Text(
                               thread.userName,
                               style: AppTextStyles.title2.copyWith(
-                                fontSize: isTablet ? 4.5.sp : 14.sp,
+                                fontSize: isTablet ? 14.sp : 14.sp,
                                 fontWeight: FontWeight.w600,
                               ),
                               maxLines: 1,
@@ -277,7 +277,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                             Text(
                               thread.lastMessage,
                               style: AppTextStyles.descriptions.copyWith(
-                                fontSize: isTablet ? 4.sp : 13.sp,
+                                fontSize: isTablet ? 13.sp : 13.sp,
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
@@ -296,7 +296,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                               color: thread.unreadCount > 0
                                   ? AppColors.stepperTextColor
                                   : const Color(0xFFA1A1AA),
-                              fontSize: isTablet ? 3.5.sp : 11.sp,
+                              fontSize: isTablet ? 11.sp : 11.sp,
                               fontWeight: thread.unreadCount > 0
                                   ? FontWeight.w600
                                   : FontWeight.w500,
@@ -305,8 +305,8 @@ class GroupedChatItemWidget extends StatelessWidget {
                           SizedBox(height: 4.sp),
                           if (thread.unreadCount > 0)
                             Container(
-                              width: isTablet ? 12.sp : 20.sp,
-                              height: isTablet ? 12.sp : 20.sp,
+                              width: isTablet ? 20.sp : 20.sp,
+                              height: isTablet ? 20.sp : 20.sp,
                               decoration: BoxDecoration(
                                 color: AppColors.stepperTextColor,
                                 shape: BoxShape.circle,
@@ -315,13 +315,13 @@ class GroupedChatItemWidget extends StatelessWidget {
                               child: Text(
                                 thread.unreadCount.toString(),
                                 style: AppTextStyles.title1.copyWith(
-                                  fontSize: isTablet ? 3.5.sp : 10.sp,
+                                  fontSize: isTablet ? 10.sp : 10.sp,
                                 ),
                               ),
                             )
                           else
                             SizedBox(
-                              height: isTablet ? 12.sp : 20.sp,
+                              height: isTablet ? 20.sp : 20.sp,
                             ),
                         ],
                       ),

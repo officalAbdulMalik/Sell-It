@@ -9,6 +9,7 @@ import 'package:cell_it/features/notifications/presentation/bloc/notification_st
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:shimmer/shimmer.dart';
 class NotificationsBottomSheet extends StatelessWidget {
   const NotificationsBottomSheet({super.key});
@@ -24,17 +25,18 @@ class _NotificationsBottomSheetView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(top: 54.sp),
-      child: Container(
-        height: double.infinity,
-        decoration: BoxDecoration(
-          color: AppColors.whiteColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(38.r)),
-        ),
-        child: Column(
-          children: [
-            _buildHeader(context),
+    final isTablet = Responsive.isTablet(context);
+
+    final content = Container(
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        borderRadius: isTablet
+            ? BorderRadius.circular(24.r)
+            : BorderRadius.vertical(top: Radius.circular(38.r)),
+      ),
+      child: Column(
+        children: [
+          _buildHeader(context),
             Expanded(
               child: BlocBuilder<NotificationBloc, NotificationState>(
                 builder: (context, state) {
@@ -114,6 +116,44 @@ class _NotificationsBottomSheetView extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      );
+
+    if (isTablet) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Navigator.pop(context),
+        child: Material(
+          color: Colors.transparent,
+          child: Center(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+              child: Container(
+                width: 540.sp,
+                height: 650.sp,
+                margin: EdgeInsets.all(24.sp),
+                child: content,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Navigator.pop(context),
+      child: Padding(
+        padding: EdgeInsets.only(top: 54.sp),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: SizedBox(
+            height: double.infinity,
+            width: double.infinity,
+            child: content,
+          ),
         ),
       ),
     );

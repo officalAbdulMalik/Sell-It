@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/core/services/image_upload_service.dart';
 import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/image_source_bottom_sheet.dart';
@@ -316,7 +317,9 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    
+    if (Responsive.isTablet(context)) {
+      return _buildTabletLayout();
+    }
     return _buildMobileLayout();
   }
 

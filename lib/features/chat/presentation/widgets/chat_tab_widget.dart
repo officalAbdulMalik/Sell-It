@@ -3,6 +3,8 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:cell_it/core/utils/responsive.dart';
+
 class ChatTabWidget extends StatelessWidget {
   final String title;
   final bool isSelected;
@@ -17,11 +19,12 @@ class ChatTabWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        width: 60, // custom width
+        padding: EdgeInsets.symmetric(horizontal: isTablet ? 16.sp : 12.sp),
         alignment: Alignment.center,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -29,21 +32,21 @@ class ChatTabWidget extends StatelessWidget {
             Text(
               title,
               style: AppTextStyles.buttonText2.copyWith(
-                fontSize: 11,
+                fontSize: isTablet ? 13.sp : 11.sp,
                 color: isSelected
                     ? AppColors.stepperTextColor
                     : AppColors.TabColor,
               ),
             ),
-            SizedBox(height: 4),
+            SizedBox(height: 4.sp),
             if (isSelected)
               Container(
-                height: 2,
-                width: 40, // Adjust width based on design
+                height: 2.5.sp,
+                width: isTablet ? 45.sp : 40.sp,
                 color: AppColors.stepperTextColor,
               ),
             if (!isSelected)
-              SizedBox(height: 2), // Placeholder to maintain height
+              SizedBox(height: 2.5.sp),
           ],
         ),
       ),

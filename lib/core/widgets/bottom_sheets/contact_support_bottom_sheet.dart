@@ -8,6 +8,7 @@ import 'package:cell_it/features/support/presentation/bloc/contact_support_bloc.
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:image_picker/image_picker.dart';
 class ContactSupportBottomSheet extends StatelessWidget {
   const ContactSupportBottomSheet({super.key});
@@ -109,6 +110,83 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
   @override
   Widget build(BuildContext context) {
     final keyboardHeight = MediaQuery.of(context).viewInsets.bottom;
+    final isTablet = Responsive.isTablet(context);
+
+    final sheetContent = Container(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.of(context).size.height * 0.9,
+      ),
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        borderRadius: isTablet
+            ? BorderRadius.circular(24.r)
+            : BorderRadius.vertical(top: Radius.circular(24.r)),
+      ),
+      child: AnimatedPadding(
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeOut,
+        padding: EdgeInsets.only(bottom: keyboardHeight),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (!isTablet) ...[
+              SizedBox(height: 5.sp),
+              Center(
+                child: Container(
+                  width: 36.sp,
+                  height: 5.sp,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFE2E8F0),
+                    borderRadius: BorderRadius.circular(100.r),
+                  ),
+                ),
+              ),
+            ],
+            _buildHeader(context),
+            Flexible(
+              child: ListView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: 24.sp,
+                  vertical: 10.sp,
+                ),
+                children: [
+                  _buildLabel('Subject'),
+                  SizedBox(height: 10.sp),
+                  _buildTextField(
+                    controller: _subjectController,
+                    hint: 'Describe your issue',
+                    maxLength: 100,
+                    hasShadow: true,
+                    borderColor: AppColors.borderOutlineColor,
+                  ),
+                  SizedBox(height: 18.sp),
+                  _buildLabel('Message'),
+                  SizedBox(height: 8.sp),
+                  _buildTextField(
+                    controller: _messageController,
+                    hint: 'Please describe your issue in detail...',
+                    maxLines: 6,
+                    maxLength: 1000,
+                    hasShadow: false,
+                    borderColor: AppColors.borderDashedOutlineColor,
+                  ),
+                  SizedBox(height: 18.sp),
+                  _buildAttachmentSection(),
+                  SizedBox(height: 32.sp),
+                ],
+              ),
+            ),
+            Divider(
+              color: AppColors.borderOutlineColor,
+              thickness: 1.sp,
+            ),
+            _buildBottomButton(context),
+          ],
+        ),
+      ),
+    );
+
     return BlocListener<ContactSupportBloc, ContactSupportState>(
       listener: (context, state) {
         if (state.status == ContactSupportStatus.success) {
@@ -122,87 +200,38 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
           context.read<ContactSupportBloc>().add(const ResetSupportState());
         }
       },
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: () => Navigator.pop(context),
-        child: Padding(
-          padding: EdgeInsets.only(top: 139.sp),
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
-            child: Container(
-              constraints: BoxConstraints(
-                maxHeight: MediaQuery.of(context).size.height * 0.9,
+      child: isTablet
+          ? GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Navigator.pop(context),
+              child: Material(
+                color: Colors.transparent,
+                child: Center(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                    child: Container(
+                      width: 540.sp,
+                      height: 650.sp,
+                      margin: EdgeInsets.all(24.sp),
+                      child: sheetContent,
+                    ),
+                  ),
+                ),
               ),
-              decoration: BoxDecoration(
-                color: AppColors.whiteColor,
-                borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-              ),
-              child: AnimatedPadding(
-                duration: const Duration(milliseconds: 150),
-                curve: Curves.easeOut,
-                padding: EdgeInsets.only(bottom: keyboardHeight),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 5.sp),
-                    Center(
-                      child: Container(
-                        width: 36.sp,
-                        height: 5.sp,
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFE2E8F0),
-                          borderRadius: BorderRadius.circular(100.r),
-                        ),
-                      ),
-                    ),
-                    _buildHeader(context),
-                    Flexible(
-                      child: ListView(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 24.sp,
-                          vertical: 10.sp,
-                        ),
-                        children: [
-                          _buildLabel('Subject'),
-                          SizedBox(height: 10.sp),
-                          _buildTextField(
-                            controller: _subjectController,
-                            hint: 'Describe your issue',
-                            maxLength: 100,
-                            hasShadow: true,
-                            borderColor: AppColors.borderOutlineColor,
-                          ),
-                          SizedBox(height: 18.sp),
-                          _buildLabel('Message'),
-                          SizedBox(height: 8.sp),
-                          _buildTextField(
-                            controller: _messageController,
-                            hint: 'Please describe your issue in detail...',
-                            maxLines: 6,
-                            maxLength: 1000,
-                            hasShadow: false,
-                            borderColor: AppColors.borderDashedOutlineColor,
-                          ),
-                          SizedBox(height: 18.sp),
-                          _buildAttachmentSection(),
-                          SizedBox(height: 32.sp),
-                        ],
-                      ),
-                    ),
-                    Divider(
-                      color: AppColors.borderOutlineColor,
-                      thickness: 1.sp,
-                    ),
-                    _buildBottomButton(context),
-                  ],
+            )
+          : GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => Navigator.pop(context),
+              child: Padding(
+                padding: EdgeInsets.only(top: 139.sp),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                  child: sheetContent,
                 ),
               ),
             ),
-          ),
-        ),
-      ),
     );
   }
 

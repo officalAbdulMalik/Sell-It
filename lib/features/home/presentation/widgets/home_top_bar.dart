@@ -14,11 +14,13 @@ import 'package:cell_it/features/notifications/presentation/bloc/notification_st
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 
+import 'package:cell_it/features/home/presentation/widgets/home_location_row.dart';
+
 class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeTopBar({super.key});
 
   @override
-  Size get preferredSize => Size.fromHeight(ScreenUtil().screenWidth > 600 ? 38.sp : 75.sp);
+  Size get preferredSize => Size.fromHeight(ScreenUtil().screenWidth > 600 ? 70.sp : 75.sp);
 
   @override
   Widget build(BuildContext context) {
@@ -26,14 +28,14 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
 
     return SafeArea(
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: isTablet ? 12.sp : 16.sp),
+        padding: EdgeInsets.symmetric(horizontal: isTablet ? 16.sp : 16.sp),
         color: AppColors.whiteColor,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(height: isTablet ? 2.sp : 4.sp),
+            SizedBox(height: isTablet ? 4.sp : 4.sp),
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
@@ -44,11 +46,11 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                     children: [
                       Text(
                         'Sell It',
-                        style: AppTextStyles.title.copyWith(fontSize: isTablet ? 8.sp : 20.sp),
+                        style: AppTextStyles.title.copyWith(fontSize: isTablet ? 20.sp : 20.sp),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      SizedBox(height: isTablet ? 1.sp : 2.sp),
+                      SizedBox(height: isTablet ? 2.sp : 2.sp),
                       BlocBuilder<ProfileBloc, ProfileState>(
                         builder: (context, state) {
                           String name = 'User';
@@ -61,7 +63,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                           return Text(
                             'Welcome back, $name',
                             style: AppTextStyles.bodyMedium16.copyWith(
-                              fontSize: isTablet ? 5.sp : 12.sp,
+                              fontSize: isTablet ? 13.sp : 12.sp,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -71,6 +73,10 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                     ],
                   ),
                 ),
+                if (isTablet) ...[
+                  const HomeLocationRow(),
+                  SizedBox(width: 14.sp),
+                ],
                 GestureDetector(
                   onTap: () {
                     AppBottomSheet.show(
@@ -83,7 +89,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                   },
                   child: const _HeaderActionButton(imagePath: AppImages.info),
                 ),
-                SizedBox(width: isTablet ? 8.sp : 14.sp),
+                SizedBox(width: isTablet ? 12.sp : 14.sp),
                 GestureDetector(
                   onTap: () {
                     context.read<NotificationBloc>().add(FetchNotifications());
@@ -107,7 +113,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                   ),
                 ),
                 if (isTablet) ...[
-                  SizedBox(width: 8.sp),
+                  SizedBox(width: 12.sp),
                   BlocBuilder<ProfileBloc, ProfileState>(
                     builder: (context, state) {
                       String initials = 'U';
@@ -126,8 +132,8 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                         clipBehavior: Clip.none,
                         children: [
                           Container(
-                            height: 20.sp,
-                            width: 20.sp,
+                            height: 42.sp,
+                            width: 42.sp,
                             decoration: const BoxDecoration(
                               color: AppColors.primaryColor,
                               shape: BoxShape.circle,
@@ -138,22 +144,22 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                               style: TextStyle(
                                 color: AppColors.whiteColor,
                                 fontWeight: FontWeight.w600,
-                                fontSize: 7.sp,
+                                fontSize: 14.sp,
                               ),
                             ),
                           ),
                           Positioned(
                             right: 0,
-                            bottom: 1.sp,
+                            bottom: 2.sp,
                             child: Container(
-                              height: 6.sp,
-                              width: 6.sp,
+                              height: 10.sp,
+                              width: 10.sp,
                               decoration: BoxDecoration(
                                 color: AppColors.liveColor,
                                 shape: BoxShape.circle,
                                 border: Border.all(
                                   color: AppColors.whiteColor,
-                                  width: 1,
+                                  width: 1.5,
                                 ),
                               ),
                             ),
@@ -186,8 +192,8 @@ class _HeaderActionButton extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Container(
-          height: isTablet ? 20.sp : 46.sp,
-          width: isTablet ? 20.sp : 46.sp,
+          height: isTablet ? 42.sp : 46.sp,
+          width: isTablet ? 42.sp : 46.sp,
           alignment: Alignment.center,
           decoration: const BoxDecoration(
             color: AppColors.bgColor,
@@ -195,18 +201,18 @@ class _HeaderActionButton extends StatelessWidget {
           ),
           child: Image.asset(
             imagePath,
-            height: isTablet ? 10.sp : 20.sp,
-            width: isTablet ? 10.sp : 20.sp,
+            height: isTablet ? 20.sp : 20.sp,
+            width: isTablet ? 20.sp : 20.sp,
             fit: BoxFit.contain,
           ),
         ),
         if (badgeCount != null)
           Positioned(
             right: -2.sp,
-            top: isTablet ? -3.sp : -7.sp,
+            top: isTablet ? -4.sp : -7.sp,
             child: Container(
-              width: isTablet ? 10.sp : 17.sp,
-              height: isTablet ? 10.sp : 18.sp,
+              width: isTablet ? 16.sp : 17.sp,
+              height: isTablet ? 16.sp : 18.sp,
               decoration: const BoxDecoration(
                 color: AppColors.redColor1,
                 shape: BoxShape.circle,
@@ -216,7 +222,7 @@ class _HeaderActionButton extends StatelessWidget {
                 '$badgeCount',
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
-                  fontSize: isTablet ? 5.sp : 10.sp,
+                  fontSize: isTablet ? 9.sp : 10.sp,
                   fontWeight: FontWeight.w500,
                   color: AppColors.whiteColor,
                 ),

@@ -68,9 +68,9 @@ class _HomeScreenState extends State<HomeScreen> {
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsets.fromLTRB(
-              16.sp,
+              Responsive.isTablet(context) ? 20.sp : 16.sp,
               Responsive.isTablet(context) ? 12.sp : 17.sp,
-              16.sp,
+              Responsive.isTablet(context) ? 20.sp : 16.sp,
               160.sp,
             ),
             child: Column(

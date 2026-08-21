@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class CreateListingScreen extends StatefulWidget {
   final int currentStep;
@@ -44,19 +45,21 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     );
   }
 
-  /// Record a new video with the camera.
   Future<void> _recordVideo() async {
     try {
-      final XFile? video = await _picker.pickVideo(source: ImageSource.camera);
+      final XFile? video = await _picker.pickVideo(
+        source: ImageSource.camera,
+        maxDuration: const Duration(seconds: 60),
+      );
       if (video != null) {
         _startAnalysis(video.path);
       }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'Camera permissions denied. Please enable them in settings.',
+              'Camera unavailable or permission denied: ${e.toString()}',
             ),
           ),
         );
@@ -116,189 +119,208 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
 
   @override
   Widget build(BuildContext context) {
-    
+    if (Responsive.isTablet(context)) {
+      return _buildTabletLayout();
+    }
     return _buildMobileLayout();
   }
 
   Widget _buildTabletLayout() {
-    return Center(
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 1000),
-        decoration: const BoxDecoration(color: AppColors.bgColor),
+    return Scaffold(
+      backgroundColor: AppColors.bgColor,
+      body: SafeArea(
         child: Column(
           children: [
-            SafeArea(
-              bottom: false,
-              child: CustomTabletStepHeader(
-                title: 'Create Listing',
-                currentStep: widget.currentStep,
-                totalSteps: widget.totalSteps,
-              ),
+            CustomTabletStepHeader(
+              title: 'Create Listing',
+              currentStep: widget.currentStep,
+              totalSteps: widget.totalSteps,
             ),
             Expanded(
-              child: SingleChildScrollView(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 58.sp),
-                  child: Column(
-                    children: [
-                      SizedBox(height: 160.sp),
-                      // Upload Box
-                      DottedBorder(
-                        color: AppColors.stepperTextColor.withValues(alpha: 55),
-                        strokeWidth: 1,
-                        dashPattern: const [6, 4],
-                        borderType: BorderType.RRect,
-                        radius: Radius.circular(22.r),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  return SingleChildScrollView(
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(
+                        minHeight: constraints.maxHeight,
+                      ),
+                      child: Center(
                         child: Container(
-                          width: double.infinity,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF2F4FE),
-                            borderRadius: BorderRadius.circular(22.r),
+                          constraints: BoxConstraints(maxWidth: 680.sp),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 24.sp,
+                            vertical: 32.sp,
                           ),
-                          padding: EdgeInsets.symmetric(vertical: 60.sp),
                           child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              Container(
-                                width: 66.sp,
-                                height: 66.sp,
-                                decoration: BoxDecoration(
-                                  color: AppColors.stepperTextColor,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      offset: Offset(0, 10),
-                                      blurRadius: 24,
-                                      spreadRadius: 0,
-                                      color: Color(
-                                        0xff4B5AF7,
-                                      ).withValues(alpha: 0.30),
-                                    ),
-                                  ],
-                                ),
-                                child: Padding(
-                                  padding: const EdgeInsets.all(18.0),
-                                  child: Image.asset(
-                                    // height: 26.sp,
-                                    // width: 26.sp,
-                                    //  fit: BoxFit.contain,
-                                    AppImages.uploadprofile,
-                                  ),
-                                ),
-                              ),
-                              SizedBox(height: 15.sp),
-                              Text(
-                                'Drag & drop your video here',
-                                style: AppTextStyles.title1.copyWith(
-                                  fontSize: 18.sp,
-                                  color: AppColors.black17191F,
-                                ),
-                              ),
-                              SizedBox(height: 15.sp),
-                              Text(
-                                'Add one video up to 60 seconds and up to 10 photos—\nyou can select multiple files at once',
-                                textAlign: TextAlign.center,
-                                style: AppTextStyles.bodyMedium17.copyWith(
-                                  fontSize: 14.sp,
-                                  color: AppColors.textColor7D828F,
-                                ),
-                              ),
-                              SizedBox(height: 15.sp),
-                              ElevatedButton(
-                                onPressed: _pickFromLibrary,
-                                style: ElevatedButton.styleFrom(
-                                  backgroundColor: AppColors.stepperTextColor,
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12.r),
+                              // Upload Box
+                              DottedBorder(
+                                color: AppColors.stepperTextColor
+                                    .withValues(alpha: 0.35),
+                                strokeWidth: 1.5,
+                                dashPattern: const [6, 4],
+                                borderType: BorderType.RRect,
+                                radius: Radius.circular(20.r),
+                                child: Container(
+                                  width: double.infinity,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFF3F6FF),
+                                    borderRadius: BorderRadius.circular(20.r),
                                   ),
                                   padding: EdgeInsets.symmetric(
-                                    horizontal: 27.sp,
-                                    vertical: 14.sp,
+                                    vertical: 44.sp,
+                                    horizontal: 24.sp,
                                   ),
-                                ),
-                                child: Text(
-                                  'Browse files',
-                                  style: AppTextStyles.buttonText4.copyWith(
-                                    color: Colors.white,
-                                    fontSize: 14.sp,
+                                  child: Column(
+                                    children: [
+                                      Container(
+                                        width: 60.sp,
+                                        height: 60.sp,
+                                        decoration: BoxDecoration(
+                                          color: AppColors.stepperTextColor,
+                                          shape: BoxShape.circle,
+                                          boxShadow: [
+                                            BoxShadow(
+                                              offset: const Offset(0, 8),
+                                              blurRadius: 20,
+                                              color: const Color(0xFF4B5AF7)
+                                                  .withValues(alpha: 0.30),
+                                            ),
+                                          ],
+                                        ),
+                                        child: Icon(
+                                          Icons.file_upload_outlined,
+                                          color: Colors.white,
+                                          size: 30.sp,
+                                        ),
+                                      ),
+                                      SizedBox(height: 18.sp),
+                                      Text(
+                                        'Drag & drop your video here',
+                                        style: AppTextStyles.title1.copyWith(
+                                          fontSize: 18.sp,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.black17191F,
+                                        ),
+                                      ),
+                                      SizedBox(height: 12.sp),
+                                      Text(
+                                        'Add one video up to 60 seconds and up to 10 photos—\nyou can select multiple files at once',
+                                        textAlign: TextAlign.center,
+                                        style: AppTextStyles.bodyMedium17
+                                            .copyWith(
+                                          fontSize: 13.sp,
+                                          height: 1.5,
+                                          color: AppColors.textColor7D828F,
+                                        ),
+                                      ),
+                                      SizedBox(height: 20.sp),
+                                      ElevatedButton(
+                                        onPressed: _pickFromLibrary,
+                                        style: ElevatedButton.styleFrom(
+                                          backgroundColor:
+                                              AppColors.stepperTextColor,
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius:
+                                                BorderRadius.circular(10.r),
+                                          ),
+                                          padding: EdgeInsets.symmetric(
+                                            horizontal: 32.sp,
+                                            vertical: 14.sp,
+                                          ),
+                                          elevation: 0,
+                                        ),
+                                        child: Text(
+                                          'Browse files',
+                                          style: AppTextStyles.buttonText4
+                                              .copyWith(
+                                            color: Colors.white,
+                                            fontSize: 14.sp,
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                      SizedBox(height: 16.sp),
+                                      Text(
+                                        'MP4 · MOV · MKV · WebM · AVI',
+                                        style:
+                                            AppTextStyles.bodyMedium15.copyWith(
+                                          color: AppColors.textColorA6ABB8,
+                                          fontSize: 12.sp,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
-                              SizedBox(height: 15.sp),
-                              Text(
-                                'MP4 · MOV · MKV · WebM · AVI',
-                                style: AppTextStyles.bodyMedium15.copyWith(
-                                  color: AppColors.textColorA6ABB8,
-                                  fontSize: 12.sp,
+                              SizedBox(height: 24.sp),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Container(
+                                    height: 1,
+                                    width: 160.sp,
+                                    color: const Color(0xFFCBD5E1),
+                                  ),
+                                  Padding(
+                                    padding:
+                                        EdgeInsets.symmetric(horizontal: 16.sp),
+                                    child: Text(
+                                      'OR',
+                                      style:
+                                          AppTextStyles.bodyMedium18.copyWith(
+                                        fontSize: 13.sp,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.textColorA6ABB8,
+                                      ),
+                                    ),
+                                  ),
+                                  Container(
+                                    height: 1,
+                                    width: 160.sp,
+                                    color: const Color(0xFFCBD5E1),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 24.sp),
+                              OutlinedButton.icon(
+                                onPressed: _recordVideo,
+                                icon: Icon(
+                                  Icons.videocam_outlined,
+                                  color: AppColors.black17191F,
+                                  size: 20.sp,
+                                ),
+                                label: Text(
+                                  'Record with webcam',
+                                  style: AppTextStyles.buttonText4.copyWith(
+                                    color: AppColors.black17191F,
+                                    fontSize: 14.sp,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                style: OutlinedButton.styleFrom(
+                                  side: const BorderSide(
+                                      color: Color(0xFFE2E8F0)),
+                                  backgroundColor: Colors.white,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(10.r),
+                                  ),
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: 24.sp,
+                                    vertical: 14.sp,
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
                       ),
-                      SizedBox(height: 15.sp),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            height: 1.5,
-                            width: 220.sp,
-                            color: AppColors.textColorA6ABB8,
-                          ),
-                          Padding(
-                            padding: EdgeInsets.symmetric(horizontal: 16.sp),
-                            child: Text(
-                              'OR',
-                              style: AppTextStyles.bodyMedium18.copyWith(
-                                fontSize: 15.sp,
-                                color: AppColors.textColorA6ABB8,
-                              ),
-                            ),
-                          ),
-                          Container(
-                            height: 1.5,
-                            width: 220.sp,
-                            color: AppColors.textColorA6ABB8,
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 15.sp),
-                      OutlinedButton.icon(
-                        onPressed: _recordVideo,
-                        icon: Container(
-                          height: 18.sp,
-                          width: 18.sp,
-                          decoration: BoxDecoration(
-                            // color: AppColors.black17191F,
-                            borderRadius: BorderRadius.circular(4.r),
-                          ),
-                          child: Image.asset(
-                            AppImages.videoIcon,
-                            // color: AppColors.whiteColor,
-                            height: 17.sp,
-                            width: 19.sp,
-                          ),
-                        ),
-                        label: Text(
-                          'Record with webcam',
-                          style: AppTextStyles.buttonText4.copyWith(
-                            color: AppColors.black17191F,
-                            fontSize: 14.sp,
-                          ),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Color(0xFFE2E8F0)),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 22.sp,
-                            vertical: 13.sp,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                    ),
+                  );
+                },
               ),
             ),
           ],

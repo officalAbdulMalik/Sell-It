@@ -48,28 +48,28 @@ class SellerProfileCard extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.all(isTablet ? 10.sp : 16.sp),
+        padding: EdgeInsets.all(isTablet ? 16.sp : 16.sp),
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
-          borderRadius: BorderRadius.circular(isTablet ? 10.r : 16.r),
+          borderRadius: BorderRadius.circular(12.r),
         ),
         child: Row(
           children: [
             Stack(
               children: [
                 Container(
-                  width: isTablet ? 24.sp : 48.sp,
-                  height: isTablet ? 24.sp : 48.sp,
+                  width: isTablet ? 48.sp : 48.sp,
+                  height: isTablet ? 48.sp : 48.sp,
                   decoration: BoxDecoration(
                     color: AppColors.stepperTextColor, // Indigo blue
-                    borderRadius: BorderRadius.circular(isTablet ? 6.r : 12.r),
+                    borderRadius: BorderRadius.circular(12.r),
                   ),
                   alignment: Alignment.center,
                   child: Text(
                     _getInitials(displayName),
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
-                      fontSize: isTablet ? 7.sp : 14.sp,
+                      fontSize: isTablet ? 16.sp : 14.sp,
                       fontWeight: FontWeight.w700,
                       color: AppColors.whiteColor,
                     ),
@@ -80,8 +80,8 @@ class SellerProfileCard extends StatelessWidget {
                     right: -2.sp,
                     bottom: -2.sp,
                     child: Container(
-                      width: isTablet ? 8.sp : 14.sp,
-                      height: isTablet ? 8.sp : 14.sp,
+                      width: isTablet ? 14.sp : 14.sp,
+                      height: isTablet ? 14.sp : 14.sp,
                       decoration: BoxDecoration(
                         color: AppColors.activeStatusColor, // Green dot
                         shape: BoxShape.circle,
@@ -94,7 +94,7 @@ class SellerProfileCard extends StatelessWidget {
                   ),
               ],
             ),
-            SizedBox(width: isTablet ? 10.sp : 16.sp),
+            SizedBox(width: isTablet ? 14.sp : 16.sp),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,14 +102,16 @@ class SellerProfileCard extends StatelessWidget {
                   Text(
                     displayName,
                     style: AppTextStyles.title3.copyWith(
-                      fontSize: isTablet ? 5.5.sp : null,
+                      fontSize: isTablet ? 15.sp : null,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  SizedBox(height: isTablet ? 2.sp : 4.sp),
+                  SizedBox(height: isTablet ? 4.sp : 4.sp),
                   Text(
                     'Member since $_formattedMemberSince · $listingCount listings',
                     style: AppTextStyles.bodyMedium20.copyWith(
-                      fontSize: isTablet ? 4.5.sp : null,
+                      fontSize: isTablet ? 12.sp : null,
+                      color: AppColors.cardLightTextColor,
                     ),
                   ),
                 ],

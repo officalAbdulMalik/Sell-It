@@ -28,20 +28,32 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
   bool _isHolding = false;
   bool _isInitializing = false;
 
+  bool get _isControllerValid {
+    if (_videoController == null) return false;
+    try {
+      return _videoController!.value.isInitialized;
+    } catch (_) {
+      return false;
+    }
+  }
+
   @override
   void dispose() {
-    // DO NOT dispose the controller here; the VideoCacheManager owns it.
-    _videoController?.pause();
+    try {
+      if (_isControllerValid) {
+        _videoController?.pause();
+      }
+    } catch (_) {}
     super.dispose();
   }
 
   void _checkPlayState() {
-    if (widget.videoUrl.isEmpty) return;
+    if (widget.videoUrl.isEmpty || !mounted) return;
 
     bool shouldPlay = _isVisible || _isHolding;
 
     if (shouldPlay) {
-      if (_videoController == null && !_isInitializing) {
+      if ((_videoController == null || !_isControllerValid) && !_isInitializing) {
         _isInitializing = true;
         VideoCacheManager()
             .getController(widget.videoUrl)
@@ -52,13 +64,16 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
                 _isVideoInitialized = true;
                 _isInitializing = false;
               });
-              _videoController?.setLooping(true);
-              // Double check if we still should play after initialization
-              if (_isVisible || _isHolding) {
-                _videoController?.setVolume(0.0).then((_) {
-                  _videoController?.play();
-                });
-              }
+              try {
+                _videoController?.setLooping(true);
+                if (_isVisible || _isHolding) {
+                  _videoController?.setVolume(0.0).then((_) {
+                    if (mounted && _isControllerValid) {
+                      _videoController?.play();
+                    }
+                  }).catchError((_) {});
+                }
+              } catch (_) {}
             })
             .catchError((_) {
               if (mounted) {
@@ -67,20 +82,26 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
                 });
               }
             });
-      } else if (_isVideoInitialized) {
-        _videoController?.setVolume(0.0).then((_) {
-          _videoController?.play();
-        });
+      } else if (_isVideoInitialized && _isControllerValid) {
+        try {
+          _videoController?.setVolume(0.0).then((_) {
+            if (mounted && _isControllerValid) {
+              _videoController?.play();
+            }
+          }).catchError((_) {});
+        } catch (_) {}
       }
     } else {
-      if (_videoController != null && _isVideoInitialized) {
-        _videoController?.pause();
+      if (_videoController != null && _isControllerValid) {
+        try {
+          _videoController?.pause();
+        } catch (_) {}
       }
     }
   }
 
   void _handleVisibilityChanged(VisibilityInfo info) {
-    if (widget.videoUrl.isEmpty) return;
+    if (widget.videoUrl.isEmpty || !mounted) return;
 
     bool wasVisible = _isVisible;
     _isVisible = info.visibleFraction > widget.visibleFractionThreshold;
@@ -89,9 +110,6 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
       if (mounted) setState(() {});
       _checkPlayState();
     }
-
-    // Do NOT dispose the controller here to keep it cached.
-    // _checkPlayState() already pauses it if shouldPlay is false.
   }
 
   @override
@@ -101,6 +119,7 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
     }
 
     bool shouldPlay = _isVisible || _isHolding;
+    final bool valid = _isControllerValid;
 
     return VisibilityDetector(
       key: Key(widget.visibilityKey),
@@ -132,15 +151,11 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
           }
         },
         child: AnimatedOpacity(
-          opacity: shouldPlay && _isVideoInitialized && _videoController != null
-              ? 1.0
-              : 0.0,
+          opacity: shouldPlay && valid ? 1.0 : 0.0,
           duration: const Duration(milliseconds: 300),
-          child: (_isVideoInitialized &&
-                  _videoController != null &&
-                  _videoController!.value.isInitialized &&
+          child: valid &&
                   _videoController!.value.size.width > 0 &&
-                  _videoController!.value.size.height > 0)
+                  _videoController!.value.size.height > 0
               ? SizedBox.expand(
                   child: FittedBox(
                     fit: widget.fit,

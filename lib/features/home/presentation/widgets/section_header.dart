@@ -21,7 +21,7 @@ class SectionHeader extends StatelessWidget {
           child: Text(
             title,
             style: AppTextStyles.title2.copyWith(
-              fontSize: isTablet ? 6.sp : 16.sp,
+              fontSize: isTablet ? 14.sp : 16.sp,
             ),
           ),
         ),
@@ -32,7 +32,7 @@ class SectionHeader extends StatelessWidget {
               'See All',
               style: AppTextStyles.title3.copyWith(
                 color: AppColors.stepperTextColor,
-                fontSize: isTablet ? 4.5.sp : null,
+                fontSize: isTablet ? 12.sp : null,
               ),
             ),
           ),

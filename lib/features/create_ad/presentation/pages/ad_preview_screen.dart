@@ -19,6 +19,7 @@ import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_event
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class AdPreviewScreen extends StatefulWidget {
   /// When provided, shows the real user video.
@@ -102,7 +103,9 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
           },
           builder: (context, state) {
             final isLoading = state is UpdateAssessmentLoading;
-            
+            if (Responsive.isTablet(context)) {
+              return _buildTabletLayout(isLoading, context);
+            }
             return _buildMobileLayout(isLoading, context);
           },
         ),

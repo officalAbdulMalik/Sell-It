@@ -141,10 +141,10 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
     return Container(
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(isTablet ? 10.r : 10.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: AppColors.whiteColor.withValues(alpha: 0.7)),
       ),
-      padding: EdgeInsets.all(isTablet ? 10.sp : 16.sp),
+      padding: EdgeInsets.all(isTablet ? 16.sp : 16.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -155,7 +155,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                 child: Text(
                   ad.price,
                   style: AppTextStyles.title.copyWith(
-                    fontSize: isTablet ? 10.sp : 24.sp,
+                    fontSize: isTablet ? 20.sp : 24.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColors.titleTextColor,
                   ),
@@ -166,34 +166,34 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
               ),
             ],
           ),
-          SizedBox(height: isTablet ? 2.sp : 4.sp),
+          SizedBox(height: isTablet ? 4.sp : 4.sp),
           Text(
             ad.title,
             style: AppTextStyles.title2.copyWith(
               color: AppColors.titleTextColor,
               fontWeight: FontWeight.w600,
-              fontSize: isTablet ? 5.5.sp : 14.sp,
+              fontSize: isTablet ? 15.sp : 14.sp,
             ),
           ),
-          SizedBox(height: isTablet ? 6.sp : 10.sp),
+          SizedBox(height: isTablet ? 8.sp : 10.sp),
           Row(
             children: [
               Icon(
                 Icons.location_on_outlined,
-                size: isTablet ? 5.sp : 14.sp,
+                size: isTablet ? 16.sp : 14.sp,
                 color: AppColors.stepperTextColor,
               ),
-              SizedBox(width: 2.sp),
+              SizedBox(width: 4.sp),
               Text(
                 '${ad.location}  ',
                 style: AppTextStyles.descriptions.copyWith(
                   color: AppColors.cardLightTextColor,
-                  fontSize: isTablet ? 4.5.sp : 12.sp,
+                  fontSize: isTablet ? 13.sp : 12.sp,
                 ),
               ),
               Icon(
                 Icons.chevron_right,
-                size: isTablet ? 5.sp : 14.sp,
+                size: isTablet ? 16.sp : 14.sp,
                 color: AppColors.stepperTextColor,
               ),
               const Spacer(),
@@ -201,7 +201,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                 ad.date,
                 style: AppTextStyles.descriptions.copyWith(
                   color: AppColors.cardLightTextColor,
-                  fontSize: isTablet ? 4.5.sp : 12.sp,
+                  fontSize: isTablet ? 13.sp : 12.sp,
                 ),
               ),
             ],
@@ -232,7 +232,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12.r),
                   child: SizedBox(
-                    height: 180.sp,
+                    height: 280.sp,
                     width: double.infinity,
                     child: ImageHeader(
                       imageUrl: ad.imageUrl,
@@ -240,9 +240,9 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                     ),
                   ),
                 ),
-                SizedBox(height: 10.sp),
+                SizedBox(height: 12.sp),
                 Container(
-                  height: 32.sp,
+                  height: 40.sp,
                   decoration: BoxDecoration(
                     color: AppColors.whiteColor,
                     borderRadius: BorderRadius.circular(8.r),
@@ -252,14 +252,14 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
                     padding: EdgeInsets.zero,
-                    labelPadding: EdgeInsets.symmetric(horizontal: 12.sp),
+                    labelPadding: EdgeInsets.symmetric(horizontal: 16.sp),
                     indicator: UnderlineTabIndicator(
                       borderRadius: BorderRadius.vertical(
                         top: Radius.circular(99.r),
                       ),
                       borderSide: BorderSide(
                         color: AppColors.stepperTextColor,
-                        width: 2.0,
+                        width: 2.5,
                       ),
                       insets: EdgeInsets.symmetric(horizontal: -4.sp),
                     ),
@@ -267,17 +267,17 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                     unselectedLabelColor: AppColors.cardLightTextColor,
                     labelStyle: AppTextStyles.descriptions2.copyWith(
                       fontWeight: FontWeight.w700,
-                      fontSize: 5.5.sp,
+                      fontSize: 13.sp,
                     ),
                     unselectedLabelStyle: AppTextStyles.descriptions.copyWith(
                       fontWeight: FontWeight.w500,
-                      fontSize: 5.5.sp,
+                      fontSize: 13.sp,
                     ),
                     dividerColor: Colors.transparent,
-                    tabs: _tabs.map((t) => Tab(text: t, height: 32.sp)).toList(),
+                    tabs: _tabs.map((t) => Tab(text: t, height: 40.sp)).toList(),
                   ),
                 ),
-                SizedBox(height: 10.sp),
+                SizedBox(height: 12.sp),
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 250),
                   child: isRejectedOrPending
@@ -319,7 +319,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
           backgroundColor: AppColors.whiteColor,
           elevation: 0,
           leading: IconButton(
-            icon: Image.asset(AppImages.arrowleft, height: 12.sp, width: 12.sp),
+            icon: Image.asset(AppImages.arrowleft, height: 24.sp, width: 24.sp),
             onPressed: () {
               if (widget.onBackTap != null) {
                 widget.onBackTap!();
@@ -372,7 +372,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                 );
               },
             ),
-            SizedBox(width: 4.sp),
+            SizedBox(width: 8.sp),
           ],
         ),
         body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
@@ -844,23 +844,23 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
     return PopupMenuItem<String>(
       value: value,
       padding: EdgeInsets.symmetric(
-        horizontal: isTablet ? 8.sp : 16.sp,
-        vertical: isTablet ? 4.sp : 8.sp,
+        horizontal: isTablet ? 14.sp : 16.sp,
+        vertical: isTablet ? 8.sp : 8.sp,
       ),
-      height: isTablet ? 26.sp : 48.sp,
+      height: isTablet ? 44.sp : 48.sp,
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Container(
-            width: isTablet ? 14.sp : 32.sp,
-            height: isTablet ? 14.sp : 32.sp,
+            width: isTablet ? 30.sp : 32.sp,
+            height: isTablet ? 30.sp : 32.sp,
             decoration: BoxDecoration(
               color: isDestructive
                   ? AppColors.bannerColor1
                   : const Color(0xFFF1F1F1),
-              borderRadius: BorderRadius.circular(isTablet ? 4.r : 10.r),
+              borderRadius: BorderRadius.circular(isTablet ? 8.r : 10.r),
             ),
-            padding: EdgeInsets.all(isTablet ? 3.sp : 8.sp),
+            padding: EdgeInsets.all(isTablet ? 6.sp : 8.sp),
             child: Image.asset(
               imagePath,
               color: isDestructive
@@ -868,17 +868,18 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                   : AppColors.titleTextColor,
             ),
           ),
-          SizedBox(width: isTablet ? 6.sp : 12.sp),
+          SizedBox(width: isTablet ? 10.sp : 12.sp),
           Text(
             label,
             style: AppTextStyles.bodyMedium19.copyWith(
-              fontSize: isTablet ? 5.5.sp : 14.sp,
+              fontSize: isTablet ? 13.sp : 14.sp,
+              fontWeight: FontWeight.w600,
               color: isDestructive
                   ? AppColors.redColor1
                   : AppColors.titleTextColor,
             ),
           ),
-          SizedBox(width: isTablet ? 8.sp : 24.sp),
+          SizedBox(width: isTablet ? 16.sp : 24.sp),
         ],
       ),
     );
@@ -905,7 +906,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
     final isTablet = Responsive.isTablet(context);
     final RelativeRect position = RelativeRect.fromRect(
       Rect.fromLTRB(
-        topLeft.dx - (isTablet ? 100.sp : 120.sp),
+        topLeft.dx - (isTablet ? 160.sp : 120.sp),
         bottomRight.dy + (isTablet ? 4.sp : 8.sp),
         bottomRight.dx,
         bottomRight.dy + (isTablet ? 4.sp : 8.sp),
