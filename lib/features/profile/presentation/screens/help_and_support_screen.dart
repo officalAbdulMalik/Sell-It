@@ -69,7 +69,7 @@ class HelpAndSupportScreen extends StatelessWidget {
                     subtitle: 'Invite your friends to buy and sell',
                     onTap: () {
                       Share.share(
-                        'Check out Cell IT app! Invite your friends to buy and sell.\n\nTest this Deep Link:\ncellit://category/mobile',
+                        'Check out Cell IT app! Invite your friends to buy and sell.\n\nOpen in app:\nhttps://cell-it-7ba63.web.app/category/mobile',
                       );
                     },
                   ),

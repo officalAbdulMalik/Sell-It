@@ -65,7 +65,7 @@ class PublicProfileScreen extends StatelessWidget {
                     if (state is PublicProfileLoaded) {
                       final profile = state.profileData.profile;
                       final name = profile?.name ?? l10n.unknownUser;
-                      final url = 'cellit://user/${profile?.id ?? ''}';
+                      final url = 'https://cell-it-7ba63.web.app/user/${profile?.id ?? ''}';
                       SharePlus.instance.share(
                         ShareParams(
                           text:

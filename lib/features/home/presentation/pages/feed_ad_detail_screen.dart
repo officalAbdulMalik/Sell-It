@@ -238,7 +238,7 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
         ? ad.aiAnalysis.detectedCondition
         : 'Used';
 
-    final deepLink = 'cellit://ad/${ad.id}';
+    final deepLink = 'https://cell-it-7ba63.web.app/ad/${ad.id}';
     final text =
         '📱 Check out this listing on Cell It!\n\n'
         '🔥 Item: ${ad.displayTitle}\n'
