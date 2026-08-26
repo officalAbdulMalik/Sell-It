@@ -65,7 +65,7 @@ class PublicProfileScreen extends StatelessWidget {
                     if (state is PublicProfileLoaded) {
                       final profile = state.profileData.profile;
                       final name = profile?.name ?? l10n.unknownUser;
-                      final url = 'cellit://user/${profile?.id ?? ''}';
+                      final url = 'https://cell-it-7ba63.web.app/user/${profile?.id ?? ''}';
                       SharePlus.instance.share(
                         ShareParams(
                           text:
@@ -192,8 +192,11 @@ class PublicProfileScreen extends StatelessWidget {
                           MaterialPageRoute(
                             builder: (context) => AllListingsScreen(
                               title: l10n.publishedListings,
-                              listings: listings,
+                              initialListings: listings,
                               address: profile?.address ?? '',
+                              userId: profile?.id ?? '',
+                              listType: 'published',
+                              totalPages: data.publishedListings?.totalPages ?? 1,
                             ),
                           ),
                         );
@@ -220,8 +223,11 @@ class PublicProfileScreen extends StatelessWidget {
                           MaterialPageRoute(
                             builder: (context) => AllListingsScreen(
                               title: l10n.soldAdsTitle,
-                              listings: soldAds,
+                              initialListings: soldAds,
                               address: profile?.address ?? '',
+                              userId: profile?.id ?? '',
+                              listType: 'sold',
+                              totalPages: data.soldAds?.totalPages ?? 1,
                             ),
                           ),
                         );

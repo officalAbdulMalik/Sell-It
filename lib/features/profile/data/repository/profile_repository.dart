@@ -19,11 +19,14 @@ class ProfileRepository {
     return ProfileResponseModel.fromJson(response);
   }
 
-  Future<PublicProfileResponseModel> fetchPublicProfile(String id) async {
+  Future<PublicProfileResponseModel> fetchPublicProfile(
+    String id, {
+    int page = 1,
+  }) async {
     final token = TokenManager.instance.getToken() ?? '';
 
     final response = await _apiServices.getApiAuthorized(
-      ApiUrl.getPublicProfile(id),
+      ApiUrl.getPublicProfile(id, page: page),
       token,
     );
 

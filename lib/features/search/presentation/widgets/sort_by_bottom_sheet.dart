@@ -37,10 +37,10 @@ class SortByBottomSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final Map<String, String> sortOptions = {
       'newest': 'Newest first',
-      'price_low': 'Price: Low to High',
-      'price_high': 'Price: High to Low',
+      'priceLow': 'Price: Low to High',
+      'priceHigh': 'Price: High to Low',
       'nearest': 'Nearest to me',
-      'most_viewed': 'Most viewed',
+      'mostViewed': 'Most viewed',
       'trending': 'Trending',
     };
 

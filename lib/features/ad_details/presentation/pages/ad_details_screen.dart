@@ -442,7 +442,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
         GestureDetector(
           onTap: () {
             Share.share(
-              'Check out this amazing product: ${widget.product.title} for ${widget.product.price} on Cell It!\n\nTap the link below to view it in the app:\ncellit://ad/${widget.product.id}',
+              'Check out this amazing product: ${widget.product.title} for ${widget.product.price} on Cell It!\n\nTap the link below to view it in the app:\nhttps://cell-it-7ba63.web.app/ad/${widget.product.id}',
             );
           }, // Add real share logic if needed
           child: Container(

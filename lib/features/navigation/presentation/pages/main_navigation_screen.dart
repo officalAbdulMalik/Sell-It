@@ -33,6 +33,19 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     super.initState();
     _controller = PersistentTabController(initialIndex: widget.initialIndex);
     _myAdsBloc = MyAdsBloc(repository: MyAdsRepository())..add(GetMyAdsRequested());
+
+    // Mark the app as ready so subsequent deep links are handled immediately
+    DeepLinkService.isAppReady = true;
+
+    // Process any deep link that arrived during cold start.
+    // addPostFrameCallback fires after this screen is fully mounted and visible.
+    final pendingUri = DeepLinkService.pendingUri;
+    if (pendingUri != null) {
+      DeepLinkService.pendingUri = null; // consume
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        DeepLinkService().processPendingUri(pendingUri);
+      });
+    }
   }
 
   @override
