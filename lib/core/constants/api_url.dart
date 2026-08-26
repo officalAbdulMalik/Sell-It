@@ -35,7 +35,8 @@ class ApiUrl {
   //user info
   static const String getUserInfo = '$baseUrl/user/info';
   static const String getUserProfile = '$baseUrl/user/profile';
-  static String getPublicProfile(String id) => '$baseUrl/user/profile/$id';
+  static String getPublicProfile(String id, {int page = 1}) =>
+      '$baseUrl/user/profile/$id?page=$page';
   static const String updateUserInfo = '$baseUrl/user/update-info';
   static const String postReview = '$baseUrl/review/post';
   static const String postAppReview = '$baseUrl/app-reviews/post';

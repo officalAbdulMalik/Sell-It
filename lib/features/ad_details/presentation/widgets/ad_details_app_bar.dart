@@ -42,7 +42,7 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
               context: context,
               imageUrl: product.imageUrl,
               text:
-                  'Check out this amazing product: ${product.title} for ${product.price} on Cell It!\n\nTap the link below to view it in the app:\ncellit://ad/${product.id}',
+                  'Check out this amazing product: ${product.title} for ${product.price} on Cell It!\n\nTap the link below to view it in the app:\nhttps://cell-it-7ba63.web.app/ad/${product.id}',
             );
           },
           child: Container(

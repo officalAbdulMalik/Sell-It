@@ -456,7 +456,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                         ShareHelper.shareAd(
                           context: context,
                           imageUrl: ad.imageUrl,
-                          text: 'Check out this amazing product: ${ad.title} for ${ad.price} on Cell It!\n\nTap the link below to view it in the app:\ncellit://ad/${ad.id}',
+                          text: 'Check out this amazing product: ${ad.title} for ${ad.price} on Cell It!\n\nTap the link below to view it in the app:\nhttps://cell-it-7ba63.web.app/ad/${ad.id}',
                         );
                       },
                     ),

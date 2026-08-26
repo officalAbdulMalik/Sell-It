@@ -156,6 +156,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         SizedBox(width: 10.sp),
                         GestureDetector(
                           onTap: () async {
+                            FocusScope.of(context).unfocus();
                             await Navigator.of(
                               context,
                               rootNavigator: true,
@@ -510,7 +511,7 @@ class _SearchScreenState extends State<SearchScreen> {
             children: [
               RichText(
                 text: TextSpan(
-                  text: '${state.results.length} ',
+                  text: '${state.totalResults} ',
                   style: AppTextStyles.bodyMedium21.copyWith(
                     color: AppColors.blackColor,
                     fontSize: isLandscape ? 14 : 15.sp,
@@ -534,7 +535,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 child: Row(
                   children: [
                     Text(
-                      state.sortOption,
+                      _getSortDisplayName(state.sortOption),
                       style: AppTextStyles.title4.copyWith(
                         fontWeight: FontWeight.w500,
                         color: AppColors.recentColor,
@@ -728,5 +729,17 @@ class _SearchScreenState extends State<SearchScreen> {
         ),
       ),
     );
+  }
+
+  String _getSortDisplayName(String key) {
+    switch (key) {
+      case 'newest': return 'Newest first';
+      case 'priceLow': return 'Price: Low to High';
+      case 'priceHigh': return 'Price: High to Low';
+      case 'nearest': return 'Nearest to me';
+      case 'mostViewed': return 'Most viewed';
+      case 'trending': return 'Trending';
+      default: return 'Newest first';
+    }
   }
 }

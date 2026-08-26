@@ -22,32 +22,51 @@ class DeepLinkService {
   String? _lastProcessedLink;
   GlobalKey<NavigatorState>? _navigatorKey;
 
+  /// Tracks whether the app has finished splash and loaded the main navigation screen.
+  /// When false (cold start / splash active), deep links are stored in [pendingUri].
+  /// When true (warm start / app active), deep links are navigated immediately.
+  static bool isAppReady = false;
+
+  /// Stores a deep link URI received during cold start (before splash finishes).
+  /// MainNavigationScreen consumes this after it is fully rendered.
+  static Uri? pendingUri;
+
   void init(GlobalKey<NavigatorState> navigatorKey) {
     _navigatorKey = navigatorKey;
     _handleInitialUri();
     _handleIncomingUris();
   }
 
-  /// Handle deep link if app was completely closed (terminated)
+  /// Handle deep link if app was completely closed (cold start / terminated)
   Future<void> _handleInitialUri() async {
     try {
       final initialUri = await _appLinks.getInitialLink();
       if (initialUri != null) {
-        log('DeepLinkService: Received initial uri: $initialUri');
-        _processUri(initialUri);
+        log('DeepLinkService: Received initial uri: $initialUri (isAppReady: $isAppReady)');
+        if (!isAppReady) {
+          pendingUri = initialUri;
+        } else {
+          _processUri(initialUri);
+        }
       }
     } catch (e) {
       log('DeepLinkService: Failed to get initial uri: $e');
     }
   }
 
-  /// Handle incoming deep links while app is in background or foreground
+  /// Handle incoming deep links while app is in background or foreground (warm start)
   void _handleIncomingUris() {
     _linkSubscription = _appLinks.uriLinkStream.listen(
       (Uri? uri) {
         if (uri != null) {
-          log('DeepLinkService: Received incoming uri: $uri');
-          _processUri(uri);
+          log('DeepLinkService: Received incoming uri: $uri (isAppReady: $isAppReady)');
+          if (!isAppReady) {
+            // App is still on splash screen. Queue URI for MainNavigationScreen.
+            pendingUri = uri;
+          } else {
+            // App is running. Navigate immediately.
+            _processUri(uri);
+          }
         }
       },
       onError: (err) {
@@ -66,9 +85,8 @@ class DeepLinkService {
     }
     _lastProcessedLink = uriString;
 
-    // Reset duplicate checker after a delay (e.g. 2 seconds)
-    // to allow clicking the same link later if desired
-    Future.delayed(const Duration(seconds: 2), () {
+    // Reset duplicate checker after 1.5 seconds so user can click the link again if they want
+    Future.delayed(const Duration(milliseconds: 1500), () {
       if (_lastProcessedLink == uriString) {
         _lastProcessedLink = null;
       }
@@ -76,16 +94,8 @@ class DeepLinkService {
 
     final context = _navigatorKey?.currentContext;
     if (context == null) {
-      log(
-        'DeepLinkService: Navigator context is null. Cannot navigate. Will retry in 1s.',
-      );
-      // If the app is just starting, the context might not be ready yet.
-      Future.delayed(const Duration(seconds: 1), () {
-        final retryContext = _navigatorKey?.currentContext;
-        if (retryContext != null) {
-          _processUriWithContext(uri, retryContext);
-        }
-      });
+      log('DeepLinkService: Navigator context is null. Storing pendingUri: $uri');
+      pendingUri = uri;
       return;
     }
 
@@ -93,6 +103,7 @@ class DeepLinkService {
   }
 
   void _processUriWithContext(Uri uri, BuildContext context) {
+
     // For custom schemes (cellit://ad/123), the host is 'ad' and path is '/123'
     // For App Links (https://cellit.com/ad/123), the host is 'cellit.com' and path is '/ad/123'
 
@@ -105,7 +116,10 @@ class DeepLinkService {
 
     // If future migration to App Links uses cellit.com, we just ignore the domain segment
     if (segments.isNotEmpty &&
-        (segments[0] == 'cellit.com' || segments[0] == 'www.cellit.com')) {
+        (segments[0] == 'cellit.com' ||
+            segments[0] == 'www.cellit.com' ||
+            segments[0] == 'shy-discipline-780292.framer.app' ||
+            segments[0] == 'cell-it-7ba63.web.app')) {
       segments.removeAt(0);
     }
 
@@ -123,8 +137,8 @@ class DeepLinkService {
           if (segments.length > 1) {
             final adId = segments[1];
             // FeedAdDetailScreen handles its own API fetching (FeedAdFetchRequested) in initState
-            Navigator.push(
-              context,
+            // rootNavigator: true ensures we push over PersistentTabView's nested navigator
+            Navigator.of(context, rootNavigator: true).push(
               MaterialPageRoute(builder: (_) => FeedAdDetailScreen(id: adId)),
             );
           }
@@ -133,9 +147,7 @@ class DeepLinkService {
         case 'chat':
           if (segments.length > 1) {
             final chatId = segments[1];
-            // Passing it as adId to ConversationScreen as required by its constructor
-            Navigator.push(
-              context,
+            Navigator.of(context, rootNavigator: true).push(
               MaterialPageRoute(
                 builder: (_) => ConversationScreen(adId: chatId),
               ),
@@ -146,9 +158,7 @@ class DeepLinkService {
         case 'user':
           if (segments.length > 1) {
             final userId = segments[1];
-            // Wrapping PublicProfileScreen with BlocProvider and fetching data natively
-            Navigator.push(
-              context,
+            Navigator.of(context, rootNavigator: true).push(
               MaterialPageRoute(
                 builder: (_) => BlocProvider(
                   create: (context) =>
@@ -164,8 +174,7 @@ class DeepLinkService {
         case 'category':
           if (segments.length > 1) {
             final categoryName = segments[1];
-            Navigator.push(
-              context,
+            Navigator.of(context, rootNavigator: true).push(
               MaterialPageRoute(
                 builder: (_) => SearchScreen(initialCategory: categoryName),
               ),
@@ -181,6 +190,14 @@ class DeepLinkService {
       }
     } catch (e) {
       log('DeepLinkService: Navigation error: $e');
+    }
+  }
+
+  /// Called by SplashScreen after navigating to home, to process a cold-start deep link.
+  void processPendingUri(Uri uri) {
+    final context = _navigatorKey?.currentContext;
+    if (context != null) {
+      _processUriWithContext(uri, context);
     }
   }
 
