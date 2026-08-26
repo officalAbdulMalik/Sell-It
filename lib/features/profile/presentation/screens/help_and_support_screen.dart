@@ -1,4 +1,3 @@
-import 'package:cell_it/configs/components/custom_app_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';

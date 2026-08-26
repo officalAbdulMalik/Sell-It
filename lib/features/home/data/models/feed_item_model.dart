@@ -46,17 +46,22 @@ class FeedItemUser {
   final String id;
   final String name;
   final String email;
+  final String? phone;
 
   const FeedItemUser({
     required this.id,
     required this.name,
     required this.email,
+    this.phone,
   });
 
   factory FeedItemUser.fromJson(Map<String, dynamic> json) => FeedItemUser(
-    id: json['_id'] as String? ?? '',
+    id: json['_id'] as String? ?? json['id'] as String? ?? '',
     name: json['name'] as String? ?? '',
     email: json['email'] as String? ?? '',
+    phone: json['phone']?.toString() ??
+        json['phoneNumber']?.toString() ??
+        json['mobile']?.toString(),
   );
 }
 

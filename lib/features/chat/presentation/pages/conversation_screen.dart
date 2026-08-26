@@ -16,9 +16,7 @@ import 'package:cell_it/features/chat/presentation/bloc/room_bloc/room_state.dar
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_bloc.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_event.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_state.dart';
-import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
-import 'package:cell_it/features/navigation/presentation/widgets/app_bottom_bar.dart';
 import 'package:cell_it/features/report/presentation/bloc/report_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -70,7 +68,6 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   void _loadUser() {
     _currentUserId = _getCurrentUserId();
-    if (mounted) setState(() {});
   }
 
   String _getCurrentUserId() {

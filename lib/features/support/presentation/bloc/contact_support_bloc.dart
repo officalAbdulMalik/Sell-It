@@ -1,4 +1,6 @@
+import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cell_it/core/services/image_upload_service.dart';
 import 'package:cell_it/features/support/data/repository/contact_support_repository.dart';
 
 part 'contact_support_event.dart';
@@ -21,10 +23,22 @@ class ContactSupportBloc
   ) async {
     emit(state.copyWith(status: ContactSupportStatus.loading));
     try {
+      String? attachmentUrl = event.attachmentUrl;
+      if (attachmentUrl != null &&
+          attachmentUrl.isNotEmpty &&
+          !attachmentUrl.startsWith('http')) {
+        try {
+          final file = File(attachmentUrl);
+          if (await file.exists()) {
+            attachmentUrl = await ImageUploadService.upload(file);
+          }
+        } catch (_) {}
+      }
+
       await _repository.submitSupportRequest(
         subject: event.subject,
         message: event.message,
-        attachmentUrl: event.attachmentUrl,
+        attachmentUrl: attachmentUrl,
       ).timeout(
         const Duration(seconds: 15),
         onTimeout: () {

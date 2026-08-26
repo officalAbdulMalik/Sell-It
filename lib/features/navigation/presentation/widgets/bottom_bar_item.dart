@@ -7,7 +7,7 @@ import 'package:cell_it/core/utils/responsive.dart';
 
 class BottomBarItem extends StatelessWidget {
   final String label;
-  final String ImagePath;
+  final String imagePath;
   final String? activeImagePath;
   final bool isActive;
   final VoidCallback onTap;
@@ -16,7 +16,7 @@ class BottomBarItem extends StatelessWidget {
   const BottomBarItem({
     super.key,
     required this.label,
-    required this.ImagePath,
+    required this.imagePath,
     this.activeImagePath,
     required this.isActive,
     required this.onTap,
@@ -38,15 +38,17 @@ class BottomBarItem extends StatelessWidget {
         : (isActive ? activeColor : inactiveColor);
     final String currentImagePath = (isActive && activeImagePath != null)
         ? activeImagePath!
-        : ImagePath;
+        : imagePath;
 
     return Expanded(
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(isTablet ? 8.r : 18.r),
-        child: Padding(
+        child: Container(
+          alignment: Alignment.center,
           padding: EdgeInsets.symmetric(vertical: isTablet ? 1.sp : 2.sp),
           child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
             mainAxisSize: MainAxisSize.min,
             children: [
               Image.asset(
@@ -56,13 +58,18 @@ class BottomBarItem extends StatelessWidget {
                 fit: BoxFit.contain,
                 color: imageColor,
               ),
-              SizedBox(height: isTablet ? 2.sp : 4.sp),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.bodyMedium10.copyWith(
-                  color: inactiveColor,
-                  fontSize: isTablet ? 4.5.sp : null,
+              SizedBox(height: isTablet ? 1.5.sp : 3.sp),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  style: AppTextStyles.bodyMedium10.copyWith(
+                    color: inactiveColor,
+                    fontSize: isTablet ? 4.5.sp : 10.sp,
+                    height: 1.1,
+                  ),
                 ),
               ),
             ],

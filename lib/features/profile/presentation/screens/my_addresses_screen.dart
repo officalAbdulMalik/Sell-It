@@ -5,7 +5,6 @@ import 'package:cell_it/configs/components/button_component.dart';
 import 'package:cell_it/configs/components/custom_app_bar.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/widgets/dialogs/action_confirmation_dialog.dart';
-import 'package:cell_it/features/chat/presentation/widgets/chat_message_widget.dart';
 import 'package:cell_it/features/profile/presentation/widgets/address_card.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
 import 'package:cell_it/features/profile/presentation/screens/add_address_screen.dart';

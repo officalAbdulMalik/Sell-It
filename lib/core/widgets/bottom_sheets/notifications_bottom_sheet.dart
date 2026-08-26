@@ -120,6 +120,10 @@ class _NotificationsBottomSheetView extends StatelessWidget {
       );
 
     if (isTablet) {
+      final screenSize = MediaQuery.of(context).size;
+      final double dialogWidth = (screenSize.width * 0.78).clamp(480.0, 750.0);
+      final double dialogHeight = (screenSize.height * 0.84).clamp(580.0, 850.0);
+
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => Navigator.pop(context),
@@ -130,9 +134,12 @@ class _NotificationsBottomSheetView extends StatelessWidget {
               behavior: HitTestBehavior.opaque,
               onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
               child: Container(
-                width: 540.sp,
-                height: 650.sp,
-                margin: EdgeInsets.all(24.sp),
+                width: dialogWidth,
+                height: dialogHeight,
+                margin: EdgeInsets.symmetric(
+                  horizontal: 16.sp,
+                  vertical: 16.sp,
+                ),
                 child: content,
               ),
             ),
@@ -301,8 +308,9 @@ class _NotificationsBottomSheetView extends StatelessWidget {
                   SizedBox(width: 4.sp),
                   BlocBuilder<NotificationBloc, NotificationState>(
                     builder: (context, state) {
-                      if (state.unreadCount == 0)
+                      if (state.unreadCount == 0) {
                         return const SizedBox.shrink();
+                      }
                       return Container(
                         width: 20.sp,
                         height: 20.sp,

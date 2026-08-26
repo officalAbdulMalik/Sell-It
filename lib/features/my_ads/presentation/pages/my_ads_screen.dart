@@ -25,6 +25,7 @@ import 'package:cell_it/features/create_ad/presentation/pages/create_listing_scr
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_event.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/my_ad_detail_screen.dart';
+import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 
 // ────────────────────────────────────────────────────────────────────────────
 class MyAdsScreen extends StatefulWidget {
@@ -96,10 +97,26 @@ class _MyAdsScreenState extends State<MyAdsScreen>
     return filtered;
   }
 
+  void _navigateToTab(int index) {
+    if (widget.onNavigateTab != null) {
+      widget.onNavigateTab!(index);
+    } else {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (_) => MainNavigationScreen(initialIndex: index),
+        ),
+        (route) => false,
+      );
+    }
+  }
+
   Widget _buildTabletLayout(BuildContext context) {
     return Column(
       children: [
-        const HomeTopBar(),
+        HomeTopBar(
+          onAvatarTap: () => _navigateToTab(4),
+        ),
         Expanded(
           child: Padding(
             padding: EdgeInsets.fromLTRB(16.sp, 16.sp, 16.sp, 10.sp),
@@ -112,16 +129,17 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                   readOnly: true,
                   onTap: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (context) => const SearchScreen()),
+                      MaterialPageRoute(
+                          builder: (context) => const SearchScreen()),
                     );
                   },
                 ),
                 SizedBox(height: 15.sp),
                 TabletNavigationBar(
                   activeIndex: 3,
-                  onHomeTap: () => widget.onNavigateTab?.call(0),
-                  onChatTap: () => widget.onNavigateTab?.call(1),
-                  onMyAdsTap: () => widget.onNavigateTab?.call(3),
+                  onHomeTap: () => _navigateToTab(0),
+                  onChatTap: () => _navigateToTab(1),
+                  onMyAdsTap: () => _navigateToTab(3),
                   onSellTap: () {
                     AuthGate.check(context, () {
                       Navigator.push(

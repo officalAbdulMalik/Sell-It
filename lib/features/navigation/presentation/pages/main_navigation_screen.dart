@@ -86,10 +86,12 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
         if (index == 3 && _controller.index != 3) {
           _myAdsBloc.add(GetMyAdsRequested());
         }
-        setState(() => _controller.index = index);
+        _controller.jumpToTab(index);
+        setState(() {});
       });
     } else {
-      setState(() => _controller.index = index);
+      _controller.jumpToTab(index);
+      setState(() {});
     }
   }
 
