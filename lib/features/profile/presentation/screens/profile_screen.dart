@@ -1,34 +1,34 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
-import 'package:cell_it/configs/components/button_component.dart';
 import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/components/button_component.dart';
 import 'package:cell_it/configs/routes/routes_name.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
+import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
-import 'package:cell_it/features/profile/presentation/screens/user_profile_screen.dart';
-import 'package:cell_it/features/favorites/presentation/screens/favorite_screen.dart';
-import 'package:cell_it/features/profile/presentation/screens/increase_ad_limit_screen.dart';
-import 'package:cell_it/features/profile/presentation/screens/my_addresses_screen.dart';
-import 'package:cell_it/features/profile/presentation/screens/payment_screen.dart';
-import 'package:cell_it/features/profile/presentation/screens/settings_screen.dart';
-import 'package:cell_it/features/profile/presentation/widgets/profile_item_widget.dart';
-import 'package:cell_it/features/profile/presentation/widgets/feedback_bottom_sheet.dart';
-import 'package:cell_it/features/profile/presentation/screens/help_and_support_screen.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:cell_it/core/constants/api_url.dart';
-import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
-import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
-import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
-import 'package:cell_it/features/profile/presentation/bloc/address/address_bloc.dart';
-import 'package:cell_it/features/profile/presentation/bloc/address/address_event.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
-import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+import 'package:cell_it/features/favorites/presentation/screens/favorite_screen.dart';
+import 'package:cell_it/features/profile/presentation/bloc/address/address_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/address/address_event.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
+import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
+import 'package:cell_it/features/profile/presentation/screens/help_and_support_screen.dart';
+import 'package:cell_it/features/profile/presentation/screens/increase_ad_limit_screen.dart';
+import 'package:cell_it/features/profile/presentation/screens/my_addresses_screen.dart';
+import 'package:cell_it/features/profile/presentation/screens/settings_screen.dart';
+import 'package:cell_it/features/profile/presentation/screens/user_profile_screen.dart';
+import 'package:cell_it/features/profile/presentation/screens/video_feed_screen.dart';
+import 'package:cell_it/features/profile/presentation/widgets/feedback_bottom_sheet.dart';
+import 'package:cell_it/features/profile/presentation/widgets/profile_item_widget.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -159,11 +159,11 @@ class ProfileScreen extends StatelessWidget {
                             backgroundColor: AppColors.ScrollColor,
                             backgroundImage:
                                 imageUrl != null && imageUrl.isNotEmpty
-                                ? CachedNetworkImageProvider(
-                                    ApiUrl.resolveUrl(imageUrl),
-                                  )
-                                : const AssetImage(AppImages.Avatar)
-                                      as ImageProvider,
+                                    ? CachedNetworkImageProvider(
+                                        ApiUrl.resolveUrl(imageUrl),
+                                      )
+                                    : const AssetImage(AppImages.Avatar)
+                                        as ImageProvider,
                           );
                         },
                       ),
@@ -218,8 +218,7 @@ class ProfileScreen extends StatelessWidget {
                 child: Column(
                   children: [
                     ProfileItemWidget(
-                      iconPath:
-                          AppImages.usercircle, // Placeholder from line 71
+                      iconPath: AppImages.usercircle,
                       title: 'Profile',
                       subtitle: 'See how others view your profile',
                       onTap: () {
@@ -232,25 +231,37 @@ class ProfileScreen extends StatelessWidget {
                       },
                     ),
                     ProfileItemWidget(
-                      iconPath: AppImages.adsleft, // Placeholder from line 72
+                      iconPath: AppImages.videoIcon,
+                      title: 'Video Feed',
+                      subtitle: 'Watch video ads in full-screen feed',
+                      onTap: () {
+                        PersistentNavBarNavigator.pushNewScreen(
+                          context,
+                          screen: const VideoFeedScreen(),
+                          withNavBar: false,
+                        );
+                      },
+                    ),
+                    ProfileItemWidget(
+                      iconPath: AppImages.adsleft,
                       title: 'Ads Left',
-                      subtitle: ' ', // Empty or remove
+                      subtitle: ' ',
                       trailing: Text(
                         '5',
                         style: TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.stepperTextColor, // Blue color
+                          color: AppColors.stepperTextColor,
                         ),
                       ),
                       onTap: () {},
                     ),
                     ProfileItemWidget(
-                      iconPath: AppImages.adslimit, // Placeholder from line 73
+                      iconPath: AppImages.adslimit,
                       title: 'Increase Ad Limit',
                       subtitle: 'Increase your ad limit to post more',
-                      iconSize: 22.w, // Enlarged due to asset padding
+                      iconSize: 22.w,
                       onTap: () {
                         PersistentNavBarNavigator.pushNewScreen(
                           context,
@@ -260,7 +271,7 @@ class ProfileScreen extends StatelessWidget {
                       },
                     ),
                     ProfileItemWidget(
-                      iconPath: AppImages.favourite, // Placeholder from line 74
+                      iconPath: AppImages.favourite,
                       title: 'Favourite',
                       subtitle: 'Manage your favourite items',
                       onTap: () {
@@ -272,20 +283,8 @@ class ProfileScreen extends StatelessWidget {
                         );
                       },
                     ),
-                    // ProfileItemWidget(
-                    //   iconPath: AppImages.mappin, // Placeholder from line 75
-                    //   title: 'Payment Options',
-                    //   subtitle: 'Manage payment methods and transactions',
-                    //   onTap: () {
-                    //     PersistentNavBarNavigator.pushNewScreen(
-                    //       context,
-                    //       screen: const PaymentScreen(),
-                    //       withNavBar: false,
-                    //     );
-                    //   },
-                    // ),
                     ProfileItemWidget(
-                      iconPath: AppImages.mappin, // Placeholder from line 76
+                      iconPath: AppImages.mappin,
                       title: 'Addresses',
                       subtitle: 'Address and billing info',
                       onTap: () {
@@ -299,7 +298,7 @@ class ProfileScreen extends StatelessWidget {
                       },
                     ),
                     ProfileItemWidget(
-                      iconPath: AppImages.setting, // Placeholder from line 77
+                      iconPath: AppImages.setting,
                       title: 'Settings',
                       subtitle: 'Privacy and manage account',
                       onTap: () {
@@ -312,7 +311,7 @@ class ProfileScreen extends StatelessWidget {
                       },
                     ),
                     ProfileItemWidget(
-                      iconPath: AppImages.userheart, // Extra placeholder
+                      iconPath: AppImages.userheart,
                       title: 'Feedback',
                       subtitle: 'Take a moment to let us know how we\'re doing',
                       onTap: () {
@@ -326,9 +325,10 @@ class ProfileScreen extends StatelessWidget {
                       },
                     ),
                     ProfileItemWidget(
-                      iconPath: AppImages.helpsupport, // Extra placeholder
+                      iconPath: AppImages.helpsupport,
                       title: 'Help & Support',
                       subtitle: 'Help center and legal terms',
+                      showBottomBorder: false,
                       onTap: () {
                         Navigator.push(
                           context,
@@ -362,7 +362,6 @@ class ProfileScreen extends StatelessWidget {
                         AppImages.logout,
                         width: 24.w,
                         height: 24.w,
-                        // color: AppColors.redColor1,
                       ),
                       SizedBox(width: 16.w),
                       Text(
@@ -376,7 +375,6 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              // Adding a large bottom spacer so the last item isn't hidden behind the fixed bottom navigation bar
               SizedBox(height: 100.h),
             ],
           ),
