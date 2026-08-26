@@ -44,6 +44,9 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
         _videoController?.pause();
       }
     } catch (_) {}
+    if (_videoController != null) {
+      VideoCacheManager().release(widget.videoUrl);
+    }
     super.dispose();
   }
 

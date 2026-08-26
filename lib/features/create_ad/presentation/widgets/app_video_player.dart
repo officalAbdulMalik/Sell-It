@@ -163,6 +163,7 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
             _controller!.pause();
           }
         } catch (_) {}
+        VideoCacheManager().release(widget.videoUrl!);
       }
     }
     super.dispose();
