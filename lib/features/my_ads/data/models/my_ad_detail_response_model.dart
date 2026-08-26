@@ -58,14 +58,25 @@ class MyAdDetailDataModel {
   });
 
   factory MyAdDetailDataModel.fromJson(Map<String, dynamic> json) {
+    // No `aiAnalysis` wrapper in the listing schema — pass the whole object
+    // through when it's missing so AiAnalysisModel reads the flat fields.
+    final aiAnalysisJson = json['aiAnalysis'];
+    final mediaJson = json['media'];
+
     return MyAdDetailDataModel(
-      id: json['_id'] ?? '',
-      aiAnalysis: AiAnalysisModel.fromJson(json['aiAnalysis'] ?? {}),
+      id: json['adId']?.toString() ?? json['_id']?.toString() ?? '',
+      aiAnalysis: AiAnalysisModel.fromJson(
+        aiAnalysisJson is Map ? Map<String, dynamic>.from(aiAnalysisJson) : json,
+      ),
       user: json['userId'] != null
           ? AdUserModel.fromJson(json['userId'])
           : null,
-      videoUrl: json['videoUrl'],
-      thumbnailUrl: json['thumbnailUrl'],
+      videoUrl:
+          (mediaJson is Map ? mediaJson['video']?.toString() : null) ??
+          json['videoUrl']?.toString(),
+      thumbnailUrl:
+          (mediaJson is Map ? mediaJson['thumbnail']?.toString() : null) ??
+          json['thumbnailUrl']?.toString(),
       location: json['location'] is String
           ? json['location']
           : (json['city'] as String? ??
@@ -73,12 +84,26 @@ class MyAdDetailDataModel {
                 'No locations'),
       rawLocation: json['location'] is Map ? json['location'] : null,
       extractedImages: List<String>.from(json['extractedImages'] ?? []),
+      // Consumers read raw `f['label']`/`f['value']` off this list; the
+      // listing schema's attributes use `key` instead of `label`, so that
+      // gets normalized here rather than touching every reader.
       additionalFields:
-          json['additionalFields'] ??
-          (json['aiAnalysis'] != null
-              ? json['aiAnalysis']['additionalFields']
-              : null) ??
-          [],
+          ((json['attributes'] ??
+                      json['additionalFields'] ??
+                      (json['aiAnalysis'] != null
+                          ? json['aiAnalysis']['additionalFields']
+                          : null) ??
+                      [])
+                  as List)
+              .map(
+                (e) => e is Map
+                    ? {
+                        'label': e['label'] ?? e['key'],
+                        'value': e['value'],
+                      }
+                    : e,
+              )
+              .toList(),
       status: json['status'] ?? 'active',
       clickCount: json['clickCount'] ?? 0,
       shareCount: json['shareCount'] ?? 0,

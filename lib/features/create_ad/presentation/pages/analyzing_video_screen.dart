@@ -1,4 +1,5 @@
 import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/core/di/injection_container.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_bloc.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_event.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state.dart';
@@ -13,24 +14,51 @@ import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_st
 import 'package:cell_it/core/utils/responsive.dart';
 
 class AnalyzingVideoScreen extends StatelessWidget {
-  /// The local file path of the video picked by the user.
-  final String videoPath;
+  /// Id of the ad the sign/upload step already created in storage.
+  final String adId;
+  final List<String> frameKeys;
+  final String thumbnailKey;
+  final String audioKey;
+  final String videoKey;
 
-  /// Extra images picked by the user (sent alongside the 6 extracted frames).
+  /// Local path of the compressed video, used only to preview it here.
+  final String localVideoPath;
+
+  /// Extra images picked by the user (sent alongside the 8 extracted frames).
   final List<String> imagePaths;
+
+  final Map<String, dynamic>? location;
+  final Map<String, dynamic>? deviceHints;
 
   const AnalyzingVideoScreen({
     super.key,
-    required this.videoPath,
+    required this.adId,
+    required this.frameKeys,
+    required this.thumbnailKey,
+    required this.audioKey,
+    required this.videoKey,
+    required this.localVideoPath,
     this.imagePaths = const [],
+    this.location,
+    this.deviceHints,
   });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => AnalyzeVideoBloc()
+      create: (context) => sl<AnalyzeVideoBloc>()
         ..add(
-          AnalyzeVideoRequested(videoPath: videoPath, imagePaths: imagePaths),
+          AnalyzeVideoRequested(
+            adId: adId,
+            frameKeys: frameKeys,
+            thumbnailKey: thumbnailKey,
+            audioKey: audioKey,
+            videoKey: videoKey,
+            localVideoPath: localVideoPath,
+            imagePaths: imagePaths,
+            location: location,
+            deviceHints: deviceHints,
+          ),
         ),
       child: BlocConsumer<AnalyzeVideoBloc, AnalyzeVideoState>(
         listener: (context, state) {
@@ -88,7 +116,10 @@ class AnalyzingVideoScreen extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Video Player
-                        AppVideoPlayer(videoPath: videoPath, height: 340.sp),
+                        AppVideoPlayer(
+                          videoPath: localVideoPath,
+                          height: 340.sp,
+                        ),
                         SizedBox(height: 16.sp),
                         // AI Extraction Card
                         if (state is AnalyzeVideoLoading ||
@@ -125,7 +156,7 @@ class AnalyzingVideoScreen extends StatelessWidget {
           padding: EdgeInsets.all(16.sp),
           child: Column(
             children: [
-              AppVideoPlayer(videoPath: videoPath),
+              AppVideoPlayer(videoPath: localVideoPath),
               SizedBox(height: 20.sp),
               if (state is AnalyzeVideoLoading || state is AnalyzeVideoInitial)
                 const AiExtractionCard(),

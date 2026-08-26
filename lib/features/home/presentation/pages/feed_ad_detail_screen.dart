@@ -726,10 +726,17 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
     processor: '',
     memory: '',
     storage: '',
-    additionalFields: [
-      ...ad.aiAnalysis.additionalFields,
-      ...ad.additionalFields,
-    ],
+    // Brand/Model already show as dedicated fields above — drop them here so
+    // they don't also repeat in the free-form attributes list. Both
+    // ad.aiAnalysis.additionalFields and ad.additionalFields come from the
+    // same `attributes` array under the listing schema, so only one is used.
+    additionalFields: ad.additionalFields
+        .where(
+          (f) =>
+              f.label.toLowerCase() != 'brand' &&
+              f.label.toLowerCase() != 'model',
+        )
+        .toList(),
     extractedImages: ad.extractedImages,
     status: ad.status,
     createdAt: ad.createdAt,

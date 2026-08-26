@@ -1,21 +1,16 @@
+import 'dart:async';
 import 'dart:convert';
-import 'dart:io';
-import 'package:ffmpeg_kit_flutter_new/ffmpeg_kit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
-import 'package:http_parser/http_parser.dart';
-import 'package:path/path.dart' as p;
-import 'package:path_provider/path_provider.dart';
-import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:cell_it/core/constants/api_url.dart';
-import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'analyze_video_event.dart';
 import 'analyze_video_state.dart';
 
 class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
-  io.Socket? _socket;
+  http.Client? _eventsClient;
+  StreamSubscription<String>? _eventsSubscription;
   final Map<String, dynamic> _statusMatrix = {};
   int _currentPercent = 0;
   String _currentStepLabel = 'Starting analysis...';
@@ -23,73 +18,9 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
   AnalyzeVideoBloc() : super(AnalyzeVideoInitial()) {
     on<AnalyzeVideoRequested>(_onAnalyzeVideoRequested);
     on<AnalyzeVideoProgressUpdated>(_onAnalyzeVideoProgressUpdated);
-    on<UpdateAssessmentRequested>(_onUpdateAssessmentRequested);
+    on<PublishListingRequested>(_onPublishListingRequested);
     on<AnalyzeVideoCompletedEvent>(_onAnalyzeVideoCompletedEvent);
     on<AnalyzeVideoFailedEvent>(_onAnalyzeVideoFailedEvent);
-  }
-
-  // ── Frame extraction ────────────────────────────────────────────────────────
-
-  /// Extracts [count] evenly-spaced frames from [videoPath] using FFmpeg.
-  /// Returns a list of local image file paths.
-  Future<List<String>> _extractFrames(String videoPath, {int count = 6}) async {
-    final tempDir = await getTemporaryDirectory();
-    final outputDir = Directory(
-      p.join(tempDir.path, 'frames_${DateTime.now().millisecondsSinceEpoch}'),
-    );
-    await outputDir.create(recursive: true);
-
-    // Use fps=1/duration_per_frame filter to extract `count` evenly-spaced frames.
-    // We use select filter: select every Nth frame based on video duration.
-    // Simpler: use -vf fps=<fps> but we need duration first. Instead use:
-    // -vf "select='not(mod(n\,<step>))'" but we don't know total frames.
-    // Best approach for unknown-length video: extract every (total_seconds / count) seconds.
-    // We use the fps filter approach: 1 frame per (duration/count) seconds.
-    // As a reliable alternative, use: select=eq(n\,0)+eq(n\,<N>) etc.
-    // Simplest and most reliable: use -ss with multiple runs OR use fps=count/total.
-    // We pick a simple approach: 6 frames spread across the video using -vf fps=<N>
-    // and then limit output to `count` images with -vframes.
-    // To avoid needing duration, we just use: -vf fps=1 -vframes count (first 6 seconds).
-    // Better: use select filter with timestamps at 10%, 20%, 30%, 40%, 50%, 60%, 70%, 80%, 90%
-    // of total. Since we can't easily know duration without a probe, we use fps=1 and
-    // cap at `count` frames. Most product videos are > 6 seconds.
-
-    // A more robust approach: extract 1 frame every (duration / count) seconds.
-    // We get duration via ffprobe or by using a known safe interval.
-    // For simplicity, use fps=1 -vframes count — works for videos >= count seconds.
-    // For short videos, we use fps=2 -vframes count.
-
-    final outputPattern = p.join(outputDir.path, 'frame_%03d.jpg');
-
-    // First attempt: 1 fps, grab count frames
-    await FFmpegKit.execute(
-      '-i "$videoPath" -vf "fps=1" -vframes $count -q:v 3 "$outputPattern"',
-    );
-
-    final frames =
-        outputDir
-            .listSync()
-            .whereType<File>()
-            .where((f) => f.path.endsWith('.jpg'))
-            .toList()
-          ..sort((a, b) => a.path.compareTo(b.path));
-
-    // If not enough frames extracted (short video), try higher fps
-    if (frames.length < count) {
-      await FFmpegKit.execute(
-        '-i "$videoPath" -vf "fps=2" -vframes $count -q:v 3 "$outputPattern"',
-      );
-      final retryFrames =
-          outputDir
-              .listSync()
-              .whereType<File>()
-              .where((f) => f.path.endsWith('.jpg'))
-              .toList()
-            ..sort((a, b) => a.path.compareTo(b.path));
-      return retryFrames.take(count).map((f) => f.path).toList();
-    }
-
-    return frames.take(count).map((f) => f.path).toList();
   }
 
   // ── Event handlers ──────────────────────────────────────────────────────────
@@ -99,80 +30,204 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
     Emitter<AnalyzeVideoState> emit,
   ) async {
     emit(AnalyzeVideoLoading());
+
+    // The video, frames, thumbnail and audio are already uploaded by the
+    // time this fires (create_listing_screen ran the pipeline and pushed
+    // them to storage via the pre-signed URLs).
+    final String localVideoPath = event.localVideoPath;
+    final List<String> allImagePaths = List<String>.from(event.imagePaths);
+    final token = TokenManager.instance.getToken() ?? '';
+
     try {
-      // ── Socket Initialization for Progress ──
-      final userStr = SharedPref.instance.getUser();
-      String userId = '';
-      if (userStr != null && userStr.isNotEmpty) {
-        try {
-          final map = jsonDecode(userStr);
-          userId = map['_id'] ?? map['id'] ?? '';
-        } catch (_) {}
+      // ── Kick off generation on the server ──
+      final body = {
+        'adId': event.adId,
+        'frameKeys': event.frameKeys,
+        'thumbnailKey': event.thumbnailKey,
+        'audioKey': event.audioKey,
+        'videoKey': event.videoKey,
+        if (event.location != null) 'location': event.location,
+        if (event.deviceHints != null) 'deviceHints': event.deviceHints,
+      };
+
+      print(
+        '=== LISTING_GENERATE === Sending request to ${ApiUrl.listingGenerate}',
+      );
+      print('=== LISTING_GENERATE === Body: ${jsonEncode(body)}');
+
+      final response = await http.post(
+        Uri.parse(ApiUrl.listingGenerate),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode(body),
+      );
+
+      print(
+        '=== LISTING_GENERATE_RESPONSE === Status: ${response.statusCode}',
+      );
+      print('=== LISTING_GENERATE_RESPONSE === Body: ${response.body}');
+
+      // 202 with {status: "processing", ...} is the expected happy path —
+      // generation is asynchronous, so only a non-2xx here is a real failure.
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        final jsonMap = jsonDecode(response.body);
+        final errorMsg = jsonMap['message'] ?? 'Failed to generate the listing';
+        print('=== LISTING_GENERATE_FAILED === Error: $errorMsg');
+        if (!isClosed) {
+          add(AnalyzeVideoFailedEvent(message: errorMsg));
+        }
+        return;
       }
 
-      if (userId.isNotEmpty) {
-        final socketUrl = ApiUrl.baseUrl.replaceAll('/api', '');
-        _socket = io.io(
-          socketUrl,
-          io.OptionBuilder()
-              .setTransports([
-                'websocket',
-              ]) // Use websocket for better performance
-              .enableForceNew() // Ensure a fresh connection
-              .disableAutoConnect()
-              .setQuery({'userId': userId})
-              .build(),
+      // ── Live progress ──
+      // Not a socket: a plain GET whose response body is held open by the
+      // server and streamed as server-sent events (one status/progress/
+      // complete line at a time) until the job finishes.
+      unawaited(
+        _listenToListingEvents(
+          adId: event.adId,
+          token: token,
+          imagePaths: allImagePaths,
+          localVideoPath: localVideoPath,
+        ),
+      );
+    } catch (e) {
+      print('=== LISTING_GENERATE_EXCEPTION === $e');
+      if (!isClosed) {
+        add(AnalyzeVideoFailedEvent(message: e.toString()));
+      }
+    }
+  }
+
+  Future<void> _listenToListingEvents({
+    required String adId,
+    required String token,
+    required List<String> imagePaths,
+    required String localVideoPath,
+  }) async {
+    try {
+      final url = ApiUrl.listingEvents(adId);
+      print('=== LISTING_EVENTS === Connecting to $url');
+
+      final client = http.Client();
+      _eventsClient = client;
+
+      final request = http.Request('GET', Uri.parse(url));
+      request.headers['Authorization'] = 'Bearer $token';
+      request.headers['Accept'] = 'text/event-stream';
+
+      final streamedResponse = await client.send(request);
+
+      if (streamedResponse.statusCode < 200 ||
+          streamedResponse.statusCode >= 300) {
+        print(
+          '=== LISTING_EVENTS_ERROR === Status: ${streamedResponse.statusCode}',
         );
+        if (!isClosed) {
+          add(
+            const AnalyzeVideoFailedEvent(
+              message: 'Could not connect to the progress stream.',
+            ),
+          );
+        }
+        return;
+      }
 
-        print('=== SOCKET_INIT === URL: $socketUrl, userId: $userId');
+      print('=== LISTING_EVENTS === Connected');
 
-        _socket?.onConnect((_) {
-          print('=== SOCKET_CONNECTED === Successfully connected to socket!');
-          print('=== SOCKET_EMIT === Emitting join_personal_room with $userId');
-          _socket?.emit('join_personal_room', userId);
-        });
+      String? currentEvent;
+      final dataBuffer = StringBuffer();
 
-        _socket?.onConnectError((err) {
-          print('=== SOCKET_CONNECT_ERROR === $err');
-        });
-
-        _socket?.onError((err) {
-          print('=== SOCKET_ERROR === $err');
-        });
-
-        _socket?.onDisconnect((_) {
-          print('=== SOCKET_DISCONNECTED === Socket disconnected!');
-        });
-
-        _socket?.on('ad:progress', (data) {
-          print('=== AD_PROGRESS === $data');
-          try {
-            final Map payload = data is String
-                ? jsonDecode(data)
-                : (data as Map);
-            _currentPercent = payload['percent'] is int
-                ? payload['percent']
-                : int.tryParse(payload['percent'].toString()) ?? 0;
-            _currentStepLabel = payload['label']?.toString() ?? 'Analyzing...';
-
-            // Simulate 'working' state for all fields if progress > 10%
-            if (_currentPercent > 10) {
-              final fields = [
-                'title',
-                'category',
-                'condition',
-                'price',
-                'description',
-                'details',
-                'photos',
-              ];
-              for (final f in fields) {
-                if (!_statusMatrix.containsKey(f)) {
-                  _statusMatrix[f] = 'working';
+      _eventsSubscription = streamedResponse.stream
+          .transform(utf8.decoder)
+          .transform(const LineSplitter())
+          .listen(
+            (line) {
+              // SSE frames are separated by a blank line; everything before
+              // that accumulates into one event's `event:`/`data:` fields.
+              if (line.isEmpty) {
+                if (dataBuffer.isNotEmpty) {
+                  _handleListingEvent(
+                    currentEvent ?? 'message',
+                    dataBuffer.toString(),
+                    imagePaths: imagePaths,
+                    localVideoPath: localVideoPath,
+                  );
                 }
+                currentEvent = null;
+                dataBuffer.clear();
+                return;
               }
-            }
+              if (line.startsWith('event:')) {
+                currentEvent = line.substring(6).trim();
+              } else if (line.startsWith('data:')) {
+                if (dataBuffer.isNotEmpty) dataBuffer.writeln();
+                dataBuffer.write(line.substring(5).trim());
+              }
+            },
+            onError: (Object error) {
+              print('=== LISTING_EVENTS_STREAM_ERROR === $error');
+              if (!isClosed) {
+                add(AnalyzeVideoFailedEvent(message: error.toString()));
+              }
+            },
+            onDone: () {
+              print('=== LISTING_EVENTS === Stream closed');
+            },
+            cancelOnError: true,
+          );
+    } catch (e) {
+      print('=== LISTING_EVENTS_EXCEPTION === $e');
+      if (!isClosed) {
+        add(AnalyzeVideoFailedEvent(message: e.toString()));
+      }
+    }
+  }
 
+  /// Parses one `event: <type>` / `data: <json>` block from the stream.
+  ///
+  /// `processingSteps` in `status`/`progress` payloads is keyed exactly like
+  /// [AiExtractionCard]'s status matrix (title/category/condition/price/
+  /// description/details/photos → pending|working|done), so it is used
+  /// as-is; overall percent is derived from how many of those are done.
+  void _handleListingEvent(
+    String eventType,
+    String rawData, {
+    required List<String> imagePaths,
+    required String localVideoPath,
+  }) {
+    print('=== LISTING_EVENT[$eventType] === $rawData');
+    if (rawData.isEmpty) return;
+
+    try {
+      final Map<String, dynamic> payload = Map<String, dynamic>.from(
+        jsonDecode(rawData) as Map,
+      );
+
+      switch (eventType) {
+        case 'status':
+        case 'progress':
+          final steps = payload['processingSteps'] is Map
+              ? Map<String, dynamic>.from(payload['processingSteps'] as Map)
+              : null;
+          if (steps != null && steps.isNotEmpty) {
+            _statusMatrix
+              ..clear()
+              ..addAll(steps);
+          }
+
+          final total = _statusMatrix.isEmpty ? 1 : _statusMatrix.length;
+          final done = _statusMatrix.values
+              .where((v) => v.toString().toLowerCase() == 'done')
+              .length;
+          _currentPercent = ((done / total) * 100).round();
+          _currentStepLabel = payload['status']?.toString() == 'ready'
+              ? 'Finishing up...'
+              : 'Analyzing...';
+
+          if (!isClosed) {
             add(
               AnalyzeVideoProgressUpdated(
                 percent: _currentPercent,
@@ -180,190 +235,38 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
                 statusMatrix: Map.from(_statusMatrix),
               ),
             );
-          } catch (e) {
-            print('=== AD_PROGRESS_ERROR === $e');
           }
-        });
+          break;
 
-        _socket?.on('ad:field', (data) {
-          print('=== AD_FIELD === $data');
-          try {
-            final Map payload = data is String
-                ? jsonDecode(data)
-                : (data as Map);
-            final field = payload['field']?.toString().toLowerCase() ?? '';
-            final done = payload['done'] == true || payload['done'] == 'true';
-            if (field.isNotEmpty) {
-              _statusMatrix[field] = done ? 'done' : 'working';
-              add(
-                AnalyzeVideoProgressUpdated(
-                  percent: _currentPercent,
-                  currentStep: _currentStepLabel,
-                  statusMatrix: Map.from(_statusMatrix),
-                ),
-              );
-            }
-          } catch (e) {
-            print('=== AD_FIELD_ERROR === $e');
-          }
-        });
-
-        // Finally, connect the socket AFTER all listeners are attached!
-        print('=== SOCKET_CONNECTING === Calling connect()...');
-        _socket?.connect();
-
-        _socket?.on('ad:complete', (data) {
-          print('=== AD_COMPLETE === $data');
-          try {
-            final Map payload = data is String
-                ? jsonDecode(data)
-                : (data as Map);
-            final dataPayload = payload['data'] is Map
-                ? Map<String, dynamic>.from(payload['data'])
-                : <String, dynamic>{};
-            if (payload['draftId'] != null) {
-              dataPayload['assessmentId'] = payload['draftId'];
-            }
-            if (payload['videoUrl'] != null) {
-              dataPayload['videoUrl'] = payload['videoUrl'];
-            }
-            final model = BuybackAnalyzeResponseModel.fromJson(
-              dataPayload,
-              localImagePaths: [event.videoPath],
-            );
+        case 'complete':
+          // The listing document itself arrives under `data`.
+          final listingJson = payload['data'] is Map
+              ? Map<String, dynamic>.from(payload['data'] as Map)
+              : payload;
+          final model = BuybackAnalyzeResponseModel.fromListingJson(
+            listingJson,
+            localImagePaths: imagePaths,
+          );
+          if (!isClosed) {
             add(
               AnalyzeVideoCompletedEvent(
                 data: model,
-                videoPath: event.videoPath,
+                videoPath: localVideoPath,
               ),
             );
-          } catch (e) {
-            print('=== AD_COMPLETE_ERROR === $e');
           }
-        });
+          break;
 
-        _socket?.on('ad:error', (data) {
-          print('=== AD_ERROR === $data');
-          try {
-            final Map payload = data is String
-                ? jsonDecode(data)
-                : (data as Map);
-            final errorMsg =
-                payload['message']?.toString() ?? 'Unknown error occurred.';
+        case 'error':
+          final errorMsg =
+              payload['message']?.toString() ?? 'Listing generation failed.';
+          if (!isClosed) {
             add(AnalyzeVideoFailedEvent(message: errorMsg));
-          } catch (e) {
-            print('=== AD_ERROR_ERROR === $e');
           }
-        });
+          break;
       }
-
-      // ── Extract 6 frames from the video ──
-      print(
-        '=== FRAME_EXTRACTION === Extracting frames from: ${event.videoPath}',
-      );
-      final extractedFramePaths = await _extractFrames(
-        event.videoPath,
-        count: 6,
-      );
-      print(
-        '=== FRAME_EXTRACTION === Extracted ${extractedFramePaths.length} frames',
-      );
-
-      // Combine extracted frames + user-picked images
-      final allImagePaths = [...extractedFramePaths, ...event.imagePaths];
-
-      // ── Build multipart request to POST buyback/analyze ──
-      final token = TokenManager.instance.getToken() ?? '';
-      final request = http.MultipartRequest(
-        'POST',
-        Uri.parse(ApiUrl.buybackAnalyze),
-      );
-      request.headers['Authorization'] = 'Bearer $token';
-
-      // Attach video file
-      request.files.add(
-        await http.MultipartFile.fromPath(
-          'video',
-          event.videoPath,
-          contentType: MediaType('video', 'mp4'),
-        ),
-      );
-
-      // Attach all images (frames + user picks) as multiple 'images' fields
-      for (final imgPath in allImagePaths) {
-        final ext = p.extension(imgPath).toLowerCase().replaceAll('.', '');
-        final mimeType = ext == 'png' ? 'png' : 'jpeg';
-        request.files.add(
-          await http.MultipartFile.fromPath(
-            'images',
-            imgPath,
-            contentType: MediaType('image', mimeType),
-          ),
-        );
-      }
-
-      print(
-        '=== BUYBACK_ANALYZE === Sending request to ${ApiUrl.buybackAnalyze}',
-      );
-      print('=== BUYBACK_ANALYZE === Video: ${event.videoPath}');
-      print('=== BUYBACK_ANALYZE === Images count: ${allImagePaths.length}');
-
-      request
-          .send()
-          .timeout(
-            const Duration(seconds: 180),
-            onTimeout: () {
-              throw Exception(
-                'Connection to AI extraction server lost. Please check your internet and try again.',
-              );
-            },
-          )
-          .then((response) async {
-            final responseData = await response.stream.bytesToString();
-            print(
-              '=== BUYBACK_ANALYZE_RESPONSE === Status: ${response.statusCode}',
-            );
-            print('=== BUYBACK_ANALYZE_RESPONSE === Body: $responseData');
-
-            final jsonMap = jsonDecode(responseData);
-
-            if (jsonMap['success'] == true && jsonMap['data'] != null) {
-              print('=== BUYBACK_ANALYZE_SUCCESS === Data: ${jsonMap['data']}');
-
-              final Map<String, dynamic> dataPayload = jsonMap['data'] is List
-                  ? Map<String, dynamic>.from((jsonMap['data'] as List).first)
-                  : Map<String, dynamic>.from(jsonMap['data']);
-
-              if (jsonMap['draftId'] != null) {
-                dataPayload['assessmentId'] = jsonMap['draftId'];
-              }
-              if (jsonMap['videoUrl'] != null) {
-                dataPayload['videoUrl'] = jsonMap['videoUrl'];
-              }
-
-              final model = BuybackAnalyzeResponseModel.fromJson(
-                dataPayload,
-                localImagePaths: allImagePaths,
-              );
-              add(
-                AnalyzeVideoCompletedEvent(
-                  data: model,
-                  videoPath: event.videoPath,
-                ),
-              );
-            } else {
-              final errorMsg = jsonMap['message'] ?? 'Unknown error';
-              print('=== BUYBACK_ANALYZE_FAILED === Error: $errorMsg');
-              add(AnalyzeVideoFailedEvent(message: errorMsg));
-            }
-          })
-          .catchError((e) {
-            print('=== BUYBACK_ANALYZE_EXCEPTION === $e');
-            add(AnalyzeVideoFailedEvent(message: e.toString()));
-          });
     } catch (e) {
-      print('=== BUYBACK_ANALYZE_EXCEPTION === $e');
-      add(AnalyzeVideoFailedEvent(message: e.toString()));
+      print('=== LISTING_EVENT_PARSE_ERROR === $e');
     }
   }
 
@@ -386,7 +289,7 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
     AnalyzeVideoCompletedEvent event,
     Emitter<AnalyzeVideoState> emit,
   ) async {
-    _disconnectSocket();
+    _stopListeningToEvents();
     if (state is! AnalyzeVideoSuccess) {
       // Delay navigation so the user can see the 100% completion and green checkmarks!
       await Future.delayed(const Duration(milliseconds: 1500));
@@ -400,100 +303,133 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
     AnalyzeVideoFailedEvent event,
     Emitter<AnalyzeVideoState> emit,
   ) {
-    _disconnectSocket();
+    _stopListeningToEvents();
     if (state is! AnalyzeVideoFailure && state is! AnalyzeVideoSuccess) {
       emit(AnalyzeVideoFailure(message: event.message));
     }
   }
 
-  void _disconnectSocket() {
-    print('=== SOCKET_DISCONNECTING === Disconnecting socket intentionally...');
-    _socket?.disconnect();
-    _socket?.dispose();
-    _socket = null;
+  void _stopListeningToEvents() {
+    print('=== LISTING_EVENTS === Closing stream intentionally...');
+    _eventsSubscription?.cancel();
+    _eventsSubscription = null;
+    _eventsClient?.close();
+    _eventsClient = null;
   }
 
   @override
-  Future<void> close() {
-    _disconnectSocket();
+  Future<void> close() async {
+    _stopListeningToEvents();
     return super.close();
   }
 
-  Future<void> _onUpdateAssessmentRequested(
-    UpdateAssessmentRequested event,
+  Future<void> _onPublishListingRequested(
+    PublishListingRequested event,
     Emitter<AnalyzeVideoState> emit,
   ) async {
-    print(
-      '=== UPDATE_ASSESSMENT_REQUESTED === Event received! ID: ${event.data.assessmentId}',
-    );
-    emit(UpdateAssessmentLoading());
+    final adId = event.data.assessmentId;
+    print('=== PUBLISH_LISTING_REQUESTED === adId: $adId');
+    emit(PublishListingLoading());
     try {
       final token = TokenManager.instance.getToken() ?? '';
-      final url = ApiUrl.updateBuybackAssessment(event.data.assessmentId);
-      print('=== UPDATE_ASSESSMENT_REQUESTED === URL: $url');
-
-      final body = {
-        "videoUrl": event.data.videoUrl,
-        "thumbnailUrl": event.thumbnailUrl,
-        "suggestedTitle": event.data.title,
-        "brand": event.data.details.brand,
-        "model": event.data.details.model,
-        "detectedCondition": event.data.condition,
-        "estimatedMarketPrice": event.data.suggestedPrice,
-        "category": event.data.category,
-        "description": event.data.description,
-        "year": "",
-        "processor": "",
-        "memory": "",
-        "storage": event.data.details.storage,
-        "screenCondition": event.data.details.screenCondition,
-        "bodyCondition": event.data.details.bodyCondition,
-        "additionalFields": event.data.additionalFields
-            .map((e) => e.toJson())
-            .toList(),
-        "status": "active",
+      final headers = {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
       };
 
-      if (event.city != null &&
-          event.address != null &&
-          event.lat != null &&
-          event.lng != null) {
-        body['city'] = event.city!;
-        body['address'] = event.address!;
-        body['location'] = {
-          "type": "Point",
-          "coordinates": [event.lng!, event.lat!],
-        };
-      }
+      // ── 1. Save whatever the user edited on review/preview — only the
+      // fields the update schema actually accepts, in its nested shape.
+      // Locale variants the app has no UI to edit (title.ur, description.ur/
+      // ru) are passed through unchanged so they aren't wiped out.
+      final updateUrl = ApiUrl.getListing(adId);
+      final updateBody = <String, dynamic>{
+        'title': {
+          'en': event.data.title,
+          if (event.data.titleUr.isNotEmpty) 'ur': event.data.titleUr,
+        },
+        'description': {
+          'en': event.data.description,
+          if (event.data.descriptionUr.isNotEmpty)
+            'ur': event.data.descriptionUr,
+          if (event.data.descriptionRu.isNotEmpty)
+            'ru': event.data.descriptionRu,
+        },
+        'condition': event.data.condition,
+        'price': {
+          'amount': event.data.suggestedPrice,
+          if (event.data.priceSource.isNotEmpty)
+            'source': event.data.priceSource,
+        },
+        'category': {
+          'id': event.data.categoryId.isNotEmpty
+              ? event.data.categoryId
+              : event.data.category,
+        },
+        if (event.city != null) 'city': event.city,
+        if (event.address != null) 'address': event.address,
+        if (event.thumbnailKey.isNotEmpty) 'thumbnail': event.thumbnailKey,
+      };
+
+      print('=== UPDATE_LISTING === URL: $updateUrl');
+      print('=== UPDATE_LISTING === Body: ${jsonEncode(updateBody)}');
+
+      final updateResponse = await http.patch(
+        Uri.parse(updateUrl),
+        headers: headers,
+        body: jsonEncode(updateBody),
+      );
 
       print(
-        '=== UPDATE_ASSESSMENT_REQUESTED === Request Body: ${jsonEncode(body)}',
+        '=== UPDATE_LISTING_RESPONSE === Status: ${updateResponse.statusCode}',
+      );
+      print('=== UPDATE_LISTING_RESPONSE === Body: ${updateResponse.body}');
+
+      if (updateResponse.statusCode < 200 || updateResponse.statusCode >= 300) {
+        String errorMsg = 'Failed to save your changes';
+        try {
+          final jsonMap = jsonDecode(updateResponse.body);
+          errorMsg = jsonMap['message']?.toString() ?? errorMsg;
+        } catch (_) {}
+        emit(PublishListingFailure(message: errorMsg));
+        return;
+      }
+
+      // ── 2. Publish ── (the thumbnail key already went out with the update
+      // above, so this call needs nothing but the adId in the URL)
+      final publishUrl = ApiUrl.publishListing(adId);
+      final publishBody = <String, dynamic>{};
+
+      print('=== PUBLISH_LISTING === URL: $publishUrl');
+      print('=== PUBLISH_LISTING === Body: ${jsonEncode(publishBody)}');
+
+      final publishResponse = await http.post(
+        Uri.parse(publishUrl),
+        headers: headers,
+        body: jsonEncode(publishBody),
       );
 
-      final response = await http.patch(
-        Uri.parse(url),
-        headers: {
-          'Authorization': 'Bearer $token',
-          'Content-Type': 'application/json',
-        },
-        body: jsonEncode(body),
+      print(
+        '=== PUBLISH_LISTING_RESPONSE === Status: ${publishResponse.statusCode}',
       );
+      print('=== PUBLISH_LISTING_RESPONSE === Body: ${publishResponse.body}');
 
-      print('Update Assessment API Response: ${response.body}');
-      final jsonMap = jsonDecode(response.body);
-
-      if (response.statusCode == 200 && jsonMap['success'] == true) {
-        emit(
-          UpdateAssessmentSuccess(
-            message: jsonMap['message'] ?? 'Assessment updated successfully',
-          ),
-        );
+      if (publishResponse.statusCode >= 200 && publishResponse.statusCode < 300) {
+        String message = 'Ad published successfully';
+        try {
+          final jsonMap = jsonDecode(publishResponse.body);
+          message = jsonMap['message']?.toString() ?? message;
+        } catch (_) {}
+        emit(PublishListingSuccess(message: message));
       } else {
-        final errorMsg = jsonMap['message'] ?? 'Failed to update assessment';
-        emit(UpdateAssessmentFailure(message: errorMsg));
+        String errorMsg = 'Failed to publish the listing';
+        try {
+          final jsonMap = jsonDecode(publishResponse.body);
+          errorMsg = jsonMap['message']?.toString() ?? errorMsg;
+        } catch (_) {}
+        emit(PublishListingFailure(message: errorMsg));
       }
     } catch (e) {
-      emit(UpdateAssessmentFailure(message: e.toString()));
+      emit(PublishListingFailure(message: e.toString()));
     }
   }
 }

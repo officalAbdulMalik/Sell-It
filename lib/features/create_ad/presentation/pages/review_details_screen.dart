@@ -1,8 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/constants/api_url.dart';
+import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
@@ -17,9 +20,9 @@ import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
 import 'package:cell_it/core/utils/responsive.dart';
-import 'package:cell_it/core/services/image_upload_service.dart';
 import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/image_source_bottom_sheet.dart';
 
@@ -59,7 +62,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
   List<AnalyzeVideoAdditionalField> _additionalFields = [];
 
   String? _localThumbnailPath;
-  String? _thumbnailUrl;
+  String? _thumbnailKey;
   bool _isUploading = false;
 
   @override
@@ -162,7 +165,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
         builder: (context) => AdPreviewScreen(
           videoPath: widget.videoPath,
           data: _updatedData,
-          getThumbnailUrl: () => _thumbnailUrl,
+          getThumbnailKey: () => _thumbnailKey,
           city: _city,
           address: _address,
           lat: _lat,
@@ -197,18 +200,15 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
 
         setState(() {
           _localThumbnailPath = picked.path;
-          _thumbnailUrl = null; // Reset URL in case it's a re-pick
+          _thumbnailKey = null; // Reset in case it's a re-pick
           _isUploading = true;
         });
 
         try {
-          final url = await ImageUploadService.upload(
-            File(picked.path),
-            filename: picked.name,
-          );
+          final key = await _signAndUploadThumbnail(picked.path);
           if (mounted) {
             setState(() {
-              _thumbnailUrl = url;
+              _thumbnailKey = key;
               _isUploading = false;
             });
           }
@@ -224,6 +224,71 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
         }
       },
     );
+  }
+
+  /// Signs and uploads the picked thumbnail straight to storage, the same
+  /// way the frames/video/audio go up during create — just scoped to this
+  /// one already-existing ad. Returns the storage key (e.g.
+  /// `ads/<adId>/<adId>-thumbnail-raw.webp`) to attach via `PATCH
+  /// /listing/:adId` as `"thumbnail"`.
+  Future<String> _signAndUploadThumbnail(String localPath) async {
+    final adId = widget.data.assessmentId;
+    final token = TokenManager.instance.getToken() ?? '';
+
+    final signUrl = ApiUrl.uploadSignFor(adId);
+    debugPrint('=== THUMBNAIL_UPLOAD_SIGN === URL: $signUrl');
+
+    final signResponse = await http.post(
+      Uri.parse(signUrl),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({'type': 'thumbnail'}),
+    );
+
+    debugPrint(
+      '=== THUMBNAIL_UPLOAD_SIGN === Status: ${signResponse.statusCode}',
+    );
+    debugPrint('=== THUMBNAIL_UPLOAD_SIGN === Body: ${signResponse.body}');
+
+    if (signResponse.statusCode < 200 || signResponse.statusCode >= 300) {
+      throw Exception('Could not get an upload URL for the thumbnail.');
+    }
+
+    final decoded = jsonDecode(signResponse.body);
+    final signJson = decoded is Map && decoded['data'] is Map
+        ? Map<String, dynamic>.from(decoded['data'] as Map)
+        : Map<String, dynamic>.from(decoded as Map);
+
+    final uploadUrl = (signJson['url'] ?? signJson['uploadUrl'])?.toString();
+    final key = (signJson['key'] ?? signJson['thumbnailKey'])?.toString();
+
+    if (uploadUrl == null || uploadUrl.isEmpty || key == null || key.isEmpty) {
+      throw Exception('Thumbnail sign response is missing url/key.');
+    }
+
+    final ext = p.extension(localPath).toLowerCase();
+    final contentType = ext == '.png' ? 'image/png' : 'image/jpeg';
+    final bytes = await File(localPath).readAsBytes();
+
+    final uploadResponse = await http.put(
+      Uri.parse(uploadUrl),
+      headers: {'Content-Type': contentType},
+      body: bytes,
+    );
+
+    debugPrint(
+      '=== THUMBNAIL_UPLOAD === Status: ${uploadResponse.statusCode}',
+    );
+
+    if (uploadResponse.statusCode < 200 || uploadResponse.statusCode >= 300) {
+      throw Exception(
+        'Thumbnail upload failed (${uploadResponse.statusCode}).',
+      );
+    }
+
+    return key;
   }
 
   List<Widget> _buildDetailsList() {
@@ -726,7 +791,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                                     File(_localThumbnailPath!),
                                     fit: BoxFit.cover,
                                   ),
-                                  if (_thumbnailUrl == null)
+                                  if (_thumbnailKey == null)
                                     Container(
                                       color: Colors.black.withOpacity(0.3),
                                     ),

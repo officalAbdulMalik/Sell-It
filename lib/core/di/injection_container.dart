@@ -17,6 +17,10 @@ import '../../features/profile/data/repository/address_repository.dart';
 import '../../features/profile/presentation/bloc/address/address_bloc.dart';
 import '../../features/app_reviews/data/repository/app_review_repository.dart';
 import '../../features/app_reviews/presentation/bloc/app_review_bloc.dart';
+import '../../features/create_ad/presentation/bloc/analyze_video_bloc.dart';
+import '../../features/create_ad/presentation/bloc/prepare_media/prepare_media_bloc.dart';
+import '../services/media/media_pipeline_service.dart';
+import '../services/media/listing_upload_service.dart';
 final sl = GetIt.instance;
 
 Future<void> init() async {
@@ -59,6 +63,14 @@ Future<void> init() async {
   // ==================== Features - App Reviews ====================
   sl.registerFactory(() => AppReviewBloc(sl()));
   sl.registerLazySingleton<AppReviewRepository>(() => AppReviewRepository());
+
+  // ==================== Features - Create Ad ====================
+  // A fresh pipeline per BLoC: each one owns its own cancellable FFmpeg
+  // session, so two screens can never cancel each other's work.
+  sl.registerFactory(() => MediaPipelineService());
+  sl.registerFactory(() => ListingUploadService());
+  sl.registerFactory(() => PrepareMediaBloc(pipeline: sl()));
+  sl.registerFactory(() => AnalyzeVideoBloc());
 
   // ==================== Core / Network ====================
   sl.registerLazySingleton<BaseApiService>(() => NetworkApiServices());

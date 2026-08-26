@@ -53,7 +53,7 @@ class UniversalProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-     final bool isTablet = Responsive.isTablet(context);
+    final bool isTablet = Responsive.isTablet(context);
     Widget card = GestureDetector(
       onTap: () {
         if (onTap != null) {
@@ -131,7 +131,10 @@ class UniversalProductCard extends StatelessWidget {
                                 ToggleFavorite(id, optimisticItem: rawItem),
                               );
                               if (!isFav) {
-                                MarketplaceAnalyticsService().trackInteraction(id, 'save');
+                                MarketplaceAnalyticsService().trackInteraction(
+                                  id,
+                                  'save',
+                                );
                               }
                             }),
                             child: Container(
@@ -186,67 +189,65 @@ class UniversalProductCard extends StatelessWidget {
                 ],
               ),
             ),
-            SizedBox(
-              height: isTablet ? 115.sp : 100.sp,
-              child: Padding(
-                padding: isTablet
-                    ? EdgeInsets.fromLTRB(10.sp, 6.sp, 10.sp, 6.sp)
-                    : EdgeInsets.fromLTRB(10.sp, 6.sp, 10.sp, 8.sp),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      price,
-                      style: AppTextStyles.title2.copyWith(
-                        color: AppColors.blackTextColor,
-                        fontSize: isTablet ? 14.sp : null,
-                      ),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+            Padding(
+              padding: isTablet
+                  ? EdgeInsets.fromLTRB(10.sp, 6.sp, 10.sp, 6.sp)
+                  : EdgeInsets.fromLTRB(10.sp, 6.sp, 10.sp, 8.sp),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    price,
+                    style: AppTextStyles.title2.copyWith(
+                      color: AppColors.blackTextColor,
+                      fontSize: isTablet ? 14.sp : null,
                     ),
-                    SizedBox(height: isTablet ? 2.sp : 2.sp),
-                    Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.descriptions2.copyWith(
-                        fontSize: isTablet ? 12.sp : null,
-                      ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  SizedBox(height: isTablet ? 2.sp : 2.sp),
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.descriptions2.copyWith(
+                      fontSize: isTablet ? 12.sp : null,
                     ),
-                    SizedBox(height: isTablet ? 2.sp : 2.sp),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          size: isTablet ? 12.sp : 13.sp,
-                          color: const Color(0xFFA1A8B7),
-                        ),
-                        SizedBox(width: 2.sp),
-                        Expanded(
-                          child: Text(
-                            location,
-                            style: AppTextStyles.bodyMedium20.copyWith(
-                              fontSize: isTablet ? 10.sp : 11.sp,
-                              color: AppColors.cardLightTextColor,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
+                  ),
+                  SizedBox(height: isTablet ? 2.sp : 2.sp),
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.location_on_outlined,
+                        size: isTablet ? 12.sp : 13.sp,
+                        color: const Color(0xFFA1A8B7),
+                      ),
+                      SizedBox(width: 2.sp),
+                      Expanded(
+                        child: Text(
+                          location,
+                          style: AppTextStyles.bodyMedium20.copyWith(
+                            fontSize: isTablet ? 10.sp : 11.sp,
+                            color: AppColors.cardLightTextColor,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ],
-                    ),
-                    SizedBox(height: isTablet ? 2.sp : 2.sp),
-                    Text(
-                      timeAgo.isNotEmpty
-                          ? timeAgo
-                          : AppLocalizations.of(context)!.justNow,
-                      style: AppTextStyles.bodyMedium20.copyWith(
-                        fontSize: isTablet ? 10.sp : 11.sp,
-                        color: AppColors.cardLightTextColor,
                       ),
+                    ],
+                  ),
+                  SizedBox(height: isTablet ? 2.sp : 2.sp),
+                  Text(
+                    timeAgo.isNotEmpty
+                        ? timeAgo
+                        : AppLocalizations.of(context)!.justNow,
+                    style: AppTextStyles.bodyMedium20.copyWith(
+                      fontSize: isTablet ? 10.sp : 11.sp,
+                      color: AppColors.cardLightTextColor,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],

@@ -1,3 +1,5 @@
+import 'package:cell_it/core/utils/localized_text.dart';
+
 class AdDetailsAdditionalField {
   final String label;
   final String value;
@@ -9,9 +11,12 @@ class AdDetailsAdditionalField {
     required this.id,
   });
 
+  /// The listing schema's free-form attributes use `key`/`value`
+  /// (`{"key": "Brand", "value": "Apple"}`); the older shape used
+  /// `label`/`value`. Both are accepted here.
   factory AdDetailsAdditionalField.fromJson(Map<String, dynamic> json) {
     return AdDetailsAdditionalField(
-      label: json['label']?.toString() ?? '',
+      label: (json['label'] ?? json['key'])?.toString() ?? '',
       value: json['value']?.toString() ?? '',
       id: json['_id']?.toString() ?? '',
     );
@@ -89,41 +94,83 @@ class AdDetailsModel {
     this.seller,
   });
 
+  /// Accepts both the old flat buyback shape and the current listing schema
+  /// (`title`/`description` as `{en, ur, ...}` locale maps, `price:
+  /// {amount, ...}`, `category: {id, path, ...}`, `attributes: [{key,
+  /// value}]` instead of a fixed device schema, and files under `media`
+  /// instead of top-level `videoUrl`/`thumbnailUrl`).
   factory AdDetailsModel.fromJson(Map<String, dynamic> json) {
+    final priceJson = json['price'];
+    final categoryJson = json['category'];
+    final mediaJson = json['media'];
+    final title = json['title'];
+    final description = json['description'];
+
+    final attributes =
+        ((json['attributes'] ?? json['additionalFields']) as List?)
+            ?.whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList() ??
+        const <Map<String, dynamic>>[];
+
+    String attributeValue(String key) {
+      for (final attr in attributes) {
+        if (attr['key']?.toString().toLowerCase() == key.toLowerCase()) {
+          return attr['value']?.toString() ?? '';
+        }
+      }
+      return '';
+    }
+
     return AdDetailsModel(
-      assessmentId: json['assessmentId']?.toString() ?? '',
-      suggestedTitle: json['suggestedTitle']?.toString() ?? '',
-      brand: json['brand']?.toString() ?? '',
-      model: json['model']?.toString() ?? '',
-      detectedCondition: json['detectedCondition']?.toString() ?? '',
-      estimatedMarketPrice: json['estimatedMarketPrice'] ?? 0,
-      category: json['category']?.toString() ?? '',
-      description: json['description']?.toString() ?? '',
+      assessmentId:
+          json['adId']?.toString() ??
+          json['assessmentId']?.toString() ??
+          json['_id']?.toString() ??
+          '',
+      suggestedTitle: title is Map
+          ? localizedText(title)
+          : (json['suggestedTitle']?.toString() ?? title?.toString() ?? ''),
+      brand: json['brand']?.toString() ?? attributeValue('Brand'),
+      model: json['model']?.toString() ?? attributeValue('Model'),
+      detectedCondition:
+          json['detectedCondition']?.toString() ??
+          json['condition']?.toString() ??
+          '',
+      estimatedMarketPrice: priceJson is Map
+          ? (priceJson['amount'] as num? ?? 0)
+          : (json['estimatedMarketPrice'] as num? ?? 0),
+      category: categoryJson is Map
+          ? (categoryJson['path']?.toString() ??
+                categoryJson['id']?.toString() ??
+                '')
+          : categoryJson?.toString() ?? '',
+      description: description is Map
+          ? localizedText(description)
+          : description?.toString() ?? '',
       year: json['year']?.toString() ?? '',
       processor: json['processor']?.toString() ?? '',
       memory: json['memory']?.toString() ?? '',
       storage: json['storage']?.toString() ?? '',
-      additionalFields: () {
-        if (json['additionalFields'] != null) {
-          return (json['additionalFields'] as List)
-              .map((e) => AdDetailsAdditionalField.fromJson(e))
-              .toList();
-        } else if (json['aiAnalysis'] != null &&
-            json['aiAnalysis']['additionalFields'] != null) {
-          return (json['aiAnalysis']['additionalFields'] as List)
-              .map((e) => AdDetailsAdditionalField.fromJson(e))
-              .toList();
-        }
-        return <AdDetailsAdditionalField>[];
-      }(),
+      additionalFields: attributes
+          .where((attr) {
+            final key = attr['key']?.toString().toLowerCase() ?? '';
+            return key != 'brand' && key != 'model';
+          })
+          .map(AdDetailsAdditionalField.fromJson)
+          .toList(),
       extractedImages:
           (json['extractedImages'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           (json['images'] as List?)?.map((e) => e.toString()).toList() ??
           [],
-      videoUrl: json['videoUrl']?.toString(),
-      thumbnailUrl: json['thumbnailUrl']?.toString(),
+      videoUrl:
+          (mediaJson is Map ? mediaJson['video']?.toString() : null) ??
+          json['videoUrl']?.toString(),
+      thumbnailUrl:
+          (mediaJson is Map ? mediaJson['thumbnail']?.toString() : null) ??
+          json['thumbnailUrl']?.toString(),
       status: json['status']?.toString() ?? '',
       createdAt: json['createdAt']?.toString() ?? '',
       updatedAt: json['updatedAt']?.toString() ?? '',

@@ -1,4 +1,5 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/core/di/injection_container.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/ad_preview_details_tab.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/ad_preview_info_card.dart';
@@ -25,7 +26,9 @@ class AdPreviewScreen extends StatefulWidget {
   /// When provided, shows the real user video.
   final String? videoPath;
   final BuybackAnalyzeResponseModel data;
-  final String? Function() getThumbnailUrl;
+
+  /// Storage key of the already-uploaded thumbnail (not a URL).
+  final String? Function() getThumbnailKey;
   final String? city;
   final String? address;
   final double? lat;
@@ -35,7 +38,7 @@ class AdPreviewScreen extends StatefulWidget {
     super.key,
     this.videoPath,
     required this.data,
-    required this.getThumbnailUrl,
+    required this.getThumbnailKey,
     this.city,
     this.address,
     this.lat,
@@ -51,8 +54,8 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
   bool _isPublishing = false;
 
   void _publish() {
-    final url = widget.getThumbnailUrl();
-    if (url == null || url.isEmpty) {
+    final key = widget.getThumbnailKey();
+    if (key == null || key.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text(
@@ -72,7 +75,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
     }
 
     context.read<AnalyzeVideoBloc>().add(
-      UpdateAssessmentRequested(data: widget.data, thumbnailUrl: url),
+      PublishListingRequested(data: widget.data, thumbnailKey: key),
     );
   }
 
@@ -81,10 +84,10 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
     return PopScope(
       canPop: true,
       child: BlocProvider(
-        create: (context) => AnalyzeVideoBloc(),
+        create: (context) => sl<AnalyzeVideoBloc>(),
         child: BlocConsumer<AnalyzeVideoBloc, AnalyzeVideoState>(
           listener: (context, state) {
-            if (state is UpdateAssessmentSuccess) {
+            if (state is PublishListingSuccess) {
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text(state.message)));
@@ -95,14 +98,14 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                 ),
                 (route) => false,
               );
-            } else if (state is UpdateAssessmentFailure) {
+            } else if (state is PublishListingFailure) {
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text(state.message)));
             }
           },
           builder: (context, state) {
-            final isLoading = state is UpdateAssessmentLoading;
+            final isLoading = state is PublishListingLoading;
             if (Responsive.isTablet(context)) {
               return _buildTabletLayout(isLoading, context);
             }
@@ -162,10 +165,10 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                                     ? null
                                     : () {
                                         context.read<AnalyzeVideoBloc>().add(
-                                          UpdateAssessmentRequested(
+                                          PublishListingRequested(
                                             data: widget.data,
-                                            thumbnailUrl:
-                                                widget.getThumbnailUrl() ?? '',
+                                            thumbnailKey:
+                                                widget.getThumbnailKey() ?? '',
                                             city: widget.city,
                                             address: widget.address,
                                             lat: widget.lat,
@@ -282,9 +285,9 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                 : () {
                     print('=== PUBLISH BUTTON CLICKED ===');
                     context.read<AnalyzeVideoBloc>().add(
-                      UpdateAssessmentRequested(
+                      PublishListingRequested(
                         data: widget.data,
-                        thumbnailUrl: widget.getThumbnailUrl() ?? '',
+                        thumbnailKey: widget.getThumbnailKey() ?? '',
                         city: widget.city,
                         address: widget.address,
                         lat: widget.lat,
