@@ -38,7 +38,7 @@ class PhotosTab extends StatelessWidget {
     }
 
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 0),
+      padding: EdgeInsets.fromLTRB(16.sp, 10.sp, 16.sp, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -73,7 +73,7 @@ class PhotosTab extends StatelessWidget {
               ),
             ),
           if (images.length > 1) ...[
-            SizedBox(height: 12.h),
+            SizedBox(height: 12.sp),
             GridView.builder(
               padding: EdgeInsets.zero,
               shrinkWrap: true,
@@ -81,8 +81,8 @@ class PhotosTab extends StatelessWidget {
               itemCount: images.length - 1,
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
-                crossAxisSpacing: 12.w,
-                mainAxisSpacing: 12.h,
+                crossAxisSpacing: 12.sp,
+                mainAxisSpacing: 12.sp,
                 childAspectRatio: 4 / 3,
               ),
               itemBuilder: (_, i) => GestureDetector(

@@ -117,61 +117,46 @@ class _AllListingsViewState extends State<_AllListingsView> {
                 'No listings found',
                 style: AppTextStyles.profileSubtitle,
               ),
-            );
-          }
-
-          return Column(
-            children: [
-              Expanded(
-                child: SingleChildScrollView(
-                  controller: _scrollController,
-                  padding: EdgeInsets.all(16.w),
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      final crossAxisCount = 2;
-                      final spacing = 12.w;
-                      final itemWidth =
-                          (constraints.maxWidth - spacing) / crossAxisCount;
-
-                      return Wrap(
-                        spacing: spacing,
-                        runSpacing: 12.h,
-                        children: state.listings.map((item) {
-                          return SizedBox(
-                            width: itemWidth,
-                            child: UniversalProductCard(
-                              id: item.id ?? '',
-                              title: item.aiAnalysis?.suggestedTitle ??
-                                  'No Title',
-                              price: formatPrice(
-                                  item.aiAnalysis?.estimatedMarketPrice),
-                              location: widget.address,
-                              timeAgo: DateFormatter.formatTimeAgo(
-                                  item.createdAt),
-                              tag: widget.title.toLowerCase().contains('sold')
-                                  ? 'SOLD'
-                                  : 'NEW',
-                              imageUrl: (item.thumbnailUrl != null &&
-                                      item.thumbnailUrl!.isNotEmpty)
-                                  ? ApiUrl.resolveUrl(item.thumbnailUrl!)
-                                  : (item.extractedImages?.isNotEmpty == true
-                                      ? ApiUrl.resolveUrl(
-                                          item.extractedImages!.first)
-                                      : AppImages.notfound),
-                              videoUrl: item.videoUrl,
-                              rawItem: item,
-                              onTap: () {
-                                Navigator.of(context, rootNavigator: true)
-                                    .push(
-                                  MaterialPageRoute(
-                                    builder: (_) => FeedAdDetailScreen(
-                                        id: item.id ?? ''),
-                                  ),
-                                );
-                              },
-                            ),
-                          );
-                        }).toList(),
+            )
+          : SingleChildScrollView(
+              padding: EdgeInsets.all(16.sp),
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final crossAxisCount = 2;
+                  final spacing = 12.sp;
+                  final itemWidth = (constraints.maxWidth - spacing) / crossAxisCount;
+                  
+                  return Wrap(
+                    spacing: spacing,
+                    runSpacing: 12.sp,
+                    children: listings.map((item) {
+                      return SizedBox(
+                        width: itemWidth,
+                        child: UniversalProductCard(
+                          id: item.id ?? '',
+                          title: item.aiAnalysis?.suggestedTitle ?? 'No Title',
+                          price: formatPrice(item.aiAnalysis?.estimatedMarketPrice),
+                          location: address,
+                          timeAgo: DateFormatter.formatTimeAgo(item.createdAt),
+                          tag: title.toLowerCase().contains('sold') ? 'SOLD' : 'NEW',
+                          imageUrl:
+                              (item.thumbnailUrl != null &&
+                                  item.thumbnailUrl!.isNotEmpty)
+                              ? ApiUrl.resolveUrl(item.thumbnailUrl!)
+                              : (item.extractedImages?.isNotEmpty == true
+                                    ? ApiUrl.resolveUrl(item.extractedImages!.first)
+                                    : AppImages.notfound),
+                          videoUrl: item.videoUrl,
+                          rawItem:
+                              item, // Passing raw ListingData (which might need adapter in favorites if not handled)
+                          onTap: () {
+                            Navigator.of(context, rootNavigator: true).push(
+                              MaterialPageRoute(
+                                builder: (_) => FeedAdDetailScreen(id: item.id ?? ''),
+                              ),
+                            );
+                          },
+                        ),
                       );
                     },
                   ),

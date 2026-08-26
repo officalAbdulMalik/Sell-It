@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:developer' as logger;
 
 class Responsive extends StatelessWidget {
   final Widget mobile;
@@ -16,9 +17,10 @@ class Responsive extends StatelessWidget {
   static bool isMobile(BuildContext context) =>
       MediaQuery.sizeOf(context).width < 600;
 
-  static bool isTablet(BuildContext context) =>
-      MediaQuery.sizeOf(context).width >= 600 &&
-      MediaQuery.sizeOf(context).width < 1100;
+  static bool isTablet(BuildContext context) {
+    final width = MediaQuery.sizeOf(context).width;
+    return width >= 600 && width < 1100;
+  }
 
   static bool isDesktop(BuildContext context) =>
       MediaQuery.sizeOf(context).width >= 1100;

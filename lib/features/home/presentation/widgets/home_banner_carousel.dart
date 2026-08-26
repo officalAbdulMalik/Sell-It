@@ -47,12 +47,12 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    final isLandscape =
-        MediaQuery.of(context).orientation == Orientation.landscape;
+    final isTablet = Responsive.isTablet(context);
+
     return Column(
       children: [
         SizedBox(
-          height: Responsive.isTablet(context) ? 293.h : 189.h,
+          height: isTablet ? 160.sp : 189.sp,
           width: double.infinity,
           child: PageView.builder(
             controller: _pageController,
@@ -73,11 +73,11 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                     child: const _BannerSellerIllustration(),
                   ),
                   Positioned(
-                    right: -22.w,
-                    top: 16.h,
+                    right: -22.sp,
+                    top: isTablet ? 10.sp : 16.sp,
                     child: Container(
-                      width: 154.w,
-                      height: 154.w,
+                      width: isTablet ? 120.sp : 154.sp,
+                      height: isTablet ? 120.sp : 154.sp,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: AppColors.whiteColor.withValues(alpha: 0.08),
@@ -85,12 +85,12 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                     ),
                   ),
                   Positioned(
-                    left: 22.w,
-                    top: 50.h,
+                    left: isTablet ? 16.sp : 22.sp,
+                    top: isTablet ? 24.sp : 50.sp,
                     child: Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: 8.w,
-                        vertical: 4.h,
+                        horizontal: isTablet ? 10.sp : 8.sp,
+                        vertical: isTablet ? 5.sp : 4.sp,
                       ),
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(8.r),
@@ -101,24 +101,22 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                       child: Text(
                         'Start now',
                         style: AppTextStyles.buttonText.copyWith(
-                          fontSize: Responsive.isTablet(context)
-                              ? 13.5.sp
-                              : 10.sp,
-                          fontWeight: Responsive.isTablet(context)
-                              ? FontWeight.w600
-                              : FontWeight.w500,
+                          fontSize: isTablet ? 9.sp : 10.sp,
+                          fontWeight: FontWeight.w500,
                           color: AppColors.whiteColor,
                         ),
                       ),
                     ),
                   ),
                   Positioned(
-                    left: 22.w,
-                    top: 75.h,
+                    left: isTablet ? 16.sp : 22.sp,
+                    top: isTablet ? 54.sp : 75.sp,
                     child: Text(
-                      'Advertise Your\nCompany\nOn Sell It',
+                      'Advertise Your\nCompany On Sell It',
                       style: AppTextStyles.title1.copyWith(
-                        fontSize: Responsive.isTablet(context) ? 40.sp : 24.sp,
+                        fontSize: isTablet ? 18.sp : 24.sp,
+                        color: AppColors.whiteColor,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),
@@ -127,35 +125,28 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
             },
           ),
         ),
-        SizedBox(height: 10.h),
-        Container(
-          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 6.h),
-          decoration: BoxDecoration(
-            color: AppColors.whiteColor,
-            border: Border.all(color: AppColors.borderOutlineColor),
-            borderRadius: BorderRadius.circular(20.r),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(
-              _itemCount,
-              (index) => AnimatedContainer(
-                duration: const Duration(milliseconds: 300),
-                width: _currentPage == index ? 14.w : 8.w,
-                height: 8.h,
-                margin: EdgeInsets.symmetric(horizontal: 3.w),
-                decoration: BoxDecoration(
-                  color: _currentPage == index
-                      ? AppColors.stepperTextColor
-                      : const Color(0xFFD3D8E5),
-                  borderRadius: BorderRadius.circular(20.r),
-                ),
+        SizedBox(height: 10.sp),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(
+            _itemCount,
+            (index) => AnimatedContainer(
+              duration: const Duration(milliseconds: 300),
+              width: _currentPage == index
+                  ? (isTablet ? 12.sp : 14.sp)
+                  : (isTablet ? 6.sp : 8.sp),
+              height: isTablet ? 6.sp : 8.sp,
+              margin: EdgeInsets.symmetric(horizontal: 3.sp),
+              decoration: BoxDecoration(
+                color: _currentPage == index
+                    ? AppColors.stepperTextColor
+                    : const Color(0xFFD3D8E5),
+                borderRadius: BorderRadius.circular(20.r),
               ),
             ),
           ),
         ),
-        SizedBox(height: 16.h),
+        SizedBox(height: 16.sp),
       ],
     );
   }
@@ -170,10 +161,13 @@ class _BannerSellerIllustration extends StatelessWidget {
       width: double.infinity,
       height: double.infinity,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(
-          Responsive.isTablet(context) ? 24.r : 12.r,
+        borderRadius: BorderRadius.circular(12.r),
+        child: Image.asset(
+          AppImages.banner,
+          fit: BoxFit.fill,
+          height: 175,
+          width: double.infinity,
         ),
-        child: Image.asset(AppImages.banner, fit: BoxFit.fill),
       ),
     );
   }

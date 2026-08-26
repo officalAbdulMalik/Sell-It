@@ -96,17 +96,17 @@ class _SearchScreenState extends State<SearchScreen> {
             backgroundColor: AppColors.whiteColor,
             elevation: 0,
             leading: IconButton(
-              padding: EdgeInsets.only(left: 32.w),
+              padding: EdgeInsets.only(left: 32.sp),
               icon: Image.asset(
                 AppImages.arrowleft,
-                width: 24.w,
-                height: 24.h,
+                width: 24.sp,
+                height: 24.sp,
                 color: AppColors.titleTextColor,
               ),
               onPressed: () => Navigator.of(context).pop(),
             ),
             title: Padding(
-              padding: EdgeInsets.only(left: 10.w),
+              padding: EdgeInsets.only(left: 10.sp),
               child: Text(
                 'Search',
                 style: AppTextStyles.labelText1.copyWith(
@@ -120,7 +120,7 @@ class _SearchScreenState extends State<SearchScreen> {
           body: Column(
             children: [
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+                padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 8.sp),
                 child: BlocBuilder<SearchBloc, SearchState>(
                   builder: (context, state) {
                     Widget? suffixIcon;
@@ -143,7 +143,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         Expanded(
                           child: CustomSearchTextField(
                             hasShadow: true,
-                            height: 47.h,
+                            height: 47.sp,
                             fillColor: AppColors.whiteColor,
                             imagePath: AppImages.searchIcon,
                             searchController: _searchController,
@@ -153,7 +153,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             suffixIcon: suffixIcon,
                           ),
                         ),
-                        SizedBox(width: 10.w),
+                        SizedBox(width: 10.sp),
                         GestureDetector(
                           onTap: () async {
                             FocusScope.of(context).unfocus();
@@ -174,8 +174,8 @@ class _SearchScreenState extends State<SearchScreen> {
                             clipBehavior: Clip.none,
                             children: [
                               Container(
-                                height: 44.h,
-                                width: 44.w,
+                                height: 44.sp,
+                                width: 44.sp,
                                 decoration: BoxDecoration(
                                   color: AppColors.stepperTextColor,
                                   borderRadius: BorderRadius.circular(14.r),
@@ -183,8 +183,8 @@ class _SearchScreenState extends State<SearchScreen> {
                                 alignment: Alignment.center,
                                 child: Image.asset(
                                   AppImages.filtericon,
-                                  width: 19.w,
-                                  height: 19.h,
+                                  width: 19.sp,
+                                  height: 19.sp,
                                 ),
                               ),
                               if (context
@@ -195,8 +195,8 @@ class _SearchScreenState extends State<SearchScreen> {
                                   right: -4,
                                   top: -4,
                                   child: Container(
-                                    height: 18.h,
-                                    width: 18.w,
+                                    height: 18.sp,
+                                    width: 18.sp,
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(
                                       color: AppColors.whiteColor,
@@ -260,7 +260,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
   Widget _buildInitialState(BuildContext context, SearchInitial state) {
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 20.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 20.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -288,7 +288,7 @@ class _SearchScreenState extends State<SearchScreen> {
                 ),
               ],
             ),
-            SizedBox(height: 12.h),
+            SizedBox(height: 12.sp),
             ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
@@ -331,7 +331,7 @@ class _SearchScreenState extends State<SearchScreen> {
               },
             ),
 
-            SizedBox(height: 20.h),
+            SizedBox(height: 20.sp),
           ],
           Text(
             'BROWSE CATEGORIES',
@@ -340,7 +340,7 @@ class _SearchScreenState extends State<SearchScreen> {
               fontWeight: FontWeight.w700,
             ),
           ),
-          SizedBox(height: 15.h),
+          SizedBox(height: 15.sp),
           LayoutBuilder(
             builder: (context, constraints) {
               return SingleChildScrollView(
@@ -375,7 +375,7 @@ class _SearchScreenState extends State<SearchScreen> {
                             ),
                           ],
                         ),
-                        SizedBox(height: 14.h),
+                        SizedBox(height: 14.sp),
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -415,31 +415,31 @@ class _SearchScreenState extends State<SearchScreen> {
   }) {
     final categoryName = title.replaceAll('\n', ' ');
     return Padding(
-      padding: EdgeInsets.only(right: isLast ? 0 : 12.w),
+      padding: EdgeInsets.only(right: isLast ? 0 : 12.sp),
       child: GestureDetector(
         onTap: () {
           _searchBloc.add(SearchFilterApplied({'category': categoryName}));
         },
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
-          width: 50.w,
+          width: 50.sp,
           child: Column(
             mainAxisSize: MainAxisSize.min,
             mainAxisAlignment: MainAxisAlignment.start,
             children: [
               Container(
-                width: 40.w,
-                height: 40.w,
+                width: 40.sp,
+                height: 40.sp,
                 decoration: BoxDecoration(
                   color: AppColors.colorWith10Opacity,
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 alignment: Alignment.center,
-                child: Image.asset(imagePath, height: 19.h, width: 19.w),
+                child: Image.asset(imagePath, height: 19.sp, width: 19.sp),
               ),
-              SizedBox(height: 6.h),
+              SizedBox(height: 6.sp),
               Container(
-                height: 28.h,
+                height: 28.sp,
                 alignment: Alignment.topCenter,
                 child: Text(
                   title,
@@ -465,7 +465,7 @@ class _SearchScreenState extends State<SearchScreen> {
     SearchSuggestionsLoaded state,
   ) {
     return ListView.separated(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 8.sp),
       itemCount: state.suggestions.length,
       separatorBuilder: (context, index) =>
           const Divider(color: AppColors.dividerColor, height: 1),
@@ -473,7 +473,7 @@ class _SearchScreenState extends State<SearchScreen> {
         final suggestion = state.suggestions[index];
         return ListTile(
           contentPadding: EdgeInsets.zero,
-          leading: Image.asset(AppImages.searchIcon, width: 16.w, height: 16.h),
+          leading: Image.asset(AppImages.searchIcon, width: 16.sp, height: 16.sp),
           title: Text(
             suggestion.title,
             style: AppTextStyles.title4.copyWith(
@@ -503,8 +503,8 @@ class _SearchScreenState extends State<SearchScreen> {
       children: [
         Padding(
           padding: EdgeInsets.symmetric(
-            horizontal: 16.w,
-            vertical: isLandscape ? 8 : 10.h,
+            horizontal: 16.sp,
+            vertical: isLandscape ? 8 : 10.sp,
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -542,7 +542,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         fontSize: isLandscape ? 14 : null,
                       ),
                     ),
-                    SizedBox(width: 4.w),
+                    SizedBox(width: 4.sp),
                     Icon(
                       Icons.keyboard_arrow_down,
                       color: AppColors.blackColor,
@@ -558,22 +558,22 @@ class _SearchScreenState extends State<SearchScreen> {
           child: SingleChildScrollView(
             controller: _scrollController,
             padding: EdgeInsets.only(
-              left: 16.w,
-              right: 16.w,
-              top: 8.h,
-              bottom: 160.h,
+              left: 16.sp,
+              right: 16.sp,
+              top: 8.sp,
+              bottom: 160.sp,
             ),
             child: LayoutBuilder(
               builder: (context, constraints) {
                 final crossAxisCount = 2;
-                final spacing = 12.w;
+                final spacing = 12.sp;
                 final itemWidth = (constraints.maxWidth - spacing) / crossAxisCount;
                 
                 final itemCount = state.results.length + (state.hasReachedMax ? 0 : 2);
 
                 return Wrap(
                   spacing: spacing,
-                  runSpacing: 12.h,
+                  runSpacing: 12.sp,
                   children: List.generate(itemCount, (index) {
                     if (index >= state.results.length) {
                       return SizedBox(
@@ -618,25 +618,25 @@ class _SearchScreenState extends State<SearchScreen> {
     final hasQuery = query.isNotEmpty;
     return Center(
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        padding: EdgeInsets.symmetric(horizontal: 16.sp),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Container(
               alignment: Alignment.center,
-              height: 76.h,
-              width: 76.w,
+              height: 76.sp,
+              width: 76.sp,
               decoration: BoxDecoration(
                 color: AppColors.colorF1F1F3,
                 shape: BoxShape.circle,
               ),
               child: Image.asset(
                 AppImages.searchnotfound,
-                width: 32.w,
-                height: 32.w,
+                width: 32.sp,
+                height: 32.sp,
               ),
             ),
-            SizedBox(height: 10.h),
+            SizedBox(height: 10.sp),
             Text(
               'No results found',
               style: AppTextStyles.title2.copyWith(
@@ -646,7 +646,7 @@ class _SearchScreenState extends State<SearchScreen> {
               textAlign: TextAlign.center,
             ),
             if (hasQuery) ...[
-              SizedBox(height: 8.h),
+              SizedBox(height: 8.sp),
               RichText(
                 textAlign: TextAlign.center,
                 text: TextSpan(
@@ -666,7 +666,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   ],
                 ),
               ),
-              SizedBox(height: 10.h),
+              SizedBox(height: 10.sp),
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -681,7 +681,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     );
                   },
                   style: ElevatedButton.styleFrom(
-                    fixedSize: Size(double.infinity, 47.h),
+                    fixedSize: Size(double.infinity, 47.sp),
                     backgroundColor: AppColors.stepperTextColor,
                     foregroundColor: AppColors.whiteColor,
                     shape: RoundedRectangleBorder(
@@ -698,10 +698,10 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
                 ),
               ),
-              SizedBox(height: 10.h),
+              SizedBox(height: 10.sp),
               SizedBox(
                 width: double.infinity,
-                height: 47.h,
+                height: 47.sp,
                 child: ElevatedButton(
                   onPressed: () {
                     _searchController.clear();

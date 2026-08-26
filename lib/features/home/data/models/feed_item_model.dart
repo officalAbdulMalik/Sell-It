@@ -1,3 +1,4 @@
+import 'package:cell_it/core/utils/localized_text.dart';
 import 'package:cell_it/core/utils/price_formatter.dart';
 import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
 
@@ -22,24 +23,61 @@ class AiAnalysis {
     this.additionalFields = const [],
   });
 
-  factory AiAnalysis.fromJson(Map<String, dynamic> json) => AiAnalysis(
-    suggestedTitle: json['suggestedTitle'] as String? ?? '',
-    brand: json['brand'] as String? ?? '',
-    model: json['model'] as String? ?? '',
-    detectedCondition: json['detectedCondition'] as String? ?? '',
-    estimatedMarketPrice:
-        (json['estimatedMarketPrice'] as num?)?.toDouble() ?? 0,
-    category: json['category'] as String? ?? '',
-    description: json['description'] as String? ?? '',
-    additionalFields:
-        (json['additionalFields'] as List?)
-            ?.map(
-              (e) =>
-                  AdDetailsAdditionalField.fromJson(e as Map<String, dynamic>),
-            )
-            .toList() ??
-        [],
-  );
+  /// Accepts both the old flat buyback shape (`suggestedTitle`, `brand`,
+  /// `model`, `category` as a plain string, `estimatedMarketPrice`) and the
+  /// current listing schema (`title`/`description` as `{en, ur, ...}` locale
+  /// maps, `price: {amount, ...}`, `category: {id, path, ...}`, and a
+  /// free-form `attributes: [{key, value}]` list instead of a fixed device
+  /// schema — brand/model are pulled out of it since callers expect them as
+  /// dedicated fields).
+  factory AiAnalysis.fromJson(Map<String, dynamic> json) {
+    final priceJson = json['price'];
+    final categoryJson = json['category'];
+    final attributes = ((json['attributes'] ?? json['additionalFields'])
+            as List?)
+        ?.whereType<Map>()
+        .map((e) => Map<String, dynamic>.from(e))
+        .toList() ??
+        const <Map<String, dynamic>>[];
+
+    String attributeValue(String key) {
+      for (final attr in attributes) {
+        if (attr['key']?.toString().toLowerCase() == key.toLowerCase()) {
+          return attr['value']?.toString() ?? '';
+        }
+      }
+      return '';
+    }
+
+    final title = json['title'];
+    final hasLocalizedTitle = title is Map;
+
+    return AiAnalysis(
+      suggestedTitle: hasLocalizedTitle
+          ? localizedText(title)
+          : (json['suggestedTitle']?.toString() ?? title?.toString() ?? ''),
+      brand: json['brand']?.toString() ?? attributeValue('Brand'),
+      model: json['model']?.toString() ?? attributeValue('Model'),
+      detectedCondition:
+          json['detectedCondition']?.toString() ??
+          json['condition']?.toString() ??
+          '',
+      estimatedMarketPrice: priceJson is Map
+          ? ((priceJson['amount'] as num?)?.toDouble() ?? 0)
+          : (json['estimatedMarketPrice'] as num?)?.toDouble() ?? 0,
+      category: categoryJson is Map
+          ? (categoryJson['path']?.toString() ??
+                categoryJson['id']?.toString() ??
+                '')
+          : categoryJson?.toString() ?? '',
+      description: json['description'] is Map
+          ? localizedText(json['description'])
+          : json['description']?.toString() ?? '',
+      additionalFields: attributes
+          .map(AdDetailsAdditionalField.fromJson)
+          .toList(),
+    );
+  }
 }
 
 class FeedItemUser {
@@ -145,14 +183,28 @@ class FeedItemModel {
         ? FeedItemUser.fromJson(userId)
         : const FeedItemUser(id: '', name: 'Unknown', email: '');
 
+    // The listing schema has no `aiAnalysis` wrapper — title/description/
+    // condition/price/category/attributes sit directly on the ad object.
+    // The old buyback-style shape nested them under `aiAnalysis`; support
+    // both so a mixed rollout doesn't break either.
+    final aiAnalysisJson = json['aiAnalysis'];
+
+    final mediaJson = json['media'];
+    final videoUrl =
+        (mediaJson is Map ? mediaJson['video']?.toString() : null) ??
+        json['videoUrl']?.toString();
+    final thumbnailUrl =
+        (mediaJson is Map ? mediaJson['thumbnail']?.toString() : null) ??
+        json['thumbnailUrl']?.toString();
+
     return FeedItemModel(
-      id: json['_id'] as String? ?? '',
+      id: json['adId']?.toString() ?? json['_id']?.toString() ?? '',
       aiAnalysis: AiAnalysis.fromJson(
-        json['aiAnalysis'] as Map<String, dynamic>? ?? {},
+        aiAnalysisJson is Map<String, dynamic> ? aiAnalysisJson : json,
       ),
       user: user,
-      videoUrl: json['videoUrl'] as String?,
-      thumbnailUrl: json['thumbnailUrl'] as String?,
+      videoUrl: videoUrl,
+      thumbnailUrl: thumbnailUrl,
       extractedImages:
           (json['extractedImages'] as List<dynamic>?)
               ?.map((e) => e.toString())
@@ -162,10 +214,11 @@ class FeedItemModel {
               .toList() ??
           [],
       additionalFields:
-          (json['additionalFields'] as List?)
-              ?.map(
+          ((json['attributes'] ?? json['additionalFields']) as List?)
+              ?.whereType<Map>()
+              .map(
                 (e) => AdDetailsAdditionalField.fromJson(
-                  e as Map<String, dynamic>,
+                  Map<String, dynamic>.from(e),
                 ),
               )
               .toList() ??

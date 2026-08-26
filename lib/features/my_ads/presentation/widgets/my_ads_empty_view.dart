@@ -13,7 +13,6 @@ class MyAdsEmptyView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isTablet = Responsive.isTablet(context);
     return Center(
       child: SingleChildScrollView(
         child: Column(
@@ -28,9 +27,9 @@ class MyAdsEmptyView extends StatelessWidget {
                 color: AppColors.blackTextColor,
               ),
             ),
-            SizedBox(height: 8.h),
+            SizedBox(height: 8.sp),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: 40.w),
+              padding: EdgeInsets.symmetric(horizontal: 40.sp),
               child: Text(
                 'Start selling today! Post your first listing\nand reach thousands of buyers.',
                 textAlign: TextAlign.center,
@@ -40,25 +39,6 @@ class MyAdsEmptyView extends StatelessWidget {
                 ),
               ),
             ),
-            if (isTablet) ...[
-              SizedBox(height: 24.h),
-              SizedBox(
-                width: 250.w,
-                child: ButtonComponent(
-                  text: 'Start Selling',
-                  onPressed: () {
-                    AuthGate.check(context, () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const CreateListingScreen(),
-                        ),
-                      );
-                    });
-                  },
-                ),
-              ),
-            ],
           ],
         ),
       ),

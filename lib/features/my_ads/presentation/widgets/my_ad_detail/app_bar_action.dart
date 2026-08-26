@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';
 
+import 'package:cell_it/core/utils/responsive.dart';
+
 class AppBarAction extends StatelessWidget {
   final String imagePath;
 
@@ -21,14 +23,19 @@ class AppBarAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
     return GestureDetector(
       onTap: onTap,
       child: Container(
         alignment: Alignment.center,
-        width: isLandscape ? 34 : 34.w,
-        height: isLandscape ? 34 : 34.w,
+        width: isTablet
+            ? 36.sp
+            : (isLandscape ? 34 : 34.sp),
+        height: isTablet
+            ? 36.sp
+            : (isLandscape ? 34 : 34.sp),
         decoration: BoxDecoration(
           color: bg,
           shape: BoxShape.circle,
@@ -39,8 +46,12 @@ class AppBarAction extends StatelessWidget {
         ),
         child: Image.asset(
           imagePath,
-          height: isLandscape ? 17 : 14.h,
-          width: isLandscape ? 17 : 14.w,
+          height: isTablet
+              ? 18.sp
+              : (isLandscape ? 17 : 14.sp),
+          width: isTablet
+              ? 18.sp
+              : (isLandscape ? 17 : 14.sp),
           color: imageColor,
         ),
       ),

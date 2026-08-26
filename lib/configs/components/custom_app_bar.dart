@@ -4,6 +4,8 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:cell_it/core/utils/responsive.dart';
+
 /// A reusable app bar that implements [PreferredSizeWidget] so it can be
 /// passed directly to [Scaffold.appBar].
 class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -22,16 +24,24 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
     return AppBar(
       backgroundColor: AppColors.whiteColor,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: false,
+      toolbarHeight: isTablet ? 56.sp : kToolbarHeight,
       leading: GestureDetector(
         onTap: onBackPressed ?? () => Navigator.pop(context),
-        child: Padding(
-          padding: EdgeInsets.only(left: 32.w),
-          child: Image.asset(AppImages.arrowleft, width: 24.w, height: 24.h),
+        child: Container(
+          alignment: Alignment.center,
+          padding: EdgeInsets.only(left: isTablet ? 12.sp : 16.sp),
+          child: Image.asset(
+            AppImages.arrowleft,
+            width: isTablet ? 24.sp : 24.sp,
+            height: isTablet ? 24.sp : 24.sp,
+          ),
         ),
       ),
       title: Text(
@@ -39,7 +49,8 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
         style:
             titleStyle ??
             AppTextStyles.headerText.copyWith(
-              fontSize: 15.sp,
+              fontSize: isTablet ? 16.sp : 15.sp,
+              fontWeight: FontWeight.w700,
               color: AppColors.blackTextColor,
             ),
       ),
@@ -49,5 +60,5 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   /// Must be declared so Scaffold knows the height of this app bar.
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(56);
 }

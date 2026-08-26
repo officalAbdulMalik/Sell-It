@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:cell_it/configs/styles/app_layout.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class CategoryProductsScreen extends StatelessWidget {
   final String categoryName;
@@ -43,9 +44,9 @@ class CategoryProductsScreen extends StatelessWidget {
         centerTitle: false,
         actions: [
           Padding(
-            padding: EdgeInsets.only(right: 12.w),
+            padding: EdgeInsets.only(right: 12.sp),
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+              padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 4.sp),
               decoration: BoxDecoration(
                 color: AppColors.containercolor,
                 borderRadius: BorderRadius.circular(20.r),
@@ -65,17 +66,18 @@ class CategoryProductsScreen extends StatelessWidget {
       body: items.isEmpty
           ? _EmptyState(categoryName: categoryName)
           : SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 16.sp),
               child: LayoutBuilder(
                 builder: (context, constraints) {
-                  final crossAxisCount = 2;
-                  final spacing = 12.w;
+                  final isTablet = Responsive.isTablet(context);
+                  final crossAxisCount = isTablet ? 3 : 2;
+                  final spacing = 12.sp;
                   final itemWidth =
-                      (constraints.maxWidth - spacing) / crossAxisCount;
+                      ((constraints.maxWidth - (spacing * (crossAxisCount - 1))) / crossAxisCount) - 1.0;
 
                   return Wrap(
                     spacing: spacing,
-                    runSpacing: 12.h,
+                    runSpacing: 12.sp,
                     children: items.map((item) {
                       return SizedBox(
                         width: itemWidth,
@@ -125,7 +127,7 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 32.w),
+        padding: EdgeInsets.symmetric(horizontal: 32.sp),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -134,7 +136,7 @@ class _EmptyState extends StatelessWidget {
               size: 64.sp,
               color: AppColors.borderDashedOutlineColor,
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
             Text(
               'No items in "$categoryName"',
               textAlign: TextAlign.center,
@@ -142,7 +144,7 @@ class _EmptyState extends StatelessWidget {
                 color: AppColors.cardLightTextColor,
               ),
             ),
-            SizedBox(height: 8.h),
+            SizedBox(height: 8.sp),
             Text(
               'Check back later for new listings.',
               textAlign: TextAlign.center,

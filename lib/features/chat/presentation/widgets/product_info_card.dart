@@ -8,6 +8,7 @@ import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.d
 import 'package:cell_it/core/utils/price_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class ProductInfoCard extends StatelessWidget {
   final FeedItemModel ad;
@@ -16,6 +17,7 @@ class ProductInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     final ai = ad.aiAnalysis;
     final title = ai?.suggestedTitle.isNotEmpty == true
         ? ai!.suggestedTitle
@@ -28,50 +30,55 @@ class ProductInfoCard extends StatelessWidget {
         ? ApiUrl.resolveUrl(ad.firstImage)
         : '';
 
+    final imgSize = isTablet ? 60.sp : 62.sp;
+
     return Container(
-      margin: EdgeInsets.all(16),
-      padding: EdgeInsets.all(12),
+      margin: EdgeInsets.all(isTablet ? 12.sp : 16.sp),
+      padding: EdgeInsets.all(isTablet ? 12.sp : 12.sp),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(20.r),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.2),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        color: isTablet ? const Color(0xFFF9FAFB) : AppColors.whiteColor,
+        borderRadius: BorderRadius.circular(isTablet ? 14.r : 20.r),
+        border: isTablet ? Border.all(color: const Color(0xFFE5E7EB)) : null,
+        boxShadow: isTablet
+            ? []
+            : [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.2),
+                  blurRadius: 10,
+                  offset: const Offset(0, 2),
+                ),
+              ],
       ),
       child: Row(
         children: [
           ClipRRect(
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(10.r),
             child: imageUrl.isNotEmpty
                 ? CachedNetworkImage(
                     imageUrl: imageUrl,
-                    width: 62,
-                    height: 62,
+                    width: imgSize,
+                    height: imgSize,
                     fit: BoxFit.cover,
                     placeholder: (context, url) => Container(
                       color: AppColors.bgColor,
-                      width: 62,
-                      height: 62,
+                      width: imgSize,
+                      height: imgSize,
                     ),
                     errorWidget: (context, url, error) => Image.asset(
                       AppImages.gradientCar,
-                      width: 62,
-                      height: 62,
+                      width: imgSize,
+                      height: imgSize,
                       fit: BoxFit.cover,
                     ),
                   )
                 : Image.asset(
                     AppImages.gradientCar,
-                    width: 62,
-                    height: 62,
+                    width: imgSize,
+                    height: imgSize,
                     fit: BoxFit.cover,
                   ),
           ),
-          SizedBox(width: 10),
+          SizedBox(width: isTablet ? 12.sp : 10.sp),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -81,11 +88,12 @@ class ProductInfoCard extends StatelessWidget {
                   title,
                   style: AppTextStyles.title4.copyWith(
                     color: AppColors.chatIconColor,
+                    fontSize: isTablet ? 14.sp : 14.sp,
                   ),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
-                SizedBox(height: 4),
+                SizedBox(height: 2.sp),
                 Row(
                   children: [
                     Flexible(
@@ -93,22 +101,28 @@ class ProductInfoCard extends StatelessWidget {
                         price,
                         style: AppTextStyles.title4.copyWith(
                           color: AppColors.stepperTextColor,
+                          fontSize: isTablet ? 14.sp : 14.sp,
                         ),
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    SizedBox(width: 8),
+                    SizedBox(width: 6.sp),
                     Flexible(
                       child: Container(
-                        padding: EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isTablet ? 8.sp : 8.sp,
+                          vertical: isTablet ? 4.sp : 4.sp,
+                        ),
                         decoration: BoxDecoration(
                           color: AppColors.colorWith10Opacity,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(12.r),
                         ),
                         child: Text(
                           category,
                           style: AppTextStyles.cardText3.copyWith(
                             color: AppColors.stepperTextColor,
+                            fontSize: isTablet ? 11.sp : 11.sp,
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
@@ -120,7 +134,7 @@ class ProductInfoCard extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(width: 12),
+          SizedBox(width: isTablet ? 12.sp : 12.sp),
           GestureDetector(
             onTap: () {
               Navigator.push(
@@ -132,16 +146,22 @@ class ProductInfoCard extends StatelessWidget {
               );
             },
             child: Container(
-              height: 30,
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+              height: isTablet ? 36.sp : 30.sp,
+              padding: EdgeInsets.symmetric(
+                horizontal: isTablet ? 14.sp : 16.sp,
+                vertical: isTablet ? 6.sp : 6.sp,
+              ),
               decoration: BoxDecoration(
                 color: AppColors.colorWith10Opacity,
-                borderRadius: BorderRadius.circular(8),
+                borderRadius: BorderRadius.circular(8.r),
                 border: Border.all(color: AppColors.colorWith10Opacity),
               ),
+              alignment: Alignment.center,
               child: Text(
                 'View Ad',
-                style: AppTextStyles.buttonText2.copyWith(fontSize: 12),
+                style: AppTextStyles.buttonText2.copyWith(
+                  fontSize: isTablet ? 12.sp : 12.sp,
+                ),
               ),
             ),
           ),

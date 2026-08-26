@@ -19,12 +19,12 @@ class SettingsScreen extends StatelessWidget {
         backgroundColor: AppColors.bgColor,
         elevation: 0,
         leading: IconButton(
-          padding: EdgeInsets.only(left: 32.w),
-          icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24.w),
+          padding: EdgeInsets.only(left: 32.sp),
+          icon: Image.asset(AppImages.arrowleft, height: 24.sp, width: 24.sp),
           onPressed: () => Navigator.pop(context),
         ),
         title: Padding(
-          padding: EdgeInsets.only(left: 10.w),
+          padding: EdgeInsets.only(left: 10.sp),
           child: Text(
             'Settings',
             style: AppTextStyles.labelText1.copyWith(
@@ -36,7 +36,7 @@ class SettingsScreen extends StatelessWidget {
         centerTitle: false,
       ),
       body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+        padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 14.sp),
         child: Container(
           decoration: BoxDecoration(
             color: AppColors.whiteColor,
@@ -62,8 +62,8 @@ class SettingsScreen extends StatelessWidget {
               Divider(
                 height: 1,
                 color: AppColors.borderOutlineColor,
-                indent: 16.w,
-                endIndent: 16.w,
+                indent: 16.sp,
+                endIndent: 16.sp,
               ),
               _buildSettingItem(
                 context,
@@ -94,8 +94,8 @@ class SettingsScreen extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return ListTile(
-      contentPadding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-      leading: Image.asset(iconPath, width: 20.w, height: 20.w),
+      contentPadding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 8.sp),
+      leading: Image.asset(iconPath, width: 20.sp, height: 20.sp),
       title: Text(
         title,
         style: AppTextStyles.buttonText1.copyWith(

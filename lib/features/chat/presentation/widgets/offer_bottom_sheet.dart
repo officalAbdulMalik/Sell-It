@@ -4,8 +4,6 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:cell_it/core/utils/responsive.dart';
-
 class OfferBottomSheet extends StatefulWidget {
   final void Function(
     String amount,
@@ -66,73 +64,59 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
   Widget build(BuildContext context) {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
-    final isTablet = Responsive.isTablet(context);
     return Container(
       width: double.infinity,
-      margin: isTablet
-          ? EdgeInsets.only(left: 400.w, right: 81.w, bottom: 100.h)
-          : EdgeInsets.zero,
+      margin: EdgeInsets.zero,
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        boxShadow: isTablet
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.1),
-                  blurRadius: 20,
-                  spreadRadius: 5,
-                ),
-              ]
-            : null,
-        borderRadius: isTablet
-            ? BorderRadius.circular(32.r)
-            : BorderRadius.vertical(top: Radius.circular(32.r)),
+        boxShadow: null,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
       ),
       child: SingleChildScrollView(
         padding: EdgeInsets.only(
-          top: 12.h,
-          bottom: MediaQuery.of(context).padding.bottom + 16.h,
-          left: 20.w,
-          right: 20.w,
+          top: 12.sp,
+          bottom: MediaQuery.of(context).padding.bottom + 16.sp,
+          left: 20.sp,
+          right: 20.sp,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (!isTablet)
-              Center(
+            Center(
                 child: Container(
-                  width: 36.w,
-                  height: 5.h,
+                  width: 36.sp,
+                  height: 5.sp,
                   decoration: BoxDecoration(
                     color: AppColors.ScrollColor,
                     borderRadius: BorderRadius.circular(100.r),
                   ),
                 ),
               ),
-            SizedBox(height: isLandscape ? 10.h : 18.h),
+            SizedBox(height: isLandscape ? 10.sp : 18.sp),
             Row(
               children: [
-                if (!isTablet) ...[
+                ...[
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
                     behavior: HitTestBehavior.opaque,
                     child: Image.asset(
                       AppImages.arrowleft,
-                      height: 24.h,
-                      width: 24.w,
+                      height: 24.sp,
+                      width: 24.sp,
                     ),
                   ),
-                  SizedBox(width: 3.w),
+                  SizedBox(width: 3.sp),
                 ],
                 Text('Make an Offer', style: AppTextStyles.headerText),
               ],
             ),
-            SizedBox(height: isLandscape ? 10.h : 18.h),
+            SizedBox(height: isLandscape ? 10.sp : 18.sp),
             Container(
               width: double.infinity,
               padding: EdgeInsets.symmetric(
-                horizontal: 16.w,
-                vertical: isLandscape ? 6.h : 14.h,
+                horizontal: 16.sp,
+                vertical: isLandscape ? 6.sp : 14.sp,
               ),
               decoration: BoxDecoration(
                 color: AppColors.bgColor,
@@ -141,7 +125,7 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
               child: Row(
                 children: [
                   Text('\Rs ', style: AppTextStyles.bodyMedium15),
-                  SizedBox(width: 8.w),
+                  SizedBox(width: 8.sp),
                   Text(
                     _offers[_selectedOfferIndex]['amount'],
                     style: AppTextStyles.descriptions2.copyWith(
@@ -152,7 +136,7 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
                 ],
               ),
             ),
-            SizedBox(height: isLandscape ? 8.h : 15.h),
+            SizedBox(height: isLandscape ? 8.sp : 15.sp),
             Row(
               children: List.generate(_offers.length, (index) {
                 final isSelected = _selectedOfferIndex == index;
@@ -166,12 +150,12 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
                     },
                     child: Container(
                       margin: EdgeInsets.only(
-                        left: index == 0 ? 0 : 6.w,
-                        right: index == _offers.length - 1 ? 0 : 6.w,
+                        left: index == 0 ? 0 : 6.sp,
+                        right: index == _offers.length - 1 ? 0 : 6.sp,
                       ),
                       padding: EdgeInsets.symmetric(
-                        vertical: isTablet ? 2.h : (isLandscape ? 5.h : 8.h),
-                        horizontal: 2.w,
+                        vertical: (isLandscape ? 5.sp : 8.sp),
+                        horizontal: 2.sp,
                       ),
                       decoration: BoxDecoration(
                         color: isSelected
@@ -191,20 +175,20 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
                           Text(
                             'Rs ${offer['amount']}',
                             style: AppTextStyles.title9.copyWith(
-                              fontSize: isTablet ? 13.sp : 15.sp,
+                              fontSize: 15.sp,
                               color: isSelected
                                   ? AppColors.stepperTextColor
                                   : AppColors.chatIconColor,
                             ),
                           ),
-                          SizedBox(height: 2.h),
+                          SizedBox(height: 2.sp),
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
                               '${offer['percentage']} · ${offer['label']}',
                               maxLines: 1,
                               style: AppTextStyles.bodyMedium20.copyWith(
-                                fontSize: isTablet ? 8.sp : 10.sp,
+                                fontSize: 10.sp,
                                 color: isSelected
                                     ? AppColors.stepperTextColor
                                     : AppColors.chatIconColor,
@@ -218,7 +202,7 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
                 );
               }),
             ),
-            SizedBox(height: isLandscape ? 12.h : 23.h),
+            SizedBox(height: isLandscape ? 12.sp : 23.sp),
             GestureDetector(
               onTap: () {
                 if (_isLoading) return;
@@ -248,7 +232,7 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
               },
               child: Container(
                 width: double.infinity,
-                height: isTablet ? 44.h : 47.h,
+                height: 47.sp,
                 decoration: BoxDecoration(
                   color: AppColors.stepperTextColor,
                   borderRadius: BorderRadius.circular(8.r),
@@ -310,10 +294,10 @@ class _ThreeDotsLoadingState extends State<ThreeDotsLoading>
             final offset = (_controller.value + i / 3) % 1.0;
             final dy = math.sin(offset * 2 * math.pi) * 3;
             return Container(
-              margin: EdgeInsets.symmetric(horizontal: 1.5.w),
+              margin: EdgeInsets.symmetric(horizontal: 1.5.sp),
               transform: Matrix4.translationValues(0, dy * 2, 0),
-              width: 6.w,
-              height: 6.w,
+              width: 6.sp,
+              height: 6.sp,
               decoration: const BoxDecoration(
                 color: Colors.white,
                 shape: BoxShape.circle,

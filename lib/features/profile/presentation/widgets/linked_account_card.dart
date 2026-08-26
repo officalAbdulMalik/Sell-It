@@ -22,12 +22,12 @@ class LinkedAccountCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: 16.h),
+      margin: EdgeInsets.only(bottom: 16.sp),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Image.asset(iconPath, width: 32.w, height: 32.w),
-          SizedBox(width: 12.w),
+          Image.asset(iconPath, width: 32.sp, height: 32.sp),
+          SizedBox(width: 12.sp),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -39,7 +39,7 @@ class LinkedAccountCard extends StatelessWidget {
                     fontWeight: FontWeight.w600,
                   ),
                 ),
-                SizedBox(height: 2.h),
+                SizedBox(height: 2.sp),
                 Text(
                   subtitle,
                   style: AppTextStyles.profileSubtitle.copyWith(
@@ -50,11 +50,11 @@ class LinkedAccountCard extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: 12.sp),
           InkWell(
             onTap: onButtonTap,
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 8.sp),
               decoration: BoxDecoration(
                 border: Border.all(color: AppColors.borderOutlineColor),
                 borderRadius: BorderRadius.circular(20.r),

@@ -16,18 +16,18 @@ class PaymentScreen extends StatelessWidget {
       appBar: CustomAppBar(title: 'Payment'),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          padding: EdgeInsets.symmetric(horizontal: 16.sp),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 19.h),
+              SizedBox(height: 19.sp),
               // Order Info Card
               Container(
                 padding: EdgeInsets.only(
-                  left: 16.w,
-                  right: 16.w,
-                  top: 22.h,
-                  bottom: 22.h,
+                  left: 16.sp,
+                  right: 16.sp,
+                  top: 22.sp,
+                  bottom: 22.sp,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.whiteColor,
@@ -46,20 +46,20 @@ class PaymentScreen extends StatelessWidget {
                   children: [
                     Container(
                       alignment: Alignment.center,
-                      height: 45.h,
-                      width: 45.w,
-                      //  padding: EdgeInsets.all(12.w),
+                      height: 45.sp,
+                      width: 45.sp,
+                      //  padding: EdgeInsets.all(12.sp),
                       decoration: BoxDecoration(
                         color: AppColors.containercolor,
                         borderRadius: BorderRadius.circular(10.r),
                       ),
                       child: Image.asset(
                         AppImages.increaseLimit,
-                        height: 22.h,
-                        width: 22.w,
+                        height: 22.sp,
+                        width: 22.sp,
                       ),
                     ),
-                    SizedBox(width: 19.w),
+                    SizedBox(width: 19.sp),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -70,7 +70,7 @@ class PaymentScreen extends StatelessWidget {
                               fontSize: 13.sp,
                             ),
                           ),
-                          SizedBox(height: 4.h),
+                          SizedBox(height: 4.sp),
                           Text(
                             'iPhone 14 Pro 256GB',
                             style: AppTextStyles.bodyMedium15.copyWith(
@@ -88,7 +88,7 @@ class PaymentScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(height: 10.h),
+              SizedBox(height: 10.sp),
 
               Text(
                 'Choose Payment Method',
@@ -97,11 +97,11 @@ class PaymentScreen extends StatelessWidget {
                   color: AppColors.blackColor,
                 ),
               ),
-              SizedBox(height: 10.h),
+              SizedBox(height: 10.sp),
 
               // Web Payment Card
               const WebPaymentCard(),
-              SizedBox(height: 10.h),
+              SizedBox(height: 10.sp),
 
               // OR Divider
               Row(
@@ -110,7 +110,7 @@ class PaymentScreen extends StatelessWidget {
                     child: Divider(color: AppColors.profileSubtitleColor),
                   ),
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 12.w),
+                    padding: EdgeInsets.symmetric(horizontal: 12.sp),
                     child: Text(
                       'OR',
                       style: AppTextStyles.profileSubtitle.copyWith(
@@ -124,11 +124,11 @@ class PaymentScreen extends StatelessWidget {
                   ),
                 ],
               ),
-              SizedBox(height: 10.h),
+              SizedBox(height: 10.sp),
 
               // In-App Payment Card
               const InAppPaymentCard(),
-              SizedBox(height: 32.h),
+              SizedBox(height: 32.sp),
             ],
           ),
         ),

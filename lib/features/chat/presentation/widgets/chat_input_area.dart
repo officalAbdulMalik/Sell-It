@@ -3,7 +3,6 @@ import 'dart:math' as math;
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
@@ -13,6 +12,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cell_it/features/chat/presentation/widgets/offer_bottom_sheet.dart';
 import 'package:cell_it/features/chat/presentation/widgets/location_picker_bottom_sheet.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class ChatInputArea extends StatefulWidget {
   final void Function(
@@ -185,9 +185,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
       ),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        border: Responsive.isTablet(context)
-            ? null
-            : Border(top: BorderSide(color: Color(0xffE7E5E0))),
+        border: Border(top: BorderSide(color: Color(0xffE7E5E0))),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -212,7 +210,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
       children: _currentHeights
           .map(
             (h) => Container(
-              width: 3.w,
+              width: 3.sp,
               height: h.h,
               decoration: BoxDecoration(
                 color: color,
@@ -227,12 +225,12 @@ class _ChatInputAreaState extends State<ChatInputArea> {
   Widget _buildRecordingUI() {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
-    final btnPadding = isLandscape ? 6.w : 8.w;
+    final btnPadding = isLandscape ? 6.sp : 8.sp;
     final iconSize = isLandscape ? 14.sp : 18.sp;
     return Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: 16.w,
-        vertical: isLandscape ? 4.h : 8.h,
+        horizontal: 16.sp,
+        vertical: isLandscape ? 4.sp : 8.sp,
       ),
       child: Row(
         children: [
@@ -253,7 +251,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               ),
             ),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: 12.sp),
           Text(
             _formatDuration(_recordingDuration),
             style: AppTextStyles.bodyMedium17.copyWith(
@@ -261,11 +259,11 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               color: AppColors.titleTextColor,
             ),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: 12.sp),
           Expanded(
             child: _buildDummyWaveform(color: AppColors.stepperTextColor),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: 12.sp),
           GestureDetector(
             onTap: () async {
               final durationString = _formatDuration(_recordingDuration);
@@ -295,26 +293,39 @@ class _ChatInputAreaState extends State<ChatInputArea> {
   }
 
   Widget _buildNormalInputUI() {
+    final isTablet = Responsive.isTablet(context);
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
+
+    final double plusIconSize = isTablet ? 20.sp : 20.sp;
+    final double textFieldFontSize = isTablet ? 14.sp : 13.sp;
+    final double offerFontSize = isTablet ? 13.sp : 12.sp;
+    final double buttonHeight = isTablet ? 36.sp : 30.sp;
+    final double sendBtnSize = isTablet ? 36.sp : 30.sp;
+    final double micImgHeight = isTablet ? 18.sp : 18.sp;
+    final double micImgWidth = isTablet ? 14.sp : 14.sp;
+
     return Row(
       children: [
         GestureDetector(
           onTap: () => _showAttachmentBottomSheet(context),
           behavior: HitTestBehavior.opaque,
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: 4.h, horizontal: 15.w),
+            padding: EdgeInsets.symmetric(
+              vertical: 4.sp,
+              horizontal: isTablet ? 12.sp : 15.sp,
+            ),
             child: Icon(
               Icons.add,
               color: AppColors.dotsColor,
-              size: Responsive.isTablet(context) ? 25.sp : 20.sp,
+              size: plusIconSize,
             ),
           ),
         ),
-        SizedBox(width: 9.w),
+        SizedBox(width: isTablet ? 8.sp : 9.sp),
         Expanded(
           child: Container(
-            padding: EdgeInsets.symmetric(horizontal: 14.w),
+            padding: EdgeInsets.symmetric(horizontal: isTablet ? 12.sp : 14.sp),
             decoration: BoxDecoration(
               color: AppColors.bgColor,
               borderRadius: BorderRadius.circular(22.r),
@@ -322,40 +333,40 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             child: TextField(
               controller: _controller,
               style: AppTextStyles.bodyMedium19.copyWith(
-                fontSize: 13.sp,
+                fontSize: textFieldFontSize,
                 color: AppColors.titleTextColor,
               ),
               decoration: InputDecoration(
                 hintText: 'Type a message...',
                 hintStyle: AppTextStyles.bodyMedium19.copyWith(
-                  fontSize: Responsive.isTablet(context) ? 14.sp : 13.sp,
+                  fontSize: textFieldFontSize,
                   color: AppColors.timeTextColor,
                 ),
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.symmetric(
-                  vertical: isLandscape ? 8 : 14.h,
+                  vertical: isTablet ? 10.sp : (isLandscape ? 8 : 14.sp),
                 ),
                 isDense: true,
               ),
             ),
           ),
         ),
-        SizedBox(width: 9.w),
+        SizedBox(width: isTablet ? 8.sp : 9.sp),
         if (widget.showOfferButton) ...[
           GestureDetector(
             onTap: () => _showOfferBottomSheet(context),
             behavior: HitTestBehavior.opaque,
             child: Container(
-              height: Responsive.isTablet(context) ? 36.h : 30.h,
+              height: buttonHeight,
               alignment: Alignment.center,
               padding: EdgeInsets.symmetric(
-                horizontal: Responsive.isTablet(context) ? 12.59.w : 7.w,
+                horizontal: isTablet ? 12.sp : 7.sp,
               ),
               decoration: BoxDecoration(
                 color: AppColors.stepperTextColor.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(18.r),
                 border: Border.all(
-                  width: 1.5,
+                  width: isTablet ? 1.5 : 1.5,
                   color: AppColors.stepperTextColor.withValues(alpha: 0.19),
                 ),
               ),
@@ -363,12 +374,12 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                 'Offer',
                 style: AppTextStyles.title3.copyWith(
                   color: AppColors.stepperTextColor,
-                  fontSize: Responsive.isTablet(context) ? 13.sp : 12.sp,
+                  fontSize: offerFontSize,
                 ),
               ),
             ),
           ),
-          SizedBox(width: 9.w),
+          SizedBox(width: isTablet ? 8.sp : 9.sp),
         ],
         GestureDetector(
           onTap: () {
@@ -385,8 +396,8 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             }
           },
           child: Container(
-            height: Responsive.isTablet(context) ? 35.h : 30.h,
-            width: Responsive.isTablet(context) ? 35.w : 30.w,
+            height: sendBtnSize,
+            width: sendBtnSize,
             decoration: BoxDecoration(
               color: AppColors.stepperTextColor,
               shape: BoxShape.circle,
@@ -394,21 +405,21 @@ class _ChatInputAreaState extends State<ChatInputArea> {
             alignment: Alignment.center,
             child: widget.isSending
                 ? SizedBox(
-                    height: 20.h,
-                    width: 20.w,
+                    height: isTablet ? 18.sp : 20.sp,
+                    width: isTablet ? 18.sp : 20.sp,
                     child: const CircularProgressIndicator(
                       color: AppColors.whiteColor,
-                      strokeWidth: 2.5,
+                      strokeWidth: 2.0,
                     ),
                   )
                 : Image.asset(
                     _isTyping ? AppImages.chatsend : AppImages.mic,
-                    height: Responsive.isTablet(context) ? 23.h : 18.h,
-                    width: Responsive.isTablet(context) ? 18.w : 14.w,
+                    height: micImgHeight,
+                    width: micImgWidth,
                   ),
           ),
         ),
-        SizedBox(width: 9.w),
+        SizedBox(width: isTablet ? 8.sp : 9.sp),
       ],
     );
   }
@@ -424,7 +435,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
-      padding: EdgeInsets.symmetric(horizontal: 16.w),
+      padding: EdgeInsets.symmetric(horizontal: 16.sp),
       child: Row(
         children: replies.asMap().entries.map((entry) {
           final index = entry.key;
@@ -440,7 +451,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               },
               child: Container(
                 padding: EdgeInsets.symmetric(
-                  horizontal: 13.w,
+                  horizontal: 13.sp,
                   vertical: isLandscape ? 3 : 5,
                 ),
                 decoration: BoxDecoration(
@@ -464,113 +475,14 @@ class _ChatInputAreaState extends State<ChatInputArea> {
   }
 
   void _showAttachmentBottomSheet(BuildContext context) {
-    final isTablet = Responsive.isTablet(context);
-
-    if (isTablet) {
-      showDialog(
-        context: context,
-        builder: (context) {
-          return Dialog(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            insetPadding: EdgeInsets.zero,
-            alignment: Alignment.bottomLeft,
-            child: Container(
-              width: 200.w,
-              margin: EdgeInsets.only(left: 364.w, bottom: 80.h),
-              padding: EdgeInsets.symmetric(vertical: 20.h, horizontal: 20.w),
-              decoration: BoxDecoration(
-                color: AppColors.whiteColor,
-                borderRadius: BorderRadius.circular(16.r),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.05),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  GestureDetector(
-                    onTap: () => _pickImage(ImageSource.gallery, context),
-                    behavior: HitTestBehavior.opaque,
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(8.w),
-                          decoration: BoxDecoration(
-                            color: AppColors.stepperTextColor.withValues(
-                              alpha: 0.1,
-                            ),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Image.asset(
-                            AppImages.gallery,
-                            height: 16.h,
-                            width: 16.w,
-                            color: AppColors.stepperTextColor,
-                          ),
-                        ),
-                        SizedBox(width: 12.w),
-                        Text(
-                          'Upload',
-                          style: AppTextStyles.bodyMedium19.copyWith(
-                            color: AppColors.blackTextColor,
-                            fontSize: 14.sp,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 20.h),
-                  GestureDetector(
-                    onTap: () => _openLocation(context),
-                    behavior: HitTestBehavior.opaque,
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: EdgeInsets.all(8.w),
-                          decoration: BoxDecoration(
-                            color: AppColors.stepperTextColor.withValues(
-                              alpha: 0.1,
-                            ),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Image.asset(
-                            AppImages.locationIcon,
-                            height: 16.h,
-                            width: 16.w,
-                            color: AppColors.stepperTextColor,
-                          ),
-                        ),
-                        SizedBox(width: 12.w),
-                        Text(
-                          'Location',
-                          style: AppTextStyles.bodyMedium19.copyWith(
-                            color: AppColors.blackTextColor,
-                            fontSize: 14.sp,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      );
-    } else {
-      showModalBottomSheet(
+    showModalBottomSheet(
         context: context,
         backgroundColor: Colors.transparent,
         builder: (context) {
           return Container(
             padding: EdgeInsets.only(
-              top: 12.h,
-              bottom: MediaQuery.of(context).padding.bottom + 16.h,
+              top: 12.sp,
+              bottom: MediaQuery.of(context).padding.bottom + 16.sp,
             ),
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
@@ -581,14 +493,14 @@ class _ChatInputAreaState extends State<ChatInputArea> {
               children: [
                 // Grabber
                 Container(
-                  width: 40.w,
-                  height: 4.h,
+                  width: 40.sp,
+                  height: 4.sp,
                   decoration: BoxDecoration(
                     color: AppColors.ScrollColor,
                     borderRadius: BorderRadius.circular(4.r),
                   ),
                 ),
-                SizedBox(height: 24.h),
+                SizedBox(height: 24.sp),
                 _buildAttachmentOption(
                   AppImages.camera,
                   'Camera',
@@ -604,13 +516,12 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                   'Location',
                   () => _openLocation(context),
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 16.sp),
               ],
             ),
           );
         },
       );
-    }
   }
 
   Future<void> _openLocation(BuildContext sheetContext) async {
@@ -702,11 +613,11 @@ class _ChatInputAreaState extends State<ChatInputArea> {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 42.w, vertical: 16.h),
+        padding: EdgeInsets.symmetric(horizontal: 42.sp, vertical: 16.sp),
         child: Row(
           children: [
-            Image.asset(ImagePath, height: 17.h, width: 17.w),
-            SizedBox(width: 11.w),
+            Image.asset(ImagePath, height: 17.sp, width: 17.sp),
+            SizedBox(width: 11.sp),
             Text(
               title,
               style: AppTextStyles.bodyMedium19.copyWith(
@@ -722,24 +633,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
   void _showOfferBottomSheet(BuildContext context) {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
-    final isTablet = Responsive.isTablet(context);
-
-    if (isTablet) {
-      showDialog(
-        context: context,
-        builder: (context) => Dialog(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          insetPadding: EdgeInsets.zero,
-          alignment: Alignment.bottomCenter,
-          child: OfferBottomSheet(
-            onSendOffer: widget.onSendOffer,
-            adPrice: widget.adPrice,
-          ),
-        ),
-      );
-    } else {
-      showModalBottomSheet(
+    showModalBottomSheet(
         context: context,
         isScrollControlled: true,
         backgroundColor: Colors.transparent,
@@ -754,6 +648,5 @@ class _ChatInputAreaState extends State<ChatInputArea> {
           );
         },
       );
-    }
   }
 }

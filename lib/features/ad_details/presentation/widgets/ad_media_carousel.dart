@@ -4,6 +4,8 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:cell_it/core/utils/responsive.dart';
+
 class AdMediaCarousel extends StatelessWidget {
   final String imageUrl;
 
@@ -11,9 +13,11 @@ class AdMediaCarousel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
     return Container(
       width: double.infinity,
-      height: 240.h,
+      height: isTablet ? 140.sp : 240.sp,
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(22.r),
@@ -38,8 +42,8 @@ class AdMediaCarousel extends StatelessWidget {
           // Play button overlay
           Center(
             child: Container(
-              width: 56.w,
-              height: 56.w,
+              width: 56.sp,
+              height: 56.sp,
               decoration: BoxDecoration(
                 color: Colors.black.withValues(alpha: 0.3),
                 shape: BoxShape.circle,
@@ -62,7 +66,7 @@ class AdMediaCarousel extends StatelessWidget {
             right: 0,
             bottom: 0,
             child: Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 12.sp),
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.bottomCenter,
@@ -81,7 +85,7 @@ class AdMediaCarousel extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Container(
-                          height: 4.h,
+                          height: 4.sp,
                           decoration: BoxDecoration(
                             color: Colors.white.withValues(alpha: 0.3),
                             borderRadius: BorderRadius.circular(2.r),
@@ -90,7 +94,7 @@ class AdMediaCarousel extends StatelessWidget {
                           child: FractionallySizedBox(
                             widthFactor: 0.15, // Approx 0:36 of 3:47
                             child: Container(
-                              height: 4.h,
+                              height: 4.sp,
                               decoration: BoxDecoration(
                                 color: AppColors.stepperTextColor,
                                 borderRadius: BorderRadius.circular(2.r),
@@ -101,7 +105,7 @@ class AdMediaCarousel extends StatelessWidget {
                       ),
                     ],
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
                   // Icons and Time
                   Row(
                     children: [
@@ -110,13 +114,13 @@ class AdMediaCarousel extends StatelessWidget {
                         color: AppColors.whiteColor,
                         size: 16.sp,
                       ),
-                      SizedBox(width: 8.w),
+                      SizedBox(width: 8.sp),
                       Icon(
                         Icons.volume_up_rounded,
                         color: AppColors.whiteColor,
                         size: 14.sp,
                       ),
-                      SizedBox(width: 8.w),
+                      SizedBox(width: 8.sp),
                       Text(
                         '0:36 / 3:47',
                         style: TextStyle(

@@ -33,13 +33,13 @@ class PublicProfileScreen extends StatelessWidget {
             .w, // Increase leading width so the icon has room to move without shrinking
         leading: Padding(
           padding: EdgeInsets.only(
-            left: 15.w,
+            left: 15.sp,
           ), // Apply padding to the IconButton, not the icon itself
           child: IconButton(
             icon: Image.asset(
               AppImages.arrowleft,
-              width: isLandscape ? 24 : 24.w,
-              height: isLandscape ? 24 : 24.w,
+              width: isLandscape ? 24 : 24.sp,
+              height: isLandscape ? 24 : 24.sp,
             ),
             onPressed: () => Navigator.pop(context),
           ),
@@ -55,7 +55,7 @@ class PublicProfileScreen extends StatelessWidget {
         centerTitle: true,
         actions: [
           Padding(
-            padding: EdgeInsets.only(right: 16.w),
+            padding: EdgeInsets.only(right: 16.sp),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -79,8 +79,8 @@ class PublicProfileScreen extends StatelessWidget {
                     }
                   },
                   child: Container(
-                    width: isLandscape ? 32 : 34.w,
-                    height: isLandscape ? 32 : 34.w,
+                    width: isLandscape ? 32 : 34.sp,
+                    height: isLandscape ? 32 : 34.sp,
                     decoration: const BoxDecoration(
                       color: AppColors.containerColor,
                       shape: BoxShape.circle,
@@ -88,12 +88,12 @@ class PublicProfileScreen extends StatelessWidget {
                     alignment: Alignment.center,
                     child: Image.asset(
                       AppImages.share,
-                      height: isLandscape ? 13 : 13.h,
-                      width: isLandscape ? 13 : 13.w,
+                      height: isLandscape ? 13 : 13.sp,
+                      width: isLandscape ? 13 : 13.sp,
                     ),
                   ),
                 ),
-                SizedBox(width: 10.w),
+                SizedBox(width: 10.sp),
                 InkWell(
                   onTap: () {
                     AppBottomSheet.show(
@@ -104,8 +104,8 @@ class PublicProfileScreen extends StatelessWidget {
                     );
                   },
                   child: Container(
-                    width: isLandscape ? 32 : 32.w,
-                    height: isLandscape ? 32 : 32.w,
+                    width: isLandscape ? 32 : 32.sp,
+                    height: isLandscape ? 32 : 32.sp,
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.28),
                       shape: BoxShape.circle,
@@ -142,13 +142,13 @@ class PublicProfileScreen extends StatelessWidget {
               final soldAds = data.soldAds?.data ?? [];
 
               return SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+                padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 14.sp),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Avatar
                     Container(
-                      margin: EdgeInsets.only(bottom: 16.h),
+                      margin: EdgeInsets.only(bottom: 16.sp),
                       child: CircleAvatar(
                         radius: 40.r,
                         backgroundColor: AppColors.ScrollColor,
@@ -165,19 +165,19 @@ class PublicProfileScreen extends StatelessWidget {
 
                     // User Info Card
                     UserInfoCard(profile: profile),
-                    SizedBox(height: 10.h),
+                    SizedBox(height: 10.sp),
 
                     // Performance Card
                     if (performance != null) ...[
                       PerformanceCard(performance: performance),
-                      SizedBox(height: 16.h),
+                      SizedBox(height: 16.sp),
                     ],
 
                     // About Card
                     if (profile?.about != null &&
                         profile!.about!.isNotEmpty) ...[
                       AboutCard(about: profile.about!),
-                      SizedBox(height: 24.h),
+                      SizedBox(height: 24.sp),
                     ],
 
                     // Published Listing Header
@@ -202,7 +202,7 @@ class PublicProfileScreen extends StatelessWidget {
                         );
                       },
                     ),
-                    SizedBox(height: 16.h),
+                    SizedBox(height: 16.sp),
 
                     // Published Listing Grid
                     ListingsGrid(
@@ -211,7 +211,7 @@ class PublicProfileScreen extends StatelessWidget {
                       address: profile?.address ?? '',
                       emptyText: l10n.noPublishedListings,
                     ),
-                    SizedBox(height: 24.h),
+                    SizedBox(height: 24.sp),
 
                     // Sold Ads Header
                     SectionHeader(
@@ -233,7 +233,7 @@ class PublicProfileScreen extends StatelessWidget {
                         );
                       },
                     ),
-                    SizedBox(height: 16.h),
+                    SizedBox(height: 16.sp),
 
                     // Sold Ads Grid
                     ListingsGrid(
@@ -242,11 +242,11 @@ class PublicProfileScreen extends StatelessWidget {
                       address: profile?.address ?? '',
                       emptyText: l10n.noSoldAds,
                     ),
-                    SizedBox(height: 24.h),
+                    SizedBox(height: 24.sp),
 
                     // Safety Tips
                     const SafetyTipsCard(),
-                    SizedBox(height: 24.h),
+                    SizedBox(height: 24.sp),
                   ],
                 ),
               );

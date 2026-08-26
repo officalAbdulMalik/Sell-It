@@ -46,7 +46,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
             titleStyle: AppTextStyles.headerTextstyle,
           ),
           body: SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(16.w, 16.w, 16.w, 100.h),
+            padding: EdgeInsets.fromLTRB(16.sp, 16.sp, 16.sp, 100.sp),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -67,7 +67,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 ),
 
                 Container(
-                  padding: EdgeInsets.all(16.w),
+                  padding: EdgeInsets.all(16.sp),
                   decoration: BoxDecoration(
                     color: AppColors.whiteColor,
                     borderRadius: BorderRadius.circular(16.r),
@@ -91,17 +91,17 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
           bottomNavigationBar: SafeArea(
             child: Padding(
               padding: EdgeInsets.only(
-                left: 16.w,
-                right: 16.w,
-                top: 16.w,
-                bottom: 10.h,
+                left: 16.sp,
+                right: 16.sp,
+                top: 16.sp,
+                bottom: 10.sp,
               ),
               child: ButtonComponent(
                 text: 'Save',
                 showIconLeft: false,
                 showIcon: false,
                 borderRadius: 12.r,
-                height: 52.h,
+                height: 52.sp,
                 isLoading: state is ProfileChangePasswordLoading,
                 onPressed: () {
                   if (_newPasswordController.text.isEmpty ||
@@ -140,12 +140,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
     TextEditingController controller,
   ) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 16.h),
+      padding: EdgeInsets.only(bottom: 16.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(label, style: AppTextStyles.labelText),
-          SizedBox(height: 8.h),
+          SizedBox(height: 8.sp),
           CustomTextField(
             controller: controller,
             hintText: hint,
@@ -158,12 +158,12 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
 
   Widget _buildRequirementItem(String text) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 8.h),
+      padding: EdgeInsets.only(bottom: 8.sp),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: EdgeInsets.only(top: 6.h, right: 8.w),
+            padding: EdgeInsets.only(top: 6.sp, right: 8.sp),
             child: Icon(
               Icons.circle,
               size: 7.sp,

@@ -21,10 +21,10 @@ class ReviewBottomButton extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget content = Container(
       padding: EdgeInsets.fromLTRB(
-        16.w,
-        16.h,
-        16.w,
-        MediaQuery.of(context).padding.bottom + 16.h,
+        16.sp,
+        16.sp,
+        16.sp,
+        MediaQuery.of(context).padding.bottom + 16.sp,
       ),
       decoration: BoxDecoration(
         gradient: LinearGradient(
@@ -40,7 +40,7 @@ class ReviewBottomButton extends StatelessWidget {
       ),
       child: SizedBox(
         width: double.infinity,
-        height: 50.h,
+        height: 50.sp,
         child: ElevatedButton(
           onPressed: onPressed,
           style: ElevatedButton.styleFrom(

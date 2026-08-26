@@ -12,15 +12,15 @@ class DiscountBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Container(
-      padding: EdgeInsets.all(14.w),
+      padding: EdgeInsets.all(14.sp),
       decoration: BoxDecoration(
         color: AppColors.yellowColor, // Pale yellow
         borderRadius: BorderRadius.circular(14.r),
       ),
       child: Row(
         children: [
-          Image.asset(AppImages.additionalAd, height: 22.h, width: 22.w),
-          SizedBox(width: 10.w),
+          Image.asset(AppImages.additionalAd, height: 22.sp, width: 22.sp),
+          SizedBox(width: 10.sp),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -32,7 +32,7 @@ class DiscountBanner extends StatelessWidget {
                     color: AppColors.limitColor,
                   ),
                 ),
-                SizedBox(height: 2.h),
+                SizedBox(height: 2.sp),
                 Text(
                   l10n.discountBannerSubtitle,
                   style: AppTextStyles.bodyMedium19.copyWith(

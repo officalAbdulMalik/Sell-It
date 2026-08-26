@@ -46,7 +46,7 @@ class AdPhotosSection extends StatelessWidget {
             child: CachedNetworkImage(
               imageUrl: images[0],
               width: double.infinity,
-              height: 200.h,
+              height: 200.sp,
               fit: BoxFit.cover,
               fadeInDuration: Duration.zero,
               fadeOutDuration: Duration.zero,
@@ -54,7 +54,7 @@ class AdPhotosSection extends StatelessWidget {
             ),
           ),
         ),
-        SizedBox(height: 12.h),
+        SizedBox(height: 12.sp),
         // Grid of smaller images
         if (images.length > 1)
           GridView.builder(
@@ -63,8 +63,8 @@ class AdPhotosSection extends StatelessWidget {
             padding: EdgeInsets.zero,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              mainAxisSpacing: 12.h,
-              crossAxisSpacing: 12.w,
+              mainAxisSpacing: 12.sp,
+              crossAxisSpacing: 12.sp,
               childAspectRatio: 1.2,
             ),
             itemCount: images.length - 1,

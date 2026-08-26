@@ -3,6 +3,8 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:cell_it/core/utils/responsive.dart';
+
 class CustomSearchTextField extends StatelessWidget {
   final String imagePath;
   final Color fillColor;
@@ -41,15 +43,21 @@ class CustomSearchTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
+
+    final effectiveHeight = isTablet ? 50.sp : height;
+    final effectiveFontSize = isTablet ? 14.sp : null;
+    final iconSize = isTablet ? 18.sp : 16.sp;
+
     return Container(
-      height: height,
+      height: effectiveHeight,
       width: double.infinity,
       decoration: hasShadow
           ? BoxDecoration(
               color: AppColors.whiteColor,
-              borderRadius: BorderRadius.circular(8.r),
+              borderRadius: BorderRadius.circular(isTablet ? 10.r : 8.r),
               boxShadow: [
                 BoxShadow(
                   color: AppColors.black5pacity,
@@ -69,41 +77,48 @@ class CustomSearchTextField extends StatelessWidget {
         onChanged: onChanged,
         onFieldSubmitted: onSubmitted,
         textAlignVertical: TextAlignVertical.center,
-        style: AppTextStyles.title4.copyWith(fontWeight: FontWeight.w500),
+        style: AppTextStyles.title4.copyWith(
+          fontWeight: FontWeight.w500,
+          fontSize: effectiveFontSize,
+        ),
         decoration: InputDecoration(
+          isDense: true,
+          isCollapsed: false,
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8.r),
+            borderRadius: BorderRadius.circular(isTablet ? 10.r : 8.r),
             borderSide: BorderSide.none,
           ),
           enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8.r),
+            borderRadius: BorderRadius.circular(isTablet ? 10.r : 8.r),
             borderSide: BorderSide.none,
           ),
           focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(8.r),
+            borderRadius: BorderRadius.circular(isTablet ? 10.r : 8.r),
             borderSide: BorderSide.none,
           ),
           filled: true,
           fillColor: fillColor,
           contentPadding: EdgeInsets.symmetric(
-            horizontal: 16.w,
-            vertical: isLandscape ? 4.h : 8.h,
+            horizontal: isTablet ? 16.sp : 16.sp,
+            vertical: isTablet ? 12.sp : (isLandscape ? 4.sp : 8.sp),
           ),
           hintText: hintText,
-          hintStyle: hintStyle ?? AppTextStyles.description1,
+          hintStyle: (hintStyle ?? AppTextStyles.description1).copyWith(
+            fontSize: effectiveFontSize,
+          ),
           prefixIcon: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 12.w),
+            padding: EdgeInsets.symmetric(horizontal: isTablet ? 12.sp : 12.sp),
             child: Image.asset(
               imagePath,
-              height: 16.h,
-              width: 16.w,
+              height: iconSize,
+              width: iconSize,
               fit: BoxFit.contain,
               color: AppColors.subtitleTextColor,
             ),
           ),
           prefixIconConstraints: BoxConstraints(
-            minWidth: isLandscape ? 32.w : 40.w,
-            minHeight: isLandscape ? 32.h : 40.h,
+            minWidth: isTablet ? 40.sp : (isLandscape ? 32.sp : 40.sp),
+            minHeight: isTablet ? 40.sp : (isLandscape ? 32.sp : 40.sp),
           ),
           suffixIcon: suffixIcon,
         ),

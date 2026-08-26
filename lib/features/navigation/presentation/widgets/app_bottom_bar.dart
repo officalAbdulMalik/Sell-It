@@ -2,6 +2,8 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'bottom_bar_item.dart';
 import 'notched_bottom_bar_painter.dart';
 
@@ -17,14 +19,16 @@ class AppBottomBar extends StatelessWidget {
     required this.onSellTap,
   });
 
-  static const double _barHeight = 68;
-  static const double _sellButtonSize = 50;
-  static const double _extraTopSpace = 30;
-
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
+    final double barHeight = isTablet ? 38.sp : 68.sp;
+    final double sellButtonSize = isTablet ? 26.sp : 50.sp;
+    final double extraTopSpace = isTablet ? 14.sp : 30.sp;
+
     return SizedBox(
-      height: _barHeight + _extraTopSpace,
+      height: barHeight + extraTopSpace,
       child: Stack(
         clipBehavior: Clip.none,
         alignment: Alignment.topCenter,
@@ -32,22 +36,25 @@ class AppBottomBar extends StatelessWidget {
           Positioned(
             left: 0,
             right: 0,
-            top: _extraTopSpace,
+            top: extraTopSpace,
             bottom: 0,
             child: CustomPaint(
               painter: NotchedBottomBarPainter(
-                cornerRadius: 18,
-                notchRadius: 30,
-                notchHeight: 28,
-                notchMargin: 10,
+                cornerRadius: isTablet ? 10.r : 18.r,
+                notchRadius: isTablet ? 16.r : 30.r,
+                notchHeight: isTablet ? 14.r : 28.r,
+                notchMargin: isTablet ? 5.r : 10.r,
                 color: AppColors.whiteColor,
                 shadowColor: Colors.transparent,
                 shadowBlur: 0,
                 shadowOffset: Offset.zero,
               ),
               child: Container(
-                height: _barHeight,
-                padding: EdgeInsets.fromLTRB(20, 8, 20, 4),
+                height: barHeight,
+                padding: EdgeInsets.symmetric(
+                  horizontal: isTablet ? 12.sp : 20.sp,
+                  vertical: isTablet ? 2.sp : 8.sp,
+                ),
                 child: Row(
                   children: [
                     Expanded(
@@ -69,7 +76,7 @@ class AppBottomBar extends StatelessWidget {
                         ],
                       ),
                     ),
-                    SizedBox(width: 88),
+                    SizedBox(width: isTablet ? 44.sp : 88.sp),
                     Expanded(
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -98,19 +105,19 @@ class AppBottomBar extends StatelessWidget {
           ),
           // ── Circle button — sits in the notch above the bar ──────────────
           Positioned(
-            top: 0, // Now within bounds because we added _extraTopSpace
+            top: 0,
             child: GestureDetector(
               onTap: onSellTap,
               child: Container(
-                width: _sellButtonSize,
-                height: _sellButtonSize,
+                width: sellButtonSize,
+                height: sellButtonSize,
                 decoration: BoxDecoration(
                   color: AppColors.stepperTextColor,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.add_rounded,
-                  size: 26,
+                  size: isTablet ? 14.sp : 26.sp,
                   color: AppColors.whiteColor,
                 ),
               ),
@@ -118,13 +125,14 @@ class AppBottomBar extends StatelessWidget {
           ),
           // ── "Sell" label — pinned to bar bottom, aligned with other labels ─
           Positioned(
-            bottom: 10,
+            bottom: isTablet ? 4.sp : 10.sp,
             child: GestureDetector(
               onTap: onSellTap,
               child: Text(
                 'Sell',
                 style: AppTextStyles.bodyMedium10.copyWith(
                   fontWeight: FontWeight.w600,
+                  fontSize: isTablet ? 4.5.sp : null,
                   color: AppColors.activeColor,
                 ),
               ),

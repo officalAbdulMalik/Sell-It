@@ -23,7 +23,7 @@ class WebPaymentCard extends StatelessWidget {
           // Green Banner
           Container(
             width: double.infinity,
-            padding: EdgeInsets.symmetric(vertical: 7.h, horizontal: 14.w),
+            padding: EdgeInsets.symmetric(vertical: 7.sp, horizontal: 14.sp),
             decoration: BoxDecoration(
               color: AppColors.greenColor,
               borderRadius: BorderRadius.vertical(top: Radius.circular(16.r)),
@@ -31,7 +31,7 @@ class WebPaymentCard extends StatelessWidget {
             child: Row(
               children: [
                 Icon(Icons.check, color: AppColors.whiteColor, size: 14.sp),
-                SizedBox(width: 5.w),
+                SizedBox(width: 5.sp),
                 Text(
                   'RECOMMENDED · SAVE 20%',
                   style: AppTextStyles.bodyMedium15.copyWith(
@@ -44,7 +44,7 @@ class WebPaymentCard extends StatelessWidget {
           ),
           // Body
           Padding(
-            padding: EdgeInsets.all(14.w),
+            padding: EdgeInsets.all(14.sp),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -54,7 +54,7 @@ class WebPaymentCard extends StatelessWidget {
                     color: AppColors.blackColor,
                   ),
                 ),
-                SizedBox(height: 5.h),
+                SizedBox(height: 5.sp),
                 Text(
                   'Complete your payment on our secure web page — no extra charges.',
                   style: AppTextStyles.profileSubtitle.copyWith(
@@ -62,17 +62,17 @@ class WebPaymentCard extends StatelessWidget {
                     color: AppColors.profileSubtitleColor,
                   ),
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 12.sp),
                 Row(
                   children: [
                     Expanded(
                       child: Image.asset(
                         AppImages.easypaisa,
-                        height: 45.h,
-                        width: 105.w,
+                        height: 45.sp,
+                        width: 105.sp,
                       ),
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 8.sp),
                     Expanded(
                       child: Container(
                         decoration: BoxDecoration(
@@ -82,22 +82,22 @@ class WebPaymentCard extends StatelessWidget {
                         alignment: Alignment.center,
                         child: Image.asset(
                           AppImages.jazzcash,
-                          height: 45.h,
-                          width: 105.w,
+                          height: 45.sp,
+                          width: 105.sp,
                         ),
                       ),
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 8.sp),
                     Expanded(
                       child: Image.asset(
                         AppImages.card,
-                        height: 45.h,
-                        width: 105.w,
+                        height: 45.sp,
+                        width: 105.sp,
                       ),
                     ),
                   ],
                 ),
-                SizedBox(height: 14.h),
+                SizedBox(height: 14.sp),
                 Row(
                   children: [
                     Text(
@@ -110,8 +110,8 @@ class WebPaymentCard extends StatelessWidget {
                     const Spacer(),
                     Container(
                       padding: EdgeInsets.symmetric(
-                        horizontal: 10.w,
-                        vertical: 4.h,
+                        horizontal: 10.sp,
+                        vertical: 4.sp,
                       ),
                       decoration: BoxDecoration(
                         color: const Color(0xFFDCFCE7),
@@ -127,10 +127,10 @@ class WebPaymentCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: 11.h),
+                SizedBox(height: 11.sp),
                 SizedBox(
                   width: double.infinity,
-                  height: 50.h,
+                  height: 50.sp,
                   child: ElevatedButton(
                     onPressed: () {
                       Navigator.push(
@@ -156,26 +156,26 @@ class WebPaymentCard extends StatelessWidget {
                             color: AppColors.whiteColor,
                           ),
                         ),
-                        SizedBox(width: 8.w),
+                        SizedBox(width: 8.sp),
                         Image.asset(
                           AppImages.openPayment,
-                          width: 18.w,
-                          height: 18.h,
+                          width: 18.sp,
+                          height: 18.sp,
                         ),
                       ],
                     ),
                   ),
                 ),
-                SizedBox(height: 5.h),
+                SizedBox(height: 5.sp),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Image.asset(
                       AppImages.paymentLock,
-                      width: 11.w,
-                      height: 11.h,
+                      width: 11.sp,
+                      height: 11.sp,
                     ),
-                    SizedBox(width: 4.w),
+                    SizedBox(width: 4.sp),
                     Text(
                       'Opens in your browser · SSL encrypted',
                       style: AppTextStyles.profileSubtitle.copyWith(
@@ -200,7 +200,7 @@ class InAppPaymentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 13.h),
+      padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 13.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
@@ -221,7 +221,7 @@ class InAppPaymentCard extends StatelessWidget {
               ),
               const Spacer(),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 4.sp),
                 decoration: BoxDecoration(
                   color: AppColors.paymentBorderColor,
                   borderRadius: BorderRadius.circular(20.r),
@@ -236,16 +236,16 @@ class InAppPaymentCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 8.sp),
           Text(
             Platform.isAndroid
                 ? 'Google requires a 20% fee on all in-app purchases - this is added to your total'
                 : 'Apple requires a 20% fee on all in-app purchases - this is added to your total',
             style: AppTextStyles.profileSubtitle.copyWith(fontSize: 12.sp),
           ),
-          SizedBox(height: 13.h),
+          SizedBox(height: 13.sp),
           Container(
-            padding: EdgeInsets.all(13.w),
+            padding: EdgeInsets.all(13.sp),
             decoration: BoxDecoration(
               color: AppColors.bgColor,
               borderRadius: BorderRadius.circular(10.r),
@@ -271,7 +271,7 @@ class InAppPaymentCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: 7.h),
+                SizedBox(height: 7.sp),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -293,7 +293,7 @@ class InAppPaymentCard extends StatelessWidget {
                     ),
                   ],
                 ),
-                SizedBox(height: 8.h),
+                SizedBox(height: 8.sp),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
@@ -316,10 +316,10 @@ class InAppPaymentCard extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: 10.sp),
           SizedBox(
             width: double.infinity,
-            height: 50.h,
+            height: 50.sp,
             child: ElevatedButton(
               onPressed: () {
                 Navigator.push(
@@ -351,7 +351,7 @@ class InAppPaymentCard extends StatelessWidget {
                           height: 20.sp,
                         )
                       : Icon(Icons.apple, color: Colors.white, size: 20.sp),
-                  SizedBox(width: 8.w),
+                  SizedBox(width: 8.sp),
                   Text(
                     'Pay PKR 658', // As seen in screenshot
                     style: AppTextStyles.bodyMedium15.copyWith(
@@ -364,12 +364,12 @@ class InAppPaymentCard extends StatelessWidget {
               ),
             ),
           ),
-          SizedBox(height: 5.h),
+          SizedBox(height: 5.sp),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Image.asset(AppImages.paymentLock, width: 18.w, height: 18.h),
-              SizedBox(width: 4.w),
+              Image.asset(AppImages.paymentLock, width: 18.sp, height: 18.sp),
+              SizedBox(width: 4.sp),
               Text(
                 Platform.isAndroid
                     ? 'Processed securely by Google Play'

@@ -39,7 +39,7 @@ void main() {
         home: AdPreviewScreen(
           data: mockData,
           videoPath: videoPath,
-          getThumbnailUrl: () => 'https://example.com/thumbnail.jpg',
+          getThumbnailKey: () => 'ads/mock-ad-id/mock-ad-id-thumbnail-raw.webp',
         ),
       ),
     );

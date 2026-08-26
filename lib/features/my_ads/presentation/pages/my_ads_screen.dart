@@ -22,6 +22,9 @@ import 'package:cell_it/features/home/presentation/widgets/custom_search_text_fi
 import 'package:cell_it/features/search/presentation/pages/search_screen.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_bloc.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_event.dart';
+import 'package:cell_it/features/my_ads/presentation/pages/my_ad_detail_screen.dart';
 
 // ────────────────────────────────────────────────────────────────────────────
 class MyAdsScreen extends StatefulWidget {
@@ -37,7 +40,9 @@ class _MyAdsScreenState extends State<MyAdsScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   final TextEditingController _searchController = TextEditingController();
+  final TextEditingController _tabletGlobalSearchController = TextEditingController();
   String _searchQuery = '';
+  MyAdModel? _selectedAd;
 
   final List<String> _tabs = [
     'All',
@@ -58,6 +63,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
   void dispose() {
     _tabController.dispose();
     _searchController.dispose();
+    _tabletGlobalSearchController.dispose();
     super.dispose();
   }
 
@@ -90,122 +96,244 @@ class _MyAdsScreenState extends State<MyAdsScreen>
     return filtered;
   }
 
+  Widget _buildTabletLayout(BuildContext context) {
+    return Column(
+      children: [
+        const HomeTopBar(),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16.sp, 16.sp, 16.sp, 10.sp),
+            child: Column(
+              children: [
+                CustomSearchTextField(
+                  imagePath: AppImages.searchIcon,
+                  searchController: _tabletGlobalSearchController,
+                  hintText: 'Search for products',
+                  readOnly: true,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (context) => const SearchScreen()),
+                    );
+                  },
+                ),
+                SizedBox(height: 15.sp),
+                TabletNavigationBar(
+                  activeIndex: 3,
+                  onHomeTap: () => widget.onNavigateTab?.call(0),
+                  onChatTap: () => widget.onNavigateTab?.call(1),
+                  onMyAdsTap: () => widget.onNavigateTab?.call(3),
+                  onSellTap: () {
+                    AuthGate.check(context, () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CreateListingScreen(),
+                        ),
+                      );
+                    });
+                  },
+                ),
+                SizedBox(height: 15.sp),
+                Expanded(
+                  child: BlocBuilder<MyAdsBloc, MyAdsState>(
+                    builder: (context, state) {
+                      if (_selectedAd != null) {
+                        return _buildSelectedAdTabletView(_selectedAd!);
+                      }
+                      return _buildMyAdsListTabletView(state);
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSelectedAdTabletView(MyAdModel ad) {
+    return BlocProvider(
+      key: ValueKey(ad.id),
+      create: (context) => MyAdDetailBloc(repository: MyAdsRepository())
+        ..add(FetchMyAdDetail(ad.id)),
+      child: MyAdDetailScreen(
+        ad: ad,
+        onBackTap: () {
+          setState(() {
+            _selectedAd = null;
+          });
+        },
+      ),
+    );
+  }
+
+  Widget _buildMyAdsListTabletView(MyAdsState state) {
+    return SingleChildScrollView(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (state is MyAdsLoaded && state.overview != null)
+            MyAdsOverviewSection(overview: state.overview)
+          else
+            const MyAdsOverviewSection(),
+          SizedBox(height: 15.sp),
+          Container(
+            height: 44.sp,
+            decoration: BoxDecoration(
+              color: AppColors.whiteColor,
+              borderRadius: BorderRadius.circular(10.r),
+            ),
+            child: TabBar(
+              controller: _tabController,
+              isScrollable: true,
+              tabAlignment: TabAlignment.start,
+              padding: EdgeInsets.symmetric(horizontal: 16.sp),
+              labelPadding: EdgeInsets.symmetric(horizontal: 16.sp),
+              indicator: UnderlineTabIndicator(
+                borderSide: BorderSide(
+                  color: AppColors.stepperTextColor,
+                  width: 3.sp,
+                ),
+                insets: EdgeInsets.symmetric(horizontal: -4.sp),
+              ),
+              labelColor: AppColors.stepperTextColor,
+              unselectedLabelColor: AppColors.TabColor,
+              labelStyle: AppTextStyles.title1.copyWith(
+                color: AppColors.stepperTextColor,
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w700,
+              ),
+              unselectedLabelStyle: AppTextStyles.title1.copyWith(
+                color: AppColors.TabColor,
+                fontSize: 13.sp,
+                fontWeight: FontWeight.w600,
+              ),
+              dividerColor: Colors.transparent,
+              dividerHeight: 0,
+              tabs: _tabs.map((t) => Tab(text: t, height: 44.sp)).toList(),
+            ),
+          ),
+          SizedBox(height: 12.sp),
+          CustomSearchTextField(
+            imagePath: AppImages.searchIcon,
+            searchController: _searchController,
+            hintText: 'Search Ad',
+            onChanged: (v) => setState(() => _searchQuery = v),
+          ),
+          SizedBox(height: 12.sp),
+          if (state is MyAdsLoading || state is MyAdsInitial)
+            const Center(child: CircularProgressIndicator())
+          else if (state is MyAdsLoaded) ...[
+            Builder(
+              builder: (ctx) {
+                final filtered = _filterAds(state.ads);
+                if (filtered.isEmpty) {
+                  return MyAdsEmptyView(tab: _tabs[_tabController.index]);
+                }
+                return Column(
+                  children: filtered.map((ad) {
+                    return MyAdCard(
+                      ad: ad,
+                      onTap: () {
+                        setState(() {
+                          _selectedAd = ad;
+                        });
+                      },
+                    );
+                  }).toList(),
+                );
+              },
+            ),
+          ],
+          SizedBox(height: 80.sp),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
     final isTablet = Responsive.isTablet(context);
 
+    if (isTablet) {
+      return Scaffold(
+        resizeToAvoidBottomInset: false,
+        backgroundColor: AppColors.bgColor,
+        body: SafeArea(
+          child: _buildTabletLayout(context),
+        ),
+      );
+    }
+
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.bgColor,
-      appBar: isTablet ? const HomeTopBar() : null,
+      appBar: null,
       body: SafeArea(
         child: BlocBuilder<MyAdsBloc, MyAdsState>(
           builder: (context, state) {
             return CustomScrollView(
               slivers: [
-                if (isTablet) ...[
-                  SliverToBoxAdapter(
-                    child: Container(
-                      color: AppColors.whiteColor,
-                      padding: EdgeInsets.fromLTRB(33.w, 17.h, 34.w, 20.h),
-                      child: Column(
-                        children: [
-                          CustomSearchTextField(
-                            imagePath: AppImages.searchIcon,
-                            searchController: TextEditingController(),
-                            hintText: 'Search for products',
-                            readOnly: true,
-                            onTap: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(
-                                  builder: (_) => const SearchScreen(),
-                                ),
-                              );
-                            },
-                          ),
-                          SizedBox(height: 15.h),
-                          TabletNavigationBar(
-                            activeIndex: 3, // My Ads
-                            onHomeTap: () => widget.onNavigateTab?.call(0),
-                            onChatTap: () => widget.onNavigateTab?.call(1),
-                            onMyAdsTap: () => widget.onNavigateTab?.call(3),
-                            onSellTap: () {
-                              AuthGate.check(context, () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => const CreateListingScreen(),
+                // ── Header ───────────────────────────────────────────────
+                SliverAppBar(
+                  backgroundColor: AppColors.whiteColor,
+                  surfaceTintColor: Colors.transparent,
+                  elevation: 0,
+                  pinned: true,
+                  titleSpacing: 20.sp,
+                  toolbarHeight: isLandscape ? 70 : 70.sp,
+                  title: Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            // Title with total count
+                            Builder(
+                              builder: (ctx) {
+                                final count = state is MyAdsLoaded
+                                    ? state.ads.length
+                                    : 0;
+                                return Text(
+                                  'My Ads ($count)',
+                                  style: AppTextStyles.title.copyWith(
+                                    fontSize: isLandscape ? 16.sp : 20.sp,
                                   ),
                                 );
-                              });
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  SliverToBoxAdapter(child: SizedBox(height: 20.h)),
-                ] else ...[
-                  // ── Header ───────────────────────────────────────────────
-                  SliverAppBar(
-                    backgroundColor: AppColors.whiteColor,
-                    surfaceTintColor: Colors.transparent,
-                    elevation: 0,
-                    pinned: true,
-                    titleSpacing: 20.w,
-                    toolbarHeight: isLandscape ? 70 : 70.h,
-                    title: Row(
-                      crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              // Title with total count
-                              Builder(
-                                builder: (ctx) {
-                                  final count = state is MyAdsLoaded
-                                      ? state.ads.length
-                                      : 0;
-                                  return Text(
-                                    'My Ads ($count)',
-                                    style: AppTextStyles.title.copyWith(
-                                      fontSize: isLandscape ? 16.sp : 20.sp,
-                                    ),
-                                  );
-                                },
-                              ),
-                              SizedBox(height: isLandscape ? 2 : 0),
-                              Row(
-                                children: [
-                                  Text(
-                                    'Good afternoon',
-                                    style: AppTextStyles.descriptions.copyWith(
-                                      fontSize: isLandscape ? 10.sp : null,
-                                    ),
+                              },
+                            ),
+                            SizedBox(height: isLandscape ? 2 : 0),
+                            Row(
+                              children: [
+                                Text(
+                                  'Good afternoon',
+                                  style: AppTextStyles.descriptions.copyWith(
+                                    fontSize: isLandscape ? 10.sp : null,
                                   ),
-                                  SizedBox(width: 4.w),
-                                  Text(
-                                    '👋',
-                                    style: AppTextStyles.descriptions.copyWith(
-                                      fontSize: isLandscape ? 10.sp : null,
-                                    ),
+                                ),
+                                SizedBox(width: 4.sp),
+                                Text(
+                                  '👋',
+                                  style: AppTextStyles.descriptions.copyWith(
+                                    fontSize: isLandscape ? 10.sp : null,
                                   ),
-                                ],
-                              ),
-                            ],
-                          ),
+                                ),
+                              ],
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
 
                 SliverToBoxAdapter(
-                  child: SizedBox(height: isTablet ? 0 : 20.h),
+                  child: SizedBox(height: 20.sp),
                 ),
 
                 // ── Overview section ─────────────────────────────────────
@@ -221,67 +349,56 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                 ),
 
                 SliverToBoxAdapter(
-                  child: SizedBox(height: isTablet ? 20.h : 15.h),
+                  child: SizedBox(height: 15.sp),
                 ),
 
                 // ── Filter tabs ──────────────────────────────────────────
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.symmetric(
-                      horizontal: isTablet ? 33.w : 16.w,
+                      horizontal: 16.sp,
                     ),
                     child: Container(
-                      height: isLandscape ? 35 : (isTablet ? 60.h : 35.h),
+                      height: isLandscape ? 35 : 35.sp,
                       decoration: BoxDecoration(
                         color: AppColors.whiteColor,
-
-                        borderRadius: isTablet
-                            ? BorderRadius.circular(12.r)
-                            : BorderRadius.zero,
-                        border: isTablet
-                            ? null
-                            : Border.all(
-                                color: AppColors.whiteColor.withValues(
-                                  alpha: 0.7,
-                                ),
-                                width: 1,
-                              ),
+                        borderRadius: BorderRadius.zero,
+                        border: Border.all(
+                          color: AppColors.whiteColor.withValues(
+                            alpha: 0.7,
+                          ),
+                          width: 1,
+                        ),
                       ),
                       child: TabBar(
                         controller: _tabController,
                         isScrollable: true,
                         tabAlignment: TabAlignment.start,
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        labelPadding: EdgeInsets.symmetric(horizontal: 14.w),
+                        padding: EdgeInsets.symmetric(horizontal: 16.sp),
+                        labelPadding: EdgeInsets.symmetric(horizontal: 14.sp),
                         indicator: UnderlineTabIndicator(
                           borderSide: BorderSide(
                             color: AppColors.stepperTextColor,
                             width: 2.5,
                           ),
-                          insets: EdgeInsets.symmetric(horizontal: -4.w),
+                          insets: EdgeInsets.symmetric(horizontal: -4.sp),
                         ),
                         labelColor: AppColors.stepperTextColor,
                         unselectedLabelColor: AppColors.TabColor,
                         labelStyle: AppTextStyles.title1.copyWith(
                           color: AppColors.stepperTextColor,
-                          fontSize: Responsive.isTablet(context)
-                              ? 15.sp
-                              : 11.sp,
-
-                          // isLandscape ? 10.sp : 11.sp,
+                          fontSize: 11.sp,
                         ),
                         unselectedLabelStyle: AppTextStyles.title1.copyWith(
                           color: AppColors.TabColor,
-                          fontSize: Responsive.isTablet(context)
-                              ? 15.sp
-                              : 11.sp,
+                          fontSize: 11.sp,
                         ),
                         dividerColor: AppColors.borderOutlineColor,
                         dividerHeight: 1,
                         tabs: _tabs
                             .map(
                               (t) =>
-                                  Tab(text: t, height: isLandscape ? 36 : 36.h),
+                                  Tab(text: t, height: isLandscape ? 36 : 36.sp),
                             )
                             .toList(),
                       ),
@@ -291,37 +408,31 @@ class _MyAdsScreenState extends State<MyAdsScreen>
 
                 SliverToBoxAdapter(
                   child: SizedBox(
-                    height: Responsive.isTablet(context) ? 15.h : 18.h,
+                    height: 18.sp,
                   ),
                 ),
 
                 // ── Search bar ───────────────────────────────────────────
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: EdgeInsets.only(
-                      left: isTablet ? 33.w : 16.w,
-                      right: isTablet ? 267.w : 16.w,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 16.sp),
                     child: Container(
-                      height: isLandscape ? 44 : (isTablet ? 44.h : 44.h),
+                      height: isLandscape ? 44 : 44.sp,
                       decoration: BoxDecoration(
                         color: AppColors.whiteColor,
-                        borderRadius: isTablet
-                            ? BorderRadius.circular(12.r)
-                            : BorderRadius.circular(8.r),
+                        borderRadius: BorderRadius.circular(8.r),
                         border: Border.all(
                           color: AppColors.blackColor.withValues(alpha: 0.05),
                         ),
                         boxShadow: [
-                          if (!isTablet)
-                            BoxShadow(
-                              color: AppColors.titleTextColor.withValues(
-                                alpha: 0.04,
-                              ),
-                              spreadRadius: 0,
-                              blurRadius: 2,
-                              offset: const Offset(0, 1),
+                          BoxShadow(
+                            color: AppColors.titleTextColor.withValues(
+                              alpha: 0.04,
                             ),
+                            spreadRadius: 0,
+                            blurRadius: 2,
+                            offset: const Offset(0, 1),
+                          ),
                         ],
                       ),
                       child: TextField(
@@ -341,14 +452,14 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                             padding: EdgeInsets.all(isLandscape ? 10.0 : 12.0),
                             child: Image.asset(
                               AppImages.searchIcon,
-                              height: isLandscape ? 20 : 16.h,
-                              width: isLandscape ? 20 : 16.w,
+                              height: isLandscape ? 20 : 16.sp,
+                              width: isLandscape ? 20 : 16.sp,
                             ),
                           ),
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(
-                            vertical: isLandscape ? 8 : 12.h,
-                            horizontal: 4.w,
+                            vertical: isLandscape ? 8 : 12.sp,
+                            horizontal: 4.sp,
                           ),
                         ),
                       ),
@@ -356,13 +467,13 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                   ),
                 ),
 
-                SliverToBoxAdapter(child: SizedBox(height: 10.h)),
+                SliverToBoxAdapter(child: SizedBox(height: 10.sp)),
 
                 // ── Contextual tab banner (Pending / Rejected) ──────────────────
                 if (_tabs[_tabController.index] == 'Pending') ...[
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 14.h),
+                      padding: EdgeInsets.fromLTRB(20.sp, 0, 20.sp, 14.sp),
                       child: TabInfoBanner(
                         imagePath: AppImages.accountIcon,
                         message:
@@ -376,7 +487,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                 ] else if (_tabs[_tabController.index] == 'Rejected') ...[
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 14.h),
+                      padding: EdgeInsets.fromLTRB(20.sp, 0, 20.sp, 14.sp),
                       child: TabInfoBanner(
                         imagePath: AppImages.ai,
                         message:
@@ -415,8 +526,8 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                       }
                       return SliverPadding(
                         padding: EdgeInsets.symmetric(
-                          horizontal: 20.w,
-                          vertical: 4.h,
+                          horizontal: 20.sp,
+                          vertical: 4.sp,
                         ),
                         sliver: SliverList(
                           delegate: SliverChildBuilderDelegate(
@@ -429,7 +540,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                   ),
                 ],
 
-                SliverToBoxAdapter(child: SizedBox(height: 120.h)),
+                SliverToBoxAdapter(child: SizedBox(height: 120.sp)),
               ],
             );
           },

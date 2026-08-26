@@ -14,21 +14,21 @@ class PaymentSuccessScreen extends StatelessWidget {
       backgroundColor: AppColors.whiteColor,
       body: SafeArea(
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w),
+          padding: EdgeInsets.symmetric(horizontal: 24.sp),
           child: Column(
             children: [
               const Spacer(),
               // Decorative Success Icon
               SizedBox(
-                width: 100.w,
-                height: 100.w,
+                width: 100.sp,
+                height: 100.sp,
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
                     // Light green halo
                     Container(
-                      width: 80.w,
-                      height: 80.w,
+                      width: 80.sp,
+                      height: 80.sp,
                       decoration: BoxDecoration(
                         color: const Color(0xFF22C55E).withValues(alpha: 0.15),
                         shape: BoxShape.circle,
@@ -36,8 +36,8 @@ class PaymentSuccessScreen extends StatelessWidget {
                     ),
                     // Dark green circle
                     Container(
-                      width: 56.w,
-                      height: 56.w,
+                      width: 56.sp,
+                      height: 56.sp,
                       decoration: const BoxDecoration(
                         color: Color(0xFF22C55E),
                         shape: BoxShape.circle,
@@ -50,29 +50,29 @@ class PaymentSuccessScreen extends StatelessWidget {
                     ),
                     // Decorative dots
                     Positioned(
-                      top: 10.w,
-                      left: 15.w,
-                      child: _buildDot(const Color(0xFFF97316), 6.w),
+                      top: 10.sp,
+                      left: 15.sp,
+                      child: _buildDot(const Color(0xFFF97316), 6.sp),
                     ),
                     Positioned(
-                      top: 20.w,
-                      right: 15.w,
-                      child: _buildDot(const Color(0xFF3B82F6), 5.w),
+                      top: 20.sp,
+                      right: 15.sp,
+                      child: _buildDot(const Color(0xFF3B82F6), 5.sp),
                     ),
                     Positioned(
-                      bottom: 25.w,
-                      left: 10.w,
-                      child: _buildDot(const Color(0xFFA855F7), 5.w),
+                      bottom: 25.sp,
+                      left: 10.sp,
+                      child: _buildDot(const Color(0xFFA855F7), 5.sp),
                     ),
                     Positioned(
-                      bottom: 10.w,
-                      right: 20.w,
-                      child: _buildDot(const Color(0xFFF59E0B), 7.w),
+                      bottom: 10.sp,
+                      right: 20.sp,
+                      child: _buildDot(const Color(0xFFF59E0B), 7.sp),
                     ),
                   ],
                 ),
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 16.sp),
               Text(
                 'Ad limit increased!',
                 style: AppTextStyles.profileTitle.copyWith(
@@ -81,7 +81,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              SizedBox(height: 8.h),
+              SizedBox(height: 8.sp),
               Text(
                 'Your payment was successful and 10 ads have been added to your account.',
                 style: AppTextStyles.profileSubtitle.copyWith(
@@ -91,7 +91,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                 ),
                 textAlign: TextAlign.center,
               ),
-              SizedBox(height: 30.h),
+              SizedBox(height: 30.sp),
               ButtonComponent(
                 text: 'Create Ad',
                 backgroundColor: AppColors.stepperTextColor,
@@ -106,7 +106,7 @@ class PaymentSuccessScreen extends StatelessWidget {
                   );
                 },
               ),
-              SizedBox(height: 12.h),
+              SizedBox(height: 12.sp),
               ButtonComponent(
                 text: 'Home',
                 backgroundColor: const Color(0xFFDBEAFE),

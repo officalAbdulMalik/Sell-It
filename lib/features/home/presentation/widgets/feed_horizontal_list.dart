@@ -26,13 +26,13 @@ class FeedHorizontalList extends StatelessWidget {
       scrollDirection: Axis.horizontal,
       physics: const BouncingScrollPhysics(),
       clipBehavior: Clip.none,
-      padding: EdgeInsets.only(bottom: 15.h),
+      padding: EdgeInsets.only(bottom: 4.sp),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: List.generate(items.length, (i) {
           final item = items[i];
           return Padding(
-            padding: EdgeInsets.only(right: i == items.length - 1 ? 0 : 12.w),
+            padding: EdgeInsets.only(right: i == items.length - 1 ? 0 : 12.sp),
             child: UniversalProductCard(
               id: item.id,
               title: item.displayTitle,

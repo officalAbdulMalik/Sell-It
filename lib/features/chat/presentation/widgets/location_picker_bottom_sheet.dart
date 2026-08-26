@@ -97,19 +97,19 @@ class _LocationPickerBottomSheetState extends State<LocationPickerBottomSheet> {
       ),
       child: Column(
         children: [
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
           // Grabber
           Container(
-            width: 40.w,
-            height: 4.h,
+            width: 40.sp,
+            height: 4.sp,
             decoration: BoxDecoration(
               color: AppColors.ScrollColor,
               borderRadius: BorderRadius.circular(4.r),
             ),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            padding: EdgeInsets.symmetric(horizontal: 20.sp),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -196,10 +196,10 @@ class _LocationPickerBottomSheetState extends State<LocationPickerBottomSheet> {
           ),
           if (!_isLoading && !_permissionDenied)
             Padding(
-              padding: EdgeInsets.all(16.w),
+              padding: EdgeInsets.all(16.sp),
               child: SizedBox(
                 width: double.infinity,
-                height: 48.h,
+                height: 48.sp,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.stepperTextColor,

@@ -371,8 +371,8 @@ class _ConversationViewState extends State<ConversationView> {
                                 controller: _scrollController,
                                 physics: const AlwaysScrollableScrollPhysics(),
                                 padding: EdgeInsets.only(
-                                  top: 8.h,
-                                  bottom: 20.h,
+                                  top: 8.sp,
+                                  bottom: 20.sp,
                                 ),
                                 itemCount:
                                     messages.length +
@@ -381,14 +381,14 @@ class _ConversationViewState extends State<ConversationView> {
                                   if (index == messages.length) {
                                     return Padding(
                                       padding: EdgeInsets.only(
-                                        right: 16.w,
-                                        bottom: 16.h,
+                                        right: 16.sp,
+                                        bottom: 16.sp,
                                       ),
                                       child: Align(
                                         alignment: Alignment.centerRight,
                                         child: _Shimmer(
-                                          width: 240.w,
-                                          height: 110.h,
+                                          width: 240.sp,
+                                          height: 110.sp,
                                           radius: 22,
                                         ),
                                       ),
@@ -579,17 +579,14 @@ class _ConversationViewState extends State<ConversationView> {
       }
     }
 
-    final initials = finalSellerName.trim().isNotEmpty
-        ? finalSellerName
-              .trim()
-              .split(' ')
-              .map((e) => e.isNotEmpty ? e[0] : '')
-              .take(2)
-              .join()
-              .toUpperCase()
-        : 'S';
-    if (initials.isEmpty) {
-      // Fallback
+    final isTablet = Responsive.isTablet(context);
+    String initials = '';
+    final parts = finalSellerName.trim().split(RegExp(r'\s+'));
+    if (parts.isNotEmpty && parts[0].isNotEmpty) {
+      initials += parts[0][0].toUpperCase();
+    }
+    if (parts.length > 1 && parts[1].isNotEmpty) {
+      initials += parts[1][0].toUpperCase();
     }
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
@@ -598,27 +595,30 @@ class _ConversationViewState extends State<ConversationView> {
       backgroundColor: AppColors.whiteColor,
       elevation: 0,
       automaticallyImplyLeading: !widget.isEmbedded,
-      toolbarHeight: isLandscape ? 72 : kToolbarHeight,
+      toolbarHeight: isLandscape ? 72 : (isTablet ? 56.sp : kToolbarHeight),
       leading: widget.isEmbedded
           ? null
           : IconButton(
-              icon: Image.asset(AppImages.arrowleft, height: 24.h, width: 24),
+              icon: Image.asset(AppImages.arrowleft, height: isTablet ? 24.sp : 24.sp, width: isTablet ? 24.sp : 24),
               onPressed: () {
                 _handleBackNavigation(context);
               },
             ),
-      titleSpacing: 0,
+      titleSpacing: widget.isEmbedded ? 16.sp : 0,
       title: Row(
         children: [
           CircleAvatar(
             backgroundColor: AppColors.intigoColor,
-            radius: 20.r,
+            radius: isTablet ? 20.r : 20.r,
             child: Text(
               initials.isNotEmpty ? initials : 'S',
-              style: AppTextStyles.title8.copyWith(color: AppColors.whiteColor),
+              style: AppTextStyles.title8.copyWith(
+                color: AppColors.whiteColor,
+                fontSize: isTablet ? 14.sp : 14.sp,
+              ),
             ),
           ),
-          SizedBox(width: 10.w),
+          SizedBox(width: isTablet ? 10.sp : 10.sp),
           Flexible(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -627,7 +627,9 @@ class _ConversationViewState extends State<ConversationView> {
                 Text(
                   finalSellerName,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.title8,
+                  style: AppTextStyles.title8.copyWith(
+                    fontSize: isTablet ? 15.sp : null,
+                  ),
                 ),
                 BlocBuilder<RoomBloc, RoomState>(
                   builder: (context, state) {
@@ -642,18 +644,19 @@ class _ConversationViewState extends State<ConversationView> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: 8.w,
-                            height: 8.h,
+                            width: isTablet ? 8.sp : 8.sp,
+                            height: isTablet ? 8.sp : 8.sp,
                             decoration: const BoxDecoration(
                               color: AppColors.liveColor,
                               shape: BoxShape.circle,
                             ),
                           ),
-                          SizedBox(width: 4),
+                          SizedBox(width: 4.sp),
                           Text(
                             'Online now',
                             style: AppTextStyles.descriptions.copyWith(
                               fontWeight: FontWeight.w400,
+                              fontSize: isTablet ? 12.sp : null,
                               color: AppColors.liveColor,
                             ),
                           ),
@@ -675,18 +678,19 @@ class _ConversationViewState extends State<ConversationView> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            width: 8.w,
-                            height: 8.h,
+                            width: isTablet ? 8.sp : 8.sp,
+                            height: isTablet ? 8.sp : 8.sp,
                             decoration: const BoxDecoration(
                               color: Colors.grey,
                               shape: BoxShape.circle,
                             ),
                           ),
-                          SizedBox(width: 4),
+                          SizedBox(width: 4.sp),
                           Text(
                             formattedLastSeen,
                             style: AppTextStyles.descriptions.copyWith(
                               fontWeight: FontWeight.w400,
+                              fontSize: isTablet ? 12.sp : null,
                               color: Colors.grey,
                             ),
                           ),
@@ -701,9 +705,7 @@ class _ConversationViewState extends State<ConversationView> {
         ],
       ),
       actions: [
-        Responsive.isTablet(context)
-            ? _buildTabletPopupMenu(context)
-            : IconButton(
+        IconButton(
                 icon: const Icon(Icons.more_vert, color: AppColors.dotsColor),
                 onPressed: () {
                   final bloc = context.read<RoomBloc>();
@@ -798,23 +800,7 @@ class _ConversationViewState extends State<ConversationView> {
             ),
           );
         } else if (value == 1) {
-          if (Responsive.isTablet(context)) {
-            showDialog(
-              context: context,
-              builder: (context) => Dialog(
-                backgroundColor: Colors.transparent,
-                elevation: 0,
-                insetPadding: EdgeInsets.zero,
-                child: BlocProvider.value(
-                  value: reportBloc,
-                  child: ReportUserBottomSheet(
-                    otherUserId: widget.otherUserId ?? '',
-                  ),
-                ),
-              ),
-            );
-          } else {
-            showModalBottomSheet(
+          showModalBottomSheet(
               context: context,
               isScrollControlled: true,
               backgroundColor: Colors.transparent,
@@ -825,7 +811,6 @@ class _ConversationViewState extends State<ConversationView> {
                 ),
               ),
             );
-          }
         } else if (value == 2) {
           showDialog(
             context: context,
@@ -854,19 +839,19 @@ class _ConversationViewState extends State<ConversationView> {
           child: Row(
             children: [
               Container(
-                padding: EdgeInsets.all(8.w),
+                padding: EdgeInsets.all(8.sp),
                 decoration: BoxDecoration(
                   color: AppColors.redColor.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Image.asset(
                   AppImages.delete,
-                  height: 16.h,
-                  width: 16.w,
+                  height: 16.sp,
+                  width: 16.sp,
                   color: AppColors.redColor,
                 ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: 12.sp),
               Text(
                 'Delete Chat',
                 style: AppTextStyles.bodyMedium19.copyWith(
@@ -882,18 +867,18 @@ class _ConversationViewState extends State<ConversationView> {
           child: Row(
             children: [
               Container(
-                padding: EdgeInsets.all(8.w),
+                padding: EdgeInsets.all(8.sp),
                 decoration: BoxDecoration(
                   color: AppColors.blackTextColor.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Image.asset(
                   AppImages.reportuser,
-                  height: 16.h,
-                  width: 16.w,
+                  height: 16.sp,
+                  width: 16.sp,
                 ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: 12.sp),
               Text(
                 'Report User',
                 style: AppTextStyles.bodyMedium19.copyWith(
@@ -909,18 +894,18 @@ class _ConversationViewState extends State<ConversationView> {
           child: Row(
             children: [
               Container(
-                padding: EdgeInsets.all(8.w),
+                padding: EdgeInsets.all(8.sp),
                 decoration: BoxDecoration(
                   color: AppColors.blackTextColor.withValues(alpha: 0.05),
                   borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Image.asset(
                   AppImages.blockuser,
-                  height: 16.h,
-                  width: 16.w,
+                  height: 16.sp,
+                  width: 16.sp,
                 ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: 12.sp),
               Text(
                 'Block User',
                 style: AppTextStyles.bodyMedium19.copyWith(

@@ -40,22 +40,22 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
             // Drag handle
             Container(
-              width: 40.w,
-              height: 4.h,
+              width: 40.sp,
+              height: 4.sp,
               decoration: BoxDecoration(
                 color: AppColors.borderOutlineColor,
                 borderRadius: BorderRadius.circular(4.r),
               ),
             ),
-            SizedBox(height: 24.h),
+            SizedBox(height: 24.sp),
 
             // Scrollable Content
             Flexible(
               child: SingleChildScrollView(
-                padding: EdgeInsets.symmetric(horizontal: 24.w),
+                padding: EdgeInsets.symmetric(horizontal: 24.sp),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -63,7 +63,7 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                       'Help Us Improve!',
                       style: AppTextStyles.title2.copyWith(fontSize: 20.sp),
                     ),
-                    SizedBox(height: 12.h),
+                    SizedBox(height: 12.sp),
                     Text(
                       'Your opinion matters. Share your feedback to\nhelp us improve.',
                       textAlign: TextAlign.center,
@@ -72,7 +72,7 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                         color: AppColors.blackTextColor,
                       ),
                     ),
-                    SizedBox(height: 24.h),
+                    SizedBox(height: 24.sp),
 
                     // Rating Stars
                     FittedBox(
@@ -87,7 +87,7 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                               });
                             },
                             child: Padding(
-                              padding: EdgeInsets.symmetric(horizontal: 4.w),
+                              padding: EdgeInsets.symmetric(horizontal: 4.sp),
                               child: Icon(
                                 index < _rating
                                     ? Icons.star
@@ -103,13 +103,13 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                       ),
                     ),
 
-                    SizedBox(height: 24.h),
+                    SizedBox(height: 24.sp),
                     CustomTextField(
                       controller: _feedbackController,
                       hintText: 'Share your experience',
                       maxLines: 5,
                     ),
-                    SizedBox(height: 24.h),
+                    SizedBox(height: 24.sp),
                   ],
                 ),
               ),
@@ -117,7 +117,7 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
 
             // Fixed Submit Button
             Padding(
-              padding: EdgeInsets.only(left: 24.w, right: 24.w, bottom: 24.h),
+              padding: EdgeInsets.only(left: 24.sp, right: 24.sp, bottom: 24.sp),
               child: ButtonComponent(
                 text: 'Submit',
                 showIconLeft: false,
@@ -162,7 +162,7 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                 },
               ),
             ),
-            //  SizedBox(height: 10.h),
+            //  SizedBox(height: 10.sp),
           ],
         ),
       ),

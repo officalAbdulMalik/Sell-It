@@ -17,12 +17,12 @@ class MyAdsErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: EdgeInsets.all(20.w),
+        padding: EdgeInsets.all(20.sp),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.error_outline, color: AppColors.redColor, size: 48.sp),
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
             Text(
               message,
               textAlign: TextAlign.center,
@@ -30,11 +30,11 @@ class MyAdsErrorView extends StatelessWidget {
                 color: AppColors.titleTextColor,
               ),
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
             GestureDetector(
               onTap: onRetry,
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 10.h),
+                padding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 10.sp),
                 decoration: BoxDecoration(
                   color: AppColors.stepperTextColor,
                   borderRadius: BorderRadius.circular(10.r),

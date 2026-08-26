@@ -33,25 +33,25 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         body: SafeArea(
           child: SingleChildScrollView(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 10.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 10.sp),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text('Reset Password', style: AppTextStyles.title),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
                   Text(
                     'Enter your email to receive a code.',
                     style: AppTextStyles.description,
                   ),
-                  SizedBox(height: 32.h),
+                  SizedBox(height: 32.sp),
                   AuthErrorContainer(errorMessage: _errorMessage),
 
                   /// Email
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 4.w),
+                    padding: EdgeInsets.symmetric(horizontal: 4.sp),
                     child: Text('Email', style: AppTextStyles.labelText),
                   ),
-                  SizedBox(height: 10.h),
+                  SizedBox(height: 10.sp),
                   CustomTextField(
                     controller: emailController,
                     hintText: 'alex@example.com',
@@ -68,7 +68,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     },
                   ),
 
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 16.sp),
 
                   BlocConsumer<LoginBloc, LoginState>(
                     listener: (context, state) {

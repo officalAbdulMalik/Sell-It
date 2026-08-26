@@ -115,12 +115,12 @@ class _CustomTextFieldState extends State<CustomTextField> {
           filled: true,
           fillColor: widget.fillColor,
           contentPadding: EdgeInsets.symmetric(
-            horizontal: 16.w,
-            vertical: 12.h,
+            horizontal: 16.sp,
+            vertical: 12.sp,
           ),
           prefixIcon: widget.prefixIcon != null
               ? Padding(
-                  padding: EdgeInsets.only(left: 12.w, right: 8.w),
+                  padding: EdgeInsets.only(left: 12.sp, right: 8.sp),
                   child: widget.prefixIcon,
                 )
               : null,
@@ -130,7 +130,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
           ),
           suffixIcon: effectiveSuffix != null
               ? Padding(
-                  padding: EdgeInsets.only(right: 12.w, left: 8.w),
+                  padding: EdgeInsets.only(right: 12.sp, left: 8.sp),
                   child: effectiveSuffix,
                 )
               : null,

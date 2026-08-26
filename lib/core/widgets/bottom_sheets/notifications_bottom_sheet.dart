@@ -9,8 +9,8 @@ import 'package:cell_it/features/notifications/presentation/bloc/notification_st
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:shimmer/shimmer.dart';
-
 class NotificationsBottomSheet extends StatelessWidget {
   const NotificationsBottomSheet({super.key});
 
@@ -25,17 +25,18 @@ class _NotificationsBottomSheetView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.only(top: 54.h),
-      child: Container(
-        height: double.infinity,
-        decoration: BoxDecoration(
-          color: AppColors.whiteColor,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(38.r)),
-        ),
-        child: Column(
-          children: [
-            _buildHeader(context),
+    final isTablet = Responsive.isTablet(context);
+
+    final content = Container(
+      decoration: BoxDecoration(
+        color: AppColors.whiteColor,
+        borderRadius: isTablet
+            ? BorderRadius.circular(24.r)
+            : BorderRadius.vertical(top: Radius.circular(38.r)),
+      ),
+      child: Column(
+        children: [
+          _buildHeader(context),
             Expanded(
               child: BlocBuilder<NotificationBloc, NotificationState>(
                 builder: (context, state) {
@@ -116,6 +117,44 @@ class _NotificationsBottomSheetView extends StatelessWidget {
             ),
           ],
         ),
+      );
+
+    if (isTablet) {
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Navigator.pop(context),
+        child: Material(
+          color: Colors.transparent,
+          child: Center(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+              child: Container(
+                width: 540.sp,
+                height: 650.sp,
+                margin: EdgeInsets.all(24.sp),
+                child: content,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Navigator.pop(context),
+      child: Padding(
+        padding: EdgeInsets.only(top: 54.sp),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+          child: SizedBox(
+            height: double.infinity,
+            width: double.infinity,
+            child: content,
+          ),
+        ),
       ),
     );
   }
@@ -154,7 +193,7 @@ class _NotificationsBottomSheetView extends StatelessWidget {
             size: 50.sp,
             color: AppColors.cardLightTextColor,
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           Text(
             'No notifications yet',
             style: AppTextStyles.title.copyWith(
@@ -162,7 +201,7 @@ class _NotificationsBottomSheetView extends StatelessWidget {
               color: AppColors.blackTextColor,
             ),
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 8.sp),
           Text(
             'When you get notifications, they\'ll show up here',
             style: AppTextStyles.descriptions.copyWith(
@@ -183,50 +222,50 @@ class _NotificationsBottomSheetView extends StatelessWidget {
         itemCount: 6,
         itemBuilder: (context, index) {
           return Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+            padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 16.sp),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 48.w,
-                  height: 48.w,
+                  width: 48.sp,
+                  height: 48.sp,
                   decoration: const BoxDecoration(
                     color: Colors.white,
                     shape: BoxShape.circle,
                   ),
                 ),
-                SizedBox(width: 12.w),
+                SizedBox(width: 12.sp),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      SizedBox(height: 4.h),
+                      SizedBox(height: 4.sp),
                       Container(
-                        width: 150.w,
-                        height: 14.h,
+                        width: 150.sp,
+                        height: 14.sp,
                         color: Colors.white,
                       ),
-                      SizedBox(height: 8.h),
+                      SizedBox(height: 8.sp),
                       Container(
                         width: double.infinity,
-                        height: 12.h,
+                        height: 12.sp,
                         color: Colors.white,
                       ),
-                      SizedBox(height: 4.h),
+                      SizedBox(height: 4.sp),
                       Container(
-                        width: 200.w,
-                        height: 12.h,
+                        width: 200.sp,
+                        height: 12.sp,
                         color: Colors.white,
                       ),
                     ],
                   ),
                 ),
-                SizedBox(width: 12.w),
+                SizedBox(width: 12.sp),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    SizedBox(height: 6.h),
-                    Container(width: 30.w, height: 12.h, color: Colors.white),
+                    SizedBox(height: 6.sp),
+                    Container(width: 30.sp, height: 12.sp, color: Colors.white),
                   ],
                 ),
               ],
@@ -239,13 +278,13 @@ class _NotificationsBottomSheetView extends StatelessWidget {
 
   Widget _buildHeader(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 11.h, 16.w, 16.h),
+      padding: EdgeInsets.fromLTRB(16.sp, 11.sp, 16.sp, 16.sp),
       child: Column(
         children: [
           Container(
-            width: 36.w,
-            height: 5.h,
-            margin: EdgeInsets.only(bottom: 16.h),
+            width: 36.sp,
+            height: 5.sp,
+            margin: EdgeInsets.only(bottom: 16.sp),
             decoration: BoxDecoration(
               color: const Color(0xFFE2E8F0),
               borderRadius: BorderRadius.circular(100.r),
@@ -257,16 +296,16 @@ class _NotificationsBottomSheetView extends StatelessWidget {
               Row(
                 children: [
                   BackIconWidget(),
-                  SizedBox(width: 25.w),
+                  SizedBox(width: 25.sp),
                   Text('Notifications', style: AppTextStyles.headerText),
-                  SizedBox(width: 4.w),
+                  SizedBox(width: 4.sp),
                   BlocBuilder<NotificationBloc, NotificationState>(
                     builder: (context, state) {
                       if (state.unreadCount == 0)
                         return const SizedBox.shrink();
                       return Container(
-                        width: 20.w,
-                        height: 20.w,
+                        width: 20.sp,
+                        height: 20.sp,
                         decoration: const BoxDecoration(
                           color: AppColors.redColor,
                           shape: BoxShape.circle,
@@ -298,7 +337,7 @@ class _NotificationsBottomSheetView extends StatelessWidget {
     return Container(
       width: double.infinity,
       color: const Color(0xFFF8FAFC),
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 8.sp),
       child: Text(
         title,
         style: TextStyle(
@@ -326,7 +365,7 @@ class _NotificationsBottomSheetView extends StatelessWidget {
       background: Container(
         color: AppColors.redColor,
         alignment: Alignment.centerRight,
-        padding: EdgeInsets.symmetric(horizontal: 20.w),
+        padding: EdgeInsets.symmetric(horizontal: 20.sp),
         child: Icon(Icons.delete_outline, color: Colors.white, size: 24.sp),
       ),
       child: GestureDetector(
@@ -350,13 +389,13 @@ class _NotificationsBottomSheetView extends StatelessWidget {
           });
         },
         child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+          padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 16.sp),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 48.w,
-                height: 48.w,
+                width: 48.sp,
+                height: 48.sp,
                 decoration: BoxDecoration(
                   color: item.iconBgColor,
                   shape: BoxShape.circle,
@@ -381,12 +420,12 @@ class _NotificationsBottomSheetView extends StatelessWidget {
                           )
                         : Icon(item.iconData, color: item.iconColor, size: 22.sp),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: 12.sp),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    SizedBox(height: 4.h),
+                    SizedBox(height: 4.sp),
                     Text(
                       item.title,
                       style: AppTextStyles.title2.copyWith(
@@ -397,7 +436,7 @@ class _NotificationsBottomSheetView extends StatelessWidget {
                         //     : FontWeight.w600,
                       ),
                     ),
-                    SizedBox(height: 4.h),
+                    SizedBox(height: 4.sp),
                     Text(
                       item.subtitle,
                       style: AppTextStyles.bodyMedium19.copyWith(
@@ -413,11 +452,11 @@ class _NotificationsBottomSheetView extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(width: 12.w),
+              SizedBox(width: 12.sp),
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  SizedBox(height: 6.h),
+                  SizedBox(height: 6.sp),
                   Text(
                     _formatTime(item.createdAt),
                     style: AppTextStyles.bodyMedium19.copyWith(
@@ -426,10 +465,10 @@ class _NotificationsBottomSheetView extends StatelessWidget {
                     ),
                   ),
                   if (item.isUnread) ...[
-                    SizedBox(height: 8.h),
+                    SizedBox(height: 8.sp),
                     Container(
-                      width: 8.w,
-                      height: 8.w,
+                      width: 8.sp,
+                      height: 8.sp,
                       decoration: BoxDecoration(
                         color: item
                             .iconColor, // Use dynamic color for unread indicator

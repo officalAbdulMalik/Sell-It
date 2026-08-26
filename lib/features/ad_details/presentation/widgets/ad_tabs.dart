@@ -3,6 +3,8 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import 'package:cell_it/core/utils/responsive.dart';
+
 class AdTabs extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onTabChanged;
@@ -15,21 +17,22 @@ class AdTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     return Container(
-      // height: 35.h,
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 10.h),
+      padding: EdgeInsets.symmetric(
+        horizontal: isTablet ? 16.sp : 12.sp,
+        vertical: isTablet ? 12.sp : 10.sp,
+      ),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(10.r),
+        borderRadius: BorderRadius.circular(12.r),
       ),
       child: Row(
         children: [
-          _buildTab(title: 'Overview', isActive: selectedIndex == 0, index: 0),
-          SizedBox(width: 24.w),
-          _buildTab(title: 'Details', isActive: selectedIndex == 1, index: 1),
-          // SizedBox(width: 24.w),
-          // _buildTab(title: 'Photos', isActive: selectedIndex == 2, index: 2),
+          _buildTab(title: 'Overview', isActive: selectedIndex == 0, index: 0, isTablet: isTablet),
+          SizedBox(width: isTablet ? 32.sp : 24.sp),
+          _buildTab(title: 'Details', isActive: selectedIndex == 1, index: 1, isTablet: isTablet),
         ],
       ),
     );
@@ -39,6 +42,7 @@ class AdTabs extends StatelessWidget {
     required String title,
     required bool isActive,
     required int index,
+    required bool isTablet,
   }) {
     return GestureDetector(
       onTap: () => onTabChanged(index),
@@ -51,16 +55,16 @@ class AdTabs extends StatelessWidget {
             title,
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
-              fontSize: 11.sp,
+              fontSize: isTablet ? 14.sp : 11.sp,
               fontWeight: FontWeight.w700,
               color: isActive ? AppColors.stepperTextColor : AppColors.TabColor,
             ),
           ),
           if (isActive) ...[
-            SizedBox(height: 6.h),
+            SizedBox(height: 6.sp),
             Container(
-              height: 2.h,
-              width: 45.w,
+              height: 3.sp,
+              width: isTablet ? 60.sp : 45.sp,
               decoration: BoxDecoration(
                 color: AppColors.stepperTextColor,
                 borderRadius: BorderRadius.only(
@@ -71,8 +75,8 @@ class AdTabs extends StatelessWidget {
             ),
           ] else ...[
             SizedBox(
-              height: 9.h,
-            ), // Placeholder for the indicator height to prevent shifting
+              height: 9.sp,
+            ),
           ],
         ],
       ),

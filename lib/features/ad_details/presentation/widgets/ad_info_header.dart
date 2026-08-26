@@ -35,7 +35,7 @@ class AdInfoHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 16.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
@@ -59,7 +59,7 @@ class AdInfoHeader extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+                padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 4.sp),
                 decoration: BoxDecoration(
                   color: AppColors.stepperTextColor, // Indigo blue
                   borderRadius: BorderRadius.circular(999.r),
@@ -77,18 +77,18 @@ class AdInfoHeader extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 5.h),
+          SizedBox(height: 5.sp),
           Text(
             data != null ? data!.suggestedTitle : product.title,
             style: AppTextStyles.title2.copyWith(fontSize: 16.sp),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
           GestureDetector(
             onTap: ontap,
             child: Row(
               children: [
-                Image.asset(AppImages.locationIcon, height: 18.h, width: 18.w),
-                SizedBox(width: 4.w),
+                Image.asset(AppImages.locationIcon, height: 18.sp, width: 18.sp),
+                SizedBox(width: 4.sp),
                 Expanded(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

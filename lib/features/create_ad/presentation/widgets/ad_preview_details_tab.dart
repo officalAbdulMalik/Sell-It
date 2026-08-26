@@ -83,7 +83,7 @@ class _AdPreviewDetailsTabState extends State<AdPreviewDetailsTab> {
 
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(vertical: 8.h),
+      padding: EdgeInsets.symmetric(vertical: 8.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(12.r),
@@ -93,7 +93,7 @@ class _AdPreviewDetailsTabState extends State<AdPreviewDetailsTab> {
         children: [
           ...fields,
           if (totalCount > 5) ...[
-            SizedBox(height: 12.h),
+            SizedBox(height: 12.sp),
             GestureDetector(
               onTap: () {
                 setState(() {
@@ -123,7 +123,7 @@ class _AdPreviewDetailsTabState extends State<AdPreviewDetailsTab> {
               ),
             ),
           ],
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
         ],
       ),
     );
@@ -139,7 +139,7 @@ class _DetailRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 16.h, horizontal: 16.w),
+      padding: EdgeInsets.symmetric(vertical: 16.sp, horizontal: 16.sp),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [

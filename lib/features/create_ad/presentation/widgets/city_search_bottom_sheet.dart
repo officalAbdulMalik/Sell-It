@@ -101,25 +101,25 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
       ),
       child: Column(
         children: [
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
           Container(
-            width: 40.w,
-            height: 4.h,
+            width: 40.sp,
+            height: 4.sp,
             decoration: BoxDecoration(
               color: Colors.grey.shade400,
               borderRadius: BorderRadius.circular(10),
             ),
           ),
-          SizedBox(height: 20.h),
+          SizedBox(height: 20.sp),
           Text(
             'Select City',
             style: AppTextStyles.headerText.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
-          SizedBox(height: 20.h),
+          SizedBox(height: 20.sp),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
+            padding: EdgeInsets.symmetric(horizontal: 20.sp),
             child: TextField(
               controller: _searchController,
               onChanged: _onSearchChanged,
@@ -138,11 +138,11 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
                   borderRadius: BorderRadius.circular(12),
                   borderSide: BorderSide(color: AppColors.primaryColor),
                 ),
-                contentPadding: EdgeInsets.symmetric(vertical: 12.h),
+                contentPadding: EdgeInsets.symmetric(vertical: 12.sp),
               ),
             ),
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: 10.sp),
           Expanded(
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())

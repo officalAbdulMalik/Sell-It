@@ -3,6 +3,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class AdDetailsSection extends StatefulWidget {
   final AdDetailsModel? data;
@@ -42,6 +43,7 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     final allFieldsData = _getAllFields();
     final fieldsToShow = _showAll
         ? allFieldsData
@@ -50,7 +52,7 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
     return Container(
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(14.r),
+        borderRadius: BorderRadius.circular(12.r),
         border: Border.all(color: AppColors.whiteColor.withValues(alpha: 0.07)),
       ),
       child: Column(
@@ -71,8 +73,8 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
               final value = field.values.first;
               return Padding(
                 padding: EdgeInsets.symmetric(
-                  horizontal: 15.w,
-                  vertical: 10.5.h,
+                  horizontal: isTablet ? 20.sp : 15.sp,
+                  vertical: isTablet ? 14.sp : 10.5.sp,
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -80,7 +82,7 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
                     Text(
                       key,
                       style: AppTextStyles.title2.copyWith(
-                        fontSize: 10.sp,
+                        fontSize: isTablet ? 13.sp : 10.sp,
                         color: AppColors.blackTextColor,
                       ),
                     ),
@@ -88,7 +90,7 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
                       value,
                       style: TextStyle(
                         fontFamily: 'DM Sans',
-                        fontSize: 11.sp,
+                        fontSize: isTablet ? 13.sp : 11.sp,
                         fontWeight: FontWeight.w600,
                         color: AppColors.stepperTextColor,
                       ),
@@ -106,7 +108,7 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
                 });
               },
               child: Padding(
-                padding: EdgeInsets.symmetric(vertical: 16.h),
+                padding: EdgeInsets.symmetric(vertical: 16.sp),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -114,16 +116,16 @@ class _AdDetailsSectionState extends State<AdDetailsSection> {
                       _showAll ? 'Show less' : 'Show all ${allFieldsData.length} fields',
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
-                        fontSize: 10.sp,
+                        fontSize: isTablet ? 13.sp : 10.sp,
                         fontWeight: FontWeight.w600,
                         color: AppColors.stepperTextColor,
                       ),
                     ),
-                    SizedBox(width: 4.w),
+                    SizedBox(width: 4.sp),
                     Icon(
                       _showAll ? Icons.keyboard_arrow_up_rounded : Icons.keyboard_arrow_down_rounded,
                       color: AppColors.stepperTextColor,
-                      size: 19.sp,
+                      size: isTablet ? 22.sp : 19.sp,
                     ),
                   ],
                 ),

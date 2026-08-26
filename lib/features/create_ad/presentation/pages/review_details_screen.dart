@@ -1,8 +1,11 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/constants/api_url.dart';
+import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
@@ -11,15 +14,15 @@ import 'package:cell_it/features/create_ad/presentation/widgets/city_search_bott
 
 import 'package:http/http.dart' as http;
 
-import 'package:cell_it/core/utils/responsive.dart';
 import 'package:dotted_border/dotted_border.dart';
 
 import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
-import 'package:cell_it/core/services/image_upload_service.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/image_source_bottom_sheet.dart';
 
@@ -59,7 +62,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
   List<AnalyzeVideoAdditionalField> _additionalFields = [];
 
   String? _localThumbnailPath;
-  String? _thumbnailUrl;
+  String? _thumbnailKey;
   bool _isUploading = false;
 
   @override
@@ -162,7 +165,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
         builder: (context) => AdPreviewScreen(
           videoPath: widget.videoPath,
           data: _updatedData,
-          getThumbnailUrl: () => _thumbnailUrl,
+          getThumbnailKey: () => _thumbnailKey,
           city: _city,
           address: _address,
           lat: _lat,
@@ -197,18 +200,15 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
 
         setState(() {
           _localThumbnailPath = picked.path;
-          _thumbnailUrl = null; // Reset URL in case it's a re-pick
+          _thumbnailKey = null; // Reset in case it's a re-pick
           _isUploading = true;
         });
 
         try {
-          final url = await ImageUploadService.upload(
-            File(picked.path),
-            filename: picked.name,
-          );
+          final key = await _signAndUploadThumbnail(picked.path);
           if (mounted) {
             setState(() {
-              _thumbnailUrl = url;
+              _thumbnailKey = key;
               _isUploading = false;
             });
           }
@@ -224,6 +224,71 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
         }
       },
     );
+  }
+
+  /// Signs and uploads the picked thumbnail straight to storage, the same
+  /// way the frames/video/audio go up during create — just scoped to this
+  /// one already-existing ad. Returns the storage key (e.g.
+  /// `ads/<adId>/<adId>-thumbnail-raw.webp`) to attach via `PATCH
+  /// /listing/:adId` as `"thumbnail"`.
+  Future<String> _signAndUploadThumbnail(String localPath) async {
+    final adId = widget.data.assessmentId;
+    final token = TokenManager.instance.getToken() ?? '';
+
+    final signUrl = ApiUrl.uploadSignFor(adId);
+    debugPrint('=== THUMBNAIL_UPLOAD_SIGN === URL: $signUrl');
+
+    final signResponse = await http.post(
+      Uri.parse(signUrl),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({'type': 'thumbnail'}),
+    );
+
+    debugPrint(
+      '=== THUMBNAIL_UPLOAD_SIGN === Status: ${signResponse.statusCode}',
+    );
+    debugPrint('=== THUMBNAIL_UPLOAD_SIGN === Body: ${signResponse.body}');
+
+    if (signResponse.statusCode < 200 || signResponse.statusCode >= 300) {
+      throw Exception('Could not get an upload URL for the thumbnail.');
+    }
+
+    final decoded = jsonDecode(signResponse.body);
+    final signJson = decoded is Map && decoded['data'] is Map
+        ? Map<String, dynamic>.from(decoded['data'] as Map)
+        : Map<String, dynamic>.from(decoded as Map);
+
+    final uploadUrl = (signJson['url'] ?? signJson['uploadUrl'])?.toString();
+    final key = (signJson['key'] ?? signJson['thumbnailKey'])?.toString();
+
+    if (uploadUrl == null || uploadUrl.isEmpty || key == null || key.isEmpty) {
+      throw Exception('Thumbnail sign response is missing url/key.');
+    }
+
+    final ext = p.extension(localPath).toLowerCase();
+    final contentType = ext == '.png' ? 'image/png' : 'image/jpeg';
+    final bytes = await File(localPath).readAsBytes();
+
+    final uploadResponse = await http.put(
+      Uri.parse(uploadUrl),
+      headers: {'Content-Type': contentType},
+      body: bytes,
+    );
+
+    debugPrint(
+      '=== THUMBNAIL_UPLOAD === Status: ${uploadResponse.statusCode}',
+    );
+
+    if (uploadResponse.statusCode < 200 || uploadResponse.statusCode >= 300) {
+      throw Exception(
+        'Thumbnail upload failed (${uploadResponse.statusCode}).',
+      );
+    }
+
+    return key;
   }
 
   List<Widget> _buildDetailsList() {
@@ -318,17 +383,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     if (Responsive.isTablet(context)) {
-      return PopScope(
-        canPop: true,
-        onPopInvokedWithResult: (didPop, result) {
-          if (didPop) return;
-          _onBackPressed();
-        },
-        child: Scaffold(
-          backgroundColor: AppColors.bgColor,
-          body: _buildTabletLayout(),
-        ),
-      );
+      return _buildTabletLayout();
     }
     return _buildMobileLayout();
   }
@@ -352,15 +407,15 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
               child: SingleChildScrollView(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: 33.w,
-                    vertical: 40.h,
+                    horizontal: 33.sp,
+                    vertical: 40.sp,
                   ),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       // Left Column: Photos Grid
                       Expanded(flex: 10, child: _buildTabletPhotosGrid()),
-                      SizedBox(width: 32.w),
+                      SizedBox(width: 32.sp),
                       // Right Column: Form Fields
                       Expanded(
                         flex: 15,
@@ -371,7 +426,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                             Row(
                               children: [
                                 Expanded(child: _buildPriceCard()),
-                                SizedBox(width: 12.w),
+                                SizedBox(width: 12.sp),
                                 Expanded(child: _buildConditionCard()),
                               ],
                             ),
@@ -379,7 +434,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                             _buildDescriptionCard(),
                             _buildLocationCard(),
                             _buildDetailsCard(),
-                            SizedBox(height: 32.h),
+                            SizedBox(height: 32.sp),
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton(
@@ -389,7 +444,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12.r),
                                   ),
-                                  padding: EdgeInsets.symmetric(vertical: 24.h),
+                                  padding: EdgeInsets.symmetric(vertical: 24.sp),
                                 ),
                                 child: Text(
                                   'Preview Listing',
@@ -400,7 +455,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                                 ),
                               ),
                             ),
-                            SizedBox(height: 80.h),
+                            SizedBox(height: 80.sp),
                           ],
                         ),
                       ),
@@ -425,8 +480,8 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
       physics: const NeverScrollableScrollPhysics(),
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        crossAxisSpacing: 16.w,
-        mainAxisSpacing: 16.h,
+        crossAxisSpacing: 16.sp,
+        mainAxisSpacing: 16.sp,
         childAspectRatio: 1.0,
       ),
       itemCount: images.length + 1,
@@ -447,8 +502,8 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                 ),
                 alignment: Alignment.center,
                 child: Container(
-                  width: 48.w,
-                  height: 48.w,
+                  width: 48.sp,
+                  height: 48.sp,
                   decoration: BoxDecoration(
                     color: AppColors.stepperTextColor,
                     shape: BoxShape.circle,
@@ -472,12 +527,12 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
               ),
             ),
             Positioned(
-              top: 8.h,
-              right: 8.w,
+              top: 8.sp,
+              right: 8.sp,
               child: GestureDetector(
                 onTap: () {},
                 child: Container(
-                  padding: EdgeInsets.all(6.w),
+                  padding: EdgeInsets.all(6.sp),
                   decoration: BoxDecoration(
                     color: Colors.white.withOpacity(0.9),
                     shape: BoxShape.circle,
@@ -504,7 +559,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const _SectionLabel('TITLE'),
-            SizedBox(height: 4.h),
+            SizedBox(height: 4.sp),
             Text(
               _title.isNotEmpty ? _title : 'No Title',
               style: AppTextStyles.headerTextstyle.copyWith(fontSize: 13.sp),
@@ -524,7 +579,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const _SectionLabel('PRICE'),
-            SizedBox(height: 4.h),
+            SizedBox(height: 4.sp),
             Text(
               'Rs $_suggestedPrice',
               style: AppTextStyles.headerTextstyle.copyWith(fontSize: 22.sp),
@@ -544,9 +599,9 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const _SectionLabel('CONDITION'),
-            SizedBox(height: 8.h),
+            SizedBox(height: 8.sp),
             Container(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
+              padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 4.sp),
               decoration: BoxDecoration(
                 color: AppColors.stepperTextColor.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(20.r),
@@ -573,7 +628,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const _SectionLabel('CATEGORY'),
-            SizedBox(height: 4.h),
+            SizedBox(height: 4.sp),
             Text(
               _category.isNotEmpty ? _category : 'Unknown',
               style: AppTextStyles.headerTextstyle.copyWith(fontSize: 13.sp),
@@ -593,7 +648,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const _SectionLabel('DESCRIPTION'),
-            SizedBox(height: 4.h),
+            SizedBox(height: 4.sp),
             Text(
               _description.isNotEmpty ? _description : 'No Description',
               style: AppTextStyles.bodyMedium20.copyWith(
@@ -631,11 +686,11 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const _SectionLabel('LOCATION'),
-            SizedBox(height: 8.h),
+            SizedBox(height: 8.sp),
             Row(
               children: [
-                Image.asset(AppImages.locationIcon, width: 11.w, height: 13.h),
-                SizedBox(width: 4.w),
+                Image.asset(AppImages.locationIcon, width: 11.sp, height: 13.sp),
+                SizedBox(width: 4.sp),
                 Expanded(
                   child: Text(
                     _location.isNotEmpty ? _location : 'Unknown',
@@ -664,9 +719,9 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const _SectionLabel('DETAILS'),
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
           ..._buildDetailsList(),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           Center(
             child: TextButton.icon(
               onPressed: _addNewDetailField,
@@ -707,7 +762,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
         body: Stack(
           children: [
             SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 120.h),
+              padding: EdgeInsets.fromLTRB(16.sp, 16.sp, 16.sp, 120.sp),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -715,7 +770,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                     onTap: _pickAndUploadThumbnail,
                     child: Container(
                       width: double.infinity,
-                      height: 150.h,
+                      height: 150.sp,
                       decoration: BoxDecoration(
                         color: AppColors.whiteColor,
                         borderRadius: BorderRadius.circular(12.r),
@@ -736,15 +791,15 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                                     File(_localThumbnailPath!),
                                     fit: BoxFit.cover,
                                   ),
-                                  if (_thumbnailUrl == null)
+                                  if (_thumbnailKey == null)
                                     Container(
                                       color: Colors.black.withOpacity(0.3),
                                     ),
                                   Positioned(
-                                    top: 8.h,
-                                    right: 8.w,
+                                    top: 8.sp,
+                                    right: 8.sp,
                                     child: Container(
-                                      padding: EdgeInsets.all(4.w),
+                                      padding: EdgeInsets.all(4.sp),
                                       decoration: const BoxDecoration(
                                         color: Colors.black54,
                                         shape: BoxShape.circle,
@@ -767,7 +822,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                                   size: 40.sp,
                                   color: AppColors.stepperTextColor,
                                 ),
-                                SizedBox(height: 8.h),
+                                SizedBox(height: 8.sp),
                                 Text(
                                   'Add Thumbnail',
                                   style: AppTextStyles.buttonText2.copyWith(
@@ -778,7 +833,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
                             ),
                     ),
                   ),
-                  SizedBox(height: 16.h),
+                  SizedBox(height: 16.sp),
 
                   _buildTitleCard(),
                   _buildPriceCard(),
@@ -812,8 +867,8 @@ class _ReviewCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      margin: EdgeInsets.only(bottom: 12.h),
-      padding: EdgeInsets.only(top: 16, left: 16.w, right: 16.w, bottom: 5.h),
+      margin: EdgeInsets.only(bottom: 12.sp),
+      padding: EdgeInsets.only(top: 16, left: 16.sp, right: 16.sp, bottom: 5.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(12.r),
@@ -861,7 +916,7 @@ class _ReviewDetailRow extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: EdgeInsets.symmetric(vertical: 16.h),
+          padding: EdgeInsets.symmetric(vertical: 16.sp),
           child: Row(
             children: [
               Expanded(
@@ -888,17 +943,17 @@ class _ReviewDetailRow extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(width: 8.w),
+              SizedBox(width: 8.sp),
               if (onDelete != null)
                 GestureDetector(
                   onTap: onDelete,
                   behavior: HitTestBehavior.opaque,
                   child: Padding(
-                    padding: EdgeInsets.only(left: 8.w, top: 4.h, bottom: 4.h),
+                    padding: EdgeInsets.only(left: 8.sp, top: 4.sp, bottom: 4.sp),
                     child: Image.asset(
                       AppImages.deleteIcon,
-                      width: 15.w,
-                      height: 15.h,
+                      width: 15.sp,
+                      height: 15.sp,
                     ),
                   ),
                 ),
@@ -956,8 +1011,8 @@ class _EditFieldDialogState extends State<_EditFieldDialog> {
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
       child: Container(
-        width: 327.w,
-        padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 24.h),
+        width: 327.sp,
+        padding: EdgeInsets.fromLTRB(16.sp, 24.sp, 16.sp, 24.sp),
         child: Form(
           key: _formKey,
           child: Column(
@@ -968,7 +1023,7 @@ class _EditFieldDialogState extends State<_EditFieldDialog> {
                 'Edit ${widget.title}',
                 style: AppTextStyles.title4.copyWith(fontSize: 12.sp),
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 16.sp),
               Text(
                 'Value',
                 style: AppTextStyles.buttonText1.copyWith(
@@ -976,7 +1031,7 @@ class _EditFieldDialogState extends State<_EditFieldDialog> {
                   color: AppColors.blackTextColor,
                 ),
               ),
-              SizedBox(height: 5.h),
+              SizedBox(height: 5.sp),
               CustomTextField(
                 controller: _valueController,
                 hintText: 'Enter value',
@@ -988,12 +1043,12 @@ class _EditFieldDialogState extends State<_EditFieldDialog> {
                   return null;
                 },
               ),
-              SizedBox(height: 24.h),
+              SizedBox(height: 24.sp),
               Row(
                 children: [
                   Expanded(
                     child: SizedBox(
-                      height: 44.h,
+                      height: 44.sp,
                       child: TextButton(
                         onPressed: () => Navigator.of(context).pop(),
                         style: TextButton.styleFrom(
@@ -1015,10 +1070,10 @@ class _EditFieldDialogState extends State<_EditFieldDialog> {
                       ),
                     ),
                   ),
-                  SizedBox(width: 12.w),
+                  SizedBox(width: 12.sp),
                   Expanded(
                     child: SizedBox(
-                      height: 44.h,
+                      height: 44.sp,
                       child: ElevatedButton(
                         onPressed: () {
                           if (_formKey.currentState!.validate()) {
@@ -1081,8 +1136,8 @@ class _AddFieldDialogState extends State<_AddFieldDialog> {
       backgroundColor: Colors.white,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
       child: Container(
-        width: 327.w,
-        padding: EdgeInsets.fromLTRB(16.w, 24.h, 16.w, 24.h),
+        width: 327.sp,
+        padding: EdgeInsets.fromLTRB(16.sp, 24.sp, 16.sp, 24.sp),
         child: Form(
           key: _formKey,
           child: Column(
@@ -1093,7 +1148,7 @@ class _AddFieldDialogState extends State<_AddFieldDialog> {
                 'Add Custom Field',
                 style: AppTextStyles.title4.copyWith(fontSize: 12.sp),
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 16.sp),
               Text(
                 'Field Name',
                 style: AppTextStyles.buttonText1.copyWith(
@@ -1101,7 +1156,7 @@ class _AddFieldDialogState extends State<_AddFieldDialog> {
                   color: AppColors.blackTextColor,
                 ),
               ),
-              SizedBox(height: 5.h),
+              SizedBox(height: 5.sp),
               CustomTextField(
                 controller: _labelController,
                 hintText: 'e.g. Color',
@@ -1112,7 +1167,7 @@ class _AddFieldDialogState extends State<_AddFieldDialog> {
                   return null;
                 },
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 16.sp),
               Text(
                 'Value',
                 style: AppTextStyles.buttonText1.copyWith(
@@ -1120,7 +1175,7 @@ class _AddFieldDialogState extends State<_AddFieldDialog> {
                   color: AppColors.blackTextColor,
                 ),
               ),
-              SizedBox(height: 5.h),
+              SizedBox(height: 5.sp),
               CustomTextField(
                 controller: _valueController,
                 hintText: 'e.g. Black',
@@ -1131,12 +1186,12 @@ class _AddFieldDialogState extends State<_AddFieldDialog> {
                   return null;
                 },
               ),
-              SizedBox(height: 24.h),
+              SizedBox(height: 24.sp),
               Row(
                 children: [
                   Expanded(
                     child: SizedBox(
-                      height: 44.h,
+                      height: 44.sp,
                       child: TextButton(
                         onPressed: () => Navigator.of(context).pop(),
                         style: TextButton.styleFrom(
@@ -1156,10 +1211,10 @@ class _AddFieldDialogState extends State<_AddFieldDialog> {
                       ),
                     ),
                   ),
-                  SizedBox(width: 8.w),
+                  SizedBox(width: 8.sp),
                   Expanded(
                     child: SizedBox(
-                      height: 44.h,
+                      height: 44.sp,
                       child: ElevatedButton(
                         onPressed: () {
                           if (_formKey.currentState!.validate()) {

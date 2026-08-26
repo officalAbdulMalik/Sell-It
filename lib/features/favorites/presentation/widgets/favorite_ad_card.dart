@@ -26,8 +26,8 @@ class FavoriteAdCard extends StatelessWidget {
         );
       },
       child: Container(
-        margin: EdgeInsets.only(bottom: 16.h),
-        padding: EdgeInsets.all(14.w),
+        margin: EdgeInsets.only(bottom: 16.sp),
+        padding: EdgeInsets.all(14.sp),
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(16.r),
@@ -40,16 +40,16 @@ class FavoriteAdCard extends StatelessWidget {
               child: item.firstImage.isNotEmpty
                   ? CachedNetworkImage(
                       imageUrl: item.firstImage,
-                      width: 100.w,
-                      height: 100.h,
+                      width: 100.sp,
+                      height: 100.sp,
                       fit: BoxFit.cover,
                       fadeInDuration: Duration.zero,
                       fadeOutDuration: Duration.zero,
                       placeholderFadeInDuration: Duration.zero,
                       errorWidget: (context, url, error) {
                         return Container(
-                          width: 100.w,
-                          height: 100.h,
+                          width: 100.sp,
+                          height: 100.sp,
                           color: AppColors.ScrollColor,
                           child: Icon(
                             Icons.image,
@@ -59,13 +59,13 @@ class FavoriteAdCard extends StatelessWidget {
                       },
                     )
                   : Container(
-                      width: 100.w,
-                      height: 100.h,
+                      width: 100.sp,
+                      height: 100.sp,
                       color: AppColors.ScrollColor,
                       child: Icon(Icons.image, color: AppColors.secondaryColor),
                     ),
             ),
-            SizedBox(width: 16.w),
+            SizedBox(width: 16.sp),
             // Details
             Expanded(
               child: Column(
@@ -85,7 +85,7 @@ class FavoriteAdCard extends StatelessWidget {
                                 color: AppColors.blackTextColor,
                               ),
                             ),
-                            SizedBox(height: 3.h),
+                            SizedBox(height: 3.sp),
                             Text(
                               item.displayTitle,
                               style: AppTextStyles.title2.copyWith(
@@ -112,16 +112,16 @@ class FavoriteAdCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  SizedBox(height: 6.h),
+                  SizedBox(height: 6.sp),
                   Row(
                     children: [
                       Image.asset(
                         AppImages.locationIcon,
                         color: AppColors.cardLightTextColor,
-                        width: 12.w,
-                        height: 12.h,
+                        width: 12.sp,
+                        height: 12.sp,
                       ),
-                      SizedBox(width: 2.w),
+                      SizedBox(width: 2.sp),
                       Expanded(
                         child: Text(
                           item.location,
@@ -135,16 +135,16 @@ class FavoriteAdCard extends StatelessWidget {
                       ),
                     ],
                   ),
-                  SizedBox(height: 3.h),
+                  SizedBox(height: 3.sp),
                   Row(
                     children: [
                       Image.asset(
                         AppImages.categoryIcon,
                         color: AppColors.cardLightTextColor,
-                        width: 12.w,
-                        height: 12.h,
+                        width: 12.sp,
+                        height: 12.sp,
                       ),
-                      SizedBox(width: 4.w),
+                      SizedBox(width: 4.sp),
                       Expanded(
                         child: Text(
                           item.category.isNotEmpty ? item.category : 'General',

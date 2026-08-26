@@ -73,20 +73,20 @@ class _PriceNumpadBottomSheetState extends State<PriceNumpadBottomSheet> {
 
     return SafeArea(
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 16.h),
+        padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 16.sp),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             // Grabber
             Container(
-              width: 40.w,
-              height: 4.h,
+              width: 40.sp,
+              height: 4.sp,
               decoration: BoxDecoration(
                 color: const Color(0xFFE2E8F0),
                 borderRadius: BorderRadius.circular(2.r),
               ),
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
             // Header
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -109,11 +109,11 @@ class _PriceNumpadBottomSheetState extends State<PriceNumpadBottomSheet> {
                 ),
               ],
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
             // Price Display Box
             Container(
               width: double.infinity,
-              padding: EdgeInsets.symmetric(vertical: 18.h, horizontal: 20.w),
+              padding: EdgeInsets.symmetric(vertical: 18.sp, horizontal: 20.sp),
               decoration: BoxDecoration(
                 color: AppColors.colorF1F1F3,
                 borderRadius: BorderRadius.circular(16.r),
@@ -145,20 +145,20 @@ class _PriceNumpadBottomSheetState extends State<PriceNumpadBottomSheet> {
                 ],
               ),
             ),
-            SizedBox(height: 20.h),
+            SizedBox(height: 20.sp),
             // Num Pad Grid
             _buildNumpadRow(['1', '2', '3']),
-            SizedBox(height: 12.h),
+            SizedBox(height: 12.sp),
             _buildNumpadRow(['4', '5', '6']),
-            SizedBox(height: 12.h),
+            SizedBox(height: 12.sp),
             _buildNumpadRow(['7', '8', '9']),
-            SizedBox(height: 12.h),
+            SizedBox(height: 12.sp),
             _buildNumpadRow(['00', '0', 'BACKSPACE']),
-            SizedBox(height: 24.h),
+            SizedBox(height: 24.sp),
             // Apply Button
             SizedBox(
               width: double.infinity,
-              height: 50.h,
+              height: 50.sp,
               child: ElevatedButton(
                 onPressed: () {
                   final val = int.tryParse(_currentValue) ?? 0;
@@ -193,7 +193,7 @@ class _PriceNumpadBottomSheetState extends State<PriceNumpadBottomSheet> {
       children: keys.map((key) {
         return Expanded(
           child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 6.w),
+            padding: EdgeInsets.symmetric(horizontal: 6.sp),
             child: Material(
               color: const Color(0xFFF8F9FB),
               borderRadius: BorderRadius.circular(14.r),
@@ -201,7 +201,7 @@ class _PriceNumpadBottomSheetState extends State<PriceNumpadBottomSheet> {
                 onTap: () => _onKeyTap(key),
                 borderRadius: BorderRadius.circular(14.r),
                 child: Container(
-                  height: 52.h,
+                  height: 52.sp,
                   alignment: Alignment.center,
                   child: key == 'BACKSPACE'
                       ? Icon(

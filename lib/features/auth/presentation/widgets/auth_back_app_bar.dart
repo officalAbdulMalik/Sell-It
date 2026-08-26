@@ -18,7 +18,7 @@ class AuthBackAppBar extends StatelessWidget implements PreferredSizeWidget {
       scrolledUnderElevation: 0,
       leadingWidth: 0,
       automaticallyImplyLeading: false,
-      titleSpacing: 16.w,
+      titleSpacing: 16.sp,
       title: GestureDetector(
         onTap: () => Navigator.pop(context),
         child: Row(
@@ -26,11 +26,11 @@ class AuthBackAppBar extends StatelessWidget implements PreferredSizeWidget {
           children: [
             Image.asset(
               AppImages.arrowleft,
-              height: 24.h,
-              width: 24.w,
+              height: 24.sp,
+              width: 24.sp,
               fit: BoxFit.contain,
             ),
-            SizedBox(width: 10.w),
+            SizedBox(width: 10.sp),
             Text(
               'BACK TO LOGIN',
               style: AppTextStyles.buttonText1.copyWith(

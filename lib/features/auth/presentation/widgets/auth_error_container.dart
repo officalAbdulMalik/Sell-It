@@ -23,7 +23,7 @@ class AuthErrorContainer extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Image.asset(AppImages.authinfo, height: 16.h, width: 16.w),
+          Image.asset(AppImages.authinfo, height: 16.sp, width: 16.sp),
           const SizedBox(width: 8.0),
           Expanded(
             child: Text(

@@ -1,44 +1,55 @@
 import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:shimmer/shimmer.dart';
 
 enum ExtractionStatus { done, working, skeleton }
 
 class ExtractionStatusItem extends StatelessWidget {
   final String title;
   final ExtractionStatus status;
+  final bool showDivider;
 
   const ExtractionStatusItem({
     super.key,
     required this.title,
     required this.status,
+    this.showDivider = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 12.h),
-      child: Row(
-        children: [
-          _buildLeadingIcon(),
-          SizedBox(width: 12.w),
-          Expanded(
-            child: Text(
-              title,
-              style: AppTextStyles.labelText.copyWith(
-                fontSize: 14.sp,
-                fontWeight: FontWeight.w600,
-                color: status == ExtractionStatus.skeleton
-                    ? AppColors.TextFieldHintColor
-                    : AppColors.titleTextColor,
+    return Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(vertical: 10.sp),
+          child: Row(
+            children: [
+              _buildLeadingIcon(),
+              SizedBox(width: 12.sp),
+              Expanded(
+                child: Text(
+                  title,
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 14.sp,
+                    fontWeight: FontWeight.w600,
+                    color: status == ExtractionStatus.skeleton
+                        ? const Color(0xFF94A3B8)
+                        : const Color(0xFF1E293B),
+                  ),
+                ),
               ),
-            ),
+              _buildTrailingBadge(),
+            ],
           ),
-          _buildTrailingBadge(),
-        ],
-      ),
+        ),
+        if (showDivider)
+          const Divider(
+            color: Color(0xFFF1F5F9),
+            height: 1,
+            thickness: 1,
+          ),
+      ],
     );
   }
 
@@ -46,34 +57,39 @@ class ExtractionStatusItem extends StatelessWidget {
     switch (status) {
       case ExtractionStatus.done:
         return Container(
-          padding: EdgeInsets.all(4.w),
+          width: 20.sp,
+          height: 20.sp,
           decoration: const BoxDecoration(
             shape: BoxShape.circle,
-            color: Color(0xFFE6F4EA), // Light green
+            color: Color(0xFFDCFCE7),
           ),
           child: Icon(
             Icons.check,
-            color: const Color(0xFF137333),
-            size: 12.sp,
+            color: const Color(0xFF16A34A),
+            size: 13.sp,
           ),
         );
       case ExtractionStatus.working:
         return Container(
-          padding: EdgeInsets.all(4.w),
+          width: 20.sp,
+          height: 20.sp,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            color: Color(0xFFEEF2FF),
+          ),
           child: _SpinningSyncIcon(
             color: AppColors.stepperTextColor,
-            size: 14.sp,
+            size: 13.sp,
           ),
         );
       case ExtractionStatus.skeleton:
         return Container(
-          margin: EdgeInsets.all(4.w),
-          width: 14.sp,
-          height: 14.sp,
+          width: 20.sp,
+          height: 20.sp,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              color: AppColors.TextFieldHintColor.withOpacity(0.5),
+              color: const Color(0xFFE2E8F0),
               width: 1.5,
             ),
           ),
@@ -85,47 +101,45 @@ class ExtractionStatusItem extends StatelessWidget {
     switch (status) {
       case ExtractionStatus.done:
         return Container(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+          padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 4.sp),
           decoration: BoxDecoration(
-            color: const Color(0xFFE6F4EA), // Light green
-            borderRadius: BorderRadius.circular(12.r),
+            color: const Color(0xFFDCFCE7),
+            borderRadius: BorderRadius.circular(6.r),
           ),
           child: Text(
             'Done',
-            style: AppTextStyles.buttonText2.copyWith(
-              fontSize: 10.sp,
-              color: const Color(0xFF137333),
+            style: TextStyle(
+              fontFamily: 'PlusJakartaSans',
+              fontSize: 11.sp,
+              color: const Color(0xFF16A34A),
               fontWeight: FontWeight.w600,
             ),
           ),
         );
       case ExtractionStatus.working:
         return Container(
-          padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
+          padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 4.sp),
           decoration: BoxDecoration(
-            color: AppColors.stepperTextColor.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(12.r),
+            color: const Color(0xFFEEF2FF),
+            borderRadius: BorderRadius.circular(6.r),
           ),
           child: Text(
             'Working',
-            style: AppTextStyles.buttonText2.copyWith(
-              fontSize: 10.sp,
+            style: TextStyle(
+              fontFamily: 'PlusJakartaSans',
+              fontSize: 11.sp,
               color: AppColors.stepperTextColor,
               fontWeight: FontWeight.w600,
             ),
           ),
         );
       case ExtractionStatus.skeleton:
-        return Shimmer.fromColors(
-          baseColor: AppColors.colorF1F1F3,
-          highlightColor: AppColors.whiteColor,
-          child: Container(
-            width: 45.w,
-            height: 22.h,
-            decoration: BoxDecoration(
-              color: AppColors.colorF1F1F3,
-              borderRadius: BorderRadius.circular(12.r),
-            ),
+        return Container(
+          width: 44.sp,
+          height: 18.sp,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF1F5F9),
+            borderRadius: BorderRadius.circular(6.r),
           ),
         );
     }

@@ -1,6 +1,5 @@
 import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/di/injection_container.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_bloc.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_event.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state.dart';
@@ -12,26 +11,54 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class AnalyzingVideoScreen extends StatelessWidget {
-  /// The local file path of the video picked by the user.
-  final String videoPath;
+  /// Id of the ad the sign/upload step already created in storage.
+  final String adId;
+  final List<String> frameKeys;
+  final String thumbnailKey;
+  final String audioKey;
+  final String videoKey;
 
-  /// Extra images picked by the user (sent alongside the 6 extracted frames).
+  /// Local path of the compressed video, used only to preview it here.
+  final String localVideoPath;
+
+  /// Extra images picked by the user (sent alongside the 8 extracted frames).
   final List<String> imagePaths;
+
+  final Map<String, dynamic>? location;
+  final Map<String, dynamic>? deviceHints;
 
   const AnalyzingVideoScreen({
     super.key,
-    required this.videoPath,
+    required this.adId,
+    required this.frameKeys,
+    required this.thumbnailKey,
+    required this.audioKey,
+    required this.videoKey,
+    required this.localVideoPath,
     this.imagePaths = const [],
+    this.location,
+    this.deviceHints,
   });
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) => AnalyzeVideoBloc()
+      create: (context) => sl<AnalyzeVideoBloc>()
         ..add(
-          AnalyzeVideoRequested(videoPath: videoPath, imagePaths: imagePaths),
+          AnalyzeVideoRequested(
+            adId: adId,
+            frameKeys: frameKeys,
+            thumbnailKey: thumbnailKey,
+            audioKey: audioKey,
+            videoKey: videoKey,
+            localVideoPath: localVideoPath,
+            imagePaths: imagePaths,
+            location: location,
+            deviceHints: deviceHints,
+          ),
         ),
       child: BlocConsumer<AnalyzeVideoBloc, AnalyzeVideoState>(
         listener: (context, state) {
@@ -56,10 +83,7 @@ class AnalyzingVideoScreen extends StatelessWidget {
         },
         builder: (context, state) {
           if (Responsive.isTablet(context)) {
-            return Scaffold(
-              backgroundColor: AppColors.bgColor,
-              body: _buildTabletLayout(context, state),
-            );
+            return _buildTabletLayout(context, state);
           }
           return _buildMobileLayout(context, state);
         },
@@ -68,40 +92,47 @@ class AnalyzingVideoScreen extends StatelessWidget {
   }
 
   Widget _buildTabletLayout(BuildContext context, AnalyzeVideoState state) {
-    return Center(
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 1000),
-        decoration: const BoxDecoration(color: AppColors.bgColor),
+    return Scaffold(
+      backgroundColor: AppColors.bgColor,
+      body: SafeArea(
         child: Column(
           children: [
-            SafeArea(
-              bottom: false,
-              child: CustomTabletStepHeader(
-                title: 'Analyze Video',
-                currentStep: 2,
-                totalSteps: 4,
-              ),
+            CustomTabletStepHeader(
+              title: 'Analyze Video',
+              currentStep: 2,
+              totalSteps: 4,
             ),
             Expanded(
               child: SingleChildScrollView(
-                child: Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 33.w, vertical: 40.h),
-                  child: Column(
-                    children: [
-                      // Video Player
-                      AppVideoPlayer(videoPath: videoPath, height: 400.h),
-                      SizedBox(height: 24.h),
-                      // AI Extraction Card
-                      if (state is AnalyzeVideoLoading || state is AnalyzeVideoInitial)
-                        const AiExtractionCard(),
-                      if (state is AnalyzeVideoProgressState)
-                        AiExtractionCard(
-                          percent: state.percent,
-                          currentStep: state.currentStep,
-                          statusMatrix: state.statusMatrix,
+                padding: EdgeInsets.only(bottom: 32.sp),
+                child: Center(
+                  child: Container(
+                    constraints: BoxConstraints(maxWidth: 680.sp),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24.sp,
+                      vertical: 16.sp,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // Video Player
+                        AppVideoPlayer(
+                          videoPath: localVideoPath,
+                          height: 340.sp,
                         ),
-                      SizedBox(height: 100.h),
-                    ],
+                        SizedBox(height: 16.sp),
+                        // AI Extraction Card
+                        if (state is AnalyzeVideoLoading ||
+                            state is AnalyzeVideoInitial)
+                          const AiExtractionCard(),
+                        if (state is AnalyzeVideoProgressState)
+                          AiExtractionCard(
+                            percent: state.percent,
+                            currentStep: state.currentStep,
+                            statusMatrix: state.statusMatrix,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -122,11 +153,11 @@ class AnalyzingVideoScreen extends StatelessWidget {
       ),
       body: SingleChildScrollView(
         child: Padding(
-          padding: EdgeInsets.all(16.w),
+          padding: EdgeInsets.all(16.sp),
           child: Column(
             children: [
-              AppVideoPlayer(videoPath: videoPath),
-              SizedBox(height: 20.h),
+              AppVideoPlayer(videoPath: localVideoPath),
+              SizedBox(height: 20.sp),
               if (state is AnalyzeVideoLoading || state is AnalyzeVideoInitial)
                 const AiExtractionCard(),
               if (state is AnalyzeVideoProgressState)

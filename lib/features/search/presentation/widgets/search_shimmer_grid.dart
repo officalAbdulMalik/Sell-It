@@ -10,13 +10,13 @@ class SearchShimmerGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return GridView.builder(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 8.sp),
       physics: const NeverScrollableScrollPhysics(),
       shrinkWrap: true,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
         crossAxisCount: 2,
-        crossAxisSpacing: 12.w,
-        mainAxisSpacing: 12.h,
+        crossAxisSpacing: 12.sp,
+        mainAxisSpacing: 12.sp,
         childAspectRatio: AppLayout.adGridAspectRatio,
       ),
       itemCount: 6,
@@ -39,37 +39,37 @@ class SearchCardShimmer extends StatelessWidget {
           // Top image placeholder (174px x 174px, 14px radius)
           Container(
             width: double.infinity,
-            height: 174.h,
+            height: 174.sp,
             decoration: BoxDecoration(
               color: AppColors.colorF1F1F3,
               borderRadius: BorderRadius.circular(14.r),
             ),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
           // Line 1 placeholder
           Container(
-            width: 100.w,
-            height: 14.h,
+            width: 100.sp,
+            height: 14.sp,
             decoration: BoxDecoration(
               color: AppColors.colorF1F1F3,
               borderRadius: BorderRadius.circular(6.r),
             ),
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 8.sp),
           // Line 2 placeholder
           Container(
             width: double.infinity,
-            height: 14.h,
+            height: 14.sp,
             decoration: BoxDecoration(
               color: AppColors.colorF1F1F3,
               borderRadius: BorderRadius.circular(6.r),
             ),
           ),
-          SizedBox(height: 6.h),
+          SizedBox(height: 6.sp),
           // Line 3 placeholder
           Container(
-            width: 70.w,
-            height: 14.h,
+            width: 70.sp,
+            height: 14.sp,
             decoration: BoxDecoration(
               color: AppColors.colorF1F1F3,
               borderRadius: BorderRadius.circular(6.r),

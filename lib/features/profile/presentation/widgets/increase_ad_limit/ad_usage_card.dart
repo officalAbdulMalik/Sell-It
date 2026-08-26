@@ -11,7 +11,7 @@ class AdUsageCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
@@ -38,7 +38,7 @@ class AdUsageCard extends StatelessWidget {
                 ),
               ),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 4.h),
+                padding: EdgeInsets.symmetric(horizontal: 8.sp, vertical: 4.sp),
                 decoration: BoxDecoration(
                   color: AppColors.redColor1.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(100.r),
@@ -46,14 +46,14 @@ class AdUsageCard extends StatelessWidget {
                 child: Row(
                   children: [
                     Container(
-                      width: 6.w,
-                      height: 6.w,
+                      width: 6.sp,
+                      height: 6.sp,
                       decoration: const BoxDecoration(
                         color: AppColors.redColor1,
                         shape: BoxShape.circle,
                       ),
                     ),
-                    SizedBox(width: 4.w),
+                    SizedBox(width: 4.sp),
                     Text(
                       l10n.limitReached,
                       style: AppTextStyles.title4.copyWith(
@@ -66,7 +66,7 @@ class AdUsageCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 14.h),
+          SizedBox(height: 14.sp),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
@@ -75,7 +75,7 @@ class AdUsageCard extends StatelessWidget {
               Text(l10n.outOfTenAdsUsed, style: AppTextStyles.bodyMedium21),
             ],
           ),
-          SizedBox(height: 4.h),
+          SizedBox(height: 4.sp),
           Text(
             l10n.zeroAdsRemaining,
             style: AppTextStyles.bodyMedium21.copyWith(
@@ -83,9 +83,9 @@ class AdUsageCard extends StatelessWidget {
               color: AppColors.redColor1,
             ),
           ),
-          SizedBox(height: 14.h),
+          SizedBox(height: 14.sp),
           Container(
-            height: 8.h,
+            height: 8.sp,
             width: double.infinity,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(4.r),

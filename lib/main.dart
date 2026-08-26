@@ -32,6 +32,7 @@ import 'package:cell_it/l10n/app_localizations.dart';
 
 import 'package:cell_it/core/services/notification_service.dart';
 import 'package:cell_it/core/services/deep_link_service.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'firebase_options.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
@@ -45,7 +46,9 @@ void main() async {
     // DeviceOrientation.landscapeLeft,
     // DeviceOrientation.landscapeRight,
   ]);
-  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+  await Firebase.initializeApp(
+   // options: DefaultFirebaseOptions.currentPlatform
+    );
   await di.init();
 
   await NotificationService().init();
@@ -56,9 +59,7 @@ void main() async {
   // Initialize DeepLinkService so it starts listening for URIs
   DeepLinkService().init(navigatorKey);
 
-  runApp(
-    DevicePreview(enabled: kDebugMode, builder: (context) => const MyApp()),
-  );
+  runApp(const MyApp());
 }
 
 class MyApp extends StatelessWidget {
@@ -66,10 +67,11 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     return ScreenUtilInit(
-      designSize: const Size(
-        390,
-        844,
+      designSize:  Size(
+     isTablet?    834 : 390,
+       isTablet? 900 : 844,
       ), // Standard responsive mobile design baseline
       minTextAdapt: true,
       splitScreenMode: true,

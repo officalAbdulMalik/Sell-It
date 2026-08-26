@@ -1,4 +1,3 @@
-import 'package:cell_it/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
@@ -22,39 +21,7 @@ class AppBottomSheet {
     AnimationController? transitionAnimationController,
     Offset? anchorPoint,
   }) {
-    if (Responsive.isTablet(context)) {
-      return showDialog<T>(
-        context: context,
-        useRootNavigator: useRootNavigator,
-        barrierDismissible: isDismissible,
-        barrierColor: barrierColor ?? Colors.black54,
-        routeSettings: routeSettings,
-        builder: (context) {
-          return Dialog(
-            backgroundColor: backgroundColor ?? Colors.white,
-            shape:
-                shape ??
-                RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-            clipBehavior: clipBehavior ?? Clip.none,
-            elevation: elevation,
-            insetPadding: EdgeInsets.symmetric(
-              horizontal: 142.w,
-              vertical: 24.h,
-            ),
-            child: ConstrainedBox(
-              constraints:
-                  constraints ??
-                  BoxConstraints(
-                    minWidth: double.infinity,
-                    maxHeight: MediaQuery.of(context).size.height * 0.85,
-                  ),
-              child: builder(context),
-            ),
-          );
-        },
-      );
-    } else {
-      return showModalBottomSheet<T>(
+    return showModalBottomSheet<T>(
         context: context,
         builder: builder,
         backgroundColor: backgroundColor,
@@ -73,6 +40,5 @@ class AppBottomSheet {
         transitionAnimationController: transitionAnimationController,
         anchorPoint: anchorPoint,
       );
-    }
   }
 }

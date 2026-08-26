@@ -27,7 +27,7 @@ class UserInfoCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
@@ -46,11 +46,11 @@ class UserInfoCard extends StatelessWidget {
                   color: AppColors.blackTextColor,
                 ),
               ),
-              SizedBox(width: 5.w),
-              Image.asset(AppImages.verified, height: 15.h, width: 15.w),
+              SizedBox(width: 5.sp),
+              Image.asset(AppImages.verified, height: 15.sp, width: 15.sp),
             ],
           ),
-          SizedBox(height: 5.h),
+          SizedBox(height: 5.sp),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -59,10 +59,10 @@ class UserInfoCard extends StatelessWidget {
                   children: [
                     Image.asset(
                       AppImages.locationIcon,
-                      height: 15.h,
-                      width: 15.w,
+                      height: 15.sp,
+                      width: 15.sp,
                     ),
-                    SizedBox(width: 4.w),
+                    SizedBox(width: 4.sp),
                     Expanded(
                       child:
                           profile?.address != null &&
@@ -90,7 +90,7 @@ class UserInfoCard extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(width: 8.w),
+              SizedBox(width: 8.sp),
               Text(
                 profile?.createdAt != null
                     ? l10n.memberSince(profile!.createdAt!.substring(0, 4))
@@ -99,18 +99,18 @@ class UserInfoCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 5.h),
+          SizedBox(height: 5.sp),
           Row(
             children: [
               Container(
-                width: 6.w,
-                height: 6.w,
+                width: 6.sp,
+                height: 6.sp,
                 decoration: const BoxDecoration(
                   color: AppColors.greenCheckColor,
                   shape: BoxShape.circle,
                 ),
               ),
-              SizedBox(width: 5.w),
+              SizedBox(width: 5.sp),
               Text(
                 l10n.activeNow,
                 style: AppTextStyles.descriptions2.copyWith(
@@ -137,7 +137,7 @@ class PerformanceCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
@@ -154,21 +154,21 @@ class PerformanceCard extends StatelessWidget {
               color: AppColors.limitColor,
             ),
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 8.sp),
           _buildPerformanceItem(
             imagPath: AppImages.increaseLimit,
             iconColor: AppColors.stepperTextColor,
             title: l10n.avgResponseTime,
             subtitle: performance.avgResponseTime ?? l10n.notAvailable,
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
           _buildPerformanceItem(
             imagPath: AppImages.responseRate,
             iconColor: AppColors.liveColor,
             title: l10n.responseRate,
             subtitle: performance.responseRate ?? l10n.notAvailable,
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
           _buildPerformanceItem(
             imagPath: AppImages.recently,
             iconColor: AppColors.intigoColor,
@@ -189,7 +189,7 @@ class PerformanceCard extends StatelessWidget {
     required String subtitle,
   }) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 7.h),
+      padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 7.sp),
 
       decoration: BoxDecoration(
         color: AppColors.bgColor,
@@ -198,16 +198,16 @@ class PerformanceCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            height: 36.h,
-            width: 36.w,
+            height: 36.sp,
+            width: 36.sp,
             alignment: Alignment.center,
             decoration: BoxDecoration(
               color: AppColors.whiteColor.withValues(alpha: 0.70),
               shape: BoxShape.circle,
             ),
-            child: Image.asset(imagPath, height: 18.h, width: 14.w),
+            child: Image.asset(imagPath, height: 18.sp, width: 14.sp),
           ),
-          SizedBox(width: 12.w),
+          SizedBox(width: 12.sp),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -218,7 +218,7 @@ class PerformanceCard extends StatelessWidget {
                   color: AppColors.subtitleTextColor,
                 ),
               ),
-              SizedBox(height: 2.h),
+              SizedBox(height: 2.sp),
               Text(
                 subtitle,
                 style: AppTextStyles.profileTitle.copyWith(
@@ -254,7 +254,7 @@ class _AboutCardState extends State<AboutCard> {
     final l10n = AppLocalizations.of(context)!;
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 7.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 7.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
@@ -270,7 +270,7 @@ class _AboutCardState extends State<AboutCard> {
               color: AppColors.titleTextColor,
             ),
           ),
-          // SizedBox(height: 7.h),
+          // SizedBox(height: 7.sp),
           LayoutBuilder(
             builder: (context, constraints) {
               final style = AppTextStyles.profileSubtitle.copyWith(
@@ -298,7 +298,7 @@ class _AboutCardState extends State<AboutCard> {
                     style: style,
                   ),
                   if (isOverflowing || _isExpanded) ...[
-                    SizedBox(height: 8.h),
+                    SizedBox(height: 8.sp),
                     InkWell(
                       onTap: () {
                         setState(() {
@@ -316,7 +316,7 @@ class _AboutCardState extends State<AboutCard> {
                               color: AppColors.primaryColor,
                             ),
                           ),
-                          SizedBox(width: 4.w),
+                          SizedBox(width: 4.sp),
                           Icon(
                             _isExpanded
                                 ? Icons.keyboard_arrow_up
@@ -347,7 +347,7 @@ class SafetyTipsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
@@ -363,7 +363,7 @@ class SafetyTipsCard extends StatelessWidget {
                 color: AppColors.subtitleTextColor,
                 size: 16.sp,
               ),
-              SizedBox(width: 6.w),
+              SizedBox(width: 6.sp),
               Text(
                 l10n.safetyTipsTitle,
                 style: AppTextStyles.profileTitle.copyWith(
@@ -375,7 +375,7 @@ class SafetyTipsCard extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
           _buildBulletPoint(l10n.safetyTip1),
           _buildBulletPoint(l10n.safetyTip2),
           _buildBulletPoint(l10n.safetyTip3),
@@ -387,14 +387,14 @@ class SafetyTipsCard extends StatelessWidget {
 
   Widget _buildBulletPoint(String text) {
     return Padding(
-      padding: EdgeInsets.only(bottom: 6.h),
+      padding: EdgeInsets.only(bottom: 6.sp),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            margin: EdgeInsets.only(top: 6.h, right: 8.w, left: 4.w),
-            width: 4.w,
-            height: 4.w,
+            margin: EdgeInsets.only(top: 6.sp, right: 8.sp, left: 4.sp),
+            width: 4.sp,
+            height: 4.sp,
             decoration: const BoxDecoration(
               color: AppColors.subtitleTextColor,
               shape: BoxShape.circle,
@@ -426,8 +426,8 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
     final l10n = AppLocalizations.of(context)!;
     return Container(
       padding: EdgeInsets.only(
-        top: 12.h,
-        bottom: MediaQuery.of(context).padding.bottom + 16.h,
+        top: 12.sp,
+        bottom: MediaQuery.of(context).padding.bottom + 16.sp,
       ),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
@@ -439,17 +439,17 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
         children: [
           Center(
             child: Container(
-              width: 40.w,
-              height: 4.h,
+              width: 40.sp,
+              height: 4.sp,
               decoration: BoxDecoration(
                 color: AppColors.ScrollColor,
                 borderRadius: BorderRadius.circular(4.r),
               ),
             ),
           ),
-          SizedBox(height: 24.h),
+          SizedBox(height: 24.sp),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 24.w),
+            padding: EdgeInsets.symmetric(horizontal: 24.sp),
             child: Row(
               children: [
                 GestureDetector(
@@ -457,16 +457,16 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   child: Image.asset(
                     AppImages.arrowleft,
-                    height: 24.h,
-                    width: 24.w,
+                    height: 24.sp,
+                    width: 24.sp,
                   ),
                 ),
-                SizedBox(width: 16.w),
+                SizedBox(width: 16.sp),
                 Text(l10n.options, style: AppTextStyles.headerText),
               ],
             ),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           _buildOptionItem(
             context: context,
             imagePath: AppImages.reportuser,
@@ -502,7 +502,7 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
               );
             },
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 8.sp),
         ],
       ),
     );
@@ -518,11 +518,11 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 42.w, vertical: 16.h),
+        padding: EdgeInsets.symmetric(horizontal: 42.sp, vertical: 16.sp),
         child: Row(
           children: [
-            Image.asset(imagePath, height: 17.h, width: 17.w),
-            SizedBox(width: 11.w),
+            Image.asset(imagePath, height: 17.sp, width: 17.sp),
+            SizedBox(width: 11.sp),
             Text(
               label,
               style: AppTextStyles.bodyMedium19.copyWith(color: color),
@@ -542,16 +542,16 @@ class ProfileSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 16.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            margin: EdgeInsets.only(bottom: 16.h),
+            margin: EdgeInsets.only(bottom: 16.sp),
             child: ProfileShimmer(width: 80.r, height: 80.r, radius: 40.r),
           ),
           Container(
-            padding: EdgeInsets.all(16.w),
+            padding: EdgeInsets.all(16.sp),
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
               borderRadius: BorderRadius.circular(16.r),
@@ -560,23 +560,23 @@ class ProfileSkeleton extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ProfileShimmer(width: 150.w, height: 20.h),
-                SizedBox(height: 16.h),
+                ProfileShimmer(width: 150.sp, height: 20.sp),
+                SizedBox(height: 16.sp),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    ProfileShimmer(width: 120.w, height: 16.h),
-                    ProfileShimmer(width: 100.w, height: 16.h),
+                    ProfileShimmer(width: 120.sp, height: 16.sp),
+                    ProfileShimmer(width: 100.sp, height: 16.sp),
                   ],
                 ),
-                SizedBox(height: 12.h),
-                ProfileShimmer(width: 100.w, height: 16.h),
+                SizedBox(height: 12.sp),
+                ProfileShimmer(width: 100.sp, height: 16.sp),
               ],
             ),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           Container(
-            padding: EdgeInsets.all(16.w),
+            padding: EdgeInsets.all(16.sp),
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
               borderRadius: BorderRadius.circular(16.r),
@@ -585,44 +585,44 @@ class ProfileSkeleton extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                ProfileShimmer(width: 120.w, height: 20.h),
-                SizedBox(height: 16.h),
+                ProfileShimmer(width: 120.sp, height: 20.sp),
+                SizedBox(height: 16.sp),
                 ProfileShimmer(
                   width: double.infinity,
-                  height: 50.h,
+                  height: 50.sp,
                   radius: 12.r,
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 12.sp),
                 ProfileShimmer(
                   width: double.infinity,
-                  height: 50.h,
+                  height: 50.sp,
                   radius: 12.r,
                 ),
-                SizedBox(height: 12.h),
+                SizedBox(height: 12.sp),
                 ProfileShimmer(
                   width: double.infinity,
-                  height: 50.h,
+                  height: 50.sp,
                   radius: 12.r,
                 ),
               ],
             ),
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              ProfileShimmer(width: 120.w, height: 20.h),
-              ProfileShimmer(width: 60.w, height: 16.h),
+              ProfileShimmer(width: 120.sp, height: 20.sp),
+              ProfileShimmer(width: 60.sp, height: 16.sp),
             ],
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           GridView.builder(
             physics: const NeverScrollableScrollPhysics(),
             shrinkWrap: true,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
               crossAxisCount: 2,
-              crossAxisSpacing: 12.w,
-              mainAxisSpacing: 12.h,
+              crossAxisSpacing: 12.sp,
+              mainAxisSpacing: 12.sp,
               childAspectRatio: 0.62,
             ),
             itemCount: 2,
@@ -734,13 +734,13 @@ class ListingsGrid extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final crossAxisCount = 2;
-        final spacing = 12.w;
+        final spacing = 12.sp;
         final itemWidth = (constraints.maxWidth - spacing) / crossAxisCount;
         final displayItems = items.length > 2 ? items.sublist(0, 2) : items;
 
         return Wrap(
           spacing: spacing,
-          runSpacing: 12.h,
+          runSpacing: 12.sp,
           children: displayItems.map((item) {
             return SizedBox(
               width: itemWidth,

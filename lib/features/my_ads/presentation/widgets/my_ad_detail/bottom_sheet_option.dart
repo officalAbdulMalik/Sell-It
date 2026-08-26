@@ -31,15 +31,15 @@ class BottomSheetOption extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: EdgeInsets.symmetric(vertical: isLandscape ? 12 : 16.h),
+        padding: EdgeInsets.symmetric(vertical: isLandscape ? 12 : 16.sp),
         child: Row(
           children: [
             Image.asset(
               imagePath,
-              width: isLandscape ? 17 : 17.w,
-              height: isLandscape ? 17 : 17.w,
+              width: isLandscape ? 17 : 17.sp,
+              height: isLandscape ? 17 : 17.sp,
             ),
-            SizedBox(width: 16.w),
+            SizedBox(width: 16.sp),
             Text(
               label,
               style: AppTextStyles.bodyMedium19.copyWith(

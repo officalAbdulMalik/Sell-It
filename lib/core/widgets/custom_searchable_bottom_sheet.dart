@@ -103,9 +103,9 @@ class _CustomSearchableBottomSheetState
               // Drag Handle
               Center(
                 child: Container(
-                  margin: EdgeInsets.only(top: 10.h, bottom: 14.h),
-                  width: 44.w,
-                  height: 4.h,
+                  margin: EdgeInsets.only(top: 10.sp, bottom: 14.sp),
+                  width: 44.sp,
+                  height: 4.sp,
                   decoration: BoxDecoration(
                     color: const Color(0xFFE2E8F0),
                     borderRadius: BorderRadius.circular(2.r),
@@ -115,7 +115,7 @@ class _CustomSearchableBottomSheetState
 
               // Title Row
               Padding(
-                padding: EdgeInsets.symmetric(horizontal: 16.w),
+                padding: EdgeInsets.symmetric(horizontal: 16.sp),
                 child: Row(
                   children: [
                     InkWell(
@@ -130,7 +130,7 @@ class _CustomSearchableBottomSheetState
                         ),
                       ),
                     ),
-                    SizedBox(width: 12.w),
+                    SizedBox(width: 12.sp),
                     Text(
                       widget.title,
                       style: TextStyle(
@@ -146,7 +146,7 @@ class _CustomSearchableBottomSheetState
 
               // Search Box
               Padding(
-                padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
+                padding: EdgeInsets.fromLTRB(20.sp, 16.sp, 20.sp, 16.sp),
                 child: Container(
                   decoration: BoxDecoration(
                     color: const Color(0xFFF8FAFC),
@@ -192,18 +192,18 @@ class _CustomSearchableBottomSheetState
                             )
                           : null,
                       border: InputBorder.none,
-                      contentPadding: EdgeInsets.symmetric(vertical: 12.h),
+                      contentPadding: EdgeInsets.symmetric(vertical: 12.sp),
                     ),
                   ),
                 ),
               ),
 
               // Divider (Faint border under search)
-              Container(height: 1.h, color: const Color(0xFFF1F5F9)),
+              Container(height: 1.sp, color: const Color(0xFFF1F5F9)),
 
               // Section Header
               Padding(
-                padding: EdgeInsets.fromLTRB(20.w, 20.h, 20.w, 12.h),
+                padding: EdgeInsets.fromLTRB(20.sp, 20.sp, 20.sp, 12.sp),
                 child: Text(
                   widget.sectionHeader,
                   style: TextStyle(
@@ -219,7 +219,7 @@ class _CustomSearchableBottomSheetState
               if (filteredItems.isNotEmpty)
                 Expanded(
                   child: ListView.builder(
-                    padding: EdgeInsets.fromLTRB(20.w, 0, 20.w, 16.h),
+                    padding: EdgeInsets.fromLTRB(20.sp, 0, 20.sp, 16.sp),
                     itemCount: filteredItems.length,
                     itemBuilder: (context, index) {
                       final item = filteredItems[index];
@@ -245,7 +245,7 @@ class _CustomSearchableBottomSheetState
                           size: 48.sp,
                           color: const Color(0xFF94A3B8),
                         ),
-                        SizedBox(height: 12.h),
+                        SizedBox(height: 12.sp),
                         Text(
                           'No results found',
                           style: TextStyle(
@@ -325,7 +325,7 @@ class _BottomSheetCardState extends State<_BottomSheetCard>
   Widget build(BuildContext context) {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
-      margin: EdgeInsets.only(bottom: 12.h),
+      margin: EdgeInsets.only(bottom: 12.sp),
       decoration: BoxDecoration(
         color: const Color(0xFFF8FAFC),
         borderRadius: BorderRadius.circular(12.r),
@@ -356,7 +356,7 @@ class _BottomSheetCardState extends State<_BottomSheetCard>
                           ),
                         ),
                       ),
-                      SizedBox(width: 8.w),
+                      SizedBox(width: 8.sp),
                       RotationTransition(
                         turns: _iconTurns,
                         child: Icon(
@@ -370,7 +370,7 @@ class _BottomSheetCardState extends State<_BottomSheetCard>
                   AnimatedCrossFade(
                     firstChild: const SizedBox.shrink(),
                     secondChild: Padding(
-                      padding: EdgeInsets.only(top: 12.h),
+                      padding: EdgeInsets.only(top: 12.sp),
                       child: Text(
                         widget.item.content,
                         style: TextStyle(

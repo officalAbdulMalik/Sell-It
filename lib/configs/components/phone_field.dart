@@ -116,7 +116,7 @@ class _PhoneFieldState extends State<PhoneField> {
                 );
               },
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 14.h),
+                padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 14.sp),
                 child: Row(
                   children: [
                     Container(
@@ -129,7 +129,7 @@ class _PhoneFieldState extends State<PhoneField> {
                         size: 24.r,
                       ),
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 8.sp),
                     Text(
                       _selectedCountry.countryCode,
                       style: AppTextStyles.labelText.copyWith(
@@ -137,7 +137,7 @@ class _PhoneFieldState extends State<PhoneField> {
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    SizedBox(width: 4.w),
+                    SizedBox(width: 4.sp),
                     Icon(
                       Icons.keyboard_arrow_down,
                       size: 20.sp,
@@ -171,7 +171,7 @@ class _PhoneFieldState extends State<PhoneField> {
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(horizontal: 16.w),
+                  contentPadding: EdgeInsets.symmetric(horizontal: 16.sp),
                 ),
               ),
             ),

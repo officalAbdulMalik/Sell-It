@@ -7,6 +7,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
 
+import 'package:cell_it/core/utils/responsive.dart';
+
 class SafetyTipsCard extends StatelessWidget {
   final String reportedUserId;
   final bool showReportAd;
@@ -19,38 +21,39 @@ class SafetyTipsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
     return Container(
-      padding: EdgeInsets.all(16.w),
+      padding: EdgeInsets.all(isTablet ? 20.sp : 16.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(10.r),
+        borderRadius: BorderRadius.circular(12.r),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Image.asset(AppImages.safetyTips, height: 10.h, width: 10.w),
-              SizedBox(width: 4.w),
+              Image.asset(AppImages.safetyTips, height: isTablet ? 16.sp : 10.sp, width: isTablet ? 16.sp : 10.sp),
+              SizedBox(width: 6.sp),
               Text(
                 'SAFETY TIPS',
                 style: AppTextStyles.cardText2.copyWith(
-                  fontSize: 9.sp,
+                  fontSize: isTablet ? 12.sp : 9.sp,
                   color: AppColors.TabColor,
                 ),
               ),
             ],
           ),
-          SizedBox(height: 4.h),
-          _buildTip('Meet in a safe, public place to inspect.'),
-          SizedBox(height: 4.h),
-          _buildTip('Never go alone to meet a buyer / seller.'),
-          SizedBox(height: 4.h),
-          _buildTip('Never pay without seeing the item first.'),
-          SizedBox(height: 4.h),
-          _buildTip('Avoid wire transfers — use secure payment.'),
+          SizedBox(height: isTablet ? 8.sp : 4.sp),
+          _buildTip('Meet in a safe, public place to inspect.', isTablet),
+          SizedBox(height: isTablet ? 6.sp : 4.sp),
+          _buildTip('Never go alone to meet a buyer / seller.', isTablet),
+          SizedBox(height: isTablet ? 6.sp : 4.sp),
+          _buildTip('Never pay without seeing the item first.', isTablet),
+          SizedBox(height: isTablet ? 6.sp : 4.sp),
+          _buildTip('Avoid wire transfers — use secure payment.', isTablet),
           if (showReportAd) ...[
-            SizedBox(height: 10.h),
+            SizedBox(height: isTablet ? 14.sp : 10.sp),
             GestureDetector(
               onTap: () {
                 AuthGate.check(context, () {
@@ -64,7 +67,10 @@ class SafetyTipsCard extends StatelessWidget {
                 });
               },
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 8.h),
+                padding: EdgeInsets.symmetric(
+                  horizontal: isTablet ? 16.sp : 12.sp,
+                  vertical: isTablet ? 10.sp : 8.sp,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.reportTextColor.withValues(alpha: 0.10),
                   borderRadius: BorderRadius.circular(8.r),
@@ -75,13 +81,13 @@ class SafetyTipsCard extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Image.asset(AppImages.infos, height: 10.h, width: 10.w),
-                    SizedBox(width: 6.w),
+                    Image.asset(AppImages.infos, height: isTablet ? 14.sp : 10.sp, width: isTablet ? 14.sp : 10.sp),
+                    SizedBox(width: 6.sp),
                     Text(
                       'Report Ad',
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
-                        fontSize: 10.sp,
+                        fontSize: isTablet ? 13.sp : 10.sp,
                         fontWeight: FontWeight.w700,
                         color: AppColors.reportTextColor,
                       ),
@@ -96,23 +102,30 @@ class SafetyTipsCard extends StatelessWidget {
     );
   }
 
-  Widget _buildTip(String text) {
+  Widget _buildTip(String text, bool isTablet) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.only(top: 5.h),
+          padding: EdgeInsets.only(top: isTablet ? 7.sp : 5.sp),
           child: Container(
-            width: 3.w,
-            height: 3.w,
+            width: isTablet ? 5.sp : 3.sp,
+            height: isTablet ? 5.sp : 3.sp,
             decoration: BoxDecoration(
               color: AppColors.TabColor,
               shape: BoxShape.circle,
             ),
           ),
         ),
-        SizedBox(width: 8.w),
-        Expanded(child: Text(text, style: AppTextStyles.bodyMedium20)),
+        SizedBox(width: 8.sp),
+        Expanded(
+          child: Text(
+            text,
+            style: AppTextStyles.bodyMedium20.copyWith(
+              fontSize: isTablet ? 13.sp : null,
+            ),
+          ),
+        ),
       ],
     );
   }

@@ -75,16 +75,16 @@ class _MyAddressesScreenState extends State<MyAddressesScreen> {
         titleStyle: AppTextStyles.headerTextstyle,
       ),
       body: Padding(
-        padding: EdgeInsets.symmetric(horizontal: 16.w),
+        padding: EdgeInsets.symmetric(horizontal: 16.sp),
         child: Column(
           children: [
-            SizedBox(height: 8.h),
+            SizedBox(height: 8.sp),
             CustomSearchTextField(
               imagePath: AppImages.searchIcon,
               searchController: searchController,
               hintText: 'Search Address',
             ),
-            SizedBox(height: 10.h),
+            SizedBox(height: 10.sp),
             Expanded(
               child: BlocConsumer<AddressBloc, AddressState>(
                 listener: (context, state) {
@@ -147,13 +147,13 @@ class _MyAddressesScreenState extends State<MyAddressesScreen> {
             ),
             SafeArea(
               child: Padding(
-                padding: EdgeInsets.only(bottom: 100.h, top: 8.h),
+                padding: EdgeInsets.only(bottom: 100.sp, top: 8.sp),
                 child: ButtonComponent(
                   text: 'Add New Address',
                   showIconLeft: false,
                   showIcon: false,
                   borderRadius: 12.r,
-                  height: 52.h,
+                  height: 52.sp,
                   onPressed: () {
                     Navigator.of(context, rootNavigator: true).push(
                       MaterialPageRoute(
@@ -177,8 +177,8 @@ class _AddressSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: 16.h),
-      padding: EdgeInsets.all(16.w),
+      margin: EdgeInsets.only(bottom: 16.sp),
+      padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
@@ -191,16 +191,16 @@ class _AddressSkeleton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Container(
-                width: 100.w,
-                height: 20.h,
+                width: 100.sp,
+                height: 20.sp,
                 decoration: BoxDecoration(
                   color: AppColors.borderOutlineColor,
                   borderRadius: BorderRadius.circular(8.r),
                 ),
               ),
               Container(
-                width: 24.w,
-                height: 24.w,
+                width: 24.sp,
+                height: 24.sp,
                 decoration: BoxDecoration(
                   color: AppColors.borderOutlineColor,
                   shape: BoxShape.circle,
@@ -208,28 +208,28 @@ class _AddressSkeleton extends StatelessWidget {
               ),
             ],
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
           Container(
             width: double.infinity,
-            height: 16.h,
+            height: 16.sp,
             decoration: BoxDecoration(
               color: AppColors.borderOutlineColor,
               borderRadius: BorderRadius.circular(8.r),
             ),
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 8.sp),
           Container(
-            width: 200.w,
-            height: 16.h,
+            width: 200.sp,
+            height: 16.sp,
             decoration: BoxDecoration(
               color: AppColors.borderOutlineColor,
               borderRadius: BorderRadius.circular(8.r),
             ),
           ),
-          SizedBox(height: 12.h),
+          SizedBox(height: 12.sp),
           Container(
-            width: 120.w,
-            height: 16.h,
+            width: 120.sp,
+            height: 16.sp,
             decoration: BoxDecoration(
               color: AppColors.borderOutlineColor,
               borderRadius: BorderRadius.circular(8.r),

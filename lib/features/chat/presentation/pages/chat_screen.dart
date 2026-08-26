@@ -15,7 +15,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'dart:convert';
-import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/chat/presentation/pages/conversation_screen.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:cell_it/core/constants/api_url.dart';
@@ -25,6 +24,7 @@ import 'package:cell_it/features/home/presentation/widgets/tablet_navigation_bar
 import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_top_bar.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class ChatScreen extends StatefulWidget {
   final void Function(int)? onNavigateTab;
@@ -201,7 +201,7 @@ class _ChatScreenState extends State<ChatScreen> {
       },
       child: Scaffold(
         backgroundColor: AppColors.bgColor,
-        appBar: Responsive.isTablet(context) ? const HomeTopBar() : null,
+        appBar: null,
         body: Responsive.isTablet(context)
             ? _buildTabletLayout(context)
             : _buildMobileLayout(context),
@@ -214,24 +214,24 @@ class _ChatScreenState extends State<ChatScreen> {
       child: Column(
         children: [
           const ChatHeader(),
-          SizedBox(height: 15.h),
+          SizedBox(height: 15.sp),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            padding: EdgeInsets.symmetric(horizontal: 16.sp),
             child: ChatTabBar(
               selectedIndex: _selectedTabIndex,
               onTabChanged: _onTabChanged,
             ),
           ),
-          SizedBox(height: 8.h),
+          SizedBox(height: 8.sp),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 16.w),
+            padding: EdgeInsets.symmetric(horizontal: 16.sp),
             child: CustomSearchTextField(
               imagePath: AppImages.searchIcon,
               searchController: _searchController,
               hintText: 'Search Conversations',
             ),
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: 10.sp),
           _buildInboxList(),
         ],
       ),
@@ -239,88 +239,96 @@ class _ChatScreenState extends State<ChatScreen> {
   }
 
   Widget _buildTabletLayout(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(33.w, 17.h, 34.w, 10.h),
-      child: Column(
-        children: [
-          CustomSearchTextField(
-            imagePath: AppImages.searchIcon,
-            searchController: _tabletGlobalSearchController,
-            hintText: 'Search for products',
-            readOnly: true,
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) => const SearchScreen()),
-              );
-            },
-          ),
-          SizedBox(height: 15.h),
-          TabletNavigationBar(
-            activeIndex: 1, // Chat is active
-            onHomeTap: () => widget.onNavigateTab?.call(0),
-            onChatTap: () => widget.onNavigateTab?.call(1),
-            onMyAdsTap: () => widget.onNavigateTab?.call(3),
-            onSellTap: () {
-              AuthGate.check(context, () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => const CreateListingScreen(),
-                  ),
-                );
-              });
-            },
-          ),
-          SizedBox(height: 15.h),
-          Expanded(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      children: [
+        const HomeTopBar(),
+        Expanded(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(16.sp, 16.sp, 16.sp, 10.sp),
+            child: Column(
               children: [
-                SizedBox(
-                  width: 300.w,
-                  child: Column(
-                    children: [
-                      CustomSearchTextField(
-                        imagePath: AppImages.searchIcon,
-                        searchController: _searchController,
-                        hintText: 'Search Conversations',
-                      ),
-                      SizedBox(height: 8.h),
-                      ChatTabBar(
-                        selectedIndex: _selectedTabIndex,
-                        onTabChanged: _onTabChanged,
-                      ),
-                      SizedBox(height: 10.h),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          child: _buildInboxList(isTablet: true),
+                CustomSearchTextField(
+                  imagePath: AppImages.searchIcon,
+                  searchController: _tabletGlobalSearchController,
+                  hintText: 'Search for products',
+                  readOnly: true,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(builder: (context) => const SearchScreen()),
+                    );
+                  },
+                ),
+                SizedBox(height: 15.sp),
+                TabletNavigationBar(
+                  activeIndex: 1, // Chat is active
+                  onHomeTap: () => widget.onNavigateTab?.call(0),
+                  onChatTap: () => widget.onNavigateTab?.call(1),
+                  onMyAdsTap: () => widget.onNavigateTab?.call(3),
+                  onSellTap: () {
+                    AuthGate.check(context, () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CreateListingScreen(),
                         ),
+                      );
+                    });
+                  },
+                ),
+                SizedBox(height: 15.sp),
+                Expanded(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        flex: 11,
+                        child: Column(
+                          children: [
+                            CustomSearchTextField(
+                              imagePath: AppImages.searchIcon,
+                              searchController: _searchController,
+                              hintText: 'Search Conversations',
+                            ),
+                            SizedBox(height: 8.sp),
+                            ChatTabBar(
+                              selectedIndex: _selectedTabIndex,
+                              onTabChanged: _onTabChanged,
+                            ),
+                            SizedBox(height: 10.sp),
+                            Expanded(
+                              child: SingleChildScrollView(
+                                child: _buildInboxList(isTablet: true),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: 12.sp),
+                      Expanded(
+                        flex: 14,
+                        child: _selectedAdId == null
+                            ? _buildPlaceholder()
+                            : ClipRRect(
+                                borderRadius: BorderRadius.circular(20.r),
+                                child: ConversationScreen(
+                                  key: ValueKey(_selectedRoomId ?? _selectedAdId),
+                                  adId: _selectedAdId!,
+                                  sellerName: _selectedSellerName ?? '',
+                                  roomId: _selectedRoomId,
+                                  otherUserId: _selectedOtherUserId,
+                                  isEmbedded: true,
+                                ),
+                              ),
                       ),
                     ],
                   ),
                 ),
-                SizedBox(width: 15.w),
-                Expanded(
-                  child: _selectedAdId == null
-                      ? _buildPlaceholder()
-                      : ClipRRect(
-                          borderRadius: BorderRadius.circular(20.r),
-                          child: ConversationScreen(
-                            key: ValueKey(_selectedRoomId ?? _selectedAdId),
-                            adId: _selectedAdId!,
-                            sellerName: _selectedSellerName ?? '',
-                            roomId: _selectedRoomId,
-                            otherUserId: _selectedOtherUserId,
-                            isEmbedded: true,
-                          ),
-                        ),
-                ),
               ],
             ),
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -336,11 +344,11 @@ class _ChatScreenState extends State<ChatScreen> {
           children: [
             Image.asset(
               AppImages.chatIcon,
-              height: 60.h,
-              width: 60.w,
+              height: 60.sp,
+              width: 60.sp,
               color: AppColors.primaryColor,
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
             Text(
               'Select a chat to view\nconversation',
               textAlign: TextAlign.center,
@@ -381,6 +389,22 @@ class _ChatScreenState extends State<ChatScreen> {
               return true; // All
             }).toList();
 
+            if (isTablet && _selectedAdId == null && inboxes.isNotEmpty) {
+              final firstInbox = inboxes.first;
+              final isSelling = firstInbox.sellerId == myUserId;
+              final otherName = isSelling ? firstInbox.buyerName : firstInbox.sellerName;
+              WidgetsBinding.instance.addPostFrameCallback((_) {
+                if (mounted && _selectedAdId == null) {
+                  setState(() {
+                    _selectedAdId = firstInbox.adId;
+                    _selectedSellerName = otherName;
+                    _selectedRoomId = firstInbox.id;
+                    _selectedOtherUserId = isSelling ? firstInbox.buyerId : firstInbox.sellerId;
+                  });
+                }
+              });
+            }
+
             final groupedInboxes = <String, List<dynamic>>{};
             for (var inbox in inboxes) {
               groupedInboxes.putIfAbsent(inbox.adId, () => []).add(inbox);
@@ -389,9 +413,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
             if (groupKeys.isEmpty) {
               return SizedBox(
-                height: isTablet
-                    ? 400.h
-                    : MediaQuery.of(context).size.height * 0.5,
+                height: MediaQuery.of(context).size.height * 0.5,
                 child: Center(
                   child: Text(
                     'No conversations yet.',
@@ -404,9 +426,12 @@ class _ChatScreenState extends State<ChatScreen> {
             }
 
             return ListView.builder(
-              padding: isTablet
-                  ? EdgeInsets.only(bottom: 20.h)
-                  : EdgeInsets.fromLTRB(16.w, 10.h, 16.w, 120.h),
+              padding: EdgeInsets.fromLTRB(
+                (isTablet || Responsive.isTablet(context)) ? 0 : 16.sp,
+                10.sp,
+                (isTablet || Responsive.isTablet(context)) ? 0 : 16.sp,
+                120.sp,
+              ),
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: groupKeys.length,
@@ -461,31 +486,30 @@ class _ChatScreenState extends State<ChatScreen> {
                     adId: inbox.adId,
                     roomId: inbox.id,
                     otherUserId: isSelling ? inbox.buyerId : inbox.sellerId,
-                    onChatSelected: isTablet
-                        ? (adId, sellerName, roomId, otherUserId) {
-                            setState(() {
-                              if (roomId != null) _liveUnreadCounts[roomId] = 0;
-                              _selectedAdId = adId;
-                              _selectedSellerName = sellerName;
-                              _selectedRoomId = roomId;
-                              _selectedOtherUserId = otherUserId;
-                            });
-                          }
-                        : (adId, sellerName, roomId, otherUserId) {
-                            if (roomId != null) {
-                              setState(() => _liveUnreadCounts[roomId] = 0);
-                            }
-                            Navigator.of(context, rootNavigator: true).push(
-                              MaterialPageRoute(
-                                builder: (_) => ConversationScreen(
-                                  adId: adId,
-                                  sellerName: sellerName,
-                                  roomId: roomId,
-                                  otherUserId: otherUserId,
-                                ),
-                              ),
-                            );
-                          },
+                    onChatSelected: (adId, sellerName, roomId, otherUserId) {
+                      if (roomId != null) {
+                        setState(() => _liveUnreadCounts[roomId] = 0);
+                      }
+                      if (isTablet || Responsive.isTablet(context)) {
+                        setState(() {
+                          _selectedAdId = adId;
+                          _selectedSellerName = sellerName;
+                          _selectedRoomId = roomId;
+                          _selectedOtherUserId = otherUserId;
+                        });
+                      } else {
+                        Navigator.of(context, rootNavigator: true).push(
+                          MaterialPageRoute(
+                            builder: (_) => ConversationScreen(
+                              adId: adId,
+                              sellerName: sellerName,
+                              roomId: roomId,
+                              otherUserId: otherUserId,
+                            ),
+                          ),
+                        );
+                      }
+                    },
                   );
                 } else {
                   final firstInbox = adInboxes.first;
@@ -520,31 +544,30 @@ class _ChatScreenState extends State<ChatScreen> {
 
                   return GroupedChatItemWidget(
                     data: groupedData,
-                    onThreadSelected: isTablet
-                        ? (adId, sellerName, roomId, otherUserId) {
-                            setState(() {
-                              if (roomId != null) _liveUnreadCounts[roomId] = 0;
-                              _selectedAdId = adId;
-                              _selectedSellerName = sellerName;
-                              _selectedRoomId = roomId;
-                              _selectedOtherUserId = otherUserId;
-                            });
-                          }
-                        : (adId, sellerName, roomId, otherUserId) {
-                            if (roomId != null) {
-                              setState(() => _liveUnreadCounts[roomId] = 0);
-                            }
-                            Navigator.of(context, rootNavigator: true).push(
-                              MaterialPageRoute(
-                                builder: (_) => ConversationScreen(
-                                  adId: adId,
-                                  sellerName: sellerName,
-                                  roomId: roomId,
-                                  otherUserId: otherUserId,
-                                ),
-                              ),
-                            );
-                          },
+                    onThreadSelected: (adId, sellerName, roomId, otherUserId) {
+                      if (roomId != null) {
+                        setState(() => _liveUnreadCounts[roomId] = 0);
+                      }
+                      if (isTablet || Responsive.isTablet(context)) {
+                        setState(() {
+                          _selectedAdId = adId;
+                          _selectedSellerName = sellerName;
+                          _selectedRoomId = roomId;
+                          _selectedOtherUserId = otherUserId;
+                        });
+                      } else {
+                        Navigator.of(context, rootNavigator: true).push(
+                          MaterialPageRoute(
+                            builder: (_) => ConversationScreen(
+                              adId: adId,
+                              sellerName: sellerName,
+                              roomId: roomId,
+                              otherUserId: otherUserId,
+                            ),
+                          ),
+                        );
+                      }
+                    },
                   );
                 }
               },

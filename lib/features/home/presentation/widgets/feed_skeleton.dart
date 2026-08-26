@@ -11,7 +11,7 @@ class FeedSkeleton extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const _SkeletonSection(label: 'Recently Viewed'),
-        SizedBox(height: 20.h),
+        SizedBox(height: 20.sp),
         const _SkeletonSection(label: 'Popular Products'),
       ],
     );
@@ -28,18 +28,18 @@ class _SkeletonSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        _Shimmer(width: 130.w, height: 16.h),
-        SizedBox(height: 12.h),
+        _Shimmer(width: 130.sp, height: 16.sp),
+        SizedBox(height: 12.sp),
         SizedBox(
-          height: 200.h,
+          height: 200.sp,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.only(bottom: 15),
             physics: const NeverScrollableScrollPhysics(),
             itemCount: 3,
-            separatorBuilder: (_, __) => SizedBox(width: 12.w),
+            separatorBuilder: (_, __) => SizedBox(width: 12.sp),
             itemBuilder: (_, __) =>
-                _Shimmer(width: 150.w, height: 185.h, radius: 18.r),
+                _Shimmer(width: 150.sp, height: 185.sp, radius: 18.r),
           ),
         ),
       ],

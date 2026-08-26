@@ -9,7 +9,7 @@ class MyAdsShimmerList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SliverPadding(
-      padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 4.h),
+      padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 4.sp),
       sliver: SliverList(
         delegate: SliverChildBuilderDelegate(
           (_, i) => const _MyAdCardShimmer(),
@@ -26,8 +26,8 @@ class _MyAdCardShimmer extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: 16.h),
-      padding: EdgeInsets.all(12.w),
+      margin: EdgeInsets.only(bottom: 16.sp),
+      padding: EdgeInsets.all(12.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(16.r),
@@ -43,14 +43,14 @@ class _MyAdCardShimmer extends StatelessWidget {
               children: [
                 // Image placeholder
                 Container(
-                  width: 90.w,
-                  height: 90.h,
+                  width: 90.sp,
+                  height: 90.sp,
                   decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(12.r),
                   ),
                 ),
-                SizedBox(width: 12.w),
+                SizedBox(width: 12.sp),
                 // Text lines placeholder
                 Expanded(
                   child: Column(
@@ -58,40 +58,40 @@ class _MyAdCardShimmer extends StatelessWidget {
                     children: [
                       Container(
                         width: double.infinity,
-                        height: 16.h,
+                        height: 16.sp,
                         color: Colors.white,
                       ),
-                      SizedBox(height: 8.h),
+                      SizedBox(height: 8.sp),
                       Container(
-                        width: 120.w,
-                        height: 14.h,
+                        width: 120.sp,
+                        height: 14.sp,
                         color: Colors.white,
                       ),
-                      SizedBox(height: 16.h),
-                      Container(width: 80.w, height: 16.h, color: Colors.white),
+                      SizedBox(height: 16.sp),
+                      Container(width: 80.sp, height: 16.sp, color: Colors.white),
                     ],
                   ),
                 ),
               ],
             ),
-            SizedBox(height: 16.h),
+            SizedBox(height: 16.sp),
             // Buttons row placeholder
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Expanded(
                   child: Container(
-                    height: 40.h,
+                    height: 40.sp,
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(8.r),
                     ),
                   ),
                 ),
-                SizedBox(width: 12.w),
+                SizedBox(width: 12.sp),
                 Expanded(
                   child: Container(
-                    height: 40.h,
+                    height: 40.sp,
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(8.r),

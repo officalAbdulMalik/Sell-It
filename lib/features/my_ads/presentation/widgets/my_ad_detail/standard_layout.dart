@@ -85,37 +85,37 @@ class StandardLayout extends StatelessWidget {
         return SafeArea(
           child: SingleChildScrollView(
             child: Padding(
-              padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+              padding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 20.sp),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Center(
                     child: Container(
-                      width: 40.w,
-                      height: 4.h,
+                      width: 40.sp,
+                      height: 4.sp,
                       decoration: BoxDecoration(
                         color: AppColors.borderDashedOutlineColor, // #D9D9D9
                         borderRadius: BorderRadius.circular(4.r),
                       ),
                     ),
                   ),
-                  SizedBox(height: 24.h),
+                  SizedBox(height: 24.sp),
                   Row(
                     children: [
                       GestureDetector(
                         onTap: () => Navigator.pop(context),
                         child: Image.asset(
                           AppImages.arrowleft,
-                          width: 24.w,
-                          height: 24.w,
+                          width: 24.sp,
+                          height: 24.sp,
                         ),
                       ),
-                      SizedBox(width: 16.w),
+                      SizedBox(width: 16.sp),
                       Text('Options', style: AppTextStyles.headerText),
                     ],
                   ),
-                  SizedBox(height: 24.h),
+                  SizedBox(height: 24.sp),
                   BottomSheetOption(
                     imagePath: AppImages.editAd,
                     label: 'Edit Ad',
@@ -174,7 +174,7 @@ class StandardLayout extends StatelessWidget {
                       bloc.add(DeleteAdEvent(adId));
                     },
                   ),
-                  SizedBox(height: 20.h),
+                  SizedBox(height: 20.sp),
                 ],
               ),
             ),
@@ -228,14 +228,14 @@ class StandardLayout extends StatelessWidget {
                       bg: const Color(0xFFFF9500),
                       onTap: () {},
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 8.sp),
                     AppBarAction(
                       imagePath: AppImages.editAd,
 
                       bg: const Color(0xFF4C6FFF),
                       onTap: () {},
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 8.sp),
                     AppBarAction(
                       imagePath: AppImages.upload,
 
@@ -243,7 +243,7 @@ class StandardLayout extends StatelessWidget {
                       isBgSolid: true,
                       onTap: () {},
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 8.sp),
                     AppBarAction(
                       imagePath: AppImages.threedots,
 
@@ -253,7 +253,7 @@ class StandardLayout extends StatelessWidget {
                         _showOptionsBottomSheet(context);
                       },
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 8.sp),
                   ],
                 ),
               ],
@@ -263,11 +263,11 @@ class StandardLayout extends StatelessWidget {
                   SliverToBoxAdapter(
                     child: Container(
                       color: AppColors.whiteColor,
-                      padding: EdgeInsets.fromLTRB(16.w, 16.h, 16.w, 0),
+                      padding: EdgeInsets.fromLTRB(16.sp, 16.sp, 16.sp, 0),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(12.r),
                         child: SizedBox(
-                          height: 220.h,
+                          height: 220.sp,
                           child: ImageHeader(
                             imageUrl: ad.imageUrl,
                             videoUrl: detailResponse?.data?.videoUrl,
@@ -280,7 +280,7 @@ class StandardLayout extends StatelessWidget {
                   SliverToBoxAdapter(
                     child: Container(
                       color: AppColors.whiteColor,
-                      padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 0),
+                      padding: EdgeInsets.fromLTRB(20.sp, 16.sp, 20.sp, 0),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -304,7 +304,7 @@ class StandardLayout extends StatelessWidget {
                               ),
                             ],
                           ),
-                          SizedBox(height: 4.h),
+                          SizedBox(height: 4.sp),
                           // Title
                           Text(
                             ad.title,
@@ -314,7 +314,7 @@ class StandardLayout extends StatelessWidget {
                               fontSize: 15.sp,
                             ),
                           ),
-                          SizedBox(height: 8.h),
+                          SizedBox(height: 8.sp),
                           // Location row
                           Row(
                             children: [
@@ -323,7 +323,7 @@ class StandardLayout extends StatelessWidget {
                                 size: 14.sp,
                                 color: AppColors.stepperTextColor,
                               ),
-                              SizedBox(width: 3.w),
+                              SizedBox(width: 3.sp),
                               Text(
                                 '${ad.location}  ',
                                 style: AppTextStyles.descriptions.copyWith(
@@ -347,7 +347,7 @@ class StandardLayout extends StatelessWidget {
                               ),
                             ],
                           ),
-                          SizedBox(height: 14.h),
+                          SizedBox(height: 14.sp),
                         ],
                       ),
                     ),
@@ -361,14 +361,14 @@ class StandardLayout extends StatelessWidget {
                         controller: tabController,
                         isScrollable: true,
                         tabAlignment: TabAlignment.start,
-                        padding: EdgeInsets.symmetric(horizontal: 16.w),
-                        labelPadding: EdgeInsets.symmetric(horizontal: 14.w),
+                        padding: EdgeInsets.symmetric(horizontal: 16.sp),
+                        labelPadding: EdgeInsets.symmetric(horizontal: 14.sp),
                         indicator: UnderlineTabIndicator(
                           borderSide: BorderSide(
                             color: AppColors.stepperTextColor,
                             width: 2.5,
                           ),
-                          insets: EdgeInsets.symmetric(horizontal: -4.w),
+                          insets: EdgeInsets.symmetric(horizontal: -4.sp),
                         ),
                         labelColor: AppColors.stepperTextColor,
                         unselectedLabelColor: AppColors.cardLightTextColor,
@@ -387,7 +387,7 @@ class StandardLayout extends StatelessWidget {
                             .map(
                               (t) => Tab(
                                 text: t,
-                                height: isLandscape ? 40.0 : 40.h,
+                                height: isLandscape ? 40.0 : 40.sp,
                               ),
                             )
                             .toList(),
@@ -409,13 +409,13 @@ class StandardLayout extends StatelessWidget {
 
                   SliverToBoxAdapter(
                     child: Padding(
-                      padding: EdgeInsets.symmetric(horizontal: 16.w),
+                      padding: EdgeInsets.symmetric(horizontal: 16.sp),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          SizedBox(height: 24.h),
+                          SizedBox(height: 24.sp),
                           AdRecommendedSection(adId: ad.id),
-                          SizedBox(height: 40.h),
+                          SizedBox(height: 40.sp),
                         ],
                       ),
                     ),

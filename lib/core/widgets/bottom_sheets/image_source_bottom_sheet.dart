@@ -22,7 +22,7 @@ class ImageSourceBottomSheet {
               topRight: Radius.circular(24.r),
             ),
           ),
-          padding: EdgeInsets.symmetric(vertical: 24.h, horizontal: 16.w),
+          padding: EdgeInsets.symmetric(vertical: 24.sp, horizontal: 16.sp),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -32,7 +32,7 @@ class ImageSourceBottomSheet {
                   fontWeight: FontWeight.w600,
                 ),
               ),
-              SizedBox(height: 20.h),
+              SizedBox(height: 20.sp),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
@@ -44,7 +44,7 @@ class ImageSourceBottomSheet {
                     child: Column(
                       children: [
                         Container(
-                          padding: EdgeInsets.all(16.w),
+                          padding: EdgeInsets.all(16.sp),
                           decoration: BoxDecoration(
                             color: AppColors.stepperTextColor.withValues(
                               alpha: 0.1,
@@ -57,7 +57,7 @@ class ImageSourceBottomSheet {
                             size: 32.sp,
                           ),
                         ),
-                        SizedBox(height: 8.h),
+                        SizedBox(height: 8.sp),
                         Text('Camera', style: AppTextStyles.profileTitle),
                       ],
                     ),
@@ -70,7 +70,7 @@ class ImageSourceBottomSheet {
                     child: Column(
                       children: [
                         Container(
-                          padding: EdgeInsets.all(16.w),
+                          padding: EdgeInsets.all(16.sp),
                           decoration: BoxDecoration(
                             color: AppColors.stepperTextColor.withValues(
                               alpha: 0.1,
@@ -83,14 +83,14 @@ class ImageSourceBottomSheet {
                             size: 32.sp,
                           ),
                         ),
-                        SizedBox(height: 8.h),
+                        SizedBox(height: 8.sp),
                         Text('Gallery', style: AppTextStyles.profileTitle),
                       ],
                     ),
                   ),
                 ],
               ),
-              SizedBox(height: 20.h),
+              SizedBox(height: 20.sp),
             ],
           ),
         );

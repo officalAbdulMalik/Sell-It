@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
@@ -18,7 +19,7 @@ class AppVideoPlayer extends StatefulWidget {
   /// Remote URL. Used only when [videoPath] is null.
   final String? videoUrl;
 
-  /// Fixed display height. Defaults to 200.h.
+  /// Fixed display height. Defaults to 200.sp.
   final double? height;
 
   final bool isFullscreen;
@@ -43,7 +44,7 @@ class AppVideoPlayer extends StatefulWidget {
 }
 
 class _AppVideoPlayerState extends State<AppVideoPlayer> {
-  late VideoPlayerController _controller;
+  VideoPlayerController? _controller;
   bool _isInitialized = false;
   bool _isError = false;
 
@@ -55,25 +56,36 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
 
   Future<void> _initController() async {
     try {
+      VideoPlayerController controller;
       if (widget.videoPath != null) {
-        _controller = VideoPlayerController.contentUri(
-          Uri.parse(widget.videoPath!),
+        controller = VideoPlayerController.file(
+          File(widget.videoPath!),
         );
-        await _controller.initialize();
+        await controller.initialize();
+        await controller.setVolume(1.0);
       } else {
-        _controller = await VideoCacheManager().getController(widget.videoUrl!);
-        await _controller.setVolume(1.0);
+        controller = await VideoCacheManager().getController(widget.videoUrl!);
+        await controller.setVolume(1.0);
       }
 
+      if (!mounted) {
+        if (widget.videoPath != null) {
+          controller.dispose();
+        }
+        return;
+      }
+
+      _controller = controller;
+
       if (widget.startPosition != null) {
-        await _controller.seekTo(widget.startPosition!);
+        await _controller!.seekTo(widget.startPosition!);
       }
       if (widget.autoPlay) {
-        _controller.play();
+        _controller!.play();
       }
 
       // Keep UI in sync when position/playing state changes
-      _controller.addListener(_onControllerUpdate);
+      _controller!.addListener(_onControllerUpdate);
 
       if (mounted) setState(() => _isInitialized = true);
     } catch (_) {
@@ -86,17 +98,21 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
   }
 
   void _togglePlay() {
-    _controller.value.isPlaying ? _controller.pause() : _controller.play();
+    if (_controller == null) return;
+    try {
+      _controller!.value.isPlaying ? _controller!.pause() : _controller!.play();
+    } catch (_) {}
   }
 
   void _toggleFullScreen() async {
+    if (_controller == null) return;
     if (widget.isFullscreen) {
-      Navigator.pop(context, _controller.value.position);
+      Navigator.pop(context, _controller!.value.position);
     } else {
-      final wasPlaying = _controller.value.isPlaying;
-      final currentPosition = _controller.value.position;
+      final wasPlaying = _controller!.value.isPlaying;
+      final currentPosition = _controller!.value.position;
 
-      _controller.pause();
+      _controller!.pause();
 
       final returnedPosition = await Navigator.push<Duration>(
         context,
@@ -119,10 +135,10 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
         ),
       );
 
-      if (returnedPosition != null) {
-        await _controller.seekTo(returnedPosition);
+      if (returnedPosition != null && _controller != null) {
+        await _controller!.seekTo(returnedPosition);
         if (wasPlaying) {
-          _controller.play();
+          _controller!.play();
         }
       }
     }
@@ -137,30 +153,36 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
 
   @override
   void dispose() {
-    _controller.removeListener(_onControllerUpdate);
-    if (widget.videoPath != null) {
-      _controller.dispose();
-    } else {
-      _controller.pause();
+    if (_controller != null) {
+      _controller!.removeListener(_onControllerUpdate);
+      if (widget.videoPath != null) {
+        _controller!.dispose();
+      } else {
+        try {
+          if (_controller!.value.isInitialized) {
+            _controller!.pause();
+          }
+        } catch (_) {}
+      }
     }
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final h = widget.height ?? 200.h;
+    final h = widget.height ?? 200.sp;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(12.r),
       child: SizedBox(
         width: double.infinity,
         height: h,
-        child: _isError
+        child: _isError || (_isInitialized && _controller == null)
             ? _ErrorPlaceholder(height: h)
-            : !_isInitialized
+            : !_isInitialized || _controller == null
             ? _LoadingPlaceholder(height: h)
             : _PlayerBody(
-                controller: _controller,
+                controller: _controller!,
                 onTogglePlay: _togglePlay,
                 onToggleFullScreen: _toggleFullScreen,
                 formatDuration: _formatDuration,
@@ -206,7 +228,7 @@ class _ErrorPlaceholder extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(Icons.error_outline, color: AppColors.redColor, size: 32.sp),
-            SizedBox(height: 8.h),
+            SizedBox(height: 8.sp),
             Text(
               'Could not load video',
               style: AppTextStyles.cardText.copyWith(
@@ -265,7 +287,7 @@ class _PlayerBody extends StatelessWidget {
             left: 0,
             right: 0,
             bottom: 0,
-            height: 70.h,
+            height: 70.sp,
             child: Container(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
@@ -284,7 +306,7 @@ class _PlayerBody extends StatelessWidget {
           if (!value.isPlaying)
             Center(
               child: Container(
-                padding: EdgeInsets.all(12.w),
+                padding: EdgeInsets.all(12.sp),
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
                   color: AppColors.blackColor.withValues(alpha: 0.45),
@@ -299,15 +321,15 @@ class _PlayerBody extends StatelessWidget {
 
           // ── Controls bar ─────────────────────────────────────────────────
           Positioned(
-            bottom: 10.h,
-            left: 10.w,
-            right: 10.w,
+            bottom: 10.sp,
+            left: 10.sp,
+            right: 10.sp,
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 // Seek bar
                 _SeekBar(controller: controller, progress: progress),
-                SizedBox(height: 4.h),
+                SizedBox(height: 4.sp),
                 // Play · Volume · Time · Fullscreen row
                 Row(
                   children: [
@@ -319,7 +341,7 @@ class _PlayerBody extends StatelessWidget {
                         size: 20.sp,
                       ),
                     ),
-                    SizedBox(width: 7.w),
+                    SizedBox(width: 7.sp),
                     GestureDetector(
                       onTap: () {
                         controller.setVolume(
@@ -334,7 +356,7 @@ class _PlayerBody extends StatelessWidget {
                         size: 20.sp,
                       ),
                     ),
-                    SizedBox(width: 8.w),
+                    SizedBox(width: 8.sp),
                     Text(
                       '${formatDuration(position)} / ${formatDuration(duration)}',
                       style: TextStyle(
@@ -348,7 +370,7 @@ class _PlayerBody extends StatelessWidget {
                     GestureDetector(
                       onTap: onToggleFullScreen,
                       child: Container(
-                        padding: EdgeInsets.all(4.w),
+                        padding: EdgeInsets.all(4.sp),
                         color: Colors.transparent, // expand hit area
                         child: Icon(
                           isFullscreen
@@ -390,13 +412,13 @@ class _SeekBar extends StatelessWidget {
         controller.seekTo(target);
       },
       child: SizedBox(
-        height: 14.h, // larger touch target
+        height: 14.sp, // larger touch target
         child: Stack(
           alignment: Alignment.center,
           children: [
             // Track
             Container(
-              height: 2.h,
+              height: 2.sp,
               decoration: BoxDecoration(
                 color: AppColors.whiteColor.withValues(alpha: 0.35),
                 borderRadius: BorderRadius.circular(2.r),
@@ -408,7 +430,7 @@ class _SeekBar extends StatelessWidget {
               child: FractionallySizedBox(
                 widthFactor: progress,
                 child: Container(
-                  height: 2.h,
+                  height: 2.sp,
                   decoration: BoxDecoration(
                     color: AppColors.whiteColor,
                     borderRadius: BorderRadius.circular(2.r),
@@ -420,8 +442,8 @@ class _SeekBar extends StatelessWidget {
             Align(
               alignment: Alignment(progress * 2 - 1, 0),
               child: Container(
-                width: 10.w,
-                height: 10.w,
+                width: 10.sp,
+                height: 10.sp,
                 decoration: const BoxDecoration(
                   color: AppColors.whiteColor,
                   shape: BoxShape.circle,

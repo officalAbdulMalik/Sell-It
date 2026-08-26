@@ -58,31 +58,31 @@ class ProfileScreen extends StatelessWidget {
       ),
       builder: (BuildContext bottomSheetContext) {
         return Padding(
-          padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+          padding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 20.sp),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
               // Drag handle
               Container(
-                width: 40.w,
-                height: 4.h,
+                width: 40.sp,
+                height: 4.sp,
                 decoration: BoxDecoration(
                   color: AppColors.borderOutlineColor,
                   borderRadius: BorderRadius.circular(4.r),
                 ),
               ),
-              SizedBox(height: 24.h),
+              SizedBox(height: 24.sp),
               Text(
                 'Confirm Logout',
                 style: AppTextStyles.title2.copyWith(fontSize: 20.sp),
               ),
-              SizedBox(height: 12.h),
+              SizedBox(height: 12.sp),
               Text(
                 'You\'re about to log out of your\naccount',
                 textAlign: TextAlign.center,
                 style: AppTextStyles.description,
               ),
-              SizedBox(height: 32.h),
+              SizedBox(height: 32.sp),
               Row(
                 children: [
                   Expanded(
@@ -95,7 +95,7 @@ class ProfileScreen extends StatelessWidget {
                       onPressed: () => Navigator.pop(bottomSheetContext),
                     ),
                   ),
-                  SizedBox(width: 16.w),
+                  SizedBox(width: 16.sp),
                   Expanded(
                     child: ButtonComponent(
                       text: 'Confirm',
@@ -123,7 +123,7 @@ class ProfileScreen extends StatelessWidget {
       backgroundColor: AppColors.bgColor,
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: EdgeInsets.symmetric(horizontal: 16.w),
+          padding: EdgeInsets.symmetric(horizontal: 16.sp),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -138,7 +138,7 @@ class ProfileScreen extends StatelessWidget {
                   );
                 },
                 child: Container(
-                  padding: EdgeInsets.all(16.w),
+                  padding: EdgeInsets.all(16.sp),
                   decoration: BoxDecoration(
                     color: AppColors.whiteColor,
                     borderRadius: BorderRadius.circular(16.r),
@@ -167,7 +167,7 @@ class ProfileScreen extends StatelessWidget {
                           );
                         },
                       ),
-                      SizedBox(width: 16.w),
+                      SizedBox(width: 16.sp),
                       Expanded(
                         child: BlocBuilder<ProfileBloc, ProfileState>(
                           buildWhen: (previous, current) =>
@@ -190,7 +190,7 @@ class ProfileScreen extends StatelessWidget {
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
-                                SizedBox(height: 6.h),
+                                SizedBox(height: 6.sp),
                                 Text(
                                   email,
                                   style: AppTextStyles.profileSubtitle.copyWith(
@@ -206,7 +206,7 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(height: 10.h),
+              SizedBox(height: 10.sp),
 
               // Menu List Card
               Container(
@@ -261,7 +261,7 @@ class ProfileScreen extends StatelessWidget {
                       iconPath: AppImages.adslimit,
                       title: 'Increase Ad Limit',
                       subtitle: 'Increase your ad limit to post more',
-                      iconSize: 22.w,
+                      iconSize: 22.sp, // Enlarged due to asset padding
                       onTap: () {
                         PersistentNavBarNavigator.pushNewScreen(
                           context,
@@ -341,15 +341,15 @@ class ProfileScreen extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(height: 16.h),
+              SizedBox(height: 16.sp),
 
               // Logout Card
               InkWell(
                 onTap: () => _showLogoutBottomSheet(context),
                 child: Container(
                   padding: EdgeInsets.symmetric(
-                    vertical: 16.h,
-                    horizontal: 24.w,
+                    vertical: 16.sp,
+                    horizontal: 24.sp,
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.whiteColor,
@@ -360,10 +360,11 @@ class ProfileScreen extends StatelessWidget {
                     children: [
                       Image.asset(
                         AppImages.logout,
-                        width: 24.w,
-                        height: 24.w,
+                        width: 24.sp,
+                        height: 24.sp,
+                        // color: AppColors.redColor1,
                       ),
-                      SizedBox(width: 16.w),
+                      SizedBox(width: 16.sp),
                       Text(
                         'Logout',
                         style: AppTextStyles.profileTitle.copyWith(
@@ -375,7 +376,8 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(height: 100.h),
+              // Adding a large bottom spacer so the last item isn't hidden behind the fixed bottom navigation bar
+              SizedBox(height: 100.sp),
             ],
           ),
         ),

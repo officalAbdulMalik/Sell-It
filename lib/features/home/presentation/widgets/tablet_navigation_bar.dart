@@ -31,7 +31,7 @@ class TabletNavigationBar extends StatelessWidget {
           isActive: activeIndex == 0,
           onTap: onHomeTap,
         ),
-        const SizedBox(width: 16),
+        SizedBox(width: 12.sp),
         // Chat
         _buildNavItem(
           label: 'Chat',
@@ -39,16 +39,14 @@ class TabletNavigationBar extends StatelessWidget {
           isActive: activeIndex == 1,
           onTap: onChatTap,
         ),
-        const SizedBox(width: 16),
+        SizedBox(width: 12.sp),
         // My Ads
         _buildNavItem(
           label: 'My Ads',
           imagePath: AppImages.adsIcon,
           activeImagePath: AppImages.selectmyads,
           color: Colors.transparent,
-          isActive:
-              activeIndex ==
-              3, // Assuming 3 for My Ads based on persistent nav index
+          isActive: activeIndex == 2 || activeIndex == 3,
           onTap: onMyAdsTap,
         ),
         const Spacer(),
@@ -56,23 +54,23 @@ class TabletNavigationBar extends StatelessWidget {
         GestureDetector(
           onTap: onSellTap,
           child: Container(
-            width: 99,
-            height: 37,
+            width: 105.sp,
+            height: 42.sp,
             decoration: BoxDecoration(
               color: AppColors.primaryColor, // the blue button color
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(12.r),
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const Icon(Icons.add, color: AppColors.whiteColor, size: 18),
-                const SizedBox(width: 4),
+                Icon(Icons.add, color: AppColors.whiteColor, size: 16.sp),
+                SizedBox(width: 4.sp),
                 Text(
                   'Sell',
                   style: AppTextStyles.bodyMedium10.copyWith(
                     color: AppColors.whiteColor,
                     fontWeight: FontWeight.w600,
-                    fontSize: 14.sp,
+                    fontSize: 13.sp,
                   ),
                 ),
               ],
@@ -105,27 +103,27 @@ class TabletNavigationBar extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 10.sp),
         decoration: BoxDecoration(
           color: isActive ? AppColors.colorWith10Opacity : Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(12.r),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             Image.asset(
               currentImagePath,
-              height: 20,
-              width: 20,
+              height: 20.sp,
+              width: 20.sp,
               color: imageColor,
             ),
-            const SizedBox(width: 8),
+            SizedBox(width: 8.sp),
             Text(
               label,
               style: AppTextStyles.bodyMedium10.copyWith(
                 color: isActive ? activeColor : inactiveColor,
                 fontWeight: FontWeight.w600,
-                fontSize: 14.sp,
+                fontSize: 13.sp,
               ),
             ),
           ],

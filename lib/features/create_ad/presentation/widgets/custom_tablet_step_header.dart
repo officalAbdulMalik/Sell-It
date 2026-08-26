@@ -21,18 +21,18 @@ class CustomTabletStepHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.symmetric(horizontal: 33.w, vertical: 28.h),
+      margin: EdgeInsets.symmetric(horizontal: 33.sp, vertical: 28.sp),
       color: Colors.white,
-      padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 13.h),
+      padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 13.sp),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Padding(
-            padding: EdgeInsets.only(left: 8.w),
+            padding: EdgeInsets.only(left: 8.sp),
             child: GestureDetector(
               onTap: onBackPressed ?? () => Navigator.pop(context),
               behavior: HitTestBehavior.opaque,
-              child: Image.asset(AppImages.arrowleft, height: 30.h, width: 30.w),
+              child: Image.asset(AppImages.arrowleft, height: 30.sp, width: 30.sp),
             ),
           ),
           Text(
@@ -40,7 +40,7 @@ class CustomTabletStepHeader extends StatelessWidget {
             style: AppTextStyles.profileTitle.copyWith(fontSize: 22.sp),
           ),
           Container(
-            padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 6.h),
+            padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 6.sp),
             decoration: BoxDecoration(
               color: const Color(0xFFE0E7FF),
               borderRadius: BorderRadius.circular(20.r),

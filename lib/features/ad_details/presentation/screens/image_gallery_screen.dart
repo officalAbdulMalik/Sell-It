@@ -48,7 +48,7 @@ class _ImageGalleryScreenState extends State<ImageGalleryScreen> {
           children: [
             // Top Bar
             Container(
-              padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 12.h),
+              padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 12.sp),
               color: AppColors.whiteColor,
               child: Row(
                 children: [

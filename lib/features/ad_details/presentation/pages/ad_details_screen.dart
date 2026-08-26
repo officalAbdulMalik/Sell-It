@@ -4,11 +4,12 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/map_action_bottom_sheet.dart';
-import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_description.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_top_bar.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
 import 'package:cell_it/features/home/presentation/widgets/tablet_navigation_bar.dart';
+import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
+import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_app_bar.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_bottom_bar.dart';
@@ -63,7 +64,6 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
   @override
   Widget build(BuildContext context) {
     print("speicif ads------------------------");
-    final isTablet = Responsive.isTablet(context);
     return MultiBlocProvider(
       providers: [
         BlocProvider(
@@ -116,12 +116,8 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
           }
         },
         child: Scaffold(
-          backgroundColor: isTablet
-              ? const Color(0xFF222222)
-              : AppColors.bgColor,
-          appBar: isTablet
-              ? null
-              : AdDetailsAppBar(product: widget.product),
+          backgroundColor: AppColors.bgColor,
+          appBar: AdDetailsAppBar(product: widget.product),
           body: BlocBuilder<AdDetailsBloc, AdDetailsState>(
             builder: (context, state) {
               if (state is AdDetailsLoading || state is AdDetailsInitial) {
@@ -130,18 +126,12 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                 return Center(child: Text(state.message));
               } else if (state is AdDetailsLoaded) {
                 final data = state.data;
-                if (isTablet) {
-                  return _buildTabletLayout(context, data);
-                } else {
-                  return _buildMobileLayout(context, data);
-                }
+                return _buildMobileLayout(context, data);
               }
               return const SizedBox();
             },
           ),
-          bottomNavigationBar: isTablet
-              ? null
-              : BlocBuilder<CreateRoomBloc, CreateRoomState>(
+          bottomNavigationBar: BlocBuilder<CreateRoomBloc, CreateRoomState>(
                   builder: (context, state) {
                     return AdDetailsBottomBar(
                       isChatLoading: state is CreateRoomLoading,
@@ -157,7 +147,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
 
   Widget _buildMobileLayout(BuildContext context, data) {
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 16.h),
+      padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 16.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -166,7 +156,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                 ? data.extractedImages[0]
                 : widget.product.imageUrl,
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           AdInfoHeader(
             ontap: () {
               AppBottomSheet.show(
@@ -180,7 +170,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
             product: widget.product,
             data: data,
           ),
-          SizedBox(height: 16.h),
+          SizedBox(height: 16.sp),
           AdTabs(
             selectedIndex: _selectedTabIndex,
             onTabChanged: (index) {
@@ -189,10 +179,10 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
               });
             },
           ),
-          SizedBox(height: 10.h),
+          SizedBox(height: 10.sp),
           _buildTabContent(context, data),
           if (_selectedTabIndex == 0) ...[
-            SizedBox(height: 10.h),
+            SizedBox(height: 10.sp),
             SellerProfileCard(
               userName: data?.seller?.name ?? "Seller",
               memberSince: data?.seller?.memberSince ?? '',
@@ -216,12 +206,12 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                 });
               },
             ),
-            SizedBox(height: 10.h),
+            SizedBox(height: 10.sp),
             SafetyTipsCard(reportedUserId: widget.product.sellerId),
           ],
-          SizedBox(height: 10.h),
+          SizedBox(height: 10.sp),
           AdRecommendedSection(adId: widget.product.id),
-          SizedBox(height: 100.h),
+          SizedBox(height: 100.sp),
         ],
       ),
     );
@@ -239,8 +229,8 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
               child: SingleChildScrollView(
                 child: Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: 32.w,
-                    vertical: 32.h,
+                    horizontal: 32.sp,
+                    vertical: 32.sp,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -259,7 +249,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                           _buildShareAndFavTablet(context),
                         ],
                       ),
-                      SizedBox(height: 24.h),
+                      SizedBox(height: 24.sp),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -273,7 +263,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                                       ? data.extractedImages[0]
                                       : widget.product.imageUrl,
                                 ),
-                                SizedBox(height: 16.h),
+                                SizedBox(height: 16.sp),
                                 AdTabs(
                                   selectedIndex: _selectedTabIndex,
                                   onTabChanged: (index) {
@@ -282,10 +272,10 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                                     });
                                   },
                                 ),
-                                SizedBox(height: 16.h),
+                                SizedBox(height: 16.sp),
                                 _buildTabContent(context, data),
                                 if (_selectedTabIndex == 0) ...[
-                                  SizedBox(height: 16.h),
+                                  SizedBox(height: 16.sp),
                                   SafetyTipsCard(
                                     reportedUserId: widget.product.sellerId,
                                   ),
@@ -293,7 +283,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                               ],
                             ),
                           ),
-                          SizedBox(width: 24.w),
+                          SizedBox(width: 24.sp),
                           Expanded(
                             flex: 10,
                             child: Column(
@@ -314,7 +304,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                                   product: widget.product,
                                   data: data,
                                 ),
-                                SizedBox(height: 16.h),
+                                SizedBox(height: 16.sp),
                                 SellerProfileCard(
                                   userName: data?.seller?.name ?? "Seller",
                                   memberSince: data?.seller?.memberSince ?? '',
@@ -338,12 +328,12 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                                     });
                                   },
                                 ),
-                                SizedBox(height: 16.h),
+                                SizedBox(height: 16.sp),
                                 Column(
                                   children: [
                                     SizedBox(
                                       width: double.infinity,
-                                      height: 52.h,
+                                      height: 52.sp,
                                       child: ElevatedButton.icon(
                                         onPressed: () => _onCallTapped(context),
                                         style: ElevatedButton.styleFrom(
@@ -367,10 +357,10 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                                         ),
                                       ),
                                     ),
-                                    SizedBox(height: 12.h),
+                                    SizedBox(height: 12.sp),
                                     SizedBox(
                                       width: double.infinity,
-                                      height: 52.h,
+                                      height: 52.sp,
                                       child:
                                           BlocBuilder<
                                             CreateRoomBloc,
@@ -432,9 +422,9 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                           ),
                         ],
                       ),
-                      SizedBox(height: 32.h),
+                      SizedBox(height: 32.sp),
                       AdRecommendedSection(adId: widget.product.id),
-                      SizedBox(height: 100.h),
+                      SizedBox(height: 100.sp),
                     ],
                   ),
                 ),
@@ -456,21 +446,21 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
             );
           }, // Add real share logic if needed
           child: Container(
-            width: 40.w,
-            height: 40.w,
+            width: 40.sp,
+            height: 40.sp,
             decoration: const BoxDecoration(
               color: AppColors.blackTextColor,
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: Image.asset(AppImages.share, height: 16.h, width: 16.w, color: Colors.white),
+            child: Image.asset(AppImages.share, height: 16.sp, width: 16.sp, color: Colors.white),
           ),
         ),
-        SizedBox(width: 12.w),
+        SizedBox(width: 12.sp),
         // Dummy favorite for now as SpecificAdsScreen might not use FavoriteBloc natively in the same way
         Container(
-          width: 40.w,
-          height: 40.w,
+          width: 40.sp,
+          height: 40.sp,
           decoration: const BoxDecoration(
             color: Color(0xFFE0E7FF),
             shape: BoxShape.circle,
@@ -533,25 +523,59 @@ class _TabletHeader extends StatelessWidget {
         children: [
           const HomeTopBar(),
           Padding(
-            padding: EdgeInsets.symmetric(horizontal: 32.w),
+            padding: EdgeInsets.symmetric(horizontal: 32.sp),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                SizedBox(height: 16.h),
+                SizedBox(height: 16.sp),
                 CustomSearchTextField(
                   imagePath: AppImages.searchIcon,
                   searchController: TextEditingController(),
                   readOnly: true,
                   onTap: () {},
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 16.sp),
                 TabletNavigationBar(
-                  onHomeTap: () => Navigator.pop(context),
-                  onChatTap: () {},
-                  onMyAdsTap: () {},
-                  onSellTap: () {},
+                  onHomeTap: () {
+                    Navigator.of(context).pushAndRemoveUntil(
+                      MaterialPageRoute(
+                        builder: (_) => const MainNavigationScreen(initialIndex: 0),
+                      ),
+                      (route) => false,
+                    );
+                  },
+                  onChatTap: () {
+                    AuthGate.check(context, () {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(
+                          builder: (_) => const MainNavigationScreen(initialIndex: 1),
+                        ),
+                        (route) => false,
+                      );
+                    });
+                  },
+                  onMyAdsTap: () {
+                    AuthGate.check(context, () {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(
+                          builder: (_) => const MainNavigationScreen(initialIndex: 3),
+                        ),
+                        (route) => false,
+                      );
+                    });
+                  },
+                  onSellTap: () {
+                    AuthGate.check(context, () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const CreateListingScreen(),
+                        ),
+                      );
+                    });
+                  },
                 ),
-                SizedBox(height: 16.h),
+                SizedBox(height: 16.sp),
               ],
             ),
           ),

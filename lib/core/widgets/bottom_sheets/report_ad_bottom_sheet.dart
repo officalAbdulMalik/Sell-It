@@ -6,8 +6,6 @@ import 'package:cell_it/features/report/presentation/bloc/report_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:cell_it/core/utils/responsive.dart';
-
 class ReportAdBottomSheet extends StatelessWidget {
   /// The ID of the user who owns the reported ad.
   final String reportedUserId;
@@ -109,21 +107,19 @@ class _ReportAdViewState extends State<_ReportAdView> {
       },
       child: Container(
         width: double.infinity,
-        height: MediaQuery.of(context).size.height - 152.h,
+        height: MediaQuery.of(context).size.height - 152.sp,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
-          borderRadius: Responsive.isTablet(context)
-              ? BorderRadius.circular(16.r)
-              : BorderRadius.vertical(top: Radius.circular(32.r)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(height: 5.h),
+            SizedBox(height: 5.sp),
             Center(
               child: Container(
-                height: 3.h,
-                width: 36.w,
+                height: 3.sp,
+                width: 36.sp,
                 decoration: BoxDecoration(
                   color: AppColors.ScrollColor,
                   borderRadius: BorderRadius.circular(100.r),
@@ -139,12 +135,12 @@ class _ReportAdViewState extends State<_ReportAdView> {
                   ? Container(
                       width: double.infinity,
                       margin: EdgeInsets.symmetric(
-                        horizontal: 16.w,
-                        vertical: 4.h,
+                        horizontal: 16.sp,
+                        vertical: 4.sp,
                       ),
                       padding: EdgeInsets.symmetric(
-                        horizontal: 14.w,
-                        vertical: 10.h,
+                        horizontal: 14.sp,
+                        vertical: 10.sp,
                       ),
                       decoration: BoxDecoration(
                         color: _errorMessage != null
@@ -168,7 +164,7 @@ class _ReportAdViewState extends State<_ReportAdView> {
                                 : const Color(0xFF22C55E),
                             size: 18.sp,
                           ),
-                          SizedBox(width: 8.w),
+                          SizedBox(width: 8.sp),
                           Expanded(
                             child: Text(
                               _errorMessage ?? _successMessage ?? '',
@@ -200,7 +196,7 @@ class _ReportAdViewState extends State<_ReportAdView> {
             ),
             Expanded(
               child: ListView(
-                padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 20.h),
+                padding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 20.sp),
                 children: [
                   Text(
                     'Message',
@@ -209,13 +205,13 @@ class _ReportAdViewState extends State<_ReportAdView> {
                       color: AppColors.color1E1E1E,
                     ),
                   ),
-                  SizedBox(height: 8.h),
+                  SizedBox(height: 8.sp),
                   _buildTextField(),
-                  SizedBox(height: 10.h),
+                  SizedBox(height: 10.sp),
                   ..._reasons.asMap().entries.map(
                     (e) => _buildRadioOption(title: e.value, index: e.key),
                   ),
-                  SizedBox(height: 40.h),
+                  SizedBox(height: 40.sp),
                 ],
               ),
             ),
@@ -230,7 +226,7 @@ class _ReportAdViewState extends State<_ReportAdView> {
 
   Widget _buildHeader(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.fromLTRB(16.w, 11.h, 24.w, 12.h),
+      padding: EdgeInsets.fromLTRB(16.sp, 11.sp, 24.sp, 12.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -240,11 +236,11 @@ class _ReportAdViewState extends State<_ReportAdView> {
                 onTap: () => Navigator.pop(context),
                 child: Image.asset(
                   AppImages.arrowleft,
-                  width: 24.w,
-                  height: 24.h,
+                  width: 24.sp,
+                  height: 24.sp,
                 ),
               ),
-              SizedBox(width: 9.w),
+              SizedBox(width: 9.sp),
               Text('Report this Ad', style: AppTextStyles.headerText),
             ],
           ),
@@ -268,8 +264,8 @@ class _ReportAdViewState extends State<_ReportAdView> {
             decoration: InputDecoration(
               border: InputBorder.none,
               contentPadding: EdgeInsets.symmetric(
-                horizontal: 16.w,
-                vertical: 14.h,
+                horizontal: 16.sp,
+                vertical: 14.sp,
               ),
               hintText: 'Please describe your issue in detail...',
               hintStyle: AppTextStyles.title2.copyWith(
@@ -280,12 +276,12 @@ class _ReportAdViewState extends State<_ReportAdView> {
           ),
         ),
         Positioned(
-          bottom: 6.h,
-          right: 6.w,
+          bottom: 6.sp,
+          right: 6.sp,
           child: Image.asset(
             AppImages.drag,
-            width: 7.w,
-            height: 7.h,
+            width: 7.sp,
+            height: 7.sp,
           ),
         ),
       ],
@@ -297,8 +293,8 @@ class _ReportAdViewState extends State<_ReportAdView> {
     return GestureDetector(
       onTap: () => setState(() => _selectedIndex = index),
       child: Container(
-        margin: EdgeInsets.only(bottom: 8.h),
-        padding: EdgeInsets.symmetric(horizontal: 24.w, vertical: 12.h),
+        margin: EdgeInsets.only(bottom: 8.sp),
+        padding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 12.sp),
         decoration: BoxDecoration(
           color: isSelected
               ? const Color(0xFF4C6FFF).withValues(alpha: 0.07)
@@ -320,7 +316,7 @@ class _ReportAdViewState extends State<_ReportAdView> {
                 ),
               ),
             ),
-            SizedBox(width: 11.w),
+            SizedBox(width: 11.sp),
             Expanded(
               child: Text(
                 title,
@@ -343,14 +339,14 @@ class _ReportAdViewState extends State<_ReportAdView> {
       builder: (context, state) {
         final isLoading = state.status == ReportStatus.loading;
         return Container(
-          padding: EdgeInsets.all(16.w),
+          padding: EdgeInsets.all(16.sp),
           decoration: const BoxDecoration(
             color: AppColors.whiteColor,
             border: Border(top: BorderSide(color: Color(0xFFF1F5F9))),
           ),
           child: SizedBox(
             width: double.infinity,
-            height: 52.h,
+            height: 52.sp,
             child: ElevatedButton(
               onPressed: isLoading ? null : () => _submit(context),
               style: ElevatedButton.styleFrom(
