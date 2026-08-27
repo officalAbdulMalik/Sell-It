@@ -1,3 +1,4 @@
+import 'package:cell_it/core/services/deep_link_service.dart';
 import 'package:cell_it/features/home/presentation/pages/home_screen.dart';
 import 'package:cell_it/features/chat/presentation/pages/chat_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';

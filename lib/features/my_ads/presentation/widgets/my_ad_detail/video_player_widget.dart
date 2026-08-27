@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:video_player/video_player.dart';
-import 'package:cell_it/core/services/video_cache_manager.dart';
 
 import 'package:cell_it/core/utils/responsive.dart';
 
@@ -26,8 +25,19 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   @override
   void initState() {
     super.initState();
-    VideoCacheManager().getController(widget.videoUrl).then((controller) {
-      if (!mounted) return;
+    // Owns this controller outright rather than sharing the app-wide
+    // VideoCacheManager cache — this is the main content player on the ad
+    // detail screen, and sharing a decoder/texture with a feed card showing
+    // the same URL let two widgets drive one native MediaCodec instance at
+    // once, crashing with a native SIGABRT when navigating back and forth.
+    final controller = VideoPlayerController.networkUrl(
+      Uri.parse(widget.videoUrl),
+    );
+    controller.initialize().then((_) {
+      if (!mounted) {
+        controller.dispose();
+        return;
+      }
       _controller = controller;
       _controller.setVolume(1.0);
       _controller.addListener(_listener);
@@ -41,7 +51,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   void dispose() {
     if (_isInitialized) {
       _controller.removeListener(_listener);
-      _controller.pause();
+      _controller.dispose();
     }
     super.dispose();
   }
