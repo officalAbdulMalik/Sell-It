@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/constants/api_url.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:video_player/video_player.dart';
@@ -65,7 +66,9 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
       // toggling playback crashed with a native SIGABRT in MediaCodec_loop.
       final controller = widget.videoPath != null
           ? VideoPlayerController.file(File(widget.videoPath!))
-          : VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl!));
+          : VideoPlayerController.networkUrl(
+              Uri.parse(ApiUrl.resolveUrl(widget.videoUrl!)),
+            );
       await controller.initialize();
       await controller.setVolume(1.0);
 

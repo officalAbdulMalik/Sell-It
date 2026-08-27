@@ -1,22 +1,33 @@
-import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:video_player/video_player.dart';
-
+import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:video_player/video_player.dart';
 
 class VideoPlayerWidget extends StatefulWidget {
   final String videoUrl;
-  const VideoPlayerWidget({super.key, required this.videoUrl});
+  final String? thumbnailUrl;
+  final bool autoPlay;
+
+  const VideoPlayerWidget({
+    super.key,
+    required this.videoUrl,
+    this.thumbnailUrl,
+    this.autoPlay = true,
+  });
 
   @override
   State<VideoPlayerWidget> createState() => VideoPlayerWidgetState();
 }
 
-class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
-  late VideoPlayerController _controller;
+class VideoPlayerWidgetState extends State<VideoPlayerWidget>
+    with WidgetsBindingObserver {
+  VideoPlayerController? _controller;
   bool _isInitialized = false;
+  bool _isError = false;
 
   void _listener() {
     if (mounted) setState(() {});
@@ -25,36 +36,95 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
   @override
   void initState() {
     super.initState();
-    // Owns this controller outright rather than sharing the app-wide
-    // VideoCacheManager cache — this is the main content player on the ad
-    // detail screen, and sharing a decoder/texture with a feed card showing
-    // the same URL let two widgets drive one native MediaCodec instance at
-    // once, crashing with a native SIGABRT when navigating back and forth.
-    final controller = VideoPlayerController.networkUrl(
-      Uri.parse(widget.videoUrl),
-    );
-    controller.initialize().then((_) {
-      if (!mounted) {
-        controller.dispose();
-        return;
-      }
-      _controller = controller;
-      _controller.setVolume(1.0);
-      _controller.addListener(_listener);
-      setState(() {
-        _isInitialized = true;
-      });
-    });
+    WidgetsBinding.instance.addObserver(this);
+    _initController();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive) {
+      _controller?.pause();
+    }
+  }
+
+  @override
+  void didUpdateWidget(VideoPlayerWidget oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.videoUrl != widget.videoUrl) {
+      _disposeController();
+      _initController();
+    }
+  }
+
+  void _disposeController() {
+    if (_controller != null) {
+      try {
+        _controller!.removeListener(_listener);
+        _controller!.pause();
+        _controller!.dispose();
+      } catch (_) {}
+      _controller = null;
+    }
+    _isInitialized = false;
+    _isError = false;
   }
 
   @override
   void dispose() {
-    if (_isInitialized) {
-      _controller.removeListener(_listener);
-      _controller.dispose();
-    }
+    WidgetsBinding.instance.removeObserver(this);
+    _disposeController();
     super.dispose();
   }
+
+  Future<void> _initController() async {
+    final rawUrl = widget.videoUrl.trim();
+    if (rawUrl.isEmpty) {
+      if (mounted) setState(() => _isError = true);
+      return;
+    }
+
+    final resolvedUrl = ApiUrl.resolveUrl(rawUrl);
+    final uri = Uri.tryParse(resolvedUrl);
+    if (uri == null) {
+      if (mounted) setState(() => _isError = true);
+      return;
+    }
+
+    final controller = VideoPlayerController.networkUrl(uri);
+    try {
+      await controller.initialize();
+      if (!mounted) {
+        await controller.dispose();
+        return;
+      }
+      _controller = controller;
+      _controller!.setVolume(1.0);
+      _controller!.setLooping(true);
+      _controller!.addListener(_listener);
+      if (widget.autoPlay) {
+        await _controller!.play();
+      }
+      if (mounted) {
+        setState(() {
+          _isInitialized = true;
+          _isError = false;
+        });
+      }
+    } catch (e) {
+      debugPrint('VideoPlayerWidget: Error initializing $resolvedUrl: $e');
+      try {
+        await controller.dispose();
+      } catch (_) {}
+      if (mounted) {
+        setState(() {
+          _isError = true;
+          _isInitialized = false;
+        });
+      }
+    }
+  }
+
 
   String _formatDuration(Duration duration) {
     String twoDigits(int n) => n.toString().padLeft(2, '0');
@@ -68,20 +138,89 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
 
   @override
   Widget build(BuildContext context) {
-    if (!_isInitialized) {
-      return Container(
-        height: 200.sp,
-        width: double.infinity,
-        decoration: BoxDecoration(
-          color: AppColors.bgColor,
+    final resolvedThumb =
+        widget.thumbnailUrl != null && widget.thumbnailUrl!.isNotEmpty
+            ? ApiUrl.resolveUrl(widget.thumbnailUrl!)
+            : '';
+
+    if (_isError || (!_isInitialized && _controller == null)) {
+      if (!_isError && !_isInitialized) {
+        // Loading state: Show thumbnail if available with spinner overlay
+        return ClipRRect(
           borderRadius: BorderRadius.circular(12.r),
-        ),
-        child: const Center(child: CircularProgressIndicator()),
+          child: Stack(
+            fit: StackFit.expand,
+            alignment: Alignment.center,
+            children: [
+              if (resolvedThumb.isNotEmpty)
+                CachedNetworkImage(
+                  imageUrl: resolvedThumb,
+                  fit: BoxFit.cover,
+                  errorWidget: (_, __, ___) => Container(
+                    color: AppColors.bgColor,
+                    child: Icon(
+                      Icons.image_not_supported_outlined,
+                      size: 40.sp,
+                      color: AppColors.cardLightTextColor,
+                    ),
+                  ),
+                )
+              else
+                Container(color: AppColors.bgColor),
+              Center(
+                child: Container(
+                  padding: EdgeInsets.all(12.sp),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.4),
+                    shape: BoxShape.circle,
+                  ),
+                  child: SizedBox(
+                    width: 24.sp,
+                    height: 24.sp,
+                    child: const CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      }
+
+      // Error state: Show thumbnail image if available
+      return ClipRRect(
+        borderRadius: BorderRadius.circular(12.r),
+        child: resolvedThumb.isNotEmpty
+            ? CachedNetworkImage(
+                imageUrl: resolvedThumb,
+                fit: BoxFit.cover,
+                errorWidget: (_, __, ___) => Container(
+                  color: AppColors.bgColor,
+                  child: Icon(
+                    Icons.broken_image_outlined,
+                    size: 40.sp,
+                    color: AppColors.cardLightTextColor,
+                  ),
+                ),
+              )
+            : Container(
+                color: AppColors.bgColor,
+                child: Center(
+                  child: Icon(
+                    Icons.videocam_off_outlined,
+                    size: 40.sp,
+                    color: AppColors.cardLightTextColor,
+                  ),
+                ),
+              ),
       );
     }
 
-    final position = _controller.value.position;
-    final duration = _controller.value.duration;
+    final controller = _controller!;
+    final position = controller.value.position;
+    final duration = controller.value.duration;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(12.r),
@@ -92,9 +231,13 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             child: FittedBox(
               fit: BoxFit.cover,
               child: SizedBox(
-                width: _controller.value.size.width,
-                height: _controller.value.size.height,
-                child: VideoPlayer(_controller),
+                width: controller.value.size.width > 0
+                    ? controller.value.size.width
+                    : 16,
+                height: controller.value.size.height > 0
+                    ? controller.value.size.height
+                    : 9,
+                child: VideoPlayer(controller),
               ),
             ),
           ),
@@ -102,13 +245,13 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {
-                _controller.value.isPlaying
-                    ? _controller.pause()
-                    : _controller.play();
+                controller.value.isPlaying
+                    ? controller.pause()
+                    : controller.play();
               },
               child: Container(
                 color: Colors.black.withValues(
-                  alpha: _controller.value.isPlaying ? 0.0 : 0.3,
+                  alpha: controller.value.isPlaying ? 0.0 : 0.3,
                 ),
               ),
             ),
@@ -134,7 +277,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
               ),
             ),
           ),
-          if (!_controller.value.isPlaying)
+          if (!controller.value.isPlaying)
             IgnorePointer(
               child: Padding(
                 padding: EdgeInsets.only(
@@ -186,13 +329,16 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                     height: Responsive.isTablet(context) ? 20.sp : 16.sp,
                     child: SliderTheme(
                       data: SliderTheme.of(context).copyWith(
-                        trackHeight: Responsive.isTablet(context) ? 3.5.sp : 2.sp,
+                        trackHeight:
+                            Responsive.isTablet(context) ? 3.5.sp : 2.sp,
                         thumbShape: RoundSliderThumbShape(
-                          enabledThumbRadius: Responsive.isTablet(context) ? 6.r : 5.r,
+                          enabledThumbRadius:
+                              Responsive.isTablet(context) ? 6.r : 5.r,
                           elevation: 0,
                         ),
                         overlayShape: RoundSliderOverlayShape(
-                          overlayRadius: Responsive.isTablet(context) ? 12.r : 10.r,
+                          overlayRadius:
+                              Responsive.isTablet(context) ? 12.r : 10.r,
                         ),
                         activeTrackColor: AppColors.stepperTextColor,
                         inactiveTrackColor: AppColors.whiteColor.withValues(
@@ -212,7 +358,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                             ? duration.inMilliseconds.toDouble()
                             : 1.0,
                         onChanged: (value) {
-                          _controller.seekTo(
+                          controller.seekTo(
                             Duration(milliseconds: value.toInt()),
                           );
                         },
@@ -229,40 +375,46 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                     children: [
                       GestureDetector(
                         onTap: () {
-                          _controller.value.isPlaying
-                              ? _controller.pause()
-                              : _controller.play();
+                          controller.value.isPlaying
+                              ? controller.pause()
+                              : controller.play();
                         },
                         child: Icon(
-                          _controller.value.isPlaying
+                          controller.value.isPlaying
                               ? Icons.pause_rounded
                               : Icons.play_arrow_rounded,
                           color: Colors.white,
                           size: Responsive.isTablet(context) ? 24.sp : 22.sp,
                         ),
                       ),
-                      SizedBox(width: Responsive.isTablet(context) ? 12.sp : 9.sp),
+                      SizedBox(
+                        width: Responsive.isTablet(context) ? 12.sp : 9.sp,
+                      ),
                       GestureDetector(
                         onTap: () {
-                          _controller.setVolume(
-                            _controller.value.volume > 0 ? 0 : 1,
+                          controller.setVolume(
+                            controller.value.volume > 0 ? 0 : 1,
                           );
                         },
                         child: Icon(
-                          _controller.value.volume > 0
+                          controller.value.volume > 0
                               ? Icons.volume_up_rounded
                               : Icons.volume_off_rounded,
                           color: Colors.white,
                           size: Responsive.isTablet(context) ? 24.sp : 22.sp,
                         ),
                       ),
-                      SizedBox(width: Responsive.isTablet(context) ? 12.sp : 9.sp),
+                      SizedBox(
+                        width: Responsive.isTablet(context) ? 12.sp : 9.sp,
+                      ),
                       Flexible(
                         child: Text(
                           '${_formatDuration(position)} / ${_formatDuration(duration)}',
                           style: AppTextStyles.cardText.copyWith(
                             color: Colors.white,
-                            fontSize: Responsive.isTablet(context) ? 13.sp : 12.sp,
+                            fontSize: Responsive.isTablet(context)
+                                ? 13.sp
+                                : 12.sp,
                             fontWeight: FontWeight.w600,
                           ),
                           overflow: TextOverflow.ellipsis,
@@ -271,13 +423,10 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                       const Spacer(),
                       GestureDetector(
                         onTap: () async {
-                          // Pause inline player before going fullscreen.
                           final positionBeforeFullscreen =
-                              _controller.value.position;
-                          _controller.pause();
+                              controller.value.position;
+                          controller.pause();
 
-                          // rootNavigator: true pushes ABOVE the tab bar
-                          // (escapes the nested PersistentTabView navigator).
                           await Navigator.of(context, rootNavigator: true).push(
                             MaterialPageRoute(
                               builder: (_) => _FullscreenVideoPage(
@@ -287,8 +436,10 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget> {
                             ),
                           );
 
-                          // Resume inline player from where fullscreen left off.
-                          _controller.seekTo(positionBeforeFullscreen);
+                          controller.seekTo(positionBeforeFullscreen);
+                          if (widget.autoPlay) {
+                            controller.play();
+                          }
                         },
                         child: Icon(
                           Icons.fullscreen_rounded,
@@ -324,26 +475,43 @@ class _FullscreenVideoPage extends StatefulWidget {
 }
 
 class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
-  late VideoPlayerController _controller;
+  VideoPlayerController? _controller;
   bool _isInitialized = false;
 
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl))
-      ..initialize().then((_) {
-        _controller.seekTo(widget.startPosition);
-        _controller.play();
+    final resolvedUrl = ApiUrl.resolveUrl(widget.videoUrl);
+    final uri = Uri.tryParse(resolvedUrl);
+    if (uri != null) {
+      final controller = VideoPlayerController.networkUrl(uri);
+      controller.initialize().then((_) {
+        if (!mounted) {
+          controller.dispose();
+          return;
+        }
+        _controller = controller;
+        _controller!.seekTo(widget.startPosition);
+        _controller!.setLooping(true);
+        _controller!.play();
+        _controller!.addListener(_listener);
         setState(() => _isInitialized = true);
+      }).catchError((e) {
+        debugPrint('Fullscreen video error: $e');
       });
-    _controller.addListener(() {
-      if (mounted) setState(() {});
-    });
+    }
+  }
+
+  void _listener() {
+    if (mounted) setState(() {});
   }
 
   @override
   void dispose() {
-    _controller.dispose();
+    if (_controller != null) {
+      _controller!.removeListener(_listener);
+      _controller!.dispose();
+    }
     super.dispose();
   }
 
@@ -356,35 +524,37 @@ class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
 
   @override
   Widget build(BuildContext context) {
+    final controller = _controller;
+
     return Scaffold(
       backgroundColor: Colors.black,
       body: SafeArea(
         child: Stack(
           alignment: Alignment.center,
           children: [
-            if (_isInitialized)
+            if (_isInitialized && controller != null)
               Center(
                 child: AspectRatio(
-                  aspectRatio: _controller.value.aspectRatio,
-                  child: VideoPlayer(_controller),
+                  aspectRatio: controller.value.aspectRatio,
+                  child: VideoPlayer(controller),
                 ),
               )
             else
               const CircularProgressIndicator(color: Colors.white),
 
             // Tap anywhere to play/pause
-            if (_isInitialized)
+            if (_isInitialized && controller != null)
               Positioned.fill(
                 child: GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: () => _controller.value.isPlaying
-                      ? _controller.pause()
-                      : _controller.play(),
+                  onTap: () => controller.value.isPlaying
+                      ? controller.pause()
+                      : controller.play(),
                 ),
               ),
 
             // Controls bar at the bottom
-            if (_isInitialized)
+            if (_isInitialized && controller != null)
               Positioned(
                 bottom: 16,
                 left: 16,
@@ -393,7 +563,7 @@ class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     VideoProgressIndicator(
-                      _controller,
+                      controller,
                       allowScrubbing: true,
                       padding: const EdgeInsets.symmetric(vertical: 6),
                       colors: VideoProgressColors(
@@ -406,11 +576,11 @@ class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
                     Row(
                       children: [
                         GestureDetector(
-                          onTap: () => _controller.value.isPlaying
-                              ? _controller.pause()
-                              : _controller.play(),
+                          onTap: () => controller.value.isPlaying
+                              ? controller.pause()
+                              : controller.play(),
                           child: Icon(
-                            _controller.value.isPlaying
+                            controller.value.isPlaying
                                 ? Icons.pause_rounded
                                 : Icons.play_arrow_rounded,
                             color: Colors.white,
@@ -419,11 +589,11 @@ class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
                         ),
                         const SizedBox(width: 10),
                         GestureDetector(
-                          onTap: () => _controller.setVolume(
-                            _controller.value.volume > 0 ? 0 : 1,
+                          onTap: () => controller.setVolume(
+                            controller.value.volume > 0 ? 0 : 1,
                           ),
                           child: Icon(
-                            _controller.value.volume > 0
+                            controller.value.volume > 0
                                 ? Icons.volume_up_rounded
                                 : Icons.volume_off_rounded,
                             color: Colors.white,
@@ -432,7 +602,7 @@ class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
                         ),
                         const SizedBox(width: 8),
                         Text(
-                          '${_fmt(_controller.value.position)} / ${_fmt(_controller.value.duration)}',
+                          '${_fmt(controller.value.position)} / ${_fmt(controller.value.duration)}',
                           style: const TextStyle(
                             color: Colors.white,
                             fontSize: 12,

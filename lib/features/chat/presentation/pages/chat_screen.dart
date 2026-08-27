@@ -425,6 +425,74 @@ class _ChatScreenState extends State<ChatScreen> {
               );
             }
 
+            // In Buying tab, render each conversation as an individual card (as shown in design)
+            if (_selectedTabIndex == 1) {
+              return ListView.builder(
+                padding: EdgeInsets.fromLTRB(
+                  (isTablet || Responsive.isTablet(context)) ? 0 : 16.sp,
+                  10.sp,
+                  (isTablet || Responsive.isTablet(context)) ? 0 : 16.sp,
+                  120.sp,
+                ),
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: inboxes.length,
+                itemBuilder: (context, index) {
+                  final inbox = inboxes[index];
+                  final isSelling = inbox.sellerId == myUserId;
+                  final otherName = isSelling ? inbox.buyerName : inbox.sellerName;
+                  final initial = _getUserInitials(otherName);
+                  final avatarColor = _getAvatarColor(otherName);
+                  final totalUnread = _getParsedUnread(inbox, myUserId, isSelling);
+                  final otherUserId = isSelling ? inbox.buyerId : inbox.sellerId;
+
+                  final chatItemData = ChatItemData(
+                    imageUrl: inbox.adImage,
+                    title: inbox.suggestedTitle,
+                    price: inbox.price,
+                    category: inbox.category,
+                    userName: otherName.isEmpty ? 'User' : otherName,
+                    userInitials: initial,
+                    avatarColor: avatarColor,
+                    isOnline: _onlineUserIds.contains(otherUserId),
+                    time: _formatDate(inbox.lastMessageTime),
+                    unreadCount: totalUnread,
+                  );
+
+                  return ChatItemWidget(
+                    data: chatItemData,
+                    adId: inbox.adId,
+                    roomId: inbox.id,
+                    otherUserId: otherUserId,
+                    onChatSelected: (adId, sellerName, roomId, otherUserId) {
+                      if (roomId != null) {
+                        setState(() => _liveUnreadCounts[roomId] = 0);
+                      }
+                      if (isTablet || Responsive.isTablet(context)) {
+                        setState(() {
+                          _selectedAdId = adId;
+                          _selectedSellerName = sellerName;
+                          _selectedRoomId = roomId;
+                          _selectedOtherUserId = otherUserId;
+                        });
+                      } else {
+                        Navigator.of(context, rootNavigator: true).push(
+                          MaterialPageRoute(
+                            builder: (_) => ConversationScreen(
+                              adId: adId,
+                              sellerName: sellerName,
+                              roomId: roomId,
+                              otherUserId: otherUserId,
+                            ),
+                          ),
+                        );
+                      }
+                    },
+                  );
+                },
+              );
+            }
+
             return ListView.builder(
               padding: EdgeInsets.fromLTRB(
                 (isTablet || Responsive.isTablet(context)) ? 0 : 16.sp,
@@ -439,34 +507,14 @@ class _ChatScreenState extends State<ChatScreen> {
                 final adId = groupKeys[index];
                 final adInboxes = groupedInboxes[adId]!;
 
-                int getParsedUnread(dynamic inbox, String myUserId, bool isSelling) {
-                  int parsed = 0;
-                  final dynamic rawUnread = inbox.unreadCount;
-                  if (rawUnread != null) {
-                    if (rawUnread is int) {
-                      parsed = rawUnread;
-                    } else if (rawUnread is Map) {
-                      if (rawUnread.containsKey(myUserId)) {
-                        parsed = int.tryParse(rawUnread[myUserId].toString()) ?? 0;
-                      } else {
-                        final roleKey = isSelling ? 'seller' : 'buyer';
-                        if (rawUnread.containsKey(roleKey)) {
-                          parsed = int.tryParse(rawUnread[roleKey].toString()) ?? 0;
-                        }
-                      }
-                    } else {
-                      parsed = int.tryParse(rawUnread.toString()) ?? 0;
-                    }
-                  }
-                  return parsed + (_liveUnreadCounts[inbox.id] ?? 0);
-                }
-
                 if (adInboxes.length == 1) {
                   final inbox = adInboxes.first;
                   final isSelling = inbox.sellerId == myUserId;
                   final otherName = isSelling ? inbox.buyerName : inbox.sellerName;
-                  final initial = otherName.isNotEmpty ? otherName[0].toUpperCase() : 'U';
-                  final totalUnread = getParsedUnread(inbox, myUserId, isSelling);
+                  final initial = _getUserInitials(otherName);
+                  final avatarColor = _getAvatarColor(otherName);
+                  final totalUnread = _getParsedUnread(inbox, myUserId, isSelling);
+                  final otherUserId = isSelling ? inbox.buyerId : inbox.sellerId;
 
                   final chatItemData = ChatItemData(
                     imageUrl: inbox.adImage,
@@ -475,8 +523,8 @@ class _ChatScreenState extends State<ChatScreen> {
                     category: inbox.category,
                     userName: otherName.isEmpty ? 'User' : otherName,
                     userInitials: initial,
-                    avatarColor: const Color(0xFF8B5CF6),
-                    isOnline: _onlineUserIds.contains(isSelling ? inbox.buyerId : inbox.sellerId),
+                    avatarColor: avatarColor,
+                    isOnline: _onlineUserIds.contains(otherUserId),
                     time: _formatDate(inbox.lastMessageTime),
                     unreadCount: totalUnread,
                   );
@@ -485,7 +533,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     data: chatItemData,
                     adId: inbox.adId,
                     roomId: inbox.id,
-                    otherUserId: isSelling ? inbox.buyerId : inbox.sellerId,
+                    otherUserId: otherUserId,
                     onChatSelected: (adId, sellerName, roomId, otherUserId) {
                       if (roomId != null) {
                         setState(() => _liveUnreadCounts[roomId] = 0);
@@ -516,8 +564,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   final threads = adInboxes.map((inbox) {
                     final isSelling = inbox.sellerId == myUserId;
                     final otherName = isSelling ? inbox.buyerName : inbox.sellerName;
-                    final initial = otherName.isNotEmpty ? otherName[0].toUpperCase() : 'U';
-                    final totalUnread = getParsedUnread(inbox, myUserId, isSelling);
+                    final initial = _getUserInitials(otherName);
+                    final avatarColor = _getAvatarColor(otherName);
+                    final totalUnread = _getParsedUnread(inbox, myUserId, isSelling);
                     final otherId = isSelling ? inbox.buyerId : inbox.sellerId;
 
                     return ThreadItemData(
@@ -526,7 +575,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       otherUserId: otherId,
                       userName: otherName.isEmpty ? 'User' : otherName,
                       userInitials: initial,
-                      avatarColor: const Color(0xFF8B5CF6),
+                      avatarColor: avatarColor,
                       isOnline: _onlineUserIds.contains(otherId),
                       lastMessage: inbox.lastMessage ?? '',
                       time: _formatDate(inbox.lastMessageTime),
@@ -577,6 +626,53 @@ class _ChatScreenState extends State<ChatScreen> {
         },
       ),
     );
+  }
+
+  int _getParsedUnread(dynamic inbox, String myUserId, bool isSelling) {
+    int parsed = 0;
+    final dynamic rawUnread = inbox.unreadCount;
+    if (rawUnread != null) {
+      if (rawUnread is int) {
+        parsed = rawUnread;
+      } else if (rawUnread is Map) {
+        if (rawUnread.containsKey(myUserId)) {
+          parsed = int.tryParse(rawUnread[myUserId].toString()) ?? 0;
+        } else {
+          final roleKey = isSelling ? 'seller' : 'buyer';
+          if (rawUnread.containsKey(roleKey)) {
+            parsed = int.tryParse(rawUnread[roleKey].toString()) ?? 0;
+          }
+        }
+      } else {
+        parsed = int.tryParse(rawUnread.toString()) ?? 0;
+      }
+    }
+    return parsed + (_liveUnreadCounts[inbox.id] ?? 0);
+  }
+
+  String _getUserInitials(String name) {
+    final trimmed = name.trim();
+    if (trimmed.isEmpty) return 'U';
+    final parts = trimmed.split(RegExp(r'\s+'));
+    if (parts.length >= 2 && parts[0].isNotEmpty && parts[1].isNotEmpty) {
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    }
+    return trimmed.substring(0, trimmed.length >= 2 ? 2 : 1).toUpperCase();
+  }
+
+  Color _getAvatarColor(String name) {
+    const colors = [
+      Color(0xFF8B5CF6), // Purple
+      Color(0xFF3B82F6), // Blue
+      Color(0xFF10B981), // Green
+      Color(0xFFF59E0B), // Orange
+      Color(0xFFEC4899), // Pink
+      Color(0xFF6366F1), // Indigo
+      Color(0xFF14B8A6), // Teal
+    ];
+    if (name.isEmpty) return colors[0];
+    final hash = name.codeUnits.fold(0, (prev, elem) => prev + elem);
+    return colors[hash % colors.length];
   }
 
   String _formatDate(String dateString) {

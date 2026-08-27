@@ -22,6 +22,8 @@ import 'package:cell_it/features/home/presentation/widgets/feed_skeleton.dart';
 import 'package:cell_it/features/home/presentation/widgets/feed_error.dart';
 
 import 'package:cell_it/features/home/presentation/pages/category_products_screen.dart';
+import 'package:cell_it/core/utils/category_mapping.dart';
+import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 
 class HomeScreen extends StatefulWidget {
   final void Function(int)? onNavigateTab;
@@ -113,16 +115,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 HomeBannerCarousel(),
                 HomeCategoriesSection(
                   onCategoryTapped: (categoryName) {
-                    final state = _bloc.state;
-                    if (state is HomeFeedLoaded) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) =>
-                              SearchScreen(initialCategory: categoryName),
-                        ),
-                      );
-                    }
+                    debugPrint('📱 [HOME CATEGORY TAPPED]: "$categoryName"');
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) =>
+                            SearchScreen(initialCategory: categoryName),
+                      ),
+                    );
                   },
                 ),
 

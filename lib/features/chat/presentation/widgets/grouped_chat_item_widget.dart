@@ -108,7 +108,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                           AppImages.notfound,
                           width: imgSize,
                           height: imgSize,
-                         // fit: BoxFit.cover,
+                          fit: BoxFit.cover,
                         ),
                       )
                     : Image.asset(
@@ -117,7 +117,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                             : data.imageUrl,
                         width: imgSize,
                         height: imgSize,
-                        //fit: BoxFit.cover,
+                        fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) {
                           return Container(
                             width: imgSize,

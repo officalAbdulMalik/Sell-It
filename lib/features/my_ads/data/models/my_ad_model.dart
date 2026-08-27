@@ -42,17 +42,28 @@ class MyAdModel {
   });
 
   factory MyAdModel.fromJson(Map<String, dynamic> json) {
+    final mediaJson = json['media'];
+    final aiAnalysisJson = json['aiAnalysis'];
     return MyAdModel(
-      id: json['id'] ?? '',
+      id: json['id'] ?? json['adId'] ?? json['_id'] ?? '',
       title: json['title'] ?? 'No Title',
       price: json['price'] ?? 'N/A',
       location: json['location'] ?? '',
       date: json['date'] ?? '',
       category: json['category'] ?? 'Uncategorized',
       adNumber: json['adNumber'] ?? '',
-      imageUrl: json['imageUrl'] ?? json['thumbnailUrl'] ?? '',
-      videoUrl: json['videoUrl'],
-      thumbnailUrl: json['thumbnailUrl'],
+      imageUrl: json['imageUrl'] ??
+          (mediaJson is Map ? (mediaJson['thumbnail'] ?? mediaJson['thumbnailUrl'])?.toString() : null) ??
+          json['thumbnailUrl'] ??
+          '',
+      videoUrl: (mediaJson is Map ? (mediaJson['video'] ?? mediaJson['videoUrl'])?.toString() : null) ??
+          json['videoUrl']?.toString() ??
+          json['video']?.toString() ??
+          json['video_url']?.toString() ??
+          (aiAnalysisJson is Map ? (aiAnalysisJson['videoUrl'] ?? aiAnalysisJson['video'])?.toString() : null),
+      thumbnailUrl: (mediaJson is Map ? (mediaJson['thumbnail'] ?? mediaJson['thumbnailUrl'])?.toString() : null) ??
+          json['thumbnailUrl']?.toString() ??
+          json['thumbnail']?.toString(),
       status: json['status'] ?? 'active',
       badge: json['badge'],
       condition: json['condition'],

@@ -418,6 +418,7 @@ class _SearchScreenState extends State<SearchScreen> {
       padding: EdgeInsets.only(right: isLast ? 0 : 12.sp),
       child: GestureDetector(
         onTap: () {
+          debugPrint('🔍 [SEARCH CATEGORY SELECTED]: "$categoryName"');
           _searchBloc.add(SearchFilterApplied({'category': categoryName}));
         },
         behavior: HitTestBehavior.opaque,

@@ -194,11 +194,16 @@ class MyAdItemModel {
           ? (userIdJson['_id']?.toString() ?? '')
           : userIdJson?.toString() ?? '',
       videoUrl:
-          (mediaJson is Map ? mediaJson['video']?.toString() : null) ??
-          json['videoUrl']?.toString(),
+          (mediaJson is Map ? (mediaJson['video'] ?? mediaJson['videoUrl'])?.toString() : null) ??
+          json['videoUrl']?.toString() ??
+          json['video']?.toString() ??
+          json['video_url']?.toString() ??
+          (aiAnalysisJson is Map ? (aiAnalysisJson['videoUrl'] ?? aiAnalysisJson['video'])?.toString() : null),
       thumbnailUrl:
-          (mediaJson is Map ? mediaJson['thumbnail']?.toString() : null) ??
-          json['thumbnailUrl']?.toString(),
+          (mediaJson is Map ? (mediaJson['thumbnail'] ?? mediaJson['thumbnailUrl'])?.toString() : null) ??
+          json['thumbnailUrl']?.toString() ??
+          json['thumbnail']?.toString() ??
+          json['imageUrl']?.toString(),
       extractedImages: List<String>.from(json['extractedImages'] ?? []),
       status: json['status'] ?? 'active',
       clickCount: json['clickCount'] ?? 0,

@@ -71,6 +71,29 @@ class NotificationService {
     );
 
     // ----------------------------------------------------------
+    // RETRIEVE & PRINT FCM TOKEN
+    // ----------------------------------------------------------
+    try {
+      final String? fcmToken = await _firebaseMessaging.getToken();
+      debugPrint('════════════════════════════════════════════════════════════════');
+      debugPrint('🔥 [FCM TOKEN]: $fcmToken');
+      debugPrint('════════════════════════════════════════════════════════════════');
+      log('FCM Token: $fcmToken');
+      // Sync with backend if logged in
+      syncFcmToken();
+    } catch (e) {
+      debugPrint('❌ Error getting FCM token: $e');
+    }
+
+    _firebaseMessaging.onTokenRefresh.listen((newToken) {
+      debugPrint('════════════════════════════════════════════════════════════════');
+      debugPrint('🔥 [FCM TOKEN REFRESHED]: $newToken');
+      debugPrint('════════════════════════════════════════════════════════════════');
+      log('FCM Token Refreshed: $newToken');
+      syncFcmToken();
+    });
+
+    // ----------------------------------------------------------
     // 2. INITIALIZATION SETTINGS FOR ANDROID
     // ----------------------------------------------------------
 
@@ -479,6 +502,54 @@ class NotificationService {
           'navigatorKey.currentState is null',
         );
       }
+    }
+  }
+
+  // ============================================================
+  // GET & SYNC FCM TOKEN
+  // ============================================================
+
+  Future<String?> getFcmToken() async {
+    try {
+      final token = await _firebaseMessaging.getToken();
+      return token;
+    } catch (e) {
+      log('Error getting FCM token: $e');
+      return null;
+    }
+  }
+
+  Future<void> syncFcmToken() async {
+    try {
+      final authToken = TokenManager.instance.getToken() ??
+          SharedPref.instance.getToken();
+      if (authToken == null || authToken.isEmpty) {
+        log('No auth token found, skipping FCM token sync to backend');
+        return;
+      }
+
+      final fcmToken = await _firebaseMessaging.getToken();
+      if (fcmToken == null || fcmToken.isEmpty) {
+        log('FCM token is null, skipping sync');
+        return;
+      }
+
+      log('Syncing FCM token to backend: $fcmToken');
+      final response = await http.post(
+        Uri.parse(ApiUrl.userFcmToken),
+        headers: {
+          'Authorization': 'Bearer $authToken',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'token': fcmToken,
+          'fcmToken': fcmToken,
+          'deviceToken': fcmToken,
+        }),
+      );
+      log('FCM token backend response: ${response.statusCode} - ${response.body}');
+    } catch (e) {
+      log('Error syncing FCM token: $e');
     }
   }
 }

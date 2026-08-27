@@ -1,5 +1,7 @@
+import 'package:flutter/foundation.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
+import 'package:cell_it/core/utils/category_mapping.dart';
 import 'package:cell_it/data/network/network_api_services.dart';
 import 'package:cell_it/features/search/data/models/search_response_model.dart';
 import 'package:cell_it/features/search/data/models/recent_search_model.dart';
@@ -24,17 +26,24 @@ class SearchRepository {
   }) async {
     final token = TokenManager.instance.getToken();
 
+    final String? backendCategory = category != null && category.isNotEmpty
+        ? CategoryMapping.getBackendCategory(category)
+        : null;
+
     // Build query parameters
     final Map<String, String> queryParams = {};
     if (query != null && query.isNotEmpty) queryParams['q'] = query;
-    if (category != null && category.isNotEmpty)
-      queryParams['category'] = category;
+    if (backendCategory != null && backendCategory.isNotEmpty) {
+      queryParams['category'] = backendCategory;
+    }
     if (minPrice != null) queryParams['minPrice'] = minPrice.toString();
     if (maxPrice != null) queryParams['maxPrice'] = maxPrice.toString();
-    if (condition != null && condition.isNotEmpty)
+    if (condition != null && condition.isNotEmpty) {
       queryParams['condition'] = condition;
-    if (postedWithin != null && postedWithin.isNotEmpty)
+    }
+    if (postedWithin != null && postedWithin.isNotEmpty) {
       queryParams['postedWithin'] = postedWithin;
+    }
     if (lat != null) queryParams['lat'] = lat.toString();
     if (lng != null) queryParams['lng'] = lng.toString();
     if (radius != null) queryParams['radius'] = radius.toString();
@@ -42,20 +51,60 @@ class SearchRepository {
     queryParams['page'] = page.toString();
     queryParams['limit'] = limit.toString();
 
-    // Use the marketplace/feed endpoint when filtering by category only (no text query)
-    // because /search doesn't properly filter by category
-    final String baseEndpoint =
-        (category != null &&
-            category.isNotEmpty &&
-            (query == null || query.isEmpty))
-        ? ApiUrl.getMarketplaceFeed
-        : ApiUrl.search;
-
+    const String baseEndpoint = ApiUrl.search;
     final uri = Uri.parse(baseEndpoint).replace(queryParameters: queryParams);
+
+    debugPrint('🌐 [SEARCH API REQUEST]');
+    debugPrint('   URL: ${uri.toString()}');
+    debugPrint('   UI Category: "$category" | Backend Category: "$backendCategory"');
+    debugPrint('   Query: "$query" | Query Params: $queryParams');
 
     final response = await _api.getApiAuthorized(uri.toString(), token ?? '');
 
-    return SearchResponseModel.fromJson(response as Map<String, dynamic>);
+    debugPrint('📥 [SEARCH API RESPONSE RECEIVED]:');
+    if (response is Map) {
+      debugPrint('   Success: ${response['success']}');
+      if (response.containsKey('ads')) {
+        debugPrint('   ads count: ${(response['ads'] as List?)?.length ?? 0}');
+      }
+      if (response.containsKey('recentlyViewed')) {
+        debugPrint('   recentlyViewed count: ${(response['recentlyViewed'] as List?)?.length ?? 0}');
+      }
+      if (response.containsKey('popularProducts')) {
+        debugPrint('   popularProducts count: ${(response['popularProducts'] as List?)?.length ?? 0}');
+      }
+      debugPrint('   Response Data: $response');
+    } else {
+      debugPrint('   Raw Response: $response');
+    }
+
+    final model = SearchResponseModel.fromJson(response as Map<String, dynamic>);
+    debugPrint('📦 [SEARCH MODEL PARSED]: Total items parsed = ${model.ads.length}');
+
+    if (category != null && category.isNotEmpty && model.ads.isNotEmpty) {
+      final filteredAds = model.ads
+          .where((item) => CategoryMapping.matchesCategory(item.category, category))
+          .toList();
+
+      debugPrint('🎯 [CATEGORY FILTER]: Filtered from ${model.ads.length} to ${filteredAds.length} matching "$category"');
+      for (final ad in filteredAds) {
+        debugPrint(
+          '     - Matched Ad: "${ad.aiAnalysis.suggestedTitle}" (category: "${ad.category}")',
+        );
+      }
+
+      if (filteredAds.isNotEmpty) {
+        return SearchResponseModel(
+          success: model.success,
+          total: filteredAds.length,
+          page: model.page,
+          totalPages: 1,
+          ads: filteredAds,
+        );
+      }
+    }
+
+    return model;
   }
 
   Future<List<RecentSearchModel>> getRecentSearches() async {

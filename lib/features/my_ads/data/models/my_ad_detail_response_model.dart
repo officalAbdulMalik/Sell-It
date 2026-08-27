@@ -72,11 +72,16 @@ class MyAdDetailDataModel {
           ? AdUserModel.fromJson(json['userId'])
           : null,
       videoUrl:
-          (mediaJson is Map ? mediaJson['video']?.toString() : null) ??
-          json['videoUrl']?.toString(),
+          (mediaJson is Map ? (mediaJson['video'] ?? mediaJson['videoUrl'])?.toString() : null) ??
+          json['videoUrl']?.toString() ??
+          json['video']?.toString() ??
+          json['video_url']?.toString() ??
+          (aiAnalysisJson is Map ? (aiAnalysisJson['videoUrl'] ?? aiAnalysisJson['video'])?.toString() : null),
       thumbnailUrl:
-          (mediaJson is Map ? mediaJson['thumbnail']?.toString() : null) ??
-          json['thumbnailUrl']?.toString(),
+          (mediaJson is Map ? (mediaJson['thumbnail'] ?? mediaJson['thumbnailUrl'])?.toString() : null) ??
+          json['thumbnailUrl']?.toString() ??
+          json['thumbnail']?.toString() ??
+          json['imageUrl']?.toString(),
       location: json['location'] is String
           ? json['location']
           : (json['city'] as String? ??

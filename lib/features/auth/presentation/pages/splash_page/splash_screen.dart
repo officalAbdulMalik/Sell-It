@@ -18,6 +18,7 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    NotificationService().syncFcmToken();
 
     Timer(const Duration(seconds: 3), () async {
       if (mounted) {
