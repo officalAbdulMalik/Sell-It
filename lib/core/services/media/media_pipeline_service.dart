@@ -142,61 +142,58 @@ class MediaPipelineService {
       closeStage(MediaPipelineStage.probing);
 
       // ── 2. Compress ─────────────────────────────────────────────────────
-      // Skipped for now — the original file is used as-is. Left commented
-      // out (not deleted) so it's easy to switch back on.
+      // Not optional, even though it costs time: this is what normalizes
+      // whatever the camera produced (HEVC, high bitrate, 4K, odd rotation
+      // metadata) into a broadly-compatible H.264 file. Skipping it fed raw
+      // camera output straight to playback, which crashed some Android
+      // devices' hardware decoder with a native SIGABRT in MediaCodec_loop —
+      // not something catchable from Dart, so this has to happen up front.
       _runner.ensureActive();
       report(MediaPipelineStage.compressing, 0);
-      final outcome = CompressionOutcome(
-        outputPath: source.path,
-        transcoded: false,
-        encoder: 'skip',
-        summary: 'Compression skipped: using the original file as-is.',
+      final compressedPath = workspace.file('compressed.mp4');
+      var outcome = await _compressor.compress(
+        source: source,
+        outputPath: compressedPath,
+        config: config,
+        onProgress: (fraction) =>
+            report(MediaPipelineStage.compressing, fraction),
       );
-      final output = source;
-      // final compressedPath = workspace.file('compressed.mp4');
-      // var outcome = await _compressor.compress(
-      //   source: source,
-      //   outputPath: compressedPath,
-      //   config: config,
-      //   onProgress: (fraction) =>
-      //       report(MediaPipelineStage.compressing, fraction),
-      // );
-      // var output = await _probe.probe(outcome.outputPath);
-      //
-      // // A re-encode that ends up bigger than the source is a loss on both
-      // // counts. When the source is already H.264 it can simply be remuxed.
-      // if (outcome.transcoded &&
-      //     output.sizeBytes >= source.sizeBytes &&
-      //     source.bitrate > 0 &&
-      //     !source.isHdr &&
-      //     source.videoCodec.toLowerCase() == 'h264') {
-      //   final passthroughPath = workspace.file('passthrough.mp4');
-      //   await _compressor.compress(
-      //     source: source,
-      //     outputPath: passthroughPath,
-      //     config: config.copyWith(
-      //       maxLongSide: source.longestSide,
-      //       passthroughMaxBitrate: source.bitrate + 1,
-      //       maxFrameRate: source.frameRate.ceil() + 2,
-      //     ),
-      //   );
-      //   outcome = CompressionOutcome(
-      //     outputPath: passthroughPath,
-      //     transcoded: false,
-      //     encoder: 'copy',
-      //     summary:
-      //         'Kept the original stream: re-encoding produced a larger file.',
-      //   );
-      //   output = await _probe.probe(passthroughPath);
-      //
-      //   // The discarded re-encode would otherwise sit in the workspace
-      //   // until the 24 hour sweep.
-      //   try {
-      //     await File(compressedPath).delete();
-      //   } catch (_) {
-      //     // Not worth surfacing.
-      //   }
-      // }
+      var output = await _probe.probe(outcome.outputPath);
+
+      // A re-encode that ends up bigger than the source is a loss on both
+      // counts. When the source is already H.264 it can simply be remuxed.
+      if (outcome.transcoded &&
+          output.sizeBytes >= source.sizeBytes &&
+          source.bitrate > 0 &&
+          !source.isHdr &&
+          source.videoCodec.toLowerCase() == 'h264') {
+        final passthroughPath = workspace.file('passthrough.mp4');
+        await _compressor.compress(
+          source: source,
+          outputPath: passthroughPath,
+          config: config.copyWith(
+            maxLongSide: source.longestSide,
+            passthroughMaxBitrate: source.bitrate + 1,
+            maxFrameRate: source.frameRate.ceil() + 2,
+          ),
+        );
+        outcome = CompressionOutcome(
+          outputPath: passthroughPath,
+          transcoded: false,
+          encoder: 'copy',
+          summary:
+              'Kept the original stream: re-encoding produced a larger file.',
+        );
+        output = await _probe.probe(passthroughPath);
+
+        // The discarded re-encode would otherwise sit in the workspace until
+        // the 24 hour sweep.
+        try {
+          await File(compressedPath).delete();
+        } catch (_) {
+          // Not worth surfacing.
+        }
+      }
 
       report(MediaPipelineStage.compressing, 1);
       closeStage(MediaPipelineStage.compressing);

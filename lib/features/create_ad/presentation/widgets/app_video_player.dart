@@ -4,7 +4,6 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:video_player/video_player.dart';
-import 'package:cell_it/core/services/video_cache_manager.dart';
 
 /// A fully functional video player widget.
 ///
@@ -56,22 +55,22 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
 
   Future<void> _initController() async {
     try {
-      VideoPlayerController controller;
-      if (widget.videoPath != null) {
-        controller = VideoPlayerController.file(
-          File(widget.videoPath!),
-        );
-        await controller.initialize();
-        await controller.setVolume(1.0);
-      } else {
-        controller = await VideoCacheManager().getController(widget.videoUrl!);
-        await controller.setVolume(1.0);
-      }
+      // Owns its controller outright rather than sharing the app-wide
+      // VideoCacheManager cache. That cache exists for feed thumbnails
+      // (AutoPlayVideoPreview), where many widgets legitimately share one
+      // controller per URL; this player is the "main content" video on
+      // screens like ad details, and sharing a decoder/texture with a feed
+      // card showing the same URL let two widgets drive the same native
+      // MediaCodec instance at once — repeatedly opening/closing the ad and
+      // toggling playback crashed with a native SIGABRT in MediaCodec_loop.
+      final controller = widget.videoPath != null
+          ? VideoPlayerController.file(File(widget.videoPath!))
+          : VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl!));
+      await controller.initialize();
+      await controller.setVolume(1.0);
 
       if (!mounted) {
-        if (widget.videoPath != null) {
-          controller.dispose();
-        }
+        controller.dispose();
         return;
       }
 
@@ -155,16 +154,10 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
   void dispose() {
     if (_controller != null) {
       _controller!.removeListener(_onControllerUpdate);
-      if (widget.videoPath != null) {
-        _controller!.dispose();
-      } else {
-        try {
-          if (_controller!.value.isInitialized) {
-            _controller!.pause();
-          }
-        } catch (_) {}
-        VideoCacheManager().release(widget.videoUrl!);
-      }
+      // Owned outright (see _initController) — always fully disposed, not
+      // just paused, regardless of whether it came from a local file or a
+      // network URL.
+      _controller!.dispose();
     }
     super.dispose();
   }

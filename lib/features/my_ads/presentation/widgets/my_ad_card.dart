@@ -4,7 +4,6 @@ import 'package:cell_it/core/widgets/auto_play_video_preview.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_bloc.dart';
@@ -697,35 +696,7 @@ class _MyAdCardState extends State<MyAdCard> {
                                                   AppColors.cardLightTextColor,
                                               size: 28.sp,
                                             ),
-                                          );
-                                        }
-                                        return CachedNetworkImage(
-                                          imageUrl:
-                                              ApiUrl.resolveUrl(displayImage),
-                                          fit: BoxFit.cover,
-                                          fadeInDuration: Duration.zero,
-                                          fadeOutDuration: Duration.zero,
-                                          placeholderFadeInDuration:
-                                              Duration.zero,
-                                          errorWidget: (context, url, error) =>
-                                              Container(
-                                                decoration: BoxDecoration(
-                                                  color:
-                                                      const Color(0xFFF3F4F6),
-                                                  borderRadius:
-                                                      BorderRadius.circular(
-                                                          12.r),
-                                                ),
-                                                child: Icon(
-                                                  Icons
-                                                      .image_not_supported_outlined,
-                                                  color: AppColors
-                                                      .cardLightTextColor,
-                                                  size: 28.sp,
-                                                ),
-                                              ),
-                                        );
-                                      },
+                                          ),
                                     ),
                                     if (ad.videoUrl != null &&
                                         ad.videoUrl!.isNotEmpty)
