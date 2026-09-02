@@ -1,13 +1,12 @@
-import 'package:cell_it/configs/app_images/app_images.dart';
-import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AddressCard extends StatelessWidget {
   final String title;
   final String phone;
-  final String address;
+  final String? address;
+  final String? streetAddress;
+  final String? cityArea;
   final bool isDefault;
   final VoidCallback onEdit;
   final VoidCallback onDelete;
@@ -16,7 +15,9 @@ class AddressCard extends StatelessWidget {
     super.key,
     required this.title,
     required this.phone,
-    required this.address,
+    this.address,
+    this.streetAddress,
+    this.cityArea,
     this.isDefault = false,
     required this.onEdit,
     required this.onDelete,
@@ -25,12 +26,12 @@ class AddressCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: EdgeInsets.only(bottom: 16.sp),
+      margin: EdgeInsets.only(bottom: 12.sp),
       padding: EdgeInsets.all(16.sp),
       decoration: BoxDecoration(
-        color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(12.r),
-        border: Border.all(color: AppColors.borderOutlineColor, width: 1),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16.r),
+        border: Border.all(color: const Color(0xFFF1F5F9), width: 1.5),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -43,9 +44,11 @@ class AddressCard extends StatelessWidget {
                   children: [
                     Text(
                       title,
-                      style: AppTextStyles.title2.copyWith(
-                        color: AppColors.titleTextColor,
-                        fontWeight: FontWeight.w600,
+                      style: TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w700,
+                        color: const Color(0xFF1E293B),
                       ),
                     ),
                     if (isDefault) ...[
@@ -53,66 +56,111 @@ class AddressCard extends StatelessWidget {
                       Container(
                         padding: EdgeInsets.symmetric(
                           horizontal: 8.sp,
-                          vertical: 4.sp,
+                          vertical: 3.sp,
                         ),
                         decoration: BoxDecoration(
-                          color: AppColors.containercolor,
+                          color: const Color(0xFFDBEAFE),
                           borderRadius: BorderRadius.circular(6.r),
                         ),
                         child: Text(
                           'Default',
-                          style: AppTextStyles.cardText1.copyWith(
-                            fontSize: 10.sp,
-                            color: AppColors.stepperTextColor,
+                          style: TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            fontSize: 11.sp,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF3B82F6),
                           ),
                         ),
                       ),
                     ],
                   ],
                 ),
-                SizedBox(height: 4.sp),
-                Text(
-                  phone,
-                  style: AppTextStyles.profileTitle.copyWith(
-                    color: AppColors.subtitleTextColor,
-                    fontSize: 12.sp,
+                if (phone.isNotEmpty) ...[
+                  SizedBox(height: 6.sp),
+                  Text(
+                    phone,
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w400,
+                      color: const Color(0xFF64748B),
+                    ),
                   ),
-                ),
-                SizedBox(height: 2.sp),
-                Text(
-                  address,
-                  style: AppTextStyles.profileTitle.copyWith(
-                    color: AppColors.subtitleTextColor,
-                    fontSize: 12.sp,
+                ],
+                if (streetAddress != null && streetAddress!.isNotEmpty) ...[
+                  SizedBox(height: 3.sp),
+                  Text(
+                    streetAddress!,
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w400,
+                      color: const Color(0xFF64748B),
+                    ),
                   ),
-                ),
+                ],
+                if (cityArea != null && cityArea!.isNotEmpty) ...[
+                  SizedBox(height: 3.sp),
+                  Text(
+                    cityArea!,
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w400,
+                      color: const Color(0xFF64748B),
+                    ),
+                  ),
+                ] else if (address != null && address!.isNotEmpty) ...[
+                  SizedBox(height: 3.sp),
+                  Text(
+                    address!,
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 13.sp,
+                      fontWeight: FontWeight.w400,
+                      color: const Color(0xFF64748B),
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
+          SizedBox(width: 12.sp),
           Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               GestureDetector(
                 onTap: onEdit,
-                child: CircleAvatar(
-                  radius: 16.r,
-                  backgroundColor: AppColors.containercolor,
-                  child: Image.asset(
-                    AppImages.resubmit,
-                    height: 12.sp,
-                    width: 12.sp,
+                child: Container(
+                  width: 32.sp,
+                  height: 32.sp,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFDBEAFE),
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.edit_outlined,
+                    size: 16.sp,
+                    color: const Color(0xFF3B82F6),
                   ),
                 ),
               ),
               SizedBox(width: 8.sp),
               GestureDetector(
                 onTap: onDelete,
-                child: CircleAvatar(
-                  radius: 16.r,
-                  backgroundColor: AppColors.bannerColor1,
-                  child: Image.asset(
-                    AppImages.deleteAd,
-                    height: 12.sp,
-                    width: 12.sp,
+                child: Container(
+                  width: 32.sp,
+                  height: 32.sp,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFFEE2E2),
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: Icon(
+                    Icons.delete_outline_rounded,
+                    size: 16.sp,
+                    color: const Color(0xFFEF4444),
                   ),
                 ),
               ),
@@ -123,3 +171,4 @@ class AddressCard extends StatelessWidget {
     );
   }
 }
+

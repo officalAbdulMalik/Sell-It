@@ -25,7 +25,7 @@ class AppBottomBar extends StatelessWidget {
 
     final double barHeight = isTablet ? 38.sp : 68.sp;
     final double sellButtonSize = isTablet ? 26.sp : 50.sp;
-    final double extraTopSpace = isTablet ? 14.sp : 30.sp;
+    final double extraTopSpace = isTablet ? 14.sp : 28.sp;
 
     return SizedBox(
       height: barHeight + extraTopSpace,
@@ -52,8 +52,8 @@ class AppBottomBar extends StatelessWidget {
               child: Container(
                 height: barHeight,
                 padding: EdgeInsets.symmetric(
-                  horizontal: isTablet ? 12.sp : 20.sp,
-                  vertical: isTablet ? 2.sp : 8.sp,
+                  horizontal: isTablet ? 12.sp : 18.sp,
+                  vertical: isTablet ? 2.sp : 4.sp,
                 ),
                 child: Row(
                   children: [
@@ -63,13 +63,13 @@ class AppBottomBar extends StatelessWidget {
                         children: [
                           BottomBarItem(
                             label: 'Home',
-                            ImagePath: AppImages.homeicon,
+                            imagePath: AppImages.homeicon,
                             isActive: currentIndex == 0,
                             onTap: () => onItemSelected(0),
                           ),
                           BottomBarItem(
                             label: 'Chat',
-                            ImagePath: AppImages.chatIcon,
+                            imagePath: AppImages.chatIcon,
                             isActive: currentIndex == 1,
                             onTap: () => onItemSelected(1),
                           ),
@@ -83,7 +83,7 @@ class AppBottomBar extends StatelessWidget {
                         children: [
                           BottomBarItem(
                             label: 'My Ads',
-                            ImagePath: AppImages.adsIcon,
+                            imagePath: AppImages.adsIcon,
                             activeImagePath: AppImages.selectmyads,
                             isActive: currentIndex == 3,
                             onTap: () => onItemSelected(3),
@@ -91,7 +91,7 @@ class AppBottomBar extends StatelessWidget {
                           ),
                           BottomBarItem(
                             label: 'Account',
-                            ImagePath: AppImages.accountIcon,
+                            imagePath: AppImages.accountIcon,
                             isActive: currentIndex == 4,
                             onTap: () => onItemSelected(4),
                           ),
@@ -125,15 +125,20 @@ class AppBottomBar extends StatelessWidget {
           ),
           // ── "Sell" label — pinned to bar bottom, aligned with other labels ─
           Positioned(
-            bottom: isTablet ? 4.sp : 10.sp,
+            bottom: isTablet ? 4.sp : 8.sp,
             child: GestureDetector(
               onTap: onSellTap,
-              child: Text(
-                'Sell',
-                style: AppTextStyles.bodyMedium10.copyWith(
-                  fontWeight: FontWeight.w600,
-                  fontSize: isTablet ? 4.5.sp : null,
-                  color: AppColors.activeColor,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  'Sell',
+                  maxLines: 1,
+                  style: AppTextStyles.bodyMedium10.copyWith(
+                    fontWeight: FontWeight.w600,
+                    fontSize: isTablet ? 4.5.sp : 10.sp,
+                    color: AppColors.activeColor,
+                    height: 1.1,
+                  ),
                 ),
               ),
             ),

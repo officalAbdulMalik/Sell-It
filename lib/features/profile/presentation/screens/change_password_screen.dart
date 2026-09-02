@@ -1,4 +1,3 @@
-import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/components/button_component.dart';
 import 'package:cell_it/configs/components/custom_app_bar.dart';

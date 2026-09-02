@@ -100,7 +100,6 @@ class _ConversationViewState extends State<ConversationView> {
 
   void _loadUser() {
     _currentUserId = _getCurrentUserId();
-    if (mounted) setState(() {});
   }
 
   String _getCurrentUserId() {

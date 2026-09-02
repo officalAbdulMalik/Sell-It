@@ -508,8 +508,9 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                               ],
                               // Upload Box
                               DottedBorder(
-                                color: AppColors.stepperTextColor
-                                    .withValues(alpha: 0.35),
+                                color: AppColors.stepperTextColor.withValues(
+                                  alpha: 0.35,
+                                ),
                                 strokeWidth: 1.5,
                                 dashPattern: const [6, 4],
                                 borderType: BorderType.RRect,
@@ -536,8 +537,9 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                                             BoxShadow(
                                               offset: const Offset(0, 8),
                                               blurRadius: 20,
-                                              color: const Color(0xFF4B5AF7)
-                                                  .withValues(alpha: 0.30),
+                                              color: const Color(
+                                                0xFF4B5AF7,
+                                              ).withValues(alpha: 0.30),
                                             ),
                                           ],
                                         ),
@@ -562,10 +564,10 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                                         textAlign: TextAlign.center,
                                         style: AppTextStyles.bodyMedium17
                                             .copyWith(
-                                          fontSize: 13.sp,
-                                          height: 1.5,
-                                          color: AppColors.textColor7D828F,
-                                        ),
+                                              fontSize: 13.sp,
+                                              height: 1.5,
+                                              color: AppColors.textColor7D828F,
+                                            ),
                                       ),
                                       SizedBox(height: 20.sp),
                                       ElevatedButton(
@@ -576,8 +578,9 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                                           backgroundColor:
                                               AppColors.stepperTextColor,
                                           shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(10.r),
+                                            borderRadius: BorderRadius.circular(
+                                              10.r,
+                                            ),
                                           ),
                                           padding: EdgeInsets.symmetric(
                                             horizontal: 32.sp,
@@ -589,20 +592,20 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                                           'Browse files',
                                           style: AppTextStyles.buttonText4
                                               .copyWith(
-                                            color: Colors.white,
-                                            fontSize: 14.sp,
-                                            fontWeight: FontWeight.w600,
-                                          ),
+                                                color: Colors.white,
+                                                fontSize: 14.sp,
+                                                fontWeight: FontWeight.w600,
+                                              ),
                                         ),
                                       ),
                                       SizedBox(height: 16.sp),
                                       Text(
                                         'MP4 · MOV · MKV · WebM · AVI',
-                                        style:
-                                            AppTextStyles.bodyMedium15.copyWith(
-                                          color: AppColors.textColorA6ABB8,
-                                          fontSize: 12.sp,
-                                        ),
+                                        style: AppTextStyles.bodyMedium15
+                                            .copyWith(
+                                              color: AppColors.textColorA6ABB8,
+                                              fontSize: 12.sp,
+                                            ),
                                       ),
                                     ],
                                   ),
@@ -618,16 +621,17 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                                     color: const Color(0xFFCBD5E1),
                                   ),
                                   Padding(
-                                    padding:
-                                        EdgeInsets.symmetric(horizontal: 16.sp),
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: 16.sp,
+                                    ),
                                     child: Text(
                                       'OR',
-                                      style:
-                                          AppTextStyles.bodyMedium18.copyWith(
-                                        fontSize: 13.sp,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.textColorA6ABB8,
-                                      ),
+                                      style: AppTextStyles.bodyMedium18
+                                          .copyWith(
+                                            fontSize: 13.sp,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.textColorA6ABB8,
+                                          ),
                                     ),
                                   ),
                                   Container(
@@ -655,7 +659,8 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                                 ),
                                 style: OutlinedButton.styleFrom(
                                   side: const BorderSide(
-                                      color: Color(0xFFE2E8F0)),
+                                    color: Color(0xFFE2E8F0),
+                                  ),
                                   backgroundColor: Colors.white,
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(10.r),

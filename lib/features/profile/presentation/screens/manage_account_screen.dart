@@ -1,12 +1,8 @@
-import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/components/custom_app_bar.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/widgets/dialogs/action_confirmation_dialog.dart';
-import 'package:cell_it/features/chat/presentation/widgets/chat_message_widget.dart'
-    hide ActionConfirmationDialog;
 import 'package:cell_it/features/profile/presentation/screens/change_password_screen.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -16,7 +12,6 @@ import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/features/auth/presentation/pages/login_page/login_page.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 
 class ManageAccountScreen extends StatefulWidget {

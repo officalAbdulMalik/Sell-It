@@ -27,6 +27,7 @@ class AdDetailsSeller {
   final String id;
   final String name;
   final String email;
+  final String? phone;
   final String memberSince;
   final int totalListings;
 
@@ -34,15 +35,19 @@ class AdDetailsSeller {
     required this.id,
     required this.name,
     required this.email,
+    this.phone,
     required this.memberSince,
     required this.totalListings,
   });
 
   factory AdDetailsSeller.fromJson(Map<String, dynamic> json) {
     return AdDetailsSeller(
-      id: json['_id']?.toString() ?? '',
+      id: json['_id']?.toString() ?? json['id']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
+      phone: json['phone']?.toString() ??
+          json['phoneNumber']?.toString() ??
+          json['mobile']?.toString(),
       memberSince: json['memberSince']?.toString() ?? '',
       totalListings: json['totalListings'] ?? 0,
     );

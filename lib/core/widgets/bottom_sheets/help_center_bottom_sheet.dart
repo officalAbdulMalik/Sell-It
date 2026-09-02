@@ -90,9 +90,19 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: isTablet
-            ? BorderRadius.circular(24.r)
+            ? BorderRadius.circular(28.r)
             : BorderRadius.vertical(top: Radius.circular(38.r)),
+        boxShadow: isTablet
+            ? [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.12),
+                  blurRadius: 32,
+                  offset: const Offset(0, 12),
+                ),
+              ]
+            : null,
       ),
+      clipBehavior: Clip.antiAlias,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -117,6 +127,10 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
     );
 
     if (isTablet) {
+      final screenSize = MediaQuery.of(context).size;
+      final double dialogWidth = (screenSize.width * 0.78).clamp(480.0, 750.0);
+      final double dialogHeight = (screenSize.height * 0.84).clamp(580.0, 850.0);
+
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => Navigator.pop(context),
@@ -127,9 +141,12 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
               behavior: HitTestBehavior.opaque,
               onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
               child: Container(
-                width: 540.sp,
-                height: 650.sp,
-                margin: EdgeInsets.all(24.sp),
+                width: dialogWidth,
+                height: dialogHeight,
+                margin: EdgeInsets.symmetric(
+                  horizontal: 16.sp,
+                  vertical: 16.sp,
+                ),
                 child: sheetContent,
               ),
             ),
@@ -157,6 +174,100 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
   }
 
   Widget _buildHeader(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
+    if (isTablet) {
+      return Padding(
+        padding: EdgeInsets.fromLTRB(24.sp, 24.sp, 24.sp, 0),
+        child: Column(
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  'Help Center',
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 18.sp,
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFF1E293B),
+                  ),
+                ),
+                GestureDetector(
+                  onTap: () => Navigator.pop(context),
+                  child: Container(
+                    width: 32.sp,
+                    height: 32.sp,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFF1F5F9),
+                      shape: BoxShape.circle,
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      Icons.close_rounded,
+                      size: 16.sp,
+                      color: const Color(0xFF64748B),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            SizedBox(height: 16.sp),
+            Container(
+              height: 44.sp,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF8FAFC),
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+              padding: EdgeInsets.symmetric(horizontal: 14.sp),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.search_rounded,
+                    size: 18.sp,
+                    color: const Color(0xFF94A3B8),
+                  ),
+                  SizedBox(width: 10.sp),
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      style: TextStyle(
+                        fontFamily: 'PlusJakartaSans',
+                        fontSize: 14.sp,
+                        color: const Color(0xFF1E293B),
+                      ),
+                      decoration: InputDecoration(
+                        isDense: true,
+                        contentPadding: EdgeInsets.zero,
+                        border: InputBorder.none,
+                        hintText: 'Search topics',
+                        hintStyle: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: 14.sp,
+                          color: const Color(0xFF94A3B8),
+                        ),
+                      ),
+                    ),
+                  ),
+                  if (_searchController.text.isNotEmpty)
+                    GestureDetector(
+                      onTap: () {
+                        _searchController.clear();
+                      },
+                      child: Icon(
+                        Icons.close,
+                        size: 16.sp,
+                        color: const Color(0xFF94A3B8),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
     return Container(
       padding: EdgeInsets.fromLTRB(16.sp, 5.sp, 20.sp, 16.sp),
       decoration: const BoxDecoration(
@@ -191,19 +302,26 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
   }
 
   Widget _buildBody(BuildContext context, List<Map<String, String>> faqs) {
+    final isTablet = Responsive.isTablet(context);
+
     if (faqs.isEmpty && _searchQuery.isNotEmpty) {
       return ListView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-        padding: EdgeInsets.fromLTRB(20.sp, 24.sp, 20.sp, 24.sp),
+        padding: EdgeInsets.fromLTRB(
+          isTablet ? 24.sp : 20.sp,
+          isTablet ? 20.sp : 24.sp,
+          isTablet ? 24.sp : 20.sp,
+          24.sp,
+        ),
         children: [
-          SizedBox(height: 50.sp),
+          SizedBox(height: isTablet ? 30.sp : 50.sp),
           Center(
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  height: 80.sp,
-                  width: 80.sp,
+                  height: isTablet ? 70.sp : 80.sp,
+                  width: isTablet ? 70.sp : 80.sp,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
@@ -211,15 +329,16 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
                   ),
                   child: Image.asset(
                     AppImages.notfound,
-                    height: 48.sp,
-                    width: 48.sp,
+                    height: isTablet ? 40.sp : 48.sp,
+                    width: isTablet ? 40.sp : 48.sp,
                   ),
                 ),
-                SizedBox(height: 24.sp),
+                SizedBox(height: 18.sp),
                 Text(
                   'No Result Found',
                   style: AppTextStyles.headerText.copyWith(
                     fontWeight: FontWeight.w700,
+                    fontSize: isTablet ? 18.sp : null,
                   ),
                 ),
                 SizedBox(height: 8.sp),
@@ -227,7 +346,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
                   'We couldn\'t find any articles matching "$_searchQuery". Try a different term or get in touch with us.',
                   textAlign: TextAlign.center,
                   style: AppTextStyles.bodyMedium18.copyWith(
-                    fontSize: 14.sp,
+                    fontSize: isTablet ? 13.sp : 14.sp,
                     fontWeight: FontWeight.w500,
                     color: AppColors.subtitleTextColor,
                   ),
@@ -235,7 +354,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
               ],
             ),
           ),
-          SizedBox(height: 32.sp),
+          SizedBox(height: isTablet ? 24.sp : 32.sp),
           _buildContactButtons(context),
         ],
       );
@@ -243,11 +362,33 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
 
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: EdgeInsets.fromLTRB(16.sp, 16.sp, 16.sp, 24.sp),
+      padding: EdgeInsets.fromLTRB(
+        isTablet ? 24.sp : 16.sp,
+        isTablet ? 20.sp : 16.sp,
+        isTablet ? 24.sp : 16.sp,
+        24.sp,
+      ),
       children: [
-        Text('FAQs', style: AppTextStyles.title.copyWith(fontSize: 24.sp)),
-        SizedBox(height: 20.sp),
-        ...faqs.map((faq) => _buildFaqItem(faq['question']!, faq['answer']!)),
+        Text(
+          'FAQs',
+          style: TextStyle(
+            fontFamily: 'PlusJakartaSans',
+            fontSize: isTablet ? 22.sp : 24.sp,
+            fontWeight: FontWeight.w800,
+            color: const Color(0xFF1E293B),
+          ),
+        ),
+        SizedBox(height: isTablet ? 14.sp : 20.sp),
+        ...faqs.asMap().entries.map((entry) {
+          final index = entry.key;
+          final faq = entry.value;
+          return _FaqTile(
+            key: ValueKey(faq['question']),
+            question: faq['question']!,
+            answer: faq['answer']!,
+            initialExpanded: isTablet && index == 0,
+          );
+        }),
       ],
     );
   }
@@ -331,42 +472,103 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
       ],
     );
   }
+}
 
-  Widget _buildFaqItem(String question, String answer) {
-    return Builder(
-      builder: (context) {
-        return Container(
-          margin: EdgeInsets.only(bottom: 12.sp),
-          decoration: BoxDecoration(
-            color: AppColors.bgColor,
-            borderRadius: BorderRadius.circular(12.r),
-          ),
-          child: Theme(
-            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              iconColor: AppColors.titleTextColor,
-              collapsedIconColor: AppColors.titleTextColor,
-              title: Text(
-                question,
-                style: AppTextStyles.buttonText1.copyWith(
-                  color: AppColors.titleTextColor,
-                ),
-              ),
-              childrenPadding: EdgeInsets.all(12.sp),
-              expandedAlignment: Alignment.centerLeft,
+class _FaqTile extends StatefulWidget {
+  final String question;
+  final String answer;
+  final bool initialExpanded;
+
+  const _FaqTile({
+    super.key,
+    required this.question,
+    required this.answer,
+    this.initialExpanded = false,
+  });
+
+  @override
+  State<_FaqTile> createState() => _FaqTileState();
+}
+
+class _FaqTileState extends State<_FaqTile> {
+  late bool _isExpanded;
+
+  @override
+  void initState() {
+    super.initState();
+    _isExpanded = widget.initialExpanded;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+
+    return Container(
+      margin: EdgeInsets.only(bottom: isTablet ? 10.sp : 12.sp),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(isTablet ? 14.r : 12.r),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          borderRadius: BorderRadius.circular(isTablet ? 14.r : 12.r),
+          onTap: () {
+            setState(() {
+              _isExpanded = !_isExpanded;
+            });
+          },
+          child: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: isTablet ? 16.sp : 16.sp,
+              vertical: isTablet ? 14.sp : 14.sp,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  answer,
-                  style: AppTextStyles.bodyMedium17.copyWith(
-                    color: AppColors.subtitleTextColor,
-                    fontSize: 14.sp,
-                  ),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        widget.question,
+                        style: TextStyle(
+                          fontFamily: 'PlusJakartaSans',
+                          fontSize: isTablet ? 13.5.sp : 14.sp,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF1E293B),
+                          height: 1.3,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 8.sp),
+                    Icon(
+                      _isExpanded
+                          ? Icons.keyboard_arrow_down_rounded
+                          : Icons.keyboard_arrow_right_rounded,
+                      size: isTablet ? 20.sp : 22.sp,
+                      color: const Color(0xFF1E293B),
+                    ),
+                  ],
                 ),
+                if (_isExpanded) ...[
+                  SizedBox(height: 8.sp),
+                  Text(
+                    widget.answer,
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: isTablet ? 12.sp : 13.5.sp,
+                      fontWeight: FontWeight.w400,
+                      color: const Color(0xFF64748B),
+                      height: 1.45,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
-        );
-      },
+        ),
+      ),
     );
   }
 }
@@ -383,8 +585,8 @@ class BackIconWidget extends StatelessWidget {
   }
 }
 
-class wrapperContainer extends StatelessWidget {
-  const wrapperContainer({super.key});
+class WrapperContainer extends StatelessWidget {
+  const WrapperContainer({super.key});
 
   @override
   Widget build(BuildContext context) {

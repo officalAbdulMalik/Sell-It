@@ -14,10 +14,15 @@ import 'package:cell_it/features/notifications/presentation/bloc/notification_st
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 
+import 'package:cell_it/core/utils/auth_gate.dart';
+import 'package:cell_it/features/profile/presentation/screens/profile_screen.dart';
+
 import 'package:cell_it/features/home/presentation/widgets/home_location_row.dart';
 
 class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
-  const HomeTopBar({super.key});
+  final VoidCallback? onAvatarTap;
+
+  const HomeTopBar({super.key, this.onAvatarTap});
 
   @override
   Size get preferredSize => Size.fromHeight(ScreenUtil().screenWidth > 600 ? 70.sp : 75.sp);
@@ -114,59 +119,75 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                 ),
                 if (isTablet) ...[
                   SizedBox(width: 12.sp),
-                  BlocBuilder<ProfileBloc, ProfileState>(
-                    builder: (context, state) {
-                      String initials = 'U';
-                      if (state is ProfileLoaded &&
-                          state.profileData.name != null &&
-                          state.profileData.name!.isNotEmpty) {
-                        final parts = state.profileData.name!.trim().split(' ');
-                        if (parts.length > 1 && parts[1].isNotEmpty) {
-                          initials = '${parts[0][0]}${parts[1][0]}'
-                              .toUpperCase();
+                  GestureDetector(
+                    onTap: () {
+                      AuthGate.check(context, () {
+                        if (onAvatarTap != null) {
+                          onAvatarTap!();
                         } else {
-                          initials = parts[0][0].toUpperCase();
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const ProfileScreen(),
+                            ),
+                          );
                         }
-                      }
-                      return Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          Container(
-                            height: 42.sp,
-                            width: 42.sp,
-                            decoration: const BoxDecoration(
-                              color: AppColors.primaryColor,
-                              shape: BoxShape.circle,
-                            ),
-                            alignment: Alignment.center,
-                            child: Text(
-                              initials,
-                              style: TextStyle(
-                                color: AppColors.whiteColor,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 14.sp,
-                              ),
-                            ),
-                          ),
-                          Positioned(
-                            right: 0,
-                            bottom: 2.sp,
-                            child: Container(
-                              height: 10.sp,
-                              width: 10.sp,
-                              decoration: BoxDecoration(
-                                color: AppColors.liveColor,
+                      });
+                    },
+                    child: BlocBuilder<ProfileBloc, ProfileState>(
+                      builder: (context, state) {
+                        String initials = 'U';
+                        if (state is ProfileLoaded &&
+                            state.profileData.name != null &&
+                            state.profileData.name!.isNotEmpty) {
+                          final parts = state.profileData.name!.trim().split(' ');
+                          if (parts.length > 1 && parts[1].isNotEmpty) {
+                            initials = '${parts[0][0]}${parts[1][0]}'
+                                .toUpperCase();
+                          } else {
+                            initials = parts[0][0].toUpperCase();
+                          }
+                        }
+                        return Stack(
+                          clipBehavior: Clip.none,
+                          children: [
+                            Container(
+                              height: 42.sp,
+                              width: 42.sp,
+                              decoration: const BoxDecoration(
+                                color: AppColors.primaryColor,
                                 shape: BoxShape.circle,
-                                border: Border.all(
+                              ),
+                              alignment: Alignment.center,
+                              child: Text(
+                                initials,
+                                style: TextStyle(
                                   color: AppColors.whiteColor,
-                                  width: 1.5,
+                                  fontWeight: FontWeight.w600,
+                                  fontSize: 14.sp,
                                 ),
                               ),
                             ),
-                          ),
-                        ],
-                      );
-                    },
+                            Positioned(
+                              right: 0,
+                              bottom: 2.sp,
+                              child: Container(
+                                height: 10.sp,
+                                width: 10.sp,
+                                decoration: BoxDecoration(
+                                  color: AppColors.liveColor,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: AppColors.whiteColor,
+                                    width: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ],
+                        );
+                      },
+                    ),
                   ),
                 ],
               ],

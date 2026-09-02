@@ -1,22 +1,42 @@
 import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class AdPreviewInfoCard extends StatelessWidget {
   final BuybackAnalyzeResponseModel data;
+  final String? city;
+  final String? address;
 
-  const AdPreviewInfoCard({super.key, required this.data});
+  const AdPreviewInfoCard({
+    super.key,
+    required this.data,
+    this.city,
+    this.address,
+  });
 
   @override
   Widget build(BuildContext context) {
+    String locationText = 'Peshawar, Pakistan';
+    if (address != null && address!.isNotEmpty) {
+      locationText = address!;
+    } else if (city != null && city!.isNotEmpty) {
+      locationText = '$city, Pakistan';
+    }
+
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(16.sp),
+      padding: EdgeInsets.all(20.sp),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.circular(12.r),
+        borderRadius: BorderRadius.circular(16.r),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -26,13 +46,18 @@ class AdPreviewInfoCard extends StatelessWidget {
             children: [
               Text(
                 'Rs ${data.suggestedPrice}',
-                style: AppTextStyles.title.copyWith(
-                  fontSize: 24.sp,
-                  fontWeight: FontWeight.w700,
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 26.sp,
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF0F172A),
                 ),
               ),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 4.sp),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 12.sp,
+                  vertical: 4.sp,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.stepperTextColor,
                   borderRadius: BorderRadius.circular(12.r),
@@ -40,25 +65,48 @@ class AdPreviewInfoCard extends StatelessWidget {
                 child: Text(
                   data.condition.isNotEmpty
                       ? data.condition.toUpperCase()
-                      : 'UNKNOWN',
-                  style: AppTextStyles.buttonText2.copyWith(
-                    color: AppColors.whiteColor,
-                    fontSize: 10.sp,
+                      : 'USED',
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    color: Colors.white,
+                    fontSize: 11.sp,
                     fontWeight: FontWeight.w700,
+                    letterSpacing: 0.5,
                   ),
                 ),
               ),
             ],
           ),
-          SizedBox(height: 8.sp),
+          SizedBox(height: 12.sp),
           Text(
             data.title.isNotEmpty ? data.title : 'No Title',
-            style: AppTextStyles.title.copyWith(
-              fontSize: 14.sp,
-              fontWeight: FontWeight.w600,
+            style: TextStyle(
+              fontFamily: 'PlusJakartaSans',
+              fontSize: 15.sp,
+              fontWeight: FontWeight.w700,
+              color: const Color(0xFF1E293B),
             ),
           ),
-          SizedBox(height: 12.sp),
+          SizedBox(height: 10.sp),
+          Row(
+            children: [
+              Icon(
+                Icons.location_on_outlined,
+                color: AppColors.stepperTextColor,
+                size: 16.sp,
+              ),
+              SizedBox(width: 4.sp),
+              Text(
+                locationText,
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 12.sp,
+                  color: const Color(0xFF64748B),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ],
+          ),
         ],
       ),
     );

@@ -14,6 +14,7 @@ class ProfileItemWidget extends StatelessWidget {
   final VoidCallback? onTap;
   final bool showBottomBorder;
   final double? iconSize;
+  final bool isSelected;
 
   const ProfileItemWidget({
     super.key,
@@ -27,6 +28,7 @@ class ProfileItemWidget extends StatelessWidget {
     this.onTap,
     this.showBottomBorder = true,
     this.iconSize,
+    this.isSelected = false,
   });
 
   @override
@@ -36,6 +38,7 @@ class ProfileItemWidget extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(vertical: 12.sp, horizontal: 16.sp),
         decoration: BoxDecoration(
+          color: isSelected ? const Color(0xFFEFF4FF) : Colors.transparent,
           border: Border(
             bottom: showBottomBorder
                 ? const BorderSide(

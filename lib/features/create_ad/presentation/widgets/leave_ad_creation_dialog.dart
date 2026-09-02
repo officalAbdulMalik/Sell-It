@@ -19,7 +19,11 @@ class LeaveAdCreationDialog extends StatelessWidget {
           children: [
             // Red Icon
             Center(
-              child: Image.asset(AppImages.danger, height: 125.sp, width: 125.sp),
+              child: Image.asset(
+                AppImages.danger,
+                height: 125.sp,
+                width: 125.sp,
+              ),
             ),
             SizedBox(height: 24.sp),
 

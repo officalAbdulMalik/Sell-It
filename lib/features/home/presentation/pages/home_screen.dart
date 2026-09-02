@@ -12,6 +12,7 @@ import 'package:cell_it/features/home/presentation/widgets/tablet_navigation_bar
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
+import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -57,6 +58,20 @@ class _HomeScreenState extends State<HomeScreen>
     super.dispose();
   }
 
+  void _navigateToTab(int index) {
+    if (widget.onNavigateTab != null) {
+      widget.onNavigateTab!(index);
+    } else {
+      Navigator.pushAndRemoveUntil(
+        context,
+        MaterialPageRoute(
+          builder: (_) => MainNavigationScreen(initialIndex: index),
+        ),
+        (route) => false,
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     super.build(context);
@@ -64,7 +79,9 @@ class _HomeScreenState extends State<HomeScreen>
       value: _bloc,
       child: Scaffold(
         backgroundColor: AppColors.bgColor,
-        appBar: const HomeTopBar(),
+        appBar: HomeTopBar(
+          onAvatarTap: () => _navigateToTab(4),
+        ),
         body: RefreshIndicator(
           color: AppColors.stepperTextColor,
           onRefresh: () async {
@@ -96,9 +113,9 @@ class _HomeScreenState extends State<HomeScreen>
                 SizedBox(height: 15.sp),
                 if (Responsive.isTablet(context)) ...[
                   TabletNavigationBar(
-                    onHomeTap: () => widget.onNavigateTab?.call(0),
-                    onChatTap: () => widget.onNavigateTab?.call(1),
-                    onMyAdsTap: () => widget.onNavigateTab?.call(3),
+                    onHomeTap: () => _navigateToTab(0),
+                    onChatTap: () => _navigateToTab(1),
+                    onMyAdsTap: () => _navigateToTab(3),
                     onSellTap: () {
                       AuthGate.check(context, () {
                         Navigator.push(

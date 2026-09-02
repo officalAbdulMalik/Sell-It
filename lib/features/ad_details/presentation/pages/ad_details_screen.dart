@@ -1,5 +1,3 @@
-import 'dart:developer';
-import 'package:share_plus/share_plus.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
@@ -16,7 +14,6 @@ import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_bott
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_section.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_info_header.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_media_carousel.dart';
-import 'package:cell_it/features/ad_details/presentation/widgets/ad_photos_section.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_recommended_section.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_tabs.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/safety_tips_card.dart';
@@ -31,12 +28,13 @@ import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_event.dart';
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_state.dart';
 import 'package:cell_it/features/chat/presentation/pages/conversation_screen.dart';
-import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+import 'package:cell_it/core/utils/share_helper.dart';
 import 'package:cell_it/core/di/injection_container.dart' as di;
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_event.dart';
@@ -97,22 +95,28 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
               otherUserId = adDetailsState.data.seller?.id ?? otherUserId;
             }
 
-            Navigator.of(context, rootNavigator: true).push(
-              MaterialPageRoute(
-                builder: (_) => ConversationScreen(
-                  adId: widget.product.id.isNotEmpty
-                      ? widget.product.id
-                      : '6a2109c098ab72505f75ba47',
-                  sellerName: sellerName,
-                  roomId: state.roomId,
-                  otherUserId: otherUserId,
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!context.mounted) return;
+              Navigator.of(context, rootNavigator: true).push(
+                MaterialPageRoute(
+                  builder: (_) => ConversationScreen(
+                    adId: widget.product.id.isNotEmpty
+                        ? widget.product.id
+                        : '6a2109c098ab72505f75ba47',
+                    sellerName: sellerName,
+                    roomId: state.roomId,
+                    otherUserId: otherUserId,
+                  ),
                 ),
-              ),
-            );
+              );
+            });
           } else if (state is CreateRoomFailure) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.message)));
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              if (!context.mounted) return;
+              ScaffoldMessenger.of(
+                context,
+              ).showSnackBar(SnackBar(content: Text(state.message)));
+            });
           }
         },
         child: Scaffold(
@@ -437,30 +441,83 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
   }
 
   Widget _buildShareAndFavTablet(BuildContext context) {
+    final deepLink = 'cellit://ad/${widget.product.id}';
+    final shareText =
+        '📱 Check out this listing on Cell It!\n\n'
+        '🔥 Item: ${widget.product.title}\n'
+        '💰 Price: ${widget.product.price}\n\n'
+        'Tap the link to view: $deepLink';
+
     return Row(
+      mainAxisSize: MainAxisSize.min,
       children: [
+        // 1. Copy Link
         GestureDetector(
           onTap: () {
             Share.share(
               'Check out this amazing product: ${widget.product.title} for ${widget.product.price} on Cell It!\n\nTap the link below to view it in the app:\nhttps://cell-it-7ba63.web.app/ad/${widget.product.id}',
             );
-          }, // Add real share logic if needed
+            try {
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri);
+              }
+            } catch (_) {}
+          },
           child: Container(
-            width: 40.sp,
-            height: 40.sp,
+            width: 32.sp,
+            height: 32.sp,
             decoration: const BoxDecoration(
-              color: AppColors.blackTextColor,
+              color: Color(0xFFE2E8F0),
               shape: BoxShape.circle,
             ),
             alignment: Alignment.center,
-            child: Image.asset(AppImages.share, height: 16.sp, width: 16.sp, color: Colors.white),
+            child: Icon(
+              Icons.mail_outline_rounded,
+              size: 15.sp,
+              color: const Color(0xFF1E293B),
+            ),
           ),
         ),
-        SizedBox(width: 12.sp),
-        // Dummy favorite for now as SpecificAdsScreen might not use FavoriteBloc natively in the same way
+        SizedBox(width: 7.sp),
+
+        // 6. Native Share / Close
+        Builder(
+          builder: (shareContext) => GestureDetector(
+            onTap: () {
+              final box = shareContext.findRenderObject() as RenderBox?;
+              Rect? origin;
+              if (box != null && box.hasSize) {
+                origin = box.localToGlobal(Offset.zero) & box.size;
+              }
+              ShareHelper.shareAd(
+                context: shareContext,
+                imageUrl: widget.product.imageUrl,
+                text: shareText,
+                sharePositionOrigin: origin,
+              );
+            },
+            child: Container(
+              width: 32.sp,
+              height: 32.sp,
+              decoration: const BoxDecoration(
+                color: Color(0xFF0F172A),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                Icons.close_rounded,
+                size: 15.sp,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: 7.sp),
+
+        // 7. Favorite Heart
         Container(
-          width: 40.sp,
-          height: 40.sp,
+          width: 32.sp,
+          height: 32.sp,
           decoration: const BoxDecoration(
             color: Color(0xFFE0E7FF),
             shape: BoxShape.circle,
@@ -469,7 +526,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
           child: Icon(
             Icons.favorite_border_rounded,
             color: const Color(0xFF6366F1),
-            size: 20.sp,
+            size: 16.sp,
           ),
         ),
       ],
@@ -497,18 +554,45 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
     });
   }
 
-  Future<void> _onCallTapped(BuildContext context) async {
-    AuthGate.check(context, () async {
-      final Uri phoneUri = Uri(scheme: 'tel', path: '+1234567890');
-      if (await canLaunchUrl(phoneUri)) {
-        await launchUrl(phoneUri);
-      } else {
-        if (mounted) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Could not launch phone dialer')),
-          );
+  String _getSellerPhoneNumber(BuildContext context) {
+    final adDetailsState = context.read<AdDetailsBloc>().state;
+    String? phoneNumber;
+    if (adDetailsState is AdDetailsLoaded) {
+      phoneNumber = adDetailsState.data.seller?.phone;
+      if (phoneNumber == null || phoneNumber.trim().isEmpty) {
+        for (final f in adDetailsState.data.additionalFields) {
+          final label = f.label.toLowerCase();
+          if (label.contains('phone') ||
+              label.contains('mobile') ||
+              label.contains('contact') ||
+              label.contains('call')) {
+            phoneNumber = f.value;
+            break;
+          }
         }
       }
+    }
+    return (phoneNumber != null && phoneNumber.trim().isNotEmpty)
+        ? phoneNumber
+        : '+92 300 1234567';
+  }
+
+  Future<void> _onCallTapped(BuildContext context) async {
+    AuthGate.check(context, () async {
+      final phoneNumber = _getSellerPhoneNumber(context);
+      final cleanNumber = phoneNumber.replaceAll(RegExp(r'[^\d+]'), '');
+      final Uri phoneUri = Uri(scheme: 'tel', path: cleanNumber);
+
+      try {
+        if (await canLaunchUrl(phoneUri)) {
+          await launchUrl(
+            phoneUri,
+            mode: LaunchMode.externalApplication,
+          );
+        } else {
+          await launchUrl(phoneUri);
+        }
+      } catch (_) {}
     });
   }
 }
@@ -521,7 +605,16 @@ class _TabletHeader extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const HomeTopBar(),
+          HomeTopBar(
+            onAvatarTap: () {
+              Navigator.of(context).pushAndRemoveUntil(
+                MaterialPageRoute(
+                  builder: (_) => const MainNavigationScreen(initialIndex: 4),
+                ),
+                (route) => false,
+              );
+            },
+          ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 32.sp),
             child: Column(

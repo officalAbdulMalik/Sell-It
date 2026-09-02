@@ -109,73 +109,90 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
     final isTablet = Responsive.isTablet(context);
 
     if (isTablet) {
-      return Center(
+      final screenSize = MediaQuery.of(context).size;
+      final double dialogWidth = (screenSize.width * 0.78).clamp(480.0, 750.0);
+      final double dialogHeight = (screenSize.height * 0.87).clamp(
+        580.0,
+        850.0,
+      );
+
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => Navigator.pop(context),
         child: Material(
           color: Colors.transparent,
-          child: Container(
-            width: 520.sp,
-            height: 560.sp,
-            decoration: BoxDecoration(
-              color: AppColors.whiteColor,
-              borderRadius: BorderRadius.circular(20.r),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.15),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
+          child: Center(
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+              child: Container(
+                width: dialogWidth,
+                height: dialogHeight,
+                margin: EdgeInsets.symmetric(
+                  horizontal: 16.sp,
+                  vertical: 16.sp,
                 ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(20.r),
-              child: Column(
-                children: [
-                  _buildHeader(context),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 20.sp),
-                    child: CustomSearchTextField(
-                      imagePath: AppImages.searchIcon,
-                      searchController: _searchController,
-                      hintText: 'Search City',
-                      fillColor: AppColors.bgColor,
-                      onChanged: _onSearchChanged,
-                      onSubmitted: (value) {
-                        if (value.trim().isNotEmpty) {
-                          Navigator.pop(context, value.trim());
-                        }
-                      },
+                decoration: BoxDecoration(
+                  color: AppColors.whiteColor,
+                  borderRadius: BorderRadius.circular(28.r),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.12),
+                      blurRadius: 32,
+                      offset: const Offset(0, 12),
                     ),
-                  ),
-                  SizedBox(height: 16.sp),
-                  Expanded(
-                    child: _isSearching
-                        ? _buildSearchResults()
-                        : ListView(
-                            padding: EdgeInsets.zero,
-                            children: [
-                              _buildCurrentLocationTile(),
-                              SizedBox(height: 13.sp),
-                              _buildSectionHeader('RECENT'),
-                              _buildRecentLocationTile(
-                                'Brooklyn, New York',
-                                'New York, USA',
-                              ),
-                              _buildRecentLocationTile(
-                                'Downtown Dubai',
-                                'Dubai, UAE',
-                              ),
-                              _buildRecentLocationTile(
-                                'Austin, Texas',
-                                'Texas, USA',
-                              ),
-                              SizedBox(height: 13.sp),
-                              _buildSectionHeader('POPULAR CITIES'),
-                              _buildPopularCitiesGrid(),
-                              SizedBox(height: 30.sp),
-                            ],
-                          ),
-                  ),
-                ],
+                  ],
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: Column(
+                  children: [
+                    _buildHeader(context),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 20.sp),
+                      child: CustomSearchTextField(
+                        imagePath: AppImages.searchIcon,
+                        searchController: _searchController,
+                        hintText: 'Search City',
+                        fillColor: AppColors.bgColor,
+                        onChanged: _onSearchChanged,
+                        onSubmitted: (value) {
+                          if (value.trim().isNotEmpty) {
+                            Navigator.pop(context, value.trim());
+                          }
+                        },
+                      ),
+                    ),
+                    SizedBox(height: 16.sp),
+                    Expanded(
+                      child: _isSearching
+                          ? _buildSearchResults()
+                          : ListView(
+                              padding: EdgeInsets.zero,
+                              children: [
+                                _buildCurrentLocationTile(),
+                                SizedBox(height: 13.sp),
+                                _buildSectionHeader('RECENT'),
+                                _buildRecentLocationTile(
+                                  'Brooklyn, New York',
+                                  'New York, USA',
+                                ),
+                                _buildRecentLocationTile(
+                                  'Downtown Dubai',
+                                  'Dubai, UAE',
+                                ),
+                                _buildRecentLocationTile(
+                                  'Austin, Texas',
+                                  'Texas, USA',
+                                ),
+                                SizedBox(height: 13.sp),
+                                _buildSectionHeader('POPULAR CITIES'),
+                                _buildPopularCitiesGrid(),
+                                SizedBox(height: 30.sp),
+                              ],
+                            ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -477,6 +494,8 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
       {'city': 'Multan', 'country': 'Pakistan'},
     ];
 
+    final isTablet = Responsive.isTablet(context);
+
     return Padding(
       padding: EdgeInsets.fromLTRB(20.sp, 16.sp, 20.sp, 0),
       child: GridView.builder(
@@ -488,7 +507,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
           crossAxisCount: 3,
           mainAxisSpacing: 12.sp,
           crossAxisSpacing: 12.sp,
-          childAspectRatio: 0.95,
+          childAspectRatio: isTablet ? 1.35 : 0.95,
         ),
         itemBuilder: (context, index) {
           final city = popularCities[index]['city']!;

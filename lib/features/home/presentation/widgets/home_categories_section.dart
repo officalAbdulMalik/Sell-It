@@ -20,11 +20,13 @@ class HomeCategoriesSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          AppLocalizations.of(context)!.categories,
-          style: AppTextStyles.title.copyWith(fontSize: isTablet ? 16.sp : 16.sp),
-        ),
-        SizedBox(height: isTablet ? 10.sp : 10.sp),
+        if (!isTablet) ...[
+          Text(
+            AppLocalizations.of(context)!.categories,
+            style: AppTextStyles.title.copyWith(fontSize: 16.sp),
+          ),
+          SizedBox(height: 10.sp),
+        ],
         Container(
           width: double.infinity,
           margin: const EdgeInsets.symmetric(horizontal: 0),

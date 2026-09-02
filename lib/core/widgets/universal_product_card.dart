@@ -210,14 +210,17 @@ class UniversalProductCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(height: isTablet ? 2.sp : 2.sp),
-                    Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.descriptions2.copyWith(
-                        fontSize: isTablet ? 12.sp : null,
-                      ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  SizedBox(height: 2.sp),
+                  Text(
+                    title,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AppTextStyles.descriptions2.copyWith(
+                      fontSize: isTablet ? 12.sp : 12.sp,
+                      height: 1.2,
                     ),
                     const Spacer(),
                     Row(
@@ -239,21 +242,23 @@ class UniversalProductCard extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
-                      ],
-                    ),
-                    SizedBox(height: isTablet ? 2.sp : 2.sp),
-                    Text(
-                      timeAgo.isNotEmpty
-                          ? timeAgo
-                          : AppLocalizations.of(context)!.justNow,
-                      style: AppTextStyles.bodyMedium20.copyWith(
-                        fontSize: isTablet ? 10.sp : 11.sp,
-                        color: AppColors.cardLightTextColor,
                       ),
+                    ],
+                  ),
+                  SizedBox(height: 2.sp),
+                  Text(
+                    timeAgo.isNotEmpty
+                        ? timeAgo
+                        : AppLocalizations.of(context)!.justNow,
+                    style: AppTextStyles.bodyMedium20.copyWith(
+                      fontSize: isTablet ? 10.sp : 11.sp,
+                      color: AppColors.cardLightTextColor,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ],

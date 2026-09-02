@@ -3,18 +3,17 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/services/location_service.dart';
-import 'package:cell_it/core/widgets/dialogs/action_confirmation_dialog.dart';
-import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/core/widgets/universal_product_card.dart';
 import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
 import 'package:cell_it/features/profile/data/models/public_profile_model.dart';
-import 'package:cell_it/features/chat/presentation/widgets/chat_message_widget.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/features/report/presentation/bloc/report_bloc.dart';
 import 'package:cell_it/l10n/app_localizations.dart';
 import 'package:cell_it/core/utils/price_formatter.dart';
-import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 import 'package:cell_it/core/utils/date_formatter.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 // -- User Info Card -------------------------------------------------------------
 
@@ -419,35 +418,47 @@ class SafetyTipsCard extends StatelessWidget {
 // -- Profile Options Bottom Sheet -----------------------------------------------
 
 class ProfileOptionsBottomSheet extends StatelessWidget {
-  const ProfileOptionsBottomSheet({super.key});
+  final String userId;
+
+  const ProfileOptionsBottomSheet({super.key, this.userId = ''});
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context)!;
-    return Container(
+    final isTablet = Responsive.isTablet(context);
+
+    final content = Container(
+      width: isTablet ? 360.sp : double.infinity,
       padding: EdgeInsets.only(
-        top: 12.sp,
-        bottom: MediaQuery.of(context).padding.bottom + 16.sp,
+        top: isTablet ? 20.sp : 12.sp,
+        bottom:
+            isTablet ? 20.sp : (MediaQuery.of(context).padding.bottom + 16.sp),
+        left: isTablet ? 8.sp : 0,
+        right: isTablet ? 8.sp : 0,
       ),
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+        borderRadius: isTablet
+            ? BorderRadius.circular(24.r)
+            : BorderRadius.vertical(top: Radius.circular(32.r)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Center(
-            child: Container(
-              width: 40.sp,
-              height: 4.sp,
-              decoration: BoxDecoration(
-                color: AppColors.ScrollColor,
-                borderRadius: BorderRadius.circular(4.r),
+          if (!isTablet) ...[
+            Center(
+              child: Container(
+                width: 40.sp,
+                height: 4.sp,
+                decoration: BoxDecoration(
+                  color: AppColors.ScrollColor,
+                  borderRadius: BorderRadius.circular(4.r),
+                ),
               ),
             ),
-          ),
-          SizedBox(height: 24.sp),
+            SizedBox(height: 24.sp),
+          ],
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 24.sp),
             child: Row(
@@ -474,11 +485,9 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
             color: AppColors.blackTextColor,
             onTap: () {
               Navigator.pop(context);
-              AppBottomSheet.show(
+              showDialog(
                 context: context,
-                isScrollControlled: true,
-                backgroundColor: Colors.transparent,
-                builder: (context) => const ReportUserBottomSheet(),
+                builder: (context) => ReportUserCustomDialog(userId: userId),
               );
             },
           ),
@@ -491,10 +500,7 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
               Navigator.pop(context);
               showDialog(
                 context: context,
-                builder: (context) => ActionConfirmationDialog(
-                  title: l10n.blockUser,
-                  subtitle: l10n.blockUserConfirm,
-                  isDestructive: true,
+                builder: (context) => BlockUserCustomDialog(
                   onYes: () {
                     Navigator.pop(context);
                   },
@@ -506,6 +512,15 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
         ],
       ),
     );
+
+    if (isTablet) {
+      return Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: EdgeInsets.symmetric(horizontal: 24.sp),
+        child: content,
+      );
+    }
+    return content;
   }
 
   Widget _buildOptionItem({
@@ -717,6 +732,7 @@ class ListingsGrid extends StatelessWidget {
   final String tag;
   final String address;
   final String emptyText;
+  final int crossAxisCount;
 
   const ListingsGrid({
     super.key,
@@ -724,19 +740,19 @@ class ListingsGrid extends StatelessWidget {
     required this.tag,
     required this.address,
     required this.emptyText,
+    this.crossAxisCount = 2,
   });
 
   @override
   Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
     if (items.isEmpty) return Text(emptyText);
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final crossAxisCount = 2;
+        final count = crossAxisCount;
         final spacing = 12.sp;
-        final itemWidth = (constraints.maxWidth - spacing) / crossAxisCount;
-        final displayItems = items.length > 2 ? items.sublist(0, 2) : items;
+        final itemWidth = (constraints.maxWidth - (spacing * (count - 1))) / count;
+        final displayItems = items.length > count ? items.sublist(0, count) : items;
 
         return Wrap(
           spacing: spacing,
@@ -769,7 +785,385 @@ class ListingsGrid extends StatelessWidget {
             );
           }).toList(),
         );
-      }
+      },
     );
   }
 }
+
+// -- Report User Custom Dialog --------------------------------------------------
+
+class ReportUserCustomDialog extends StatefulWidget {
+  final String userId;
+
+  const ReportUserCustomDialog({super.key, required this.userId});
+
+  @override
+  State<ReportUserCustomDialog> createState() => _ReportUserCustomDialogState();
+}
+
+class _ReportUserCustomDialogState extends State<ReportUserCustomDialog> {
+  int _selectedOptionIndex = 0;
+  final TextEditingController _commentController = TextEditingController();
+
+  final List<String> _options = [
+    'Inappropriate profile picture',
+    'This user is threatening me',
+    'This user is insulting me',
+    'Spam',
+    'Fraud',
+    'Possible scam',
+    'Other',
+  ];
+
+  @override
+  void dispose() {
+    _commentController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20.r),
+      ),
+      insetPadding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 24.sp),
+      child: Container(
+        width: 440.sp,
+        padding: EdgeInsets.all(20.sp),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Header with Title & Close (X)
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    'Report User',
+                    style: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 16.sp,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF1E293B),
+                    ),
+                  ),
+                  GestureDetector(
+                    onTap: () => Navigator.pop(context),
+                    child: Container(
+                      width: 28.sp,
+                      height: 28.sp,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFF1F5F9),
+                        shape: BoxShape.circle,
+                      ),
+                      alignment: Alignment.center,
+                      child: Icon(
+                        Icons.close,
+                        size: 16.sp,
+                        color: const Color(0xFF64748B),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: 16.sp),
+              // Message Label
+              Text(
+                'Message',
+                style: TextStyle(
+                  fontFamily: 'PlusJakartaSans',
+                  fontSize: 14.sp,
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF1E293B),
+                ),
+              ),
+              SizedBox(height: 8.sp),
+              // Text Area
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(12.r),
+                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                ),
+                child: TextField(
+                  controller: _commentController,
+                  maxLines: 4,
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 13.sp,
+                    color: const Color(0xFF1E293B),
+                  ),
+                  decoration: InputDecoration(
+                    hintText: 'Please describe your issue in detail...',
+                    hintStyle: TextStyle(
+                      fontFamily: 'PlusJakartaSans',
+                      fontSize: 13.sp,
+                      color: const Color(0xFF94A3B8),
+                    ),
+                    border: InputBorder.none,
+                    contentPadding: EdgeInsets.all(12.sp),
+                  ),
+                ),
+              ),
+              SizedBox(height: 16.sp),
+              // Radio options
+              ...List.generate(_options.length, (index) {
+                final isSelected = _selectedOptionIndex == index;
+                return GestureDetector(
+                  onTap: () {
+                    setState(() {
+                      _selectedOptionIndex = index;
+                    });
+                  },
+                  child: Container(
+                    margin: EdgeInsets.only(bottom: 6.sp),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.sp,
+                      vertical: 8.sp,
+                    ),
+                    decoration: BoxDecoration(
+                      color: isSelected
+                          ? const Color(0xFFEEF2FF)
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(10.r),
+                    ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          isSelected
+                              ? Icons.radio_button_checked
+                              : Icons.radio_button_unchecked,
+                          color: isSelected
+                              ? const Color(0xFF4C6FFF)
+                              : const Color(0xFF94A3B8),
+                          size: 20.sp,
+                        ),
+                        SizedBox(width: 10.sp),
+                        Expanded(
+                          child: Text(
+                            _options[index],
+                            style: TextStyle(
+                              fontFamily: 'PlusJakartaSans',
+                              fontSize: 13.sp,
+                              fontWeight: isSelected
+                                  ? FontWeight.w600
+                                  : FontWeight.w500,
+                              color: isSelected
+                                  ? const Color(0xFF1E293B)
+                                  : const Color(0xFF334155),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              }),
+              SizedBox(height: 16.sp),
+              // Submit Report Button
+              BlocConsumer<ReportBloc, ReportState>(
+                listener: (context, state) {
+                  if (state.status == ReportStatus.success) {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Report submitted successfully'),
+                        backgroundColor: Color(0xFF10B981),
+                      ),
+                    );
+                  } else if (state.status == ReportStatus.failure) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(
+                          state.errorMessage ?? 'Failed to submit report',
+                        ),
+                        backgroundColor: const Color(0xFFEF4444),
+                      ),
+                    );
+                  }
+                },
+                builder: (context, state) {
+                  final isLoading = state.status == ReportStatus.loading;
+                  return SizedBox(
+                    width: double.infinity,
+                    height: 48.sp,
+                    child: ElevatedButton(
+                      onPressed: isLoading
+                          ? null
+                          : () {
+                              if (widget.userId.isEmpty) {
+                                Navigator.pop(context);
+                                return;
+                              }
+                              context.read<ReportBloc>().add(
+                                    SubmitReport(
+                                      reportedUserId: widget.userId,
+                                      reason: _options[_selectedOptionIndex],
+                                      comment: _commentController.text
+                                              .trim()
+                                              .isEmpty
+                                          ? null
+                                          : _commentController.text.trim(),
+                                    ),
+                                  );
+                            },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFFC04230),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10.r),
+                        ),
+                        elevation: 0,
+                      ),
+                      child: isLoading
+                          ? SizedBox(
+                              width: 20.sp,
+                              height: 20.sp,
+                              child: const CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: Colors.white,
+                              ),
+                            )
+                          : Text(
+                              'Submit Report',
+                              style: TextStyle(
+                                fontFamily: 'PlusJakartaSans',
+                                fontSize: 14.sp,
+                                fontWeight: FontWeight.w600,
+                                color: Colors.white,
+                              ),
+                            ),
+                    ),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// -- Block User Custom Dialog ---------------------------------------------------
+
+class BlockUserCustomDialog extends StatelessWidget {
+  final VoidCallback onYes;
+
+  const BlockUserCustomDialog({super.key, required this.onYes});
+
+  @override
+  Widget build(BuildContext context) {
+    return Dialog(
+      backgroundColor: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24.r),
+      ),
+      insetPadding: EdgeInsets.symmetric(horizontal: 24.sp),
+      child: Container(
+        width: 320.sp,
+        padding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 28.sp),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Big red circle with exclamation mark
+            Container(
+              width: 80.sp,
+              height: 80.sp,
+              decoration: const BoxDecoration(
+                color: Color(0xFFEF4444),
+                shape: BoxShape.circle,
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                '!',
+                style: TextStyle(
+                  fontSize: 44.sp,
+                  fontWeight: FontWeight.w700,
+                  color: Colors.white,
+                  height: 1.0,
+                ),
+              ),
+            ),
+            SizedBox(height: 20.sp),
+            Text(
+              'Block User',
+              style: TextStyle(
+                fontFamily: 'PlusJakartaSans',
+                fontSize: 20.sp,
+                fontWeight: FontWeight.w700,
+                color: const Color(0xFF1E293B),
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 8.sp),
+            Text(
+              'Are you sure you want to block this\nUser?',
+              style: TextStyle(
+                fontFamily: 'PlusJakartaSans',
+                fontSize: 14.sp,
+                fontWeight: FontWeight.w400,
+                color: const Color(0xFF64748B),
+                height: 1.4,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 24.sp),
+            // Yes Button
+            SizedBox(
+              width: double.infinity,
+              height: 48.sp,
+              child: ElevatedButton(
+                onPressed: onYes,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFEF4444),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  elevation: 0,
+                ),
+                child: Text(
+                  'Yes',
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(height: 12.sp),
+            // No Button
+            SizedBox(
+              width: double.infinity,
+              height: 48.sp,
+              child: ElevatedButton(
+                onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFFFEE2E2),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12.r),
+                  ),
+                  elevation: 0,
+                ),
+                child: Text(
+                  'No',
+                  style: TextStyle(
+                    fontFamily: 'PlusJakartaSans',
+                    fontSize: 15.sp,
+                    fontWeight: FontWeight.w600,
+                    color: const Color(0xFFEF4444),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
