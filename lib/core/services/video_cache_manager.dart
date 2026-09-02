@@ -1,3 +1,4 @@
+import 'package:cell_it/core/constants/api_url.dart';
 import 'package:video_player/video_player.dart';
 
 class VideoCacheManager {
@@ -5,69 +6,105 @@ class VideoCacheManager {
   factory VideoCacheManager() => _instance;
   VideoCacheManager._internal();
 
-  final int _maxCacheSize = 16;
+  // Keep at most 2 video controllers cached for previews to prevent OOM
+  final int _maxCacheSize = 2;
   final Map<String, VideoPlayerController> _cache = {};
-  // Track keys by usage time to implement LRU (Least Recently Used)
   final List<String> _usageOrder = [];
+  final Map<String, int> _refCounts = {};
 
   Future<VideoPlayerController> getController(String url) async {
+    final resolvedUrl = ApiUrl.resolveUrl(url);
+    if (resolvedUrl.isEmpty) {
+      throw ArgumentError('Empty video URL');
+    }
+
     // If it's already in the cache, verify it is still valid
-    final cached = _cache[url];
+    final cached = _cache[resolvedUrl];
     if (cached != null) {
       try {
         if (cached.value.isInitialized) {
-          _usageOrder.remove(url);
-          _usageOrder.add(url);
+          _usageOrder.remove(resolvedUrl);
+          _usageOrder.add(resolvedUrl);
+          _refCounts[resolvedUrl] = (_refCounts[resolvedUrl] ?? 0) + 1;
           return cached;
         }
       } catch (_) {
         // Was disposed, remove from cache
-        _cache.remove(url);
-        _usageOrder.remove(url);
+        _cache.remove(resolvedUrl);
+        _usageOrder.remove(resolvedUrl);
+        _refCounts.remove(resolvedUrl);
       }
     }
 
-    // If cache is full, dispose the oldest controller
-    if (_cache.length >= _maxCacheSize && _usageOrder.isNotEmpty) {
-      final oldestUrl = _usageOrder.removeAt(0);
-      final oldestController = _cache.remove(oldestUrl);
-      try {
-        await oldestController?.dispose();
-      } catch (_) {}
+    // Evict unused controllers before creating a new one
+    _evictUnused();
+
+    final uri = Uri.tryParse(resolvedUrl);
+    if (uri == null) {
+      throw ArgumentError('Invalid video URL: $resolvedUrl');
     }
 
-    // Create and initialize new controller
-    final controller = VideoPlayerController.networkUrl(Uri.parse(url));
+    final controller = VideoPlayerController.networkUrl(uri);
     try {
       await controller.initialize();
     } catch (e) {
-      // If initialization fails, dispose and throw
       try {
         await controller.dispose();
       } catch (_) {}
       rethrow;
     }
 
-    // Check again in case multiple requests for the same URL were fired concurrently
-    final doubleCheck = _cache[url];
+    final doubleCheck = _cache[resolvedUrl];
     if (doubleCheck != null) {
       try {
-        await controller.dispose(); // discard the duplicate
+        await controller.dispose();
       } catch (_) {}
-      _usageOrder.remove(url);
-      _usageOrder.add(url);
+      _usageOrder.remove(resolvedUrl);
+      _usageOrder.add(resolvedUrl);
+      _refCounts[resolvedUrl] = (_refCounts[resolvedUrl] ?? 0) + 1;
       return doubleCheck;
     }
 
-    _cache[url] = controller;
-    _usageOrder.add(url);
+    _cache[resolvedUrl] = controller;
+    _usageOrder.add(resolvedUrl);
+    _refCounts[resolvedUrl] = (_refCounts[resolvedUrl] ?? 0) + 1;
 
     return controller;
   }
 
+  void _evictUnused() {
+    if (_cache.length >= _maxCacheSize) {
+      for (final candidateUrl in List<String>.from(_usageOrder)) {
+        if ((_refCounts[candidateUrl] ?? 0) > 0) continue;
+
+        final candidate = _cache.remove(candidateUrl);
+        _usageOrder.remove(candidateUrl);
+        _refCounts.remove(candidateUrl);
+        try {
+          candidate?.dispose();
+        } catch (_) {}
+        if (_cache.length < _maxCacheSize) break;
+      }
+    }
+  }
+
+  void release(String url) {
+    final resolvedUrl = ApiUrl.resolveUrl(url);
+    final count = _refCounts[resolvedUrl];
+    if (count == null) return;
+    if (count <= 1) {
+      _refCounts.remove(resolvedUrl);
+      _evictUnused();
+    } else {
+      _refCounts[resolvedUrl] = count - 1;
+    }
+  }
+
   void removeController(String url) {
-    final controller = _cache.remove(url);
-    _usageOrder.remove(url);
+    final resolvedUrl = ApiUrl.resolveUrl(url);
+    final controller = _cache.remove(resolvedUrl);
+    _usageOrder.remove(resolvedUrl);
+    _refCounts.remove(resolvedUrl);
     try {
       controller?.dispose();
     } catch (_) {}
@@ -81,5 +118,6 @@ class VideoCacheManager {
     }
     _cache.clear();
     _usageOrder.clear();
+    _refCounts.clear();
   }
 }

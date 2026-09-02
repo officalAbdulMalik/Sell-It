@@ -1,4 +1,5 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/core/di/injection_container.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/ad_preview_details_tab.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/ad_preview_info_card.dart';
@@ -10,10 +11,10 @@ import 'package:cell_it/features/create_ad/presentation/widgets/app_video_player
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/video_player_placeholder.dart';
+import 'package:cell_it/features/create_ad/presentation/widgets/ad_published_success_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_bloc.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_event.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state.dart';
@@ -25,7 +26,9 @@ class AdPreviewScreen extends StatefulWidget {
   /// When provided, shows the real user video.
   final String? videoPath;
   final BuybackAnalyzeResponseModel data;
-  final String? Function() getThumbnailUrl;
+
+  /// Storage key of the already-uploaded thumbnail (not a URL).
+  final String? Function() getThumbnailKey;
   final String? city;
   final String? address;
   final double? lat;
@@ -35,7 +38,7 @@ class AdPreviewScreen extends StatefulWidget {
     super.key,
     this.videoPath,
     required this.data,
-    required this.getThumbnailUrl,
+    required this.getThumbnailKey,
     this.city,
     this.address,
     this.lat,
@@ -63,8 +66,8 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
   }
 
   void _publish() {
-    final url = widget.getThumbnailUrl();
-    if (url == null || url.isEmpty) {
+    final key = widget.getThumbnailKey();
+    if (key == null || key.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text(
@@ -83,15 +86,8 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
       return;
     }
 
-    _bloc.add(
-      UpdateAssessmentRequested(
-        data: widget.data,
-        thumbnailUrl: url,
-        city: widget.city,
-        address: widget.address,
-        lat: widget.lat,
-        lng: widget.lng,
-      ),
+    context.read<AnalyzeVideoBloc>().add(
+      PublishListingRequested(data: widget.data, thumbnailKey: key),
     );
   }
 
@@ -99,30 +95,28 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
   Widget build(BuildContext context) {
     return PopScope(
       canPop: true,
-      child: BlocProvider.value(
-        value: _bloc,
+      child: BlocProvider(
+        create: (context) => sl<AnalyzeVideoBloc>(),
         child: BlocConsumer<AnalyzeVideoBloc, AnalyzeVideoState>(
           bloc: _bloc,
           listener: (context, state) {
-            if (state is UpdateAssessmentSuccess) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(state.message)));
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (context) =>
-                      const MainNavigationScreen(initialIndex: 0),
+            if (state is PublishListingSuccess) {
+              // Show the centered success dialog; it handles navigation itself.
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (_) => AdPublishedSuccessDialog(
+                  adTitle: widget.data.title,
                 ),
-                (route) => false,
               );
-            } else if (state is UpdateAssessmentFailure) {
+            } else if (state is PublishListingFailure) {
               ScaffoldMessenger.of(
                 context,
               ).showSnackBar(SnackBar(content: Text(state.message)));
             }
           },
           builder: (context, state) {
-            final isLoading = state is UpdateAssessmentLoading;
+            final isLoading = state is PublishListingLoading;
             if (Responsive.isTablet(context)) {
               return _buildTabletLayout(isLoading, context);
             }
@@ -204,7 +198,21 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                             SizedBox(
                               width: double.infinity,
                               child: ElevatedButton(
-                                onPressed: isLoading ? null : _publish,
+                                onPressed: isLoading
+                                    ? null
+                                    : () {
+                                        context.read<AnalyzeVideoBloc>().add(
+                                          PublishListingRequested(
+                                            data: widget.data,
+                                            thumbnailKey:
+                                                widget.getThumbnailKey() ?? '',
+                                            city: widget.city,
+                                            address: widget.address,
+                                            lat: widget.lat,
+                                            lng: widget.lng,
+                                          ),
+                                        );
+                                      },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.stepperTextColor,
                                   shape: RoundedRectangleBorder(
@@ -295,7 +303,21 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
           ReviewBottomButton(
             label: 'Publish',
             isLoading: isLoading,
-            onPressed: isLoading ? () {} : _publish,
+            onPressed: isLoading
+                ? () {}
+                : () {
+                    print('=== PUBLISH BUTTON CLICKED ===');
+                    context.read<AnalyzeVideoBloc>().add(
+                      PublishListingRequested(
+                        data: widget.data,
+                        thumbnailKey: widget.getThumbnailKey() ?? '',
+                        city: widget.city,
+                        address: widget.address,
+                        lat: widget.lat,
+                        lng: widget.lng,
+                      ),
+                    );
+                  },
           ),
         ],
       ),

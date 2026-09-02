@@ -1,8 +1,9 @@
 class ApiUrl {
   static const String baseUrl =
-      // 'https://ccd1-182-184-222-71.ngrok-free.app/api';
-      //
-      'https://sell-it-dgfjhrbyahf3bshh.centralindia-01.azurewebsites.net/api';
+//   "https://wicked-friends-drum.loca.lt/api";
+      // "https://moody-ties-read.loca.lt/api";
+      //'https://ccd1-182-184-222-71.ngrok-free.app/api';
+    'https://sell-it-dgfjhrbyahf3bshh.centralindia-01.azurewebsites.net/api';
   static const String storageBaseUrl =
       'https://f005.backblazeb2.com/file/techwow/';
   static const String login = '$baseUrl/auth/signin';
@@ -34,7 +35,8 @@ class ApiUrl {
   //user info
   static const String getUserInfo = '$baseUrl/user/info';
   static const String getUserProfile = '$baseUrl/user/profile';
-  static String getPublicProfile(String id) => '$baseUrl/user/profile/$id';
+  static String getPublicProfile(String id, {int page = 1}) =>
+      '$baseUrl/user/profile/$id?page=$page';
   static const String updateUserInfo = '$baseUrl/user/update-info';
   static const String postReview = '$baseUrl/review/post';
   static const String postAppReview = '$baseUrl/app-reviews/post';
@@ -61,8 +63,6 @@ class ApiUrl {
       '$baseUrl/assesment/update/:assessmentId';
   static const String analyzeVideo = '$baseUrl/buyback/analyze-video';
   static const String buybackAnalyze = '$baseUrl/buyback/analyze';
-  static String updateBuybackAssessment(String id) =>
-      '$baseUrl/buyback/update-assessment/$id';
   static String getBuybackAssessment(String id) =>
       '$baseUrl/buyback/assessment/$id';
   static const String getMyAssessments = '$baseUrl/buyback/my-assessments';
@@ -146,6 +146,23 @@ class ApiUrl {
   static const String unblockUser = '$baseUrl/actions/unblock';
   // media
   static const String uploadImages = '$baseUrl/media/upload-image';
+
+  // listing upload (direct-to-storage, pre-signed)
+  static const String listingUploadSign = '$baseUrl/listing/upload/sign';
+  static const String listingGenerate = '$baseUrl/listing/generate';
+
+  /// Server-sent events stream: status/progress/complete for one ad's
+  /// generation job. Not a socket — a plain GET with a chunked response body.
+  static String listingEvents(String adId) => '$baseUrl/listing/$adId/events';
+  /// Same resource URL for both `GET` (fetch) and `PATCH` (update) — the
+  /// verb decides which.
+  static String getListing(String adId) => '$baseUrl/listing/$adId';
+  static String publishListing(String adId) => '$baseUrl/listing/$adId/publish';
+
+  /// Single-file sign, scoped to an ad that already exists (as opposed to
+  /// [listingUploadSign]'s bulk sign during the initial create flow). Used
+  /// for anything uploaded afterwards, e.g. a manually-picked thumbnail.
+  static String uploadSignFor(String adId) => '$baseUrl/listing/$adId/upload/sign';
 
   // offer
   static const String makeOffer = '$baseUrl/actions/offer';

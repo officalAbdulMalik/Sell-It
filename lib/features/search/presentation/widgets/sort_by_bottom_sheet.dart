@@ -95,6 +95,15 @@ class SortByBottomSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final Map<String, String> sortOptions = {
+      'newest': 'Newest first',
+      'priceLow': 'Price: Low to High',
+      'priceHigh': 'Price: High to Low',
+      'nearest': 'Nearest to me',
+      'mostViewed': 'Most viewed',
+      'trending': 'Trending',
+    };
+
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.of(context).padding.bottom),
       child: Column(

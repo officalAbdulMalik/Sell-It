@@ -123,7 +123,7 @@ class StandardLayout extends StatelessWidget {
                       Navigator.pop(context);
                       Navigator.of(context, rootNavigator: true).push(
                         MaterialPageRoute(
-                          builder: (_) => EditAdScreenProvider(adId: adId),
+                          builder: (_) => EditAdScreen(adId: adId),
                         ),
                       );
                     },
@@ -270,7 +270,10 @@ class StandardLayout extends StatelessWidget {
                           height: 220.sp,
                           child: ImageHeader(
                             imageUrl: ad.imageUrl,
-                            videoUrl: detailResponse?.data?.videoUrl,
+                            videoUrl: (detailResponse?.data?.videoUrl != null &&
+                                    detailResponse!.data!.videoUrl!.trim().isNotEmpty)
+                                ? detailResponse.data!.videoUrl
+                                : ad.videoUrl,
                           ),
                         ),
                       ),

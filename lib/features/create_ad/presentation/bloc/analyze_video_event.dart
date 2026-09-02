@@ -8,22 +8,50 @@ abstract class AnalyzeVideoEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-/// Triggered when the user confirms the video (and optional extra images)
-/// and wants the AI to analyze them.
+/// Triggered once the video, frames, thumbnail and audio are already
+/// uploaded to storage (via the pre-signed URLs from `upload/sign`) and the
+/// server should be asked to generate the listing from them.
 class AnalyzeVideoRequested extends AnalyzeVideoEvent {
-  final String videoPath;
+  final String adId;
+  final List<String> frameKeys;
+  final String thumbnailKey;
+  final String audioKey;
+  final String videoKey;
 
-  /// Extra images picked by the user from the gallery (in addition to the
-  /// 6 frames the BLoC will extract from [videoPath]).
+  /// Local path of the compressed video, kept only to preview it on this
+  /// screen and hand it to the review screen afterwards.
+  final String localVideoPath;
+
+  /// Extra images picked by the user from the gallery, forwarded unchanged.
   final List<String> imagePaths;
 
+  final Map<String, dynamic>? location;
+  final Map<String, dynamic>? deviceHints;
+
   const AnalyzeVideoRequested({
-    required this.videoPath,
+    required this.adId,
+    required this.frameKeys,
+    required this.thumbnailKey,
+    required this.audioKey,
+    required this.videoKey,
+    required this.localVideoPath,
     this.imagePaths = const [],
+    this.location,
+    this.deviceHints,
   });
 
   @override
-  List<Object?> get props => [videoPath, imagePaths];
+  List<Object?> get props => [
+    adId,
+    frameKeys,
+    thumbnailKey,
+    audioKey,
+    videoKey,
+    localVideoPath,
+    imagePaths,
+    location,
+    deviceHints,
+  ];
 }
 
 class AnalyzeVideoProgressUpdated extends AnalyzeVideoEvent {
@@ -41,17 +69,22 @@ class AnalyzeVideoProgressUpdated extends AnalyzeVideoEvent {
   List<Object?> get props => [percent, currentStep, statusMatrix];
 }
 
-class UpdateAssessmentRequested extends AnalyzeVideoEvent {
+/// Publish tapped on the preview screen: `POST /listing/:adId/publish`.
+class PublishListingRequested extends AnalyzeVideoEvent {
   final BuybackAnalyzeResponseModel data;
-  final String thumbnailUrl;
+
+  /// Storage key of the manually-picked thumbnail (already uploaded via
+  /// `POST /listing/:adId/upload/sign`), e.g.
+  /// `ads/<adId>/<adId>-thumbnail-raw.webp` — not a URL.
+  final String thumbnailKey;
   final String? city;
   final String? address;
   final double? lat;
   final double? lng;
 
-  const UpdateAssessmentRequested({
+  const PublishListingRequested({
     required this.data,
-    required this.thumbnailUrl,
+    required this.thumbnailKey,
     this.city,
     this.address,
     this.lat,
@@ -59,7 +92,7 @@ class UpdateAssessmentRequested extends AnalyzeVideoEvent {
   });
 
   @override
-  List<Object?> get props => [data, thumbnailUrl, city, address, lat, lng];
+  List<Object?> get props => [data, thumbnailKey, city, address, lat, lng];
 }
 
 class AnalyzeVideoCompletedEvent extends AnalyzeVideoEvent {

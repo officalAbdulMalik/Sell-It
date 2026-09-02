@@ -623,7 +623,24 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 InkWell(
-                  onTap: () => _handleShare(context),
+                  onTap: () {
+                    final state = context.read<PublicProfileBloc>().state;
+                    if (state is PublicProfileLoaded) {
+                      final profile = state.profileData.profile;
+                      final name = profile?.name ?? l10n.unknownUser;
+                      final url = 'https://cell-it-7ba63.web.app/user/${profile?.id ?? ''}';
+                      SharePlus.instance.share(
+                        ShareParams(
+                          text:
+                              '${l10n.shareProfilePrefix}$name${l10n.shareProfileSuffix}$url',
+                        ),
+                      );
+                    } else {
+                      SharePlus.instance.share(
+                        ShareParams(text: l10n.shareProfileFallback),
+                      );
+                    }
+                  },
                   child: Container(
                     width: isLandscape ? 32 : 34.sp,
                     height: isLandscape ? 32 : 34.sp,
@@ -755,8 +772,11 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                           MaterialPageRoute(
                             builder: (context) => AllListingsScreen(
                               title: l10n.publishedListings,
-                              listings: listings,
+                              initialListings: listings,
                               address: profile?.address ?? '',
+                              userId: profile?.id ?? '',
+                              listType: 'published',
+                              totalPages: data.publishedListings?.totalPages ?? 1,
                             ),
                           ),
                         );
@@ -783,8 +803,11 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                           MaterialPageRoute(
                             builder: (context) => AllListingsScreen(
                               title: l10n.soldAdsTitle,
-                              listings: soldAds,
+                              initialListings: soldAds,
                               address: profile?.address ?? '',
+                              userId: profile?.id ?? '',
+                              listType: 'sold',
+                              totalPages: data.soldAds?.totalPages ?? 1,
                             ),
                           ),
                         );

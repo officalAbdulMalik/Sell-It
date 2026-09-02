@@ -4,7 +4,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class ProfileItemWidget extends StatelessWidget {
-  final String iconPath;
+  final String? iconPath;
+  final IconData? iconData;
+  final Widget? customIcon;
+  final Color? iconColor;
   final String title;
   final String subtitle;
   final Widget? trailing;
@@ -15,7 +18,10 @@ class ProfileItemWidget extends StatelessWidget {
 
   const ProfileItemWidget({
     super.key,
-    required this.iconPath,
+    this.iconPath,
+    this.iconData,
+    this.customIcon,
+    this.iconColor,
     required this.title,
     required this.subtitle,
     this.trailing,
@@ -52,7 +58,20 @@ class ProfileItemWidget extends StatelessWidget {
                 color: AppColors.bgColor,
                 shape: BoxShape.circle, // Makes the container circular
               ),
-              child: Image.asset(iconPath, width: iconSize ?? 16.sp, height: iconSize ?? 16.sp),
+              child: customIcon ??
+                  (iconData != null
+                      ? Icon(
+                          iconData,
+                          size: iconSize ?? 15.sp,
+                          color: iconColor ?? AppColors.stepperTextColor,
+                        )
+                      : (iconPath != null
+                          ? Image.asset(
+                              iconPath!,
+                              width: iconSize ?? 16.sp,
+                              height: iconSize ?? 16.sp,
+                            )
+                          : const SizedBox.shrink())),
             ),
             SizedBox(width: 10.sp),
             Expanded(

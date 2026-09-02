@@ -26,6 +26,9 @@ import 'package:cell_it/features/ad_details/presentation/bloc/recommended_ads_bl
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_bloc.dart';
 import 'package:cell_it/features/report/presentation/bloc/report_bloc.dart';
 import 'package:cell_it/features/report/data/repository/report_repository.dart';
+import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_bloc.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_bloc.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:cell_it/l10n/app_localizations.dart';
@@ -96,6 +99,12 @@ class MyApp extends StatelessWidget {
             BlocProvider(create: (_) => CreateRoomBloc()),
             BlocProvider(
               create: (_) => ReportBloc(repository: ReportRepository()),
+            ),
+            BlocProvider(
+              create: (_) => MyAdDetailBloc(repository: MyAdsRepository()),
+            ),
+            BlocProvider(
+              create: (_) => EditAdBloc(repository: MyAdsRepository()),
             ),
           ],
           child: MaterialApp(

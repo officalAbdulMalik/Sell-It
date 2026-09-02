@@ -4,6 +4,7 @@ import '../../../../../configs/color/colors.dart';
 import '../../../../../configs/routes/routes_name.dart';
 import '../../../../../core/constants/local/token_manager.dart';
 import '../../../../../core/services/notification_service.dart';
+import '../../../../../core/services/deep_link_service.dart';
 
 
 class SplashScreen extends StatefulWidget {
@@ -17,18 +18,18 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    NotificationService().syncFcmToken();
 
     Timer(const Duration(seconds: 3), () async {
       if (mounted) {
         final pending = NotificationService.pendingNotificationData;
+        final pendingDeepLink = DeepLinkService.pendingUri;
 
         if (pending != null) {
           NotificationService.pendingNotificationData = null; // consume it
           final type = pending['type']?.toString();
 
           if (type == 'CHAT') {
-            // Navigate to the Chat tab (index 1) instead of Home (index 0)
-            // so pressing back lands on the chat inbox, not home feed
             Navigator.pushReplacementNamed(
               context,
               RoutesName.home,
@@ -38,12 +39,15 @@ class _SplashScreenState extends State<SplashScreen> {
             Navigator.pushReplacementNamed(context, RoutesName.home);
           }
 
-          // Wait for the navigator to be ready, then push the screen
           WidgetsBinding.instance.addPostFrameCallback((_) async {
             await NotificationService().handleNotificationNavigation(pending);
           });
+        } else if (pendingDeepLink != null) {
+          // Deep link received during cold start.
+          // pendingUri stays set — MainNavigationScreen will consume and process it in initState.
+          Navigator.pushReplacementNamed(context, RoutesName.home);
         } else {
-          // No notification — go to home as normal
+          // No notification, no deep link — go to home as normal
           Navigator.pushReplacementNamed(context, RoutesName.home);
         }
       }

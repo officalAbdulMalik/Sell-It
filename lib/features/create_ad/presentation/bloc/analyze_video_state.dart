@@ -49,21 +49,21 @@ class AnalyzeVideoFailure extends AnalyzeVideoState {
   List<Object?> get props => [message];
 }
 
-class UpdateAssessmentLoading extends AnalyzeVideoState {}
+class PublishListingLoading extends AnalyzeVideoState {}
 
-class UpdateAssessmentSuccess extends AnalyzeVideoState {
+class PublishListingSuccess extends AnalyzeVideoState {
   final String message;
 
-  const UpdateAssessmentSuccess({required this.message});
+  const PublishListingSuccess({required this.message});
 
   @override
   List<Object?> get props => [message];
 }
 
-class UpdateAssessmentFailure extends AnalyzeVideoState {
+class PublishListingFailure extends AnalyzeVideoState {
   final String message;
 
-  const UpdateAssessmentFailure({required this.message});
+  const PublishListingFailure({required this.message});
 
   @override
   List<Object?> get props => [message];

@@ -26,6 +26,24 @@ class SearchResponseModel {
               ?.map((e) => FeedItemModel.fromJson(e as Map<String, dynamic>))
               .toList() ??
           [];
+    } else if (json.containsKey('data')) {
+      final data = json['data'];
+      if (data is List) {
+        parsedAds = data
+            .map((e) => FeedItemModel.fromJson(e as Map<String, dynamic>))
+            .toList();
+      } else if (data is Map && data.containsKey('ads')) {
+        parsedAds = (data['ads'] as List<dynamic>?)
+                ?.map((e) => FeedItemModel.fromJson(e as Map<String, dynamic>))
+                .toList() ??
+            [];
+      }
+    } else if (json.containsKey('items')) {
+      parsedAds =
+          (json['items'] as List<dynamic>?)
+              ?.map((e) => FeedItemModel.fromJson(e as Map<String, dynamic>))
+              .toList() ??
+          [];
     } else {
       final recentlyViewed =
           (json['recentlyViewed'] as List<dynamic>?)

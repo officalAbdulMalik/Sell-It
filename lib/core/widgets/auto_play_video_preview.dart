@@ -1,7 +1,7 @@
+import 'package:cell_it/core/services/video_cache_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
 import 'package:visibility_detector/visibility_detector.dart';
-import 'package:cell_it/core/services/video_cache_manager.dart';
 
 class AutoPlayVideoPreview extends StatefulWidget {
   final String videoUrl;
@@ -39,12 +39,20 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
 
   @override
   void dispose() {
-    try {
-      if (_isControllerValid) {
-        _videoController?.pause();
-      }
-    } catch (_) {}
+    _releaseController();
     super.dispose();
+  }
+
+  void _releaseController() {
+    if (_videoController != null) {
+      try {
+        _videoController?.pause();
+      } catch (_) {}
+      VideoCacheManager().release(widget.videoUrl);
+      _videoController = null;
+      _isVideoInitialized = false;
+      _isInitializing = false;
+    }
   }
 
   void _checkPlayState() {
@@ -53,12 +61,26 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
     bool shouldPlay = _isVisible || _isHolding;
 
     if (shouldPlay) {
-      if ((_videoController == null || !_isControllerValid) && !_isInitializing) {
+      if ((_videoController == null || !_isControllerValid) &&
+          !_isInitializing) {
         _isInitializing = true;
         VideoCacheManager()
             .getController(widget.videoUrl)
             .then((controller) {
-              if (!mounted) return;
+              if (!mounted) {
+                VideoCacheManager().release(widget.videoUrl);
+                return;
+              }
+              if (!_isVisible && !_isHolding) {
+                // Scrolled away before initialization completed
+                VideoCacheManager().release(widget.videoUrl);
+                if (mounted) {
+                  setState(() {
+                    _isInitializing = false;
+                  });
+                }
+                return;
+              }
               setState(() {
                 _videoController = controller;
                 _isVideoInitialized = true;
@@ -68,7 +90,9 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
                 _videoController?.setLooping(true);
                 if (_isVisible || _isHolding) {
                   _videoController?.setVolume(0.0).then((_) {
-                    if (mounted && _isControllerValid) {
+                    if (mounted &&
+                        _isControllerValid &&
+                        (_isVisible || _isHolding)) {
                       _videoController?.play();
                     }
                   }).catchError((_) {});
@@ -85,17 +109,17 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
       } else if (_isVideoInitialized && _isControllerValid) {
         try {
           _videoController?.setVolume(0.0).then((_) {
-            if (mounted && _isControllerValid) {
+            if (mounted && _isControllerValid && (_isVisible || _isHolding)) {
               _videoController?.play();
             }
           }).catchError((_) {});
         } catch (_) {}
       }
     } else {
-      if (_videoController != null && _isControllerValid) {
-        try {
-          _videoController?.pause();
-        } catch (_) {}
+      // Release decoder immediately when scrolled off-screen to avoid OOM
+      if (_videoController != null) {
+        _releaseController();
+        if (mounted) setState(() {});
       }
     }
   }

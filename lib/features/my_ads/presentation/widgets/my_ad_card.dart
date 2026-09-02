@@ -1,3 +1,4 @@
+import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/core/widgets/dialogs/action_confirmation_dialog.dart';
 import 'package:cell_it/core/widgets/auto_play_video_preview.dart';
@@ -5,6 +6,7 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
+
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_event.dart';
@@ -162,7 +164,7 @@ class _MyAdCardState extends State<MyAdCard> {
                                 ).push(
                                   MaterialPageRoute(
                                     builder: (context) =>
-                                        EditAdScreenProvider(adId: ad.id),
+                                        EditAdScreen(adId: ad.id),
                                   ),
                                 );
                             if (result == true) {
@@ -411,7 +413,7 @@ class _MyAdCardState extends State<MyAdCard> {
                           child: Row(
                             children: [
                               _ActionButton(
-                                width: 80.sp,
+                                width: 85.sp,
                                 imagePath: AppImages.resubmit,
                                 label: 'Edit',
                                 containerColor: const Color(0xFFD5E9FF),
@@ -424,7 +426,7 @@ class _MyAdCardState extends State<MyAdCard> {
                                       ).push(
                                         MaterialPageRoute(
                                           builder: (context) =>
-                                              EditAdScreenProvider(adId: ad.id),
+                                              EditAdScreen(adId: ad.id),
                                         ),
                                       );
                                   if (result == true) {
@@ -435,9 +437,9 @@ class _MyAdCardState extends State<MyAdCard> {
                                 },
                                 isOutlined: true,
                               ),
-                              SizedBox(width: 10.sp),
+                              SizedBox(width: 8.sp),
                               _ActionButton(
-                                width: 80.sp,
+                                width: 92.sp,
                                 imagePath: AppImages.boster,
                                 containerColor: const Color(0xFFFFE4CA),
                                 textColor: const Color(0xFFED6F21),
@@ -452,12 +454,12 @@ class _MyAdCardState extends State<MyAdCard> {
                                 },
                                 isOutlined: false,
                               ),
-                              SizedBox(width: 10.sp),
+                              SizedBox(width: 8.sp),
                               _ActionButton(
                                 width:
                                     widget.ad.status.toLowerCase() == 'paused'
                                     ? 95.sp
-                                    : 80.sp,
+                                    : 85.sp,
                                 iconData:
                                     widget.ad.status.toLowerCase() == 'paused'
                                     ? Icons.play_arrow
@@ -621,7 +623,7 @@ class _MyAdCardState extends State<MyAdCard> {
                       ),
                       SizedBox(width: 2.sp),
                       Text(
-                        "• " + ad.date,
+                        '• ${ad.date}',
                         style: AppTextStyles.bodyMedium20.copyWith(
                           fontSize: isLandscape ? 10.sp : 11.sp,
                           color: AppColors.cardLightTextColor,
@@ -673,17 +675,45 @@ class _MyAdCardState extends State<MyAdCard> {
                                 child: Stack(
                                   fit: StackFit.expand,
                                   children: [
-                                    CachedNetworkImage(
-                                      imageUrl: (ad.thumbnailUrl != null &&
-                                              ad.thumbnailUrl!.isNotEmpty)
-                                          ? ad.thumbnailUrl!
-                                          : ad.imageUrl,
-                                      fit: BoxFit.cover,
-                                      fadeInDuration: Duration.zero,
-                                      fadeOutDuration: Duration.zero,
-                                      placeholderFadeInDuration: Duration.zero,
-                                      errorWidget: (context, url, error) =>
-                                          Container(
+                                    Builder(
+                                      builder: (context) {
+                                        final String imgUrl =
+                                            ApiUrl.resolveUrl(ad.media.thumbnail);
+
+                                        if (imgUrl.isEmpty) {
+                                          return Container(
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFF3F4F6),
+                                              borderRadius:
+                                                  BorderRadius.circular(12.r),
+                                            ),
+                                            child: Icon(
+                                              Icons
+                                                  .image_not_supported_outlined,
+                                              color:
+                                                  AppColors.cardLightTextColor,
+                                              size: 28.sp,
+                                            ),
+                                          );
+                                        }
+
+                                        return CachedNetworkImage(
+                                          imageUrl: imgUrl,
+                                          fit: BoxFit.cover,
+                                          fadeInDuration:
+                                              const Duration(milliseconds: 150),
+                                          placeholder: (context, url) =>
+                                              Shimmer.fromColors(
+                                            baseColor: Colors.grey
+                                                .withValues(alpha: 0.3),
+                                            highlightColor: Colors.grey
+                                                .withValues(alpha: 0.1),
+                                            child: Container(
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                          errorWidget: (context, url, error) =>
+                                              Container(
                                             decoration: BoxDecoration(
                                               color: const Color(0xFFF3F4F6),
                                               borderRadius:
@@ -697,11 +727,14 @@ class _MyAdCardState extends State<MyAdCard> {
                                               size: 28.sp,
                                             ),
                                           ),
+                                        );
+                                      },
                                     ),
-                                    if (ad.videoUrl != null &&
-                                        ad.videoUrl!.isNotEmpty)
+                                    if (ad.media.video.isNotEmpty)
                                       AutoPlayVideoPreview(
-                                        videoUrl: ad.videoUrl!,
+                                        videoUrl: ApiUrl.resolveUrl(
+                                          ad.media.video,
+                                        ),
                                         visibilityKey: 'my-ad-card-${ad.id}',
                                       ),
                                   ],
@@ -711,6 +744,7 @@ class _MyAdCardState extends State<MyAdCard> {
                             if (ad.badge != null) _BadgeLabel(badge: ad.badge!),
                           ],
                         ),
+
                         SizedBox(width: 16.sp),
                         Expanded(child: adInfoContent),
                       ],
@@ -995,19 +1029,27 @@ class _ActionButton extends StatelessWidget {
     final isTablet = Responsive.isTablet(context);
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
-    final btnWidth = width != null ? (isLandscape ? width! * 0.7 : (isTablet ? width! * 1.15 : width)) : null;
+    final btnWidth = width != null
+        ? (isLandscape ? width! * 0.7 : (isTablet ? width! * 1.15 : width))
+        : null;
 
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: isTablet ? 36.sp : (isLandscape ? 28 : 25.sp),
-        width: btnWidth,
-        padding: EdgeInsets.symmetric(horizontal: isTablet ? 10.sp : 6.sp),
+        height: isTablet ? 36.sp : (isLandscape ? 28 : 28.sp),
+        constraints: BoxConstraints(
+          minWidth: btnWidth ?? (isTablet ? 95.sp : 80.sp),
+        ),
+        padding: EdgeInsets.symmetric(
+          horizontal: isTablet ? 12.sp : 8.sp,
+          vertical: 4.sp,
+        ),
         decoration: BoxDecoration(
           color: containerColor,
           borderRadius: BorderRadius.circular(8.r),
         ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (imagePath != null)
@@ -1024,11 +1066,13 @@ class _ActionButton extends StatelessWidget {
                     ? AppColors.titleTextColor
                     : AppColors.stepperTextColor,
               ),
-            SizedBox(width: 5.sp),
+            SizedBox(width: 4.sp),
             Text(
               label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: AppTextStyles.bodyMedium22.copyWith(
-                fontSize: isTablet ? 12.sp : (isLandscape ? 10.sp : null),
+                fontSize: isTablet ? 12.sp : (isLandscape ? 10.sp : 11.sp),
                 color:
                     textColor ??
                     (isOutlined
@@ -1056,13 +1100,20 @@ class _WithdrawButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: isTablet ? 36.sp : (isLandscape ? 28 : 25.sp),
-        width: isTablet ? 115.sp : (isLandscape ? 85 : 100.sp),
+        height: isTablet ? 36.sp : (isLandscape ? 28 : 28.sp),
+        constraints: BoxConstraints(
+          minWidth: isTablet ? 115.sp : (isLandscape ? 85 : 100.sp),
+        ),
+        padding: EdgeInsets.symmetric(
+          horizontal: isTablet ? 10.sp : 8.sp,
+          vertical: 4.sp,
+        ),
         decoration: BoxDecoration(
           color: AppColors.redColor.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(10.r),
         ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(
@@ -1073,6 +1124,7 @@ class _WithdrawButton extends StatelessWidget {
             SizedBox(width: 5.sp),
             Text(
               'Withdraw',
+              maxLines: 1,
               style: AppTextStyles.descriptions2.copyWith(
                 fontSize: isLandscape ? 11.sp : null,
                 color: AppColors.redColor,
@@ -1114,13 +1166,19 @@ class _InactiveButton extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: isLandscape ? 28 : 25.sp,
-        width: width != null ? (isLandscape ? width! * 0.7 : width) : null,
+        height: isLandscape ? 28 : 28.sp,
+        constraints: BoxConstraints(
+          minWidth: width != null
+              ? (isLandscape ? width! * 0.7 : width!)
+              : 75.sp,
+        ),
+        padding: EdgeInsets.symmetric(horizontal: 8.sp, vertical: 4.sp),
         decoration: BoxDecoration(
           color: containercolor,
           borderRadius: BorderRadius.circular(7.r),
         ),
         child: Row(
+          mainAxisSize: MainAxisSize.min,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Image.asset(
@@ -1131,6 +1189,7 @@ class _InactiveButton extends StatelessWidget {
             SizedBox(width: 4.sp),
             Text(
               label,
+              maxLines: 1,
               style: AppTextStyles.bodyMedium22.copyWith(
                 fontSize: isLandscape ? 10.sp : null,
                 color: color,

@@ -48,17 +48,35 @@ import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 
-class FeedAdDetailScreen extends StatefulWidget {
+class FeedAdDetailScreen extends StatelessWidget {
   final String id;
   final FeedItemModel? previewItem;
 
   const FeedAdDetailScreen({super.key, required this.id, this.previewItem});
 
   @override
-  State<FeedAdDetailScreen> createState() => _FeedAdDetailScreenState();
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => FeedAdBloc()),
+        BlocProvider(create: (_) => RecommendedAdsBloc()),
+      ],
+      child: FeedAdDetailView(id: id, previewItem: previewItem),
+    );
+  }
 }
 
-class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
+class FeedAdDetailView extends StatefulWidget {
+  final String id;
+  final FeedItemModel? previewItem;
+
+  const FeedAdDetailView({super.key, required this.id, this.previewItem});
+
+  @override
+  State<FeedAdDetailView> createState() => _FeedAdDetailViewState();
+}
+
+class _FeedAdDetailViewState extends State<FeedAdDetailView> {
   int _selectedTabIndex = 0;
 
   @override
@@ -229,7 +247,7 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
         ? ad.aiAnalysis.detectedCondition
         : 'Used';
 
-    final deepLink = 'cellit://ad/${ad.id}';
+    final deepLink = 'https://cell-it-7ba63.web.app/ad/${ad.id}';
     final text =
         '📱 Check out this listing on Cell It!\n\n'
         '🔥 Item: ${ad.displayTitle}\n'
@@ -948,10 +966,17 @@ class _FeedAdDetailScreenState extends State<FeedAdDetailScreen> {
     processor: '',
     memory: '',
     storage: '',
-    additionalFields: [
-      ...ad.aiAnalysis.additionalFields,
-      ...ad.additionalFields,
-    ],
+    // Brand/Model already show as dedicated fields above — drop them here so
+    // they don't also repeat in the free-form attributes list. Both
+    // ad.aiAnalysis.additionalFields and ad.additionalFields come from the
+    // same `attributes` array under the listing schema, so only one is used.
+    additionalFields: ad.additionalFields
+        .where(
+          (f) =>
+              f.label.toLowerCase() != 'brand' &&
+              f.label.toLowerCase() != 'model',
+        )
+        .toList(),
     extractedImages: ad.extractedImages,
     status: ad.status,
     createdAt: ad.createdAt,

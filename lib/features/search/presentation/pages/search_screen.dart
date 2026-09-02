@@ -233,6 +233,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         SizedBox(width: 10.sp),
                         GestureDetector(
                           onTap: () async {
+                            FocusScope.of(context).unfocus();
                             await Navigator.of(
                               context,
                               rootNavigator: true,
@@ -535,6 +536,8 @@ class _SearchScreenState extends State<SearchScreen> {
       padding: EdgeInsets.only(right: isLast ? 0 : itemSpacing),
       child: GestureDetector(
         onTap: () {
+          debugPrint('🔍 [SEARCH CATEGORY SELECTED]: "$categoryName"');
+          _focusNode.unfocus();
           _searchBloc.add(SearchFilterApplied({'category': categoryName}));
         },
         behavior: HitTestBehavior.opaque,
@@ -641,9 +644,8 @@ class _SearchScreenState extends State<SearchScreen> {
             children: [
               RichText(
                 text: TextSpan(
-                  text: '${state.results.length} ',
-                  style: TextStyle(
-                    fontFamily: 'PlusJakartaSans',
+                  text: '${state.totalResults} ',
+                  style: AppTextStyles.bodyMedium21.copyWith(
                     color: AppColors.blackColor,
                     fontSize: isTablet ? 18.sp : 15.sp,
                     fontWeight: FontWeight.w800,
@@ -665,69 +667,12 @@ class _SearchScreenState extends State<SearchScreen> {
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    GestureDetector(
-                      onTap: () async {
-                        await Navigator.of(context, rootNavigator: true).push(
-                          MaterialPageRoute(
-                            builder: (context) => BlocProvider.value(
-                              value: _searchBloc,
-                              child: const FilterScreen(),
-                            ),
-                          ),
-                        );
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 14.sp,
-                          vertical: 8.sp,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.stepperTextColor,
-                          borderRadius: BorderRadius.circular(10.r),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Image.asset(
-                              AppImages.filtericon,
-                              color: Colors.white,
-                              width: 16.sp,
-                              height: 16.sp,
-                            ),
-                            SizedBox(width: 6.sp),
-                            Text(
-                              'Filters',
-                              style: TextStyle(
-                                fontFamily: 'PlusJakartaSans',
-                                color: Colors.white,
-                                fontWeight: FontWeight.w600,
-                                fontSize: 13.sp,
-                              ),
-                            ),
-                            if (context.read<SearchBloc>().activeFiltersCount >
-                                0) ...[
-                              SizedBox(width: 6.sp),
-                              Container(
-                                width: 18.sp,
-                                height: 18.sp,
-                                decoration: const BoxDecoration(
-                                  color: Colors.white,
-                                  shape: BoxShape.circle,
-                                ),
-                                alignment: Alignment.center,
-                                child: Text(
-                                  '${context.read<SearchBloc>().activeFiltersCount}',
-                                  style: TextStyle(
-                                    fontFamily: 'PlusJakartaSans',
-                                    color: AppColors.stepperTextColor,
-                                    fontWeight: FontWeight.w700,
-                                    fontSize: 10.sp,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ],
-                        ),
+                    Text(
+                      _getSortDisplayName(state.sortOption),
+                      style: AppTextStyles.title4.copyWith(
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.recentColor,
+                        fontSize: isLandscape ? 14 : null,
                       ),
                     ),
                     SizedBox(width: 10.sp),
@@ -1013,5 +958,17 @@ class _SearchScreenState extends State<SearchScreen> {
         ),
       ),
     );
+  }
+
+  String _getSortDisplayName(String key) {
+    switch (key) {
+      case 'newest': return 'Newest first';
+      case 'priceLow': return 'Price: Low to High';
+      case 'priceHigh': return 'Price: High to Low';
+      case 'nearest': return 'Nearest to me';
+      case 'mostViewed': return 'Most viewed';
+      case 'trending': return 'Trending';
+      default: return 'Newest first';
+    }
   }
 }

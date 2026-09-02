@@ -25,10 +25,7 @@ class MyAdsBloc extends Bloc<MyAdsEvent, MyAdsState> {
     try {
       final response = await repository.fetchMyAds();
       if (response.success) {
-        final List<MyAdModel> ads = response.ads
-            .map((e) => e.toMyAdModel())
-            .toList();
-        emit(MyAdsLoaded(ads: ads, overview: response.overview));
+        emit(MyAdsLoaded(ads: response.ads, overview: response.overview));
       } else {
         emit(MyAdsFailure(message: 'Failed to fetch ads'));
       }

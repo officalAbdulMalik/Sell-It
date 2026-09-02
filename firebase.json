@@ -1,1 +1,40 @@
-{"flutter":{"platforms":{"android":{"default":{"projectId":"cell-it-7ba63","appId":"1:283848642540:android:a1738cfb4494d115ab7ac9","fileOutput":"android/app/google-services.json"}},"dart":{"lib/firebase_options.dart":{"projectId":"cell-it-7ba63","configurations":{"android":"1:283848642540:android:a1738cfb4494d115ab7ac9"}}}}}}
+{
+  "hosting": {
+    "public": "public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "headers": [
+      {
+        "source": "/.well-known/assetlinks.json",
+        "headers": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ]
+      }
+    ]
+  },
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "cell-it-7ba63",
+          "appId": "1:283848642540:android:a1738cfb4494d115ab7ac9",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "cell-it-7ba63",
+          "configurations": {
+            "android": "1:283848642540:android:a1738cfb4494d115ab7ac9"
+          }
+        }
+      }
+    }
+  }
+}

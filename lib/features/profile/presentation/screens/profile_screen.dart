@@ -1,73 +1,33 @@
-import 'dart:async';
-import 'dart:io';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/components/button_component.dart';
-import 'package:cell_it/configs/components/custom_text_field.dart';
-import 'package:cell_it/configs/components/phone_field.dart';
 import 'package:cell_it/configs/routes/routes_name.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
-import 'package:cell_it/core/di/injection_container.dart' as di;
-import 'package:cell_it/core/services/image_upload_service.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
-import 'package:cell_it/core/utils/responsive.dart';
-import 'package:cell_it/core/widgets/bottom_sheets/city_search_bottom_sheet.dart';
-import 'package:cell_it/core/widgets/bottom_sheets/date_picker_bottom_sheet.dart';
-import 'package:cell_it/core/widgets/bottom_sheets/image_source_bottom_sheet.dart';
-import 'package:cell_it/features/auth/presentation/pages/login_page/login_page.dart';
-import 'package:cell_it/features/chat_bot/data/repository/chat_bot_repository.dart';
-import 'package:cell_it/features/chat_bot/presentation/bloc/chat_bot_bloc.dart';
-import 'package:cell_it/features/chat_bot/presentation/bloc/chat_bot_event.dart';
-import 'package:cell_it/features/chat_bot/presentation/bloc/chat_bot_state.dart';
-import 'package:cell_it/features/support/data/repository/contact_support_repository.dart';
-import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
-import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
-import 'package:cell_it/features/favorites/presentation/bloc/favorite_state.dart';
 import 'package:cell_it/features/favorites/presentation/screens/favorite_screen.dart';
-import 'package:cell_it/core/widgets/universal_product_card.dart';
-import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
-import 'package:cell_it/core/utils/date_formatter.dart';
-import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
-import 'package:cell_it/features/home/presentation/widgets/home_top_bar.dart';
-import 'package:cell_it/features/home/presentation/widgets/tablet_navigation_bar.dart';
-import 'package:cell_it/features/profile/data/models/address_model.dart';
-import 'package:cell_it/features/profile/data/models/profile_model.dart';
-import 'package:cell_it/features/profile/data/repository/profile_repository.dart';
 import 'package:cell_it/features/profile/presentation/bloc/address/address_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/address/address_event.dart';
-import 'package:cell_it/features/profile/presentation/bloc/address/address_state.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
-import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_bloc.dart';
-import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_event.dart';
-import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_state.dart';
 import 'package:cell_it/features/profile/presentation/screens/help_and_support_screen.dart';
 import 'package:cell_it/features/profile/presentation/screens/increase_ad_limit_screen.dart';
 import 'package:cell_it/features/profile/presentation/screens/my_addresses_screen.dart';
 import 'package:cell_it/features/profile/presentation/screens/settings_screen.dart';
-import 'package:cell_it/features/profile/presentation/screens/public_profile_screen.dart';
 import 'package:cell_it/features/profile/presentation/screens/user_profile_screen.dart';
-import 'package:cell_it/features/profile/presentation/widgets/address_card.dart';
-import 'package:cell_it/features/profile/presentation/widgets/address_dialogs.dart';
+import 'package:cell_it/features/profile/presentation/screens/video_feed_screen.dart';
 import 'package:cell_it/features/profile/presentation/widgets/feedback_bottom_sheet.dart';
-import 'package:cell_it/features/profile/presentation/widgets/linked_account_card.dart';
 import 'package:cell_it/features/profile/presentation/widgets/profile_item_widget.dart';
-import 'package:cell_it/features/profile/presentation/widgets/public_profile_widgets.dart';
-import 'package:cell_it/features/search/presentation/pages/search_screen.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 
 enum ProfileTabletSection {
@@ -3427,6 +3387,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       },
                     ),
                     ProfileItemWidget(
+                      iconData: Icons.smart_display_rounded,
+                      iconColor: AppColors.blackColor,
+                      iconSize: 18.sp,
+                      title: 'Video Feed',
+                      subtitle: 'Watch video ads in full-screen feed',
+                      onTap: () {
+                        PersistentNavBarNavigator.pushNewScreen(
+                          context,
+                          screen: const VideoFeedScreen(),
+                          withNavBar: false,
+                        );
+                      },
+                    ),
+                    ProfileItemWidget(
                       iconPath: AppImages.adsleft,
                       title: 'Ads Left',
                       subtitle: ' ',
@@ -3436,7 +3410,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 14.sp,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primaryColor,
+                          color: AppColors.stepperTextColor,
                         ),
                       ),
                       onTap: () {},
@@ -3512,6 +3486,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       iconPath: AppImages.helpsupport,
                       title: 'Help & Support',
                       subtitle: 'Help center and legal terms',
+                      showBottomBorder: false,
                       onTap: () {
                         Navigator.push(
                           context,

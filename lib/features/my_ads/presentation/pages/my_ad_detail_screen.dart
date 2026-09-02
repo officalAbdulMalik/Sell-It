@@ -67,7 +67,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
 
   void _navigateToEdit(BuildContext context, MyAdModel ad) async {
     final result = await Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute(builder: (_) => EditAdScreenProvider(adId: ad.id)),
+      MaterialPageRoute(builder: (_) => EditAdScreen(adId: ad.id)),
     );
     if (result == true && context.mounted) {
       context.read<MyAdDetailBloc>().add(FetchMyAdDetail(ad.id));
@@ -236,7 +236,10 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                     width: double.infinity,
                     child: ImageHeader(
                       imageUrl: ad.imageUrl,
-                      videoUrl: detailResponse?.data?.videoUrl,
+                      videoUrl: (detailResponse?.data?.videoUrl != null &&
+                              detailResponse!.data!.videoUrl!.trim().isNotEmpty)
+                          ? detailResponse.data!.videoUrl
+                          : ad.videoUrl,
                     ),
                   ),
                 ),
@@ -456,7 +459,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                         ShareHelper.shareAd(
                           context: context,
                           imageUrl: ad.imageUrl,
-                          text: 'Check out this amazing product: ${ad.title} for ${ad.price} on Cell It!\n\nTap the link below to view it in the app:\ncellit://ad/${ad.id}',
+                          text: 'Check out this amazing product: ${ad.title} for ${ad.price} on Cell It!\n\nTap the link below to view it in the app:\nhttps://cell-it-7ba63.web.app/ad/${ad.id}',
                         );
                       },
                     ),
@@ -491,7 +494,13 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                                 width: double.infinity,
                                 child: ImageHeader(
                                   imageUrl: ad.imageUrl,
-                                  videoUrl: detailResponse?.data?.videoUrl,
+                                  videoUrl: (detailResponse?.data?.videoUrl !=
+                                              null &&
+                                          detailResponse!.data!.videoUrl!
+                                              .trim()
+                                              .isNotEmpty)
+                                      ? detailResponse.data!.videoUrl
+                                      : ad.videoUrl,
                                 ),
                               ),
                             ),
@@ -1031,7 +1040,10 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                     height: 220.sp,
                     child: ImageHeader(
                       imageUrl: ad.imageUrl,
-                      videoUrl: detailResponse?.data?.videoUrl,
+                      videoUrl: (detailResponse?.data?.videoUrl != null &&
+                              detailResponse!.data!.videoUrl!.trim().isNotEmpty)
+                          ? detailResponse.data!.videoUrl
+                          : ad.videoUrl,
                     ),
                   ),
                 ),

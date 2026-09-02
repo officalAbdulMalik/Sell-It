@@ -1,6 +1,5 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/chat/presentation/pages/conversation_screen.dart';
 import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_bloc.dart';
@@ -62,7 +61,7 @@ class ChatItemWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isTablet = Responsive.isTablet(context);
-    final imgSize = isTablet ? 64.sp : 62.sp;
+    final imgSize = isTablet ? 72.sp : 68.sp;
 
     return GestureDetector(
       onTap: () {
@@ -90,28 +89,32 @@ class ChatItemWidget extends StatelessWidget {
       child: Container(
         margin: EdgeInsets.only(bottom: isTablet ? 10.sp : 12.sp),
         padding: EdgeInsets.symmetric(
-          horizontal: isTablet ? 12.sp : 10.sp,
-          vertical: isTablet ? 12.sp : 14.sp,
+          horizontal: isTablet ? 14.sp : 12.sp,
+          vertical: isTablet ? 12.sp : 12.sp,
         ),
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
-          borderRadius: BorderRadius.circular(isTablet ? 14.r : 20.r),
+          borderRadius: BorderRadius.circular(isTablet ? 16.r : 18.r),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0x0A09101D),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // Product Image
+            // Product Image Thumbnail
             ClipRRect(
-              borderRadius: BorderRadius.circular(10.r),
+              borderRadius: BorderRadius.circular(14.r),
               child: data.imageUrl.startsWith('http')
                   ? CachedNetworkImage(
                       imageUrl: data.imageUrl,
                       width: imgSize,
                       height: imgSize,
                       fit: BoxFit.cover,
-                      fadeInDuration: Duration.zero,
-                      fadeOutDuration: Duration.zero,
-                      placeholderFadeInDuration: Duration.zero,
                       placeholder: (context, url) => Shimmer.fromColors(
                         baseColor: Colors.grey.withValues(alpha: 0.3),
                         highlightColor: Colors.grey.withValues(alpha: 0.1),
@@ -125,7 +128,7 @@ class ChatItemWidget extends StatelessWidget {
                         AppImages.notfound,
                         width: imgSize,
                         height: imgSize,
-                       // fit: BoxFit.cover,
+                        fit: BoxFit.cover,
                       ),
                     )
                   : Image.asset(
@@ -134,7 +137,7 @@ class ChatItemWidget extends StatelessWidget {
                           : data.imageUrl,
                       width: imgSize,
                       height: imgSize,
-                     // fit: BoxFit.cover,
+                      fit: BoxFit.cover,
                       errorBuilder: (context, error, stackTrace) {
                         return Container(
                           width: imgSize,
@@ -144,82 +147,89 @@ class ChatItemWidget extends StatelessWidget {
                       },
                     ),
             ),
-            SizedBox(width: isTablet ? 12.sp : 10.sp),
+            SizedBox(width: isTablet ? 14.sp : 12.sp),
             // Content
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // Title and Time
+                  // Row 1: Title and Time
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       Expanded(
                         child: Text(
                           data.title,
-                          style: AppTextStyles.title2.copyWith(
-                            fontSize: isTablet ? 14.sp : 13.sp,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          maxLines: 1,
-                        ),
-                      ),
-                      SizedBox(width: 4.sp),
-                      Text(
-                        data.time,
-                        style: AppTextStyles.title5.copyWith(
-                          color: AppColors.timeTextColor,
-                          fontSize: isTablet ? 11.sp : 11.sp,
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 4.sp),
-                  // Price and Category
-                  Row(
-                    children: [
-                      Flexible(
-                        child: Text(
-                          data.price,
-                          style: AppTextStyles.title3.copyWith(
-                            fontSize: isTablet ? 14.sp : 13.sp,
-                            color: AppColors.stepperTextColor,
+                          style: TextStyle(
+                            fontSize: isTablet ? 15.sp : 14.sp,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF111827),
                           ),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      SizedBox(width: 6.sp),
-                      Flexible(
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: isTablet ? 8.sp : 8.sp,
-                            vertical: 2.sp,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.colorWith10Opacity,
-                            borderRadius: BorderRadius.circular(12.r),
-                          ),
+                      SizedBox(width: 8.sp),
+                      Text(
+                        data.time,
+                        style: TextStyle(
+                          color: const Color(0xFF9CA3AF),
+                          fontSize: isTablet ? 12.sp : 11.5.sp,
+                          fontWeight: FontWeight.w400,
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: 4.sp),
+                  // Row 2: Price and Category Pill
+                  Row(
+                    children: [
+                      if (data.price.isNotEmpty)
+                        Flexible(
                           child: Text(
-                            data.category,
-                            style: AppTextStyles.title3.copyWith(
-                              fontSize: isTablet ? 11.sp : 10.sp,
-                              fontWeight: FontWeight.w400,
-                              color: AppColors.stepperTextColor,
+                            data.price,
+                            style: TextStyle(
+                              fontSize: isTablet ? 14.5.sp : 14.sp,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF3B82F6),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),
                         ),
-                      ),
+                      if (data.category.isNotEmpty) ...[
+                        if (data.price.isNotEmpty) SizedBox(width: 8.sp),
+                        Flexible(
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.sp,
+                              vertical: 2.5.sp,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEEF2FF),
+                              borderRadius: BorderRadius.circular(8.r),
+                            ),
+                            child: Text(
+                              data.category,
+                              style: TextStyle(
+                                fontSize: isTablet ? 11.5.sp : 11.sp,
+                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF4F46E5),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                   SizedBox(height: 6.sp),
-                  // User Info and Badge
+                  // Row 3: User Info and Unread Badge
                   Row(
                     children: [
-                      // Avatar
+                      // User Avatar
                       Container(
                         width: isTablet ? 24.sp : 22.sp,
                         height: isTablet ? 24.sp : 22.sp,
@@ -230,60 +240,55 @@ class ChatItemWidget extends StatelessWidget {
                         alignment: Alignment.center,
                         child: Text(
                           data.userInitials,
-                          style: AppTextStyles.title1.copyWith(
-                            fontSize: isTablet ? 11.sp : 8.sp,
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: isTablet ? 10.sp : 9.sp,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                       SizedBox(width: 6.sp),
-                      // Name
-                      Expanded(
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Flexible(
-                              child: Text(
-                                data.userName,
-                                style: AppTextStyles.title3.copyWith(
-                                  fontSize: isTablet ? 12.sp : 12.sp,
-                                  fontWeight: FontWeight.w500,
-                                  color: AppColors.dotsColor,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            if (data.isOnline) ...[
-                              SizedBox(width: 4.sp),
-                              Container(
-                                width: isTablet ? 8.sp : 8.sp,
-                                height: isTablet ? 8.sp : 8.sp,
-                                decoration: const BoxDecoration(
-                                  color: Color(0xFF22C55E),
-                                  shape: BoxShape.circle,
-                                ),
-                              ),
-                            ],
-                          ],
+                      // User Name
+                      Flexible(
+                        child: Text(
+                          data.userName,
+                          style: TextStyle(
+                            fontSize: isTablet ? 13.sp : 12.5.sp,
+                            fontWeight: FontWeight.w500,
+                            color: const Color(0xFF374151),
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      SizedBox(width: 4.sp),
+                      if (data.isOnline) ...[
+                        SizedBox(width: 6.sp),
+                        Container(
+                          width: 6.5.sp,
+                          height: 6.5.sp,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF22C55E),
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                      ],
+                      const Spacer(),
                       // Unread Badge
                       if (data.unreadCount > 0)
                         Container(
-                          width: isTablet ? 22.sp : 22.sp,
-                          height: isTablet ? 22.sp : 22.sp,
-                          decoration: BoxDecoration(
-                            color: AppColors.stepperTextColor,
+                          width: isTablet ? 22.sp : 20.sp,
+                          height: isTablet ? 22.sp : 20.sp,
+                          decoration: const BoxDecoration(
+                            color: Color(0xFF3B82F6),
                             shape: BoxShape.circle,
                           ),
                           alignment: Alignment.center,
                           child: Text(
                             data.unreadCount.toString(),
-                            style: AppTextStyles.title1.copyWith(
-                              fontSize: isTablet ? 11.sp : 11.sp,
-                              color: AppColors.whiteColor,
+                            style: TextStyle(
+                              fontSize: isTablet ? 11.sp : 10.5.sp,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
                             ),
                           ),
                         ),

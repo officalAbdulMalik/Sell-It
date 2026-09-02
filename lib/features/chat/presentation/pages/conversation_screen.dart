@@ -22,7 +22,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/responsive.dart';
-class ConversationScreen extends StatefulWidget {
+
+class ConversationScreen extends StatelessWidget {
   final String adId;
   final String sellerName;
   final String? roomId;
@@ -39,10 +40,41 @@ class ConversationScreen extends StatefulWidget {
   });
 
   @override
-  State<ConversationScreen> createState() => _ConversationScreenState();
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => FeedAdBloc(),
+      child: ConversationView(
+        adId: adId,
+        sellerName: sellerName,
+        roomId: roomId,
+        otherUserId: otherUserId,
+        isEmbedded: isEmbedded,
+      ),
+    );
+  }
 }
 
-class _ConversationScreenState extends State<ConversationScreen> {
+class ConversationView extends StatefulWidget {
+  final String adId;
+  final String sellerName;
+  final String? roomId;
+  final String? otherUserId;
+  final bool isEmbedded;
+
+  const ConversationView({
+    super.key,
+    required this.adId,
+    this.sellerName = 'Seller',
+    this.roomId,
+    this.otherUserId,
+    this.isEmbedded = false,
+  });
+
+  @override
+  State<ConversationView> createState() => _ConversationViewState();
+}
+
+class _ConversationViewState extends State<ConversationView> {
   final ScrollController _scrollController = ScrollController();
   final TextEditingController _amountController = TextEditingController();
 
@@ -101,13 +133,9 @@ class _ConversationScreenState extends State<ConversationScreen> {
   }
 
   void _handleBackNavigation(BuildContext ctx) {
-    final state = ctx.read<RoomBloc>().state;
-    bool hasMessages = false;
-    if (state is RoomLoaded) {
-      hasMessages = state.messages.isNotEmpty;
-    }
-
-    if (hasMessages) {
+    if (Navigator.canPop(ctx)) {
+      Navigator.pop(ctx);
+    } else {
       Navigator.pushAndRemoveUntil(
         ctx,
         MaterialPageRoute(
@@ -115,42 +143,17 @@ class _ConversationScreenState extends State<ConversationScreen> {
         ),
         (route) => false,
       );
-    } else {
-      if (Navigator.canPop(ctx)) {
-        Navigator.pop(ctx);
-      } else {
-        Navigator.pushAndRemoveUntil(
-          ctx,
-          MaterialPageRoute(
-            builder: (_) => const MainNavigationScreen(initialIndex: 0),
-          ),
-          (route) => false,
-        );
-      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<RoomBloc>().state;
-    bool hasMessages = false;
-    if (state is RoomLoaded) {
-      hasMessages = state.messages.isNotEmpty;
-    }
-
     return DismissKeyboard(
       child: PopScope(
-        canPop: !hasMessages,
+        canPop: true,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) return;
-
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const MainNavigationScreen(initialIndex: 1),
-            ),
-            (route) => false,
-          );
+          _handleBackNavigation(context);
         },
         child: Scaffold(
           resizeToAvoidBottomInset: true,
