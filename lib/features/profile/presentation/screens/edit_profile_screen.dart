@@ -309,12 +309,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           controller: _aboutController,
                           hintText: l10n.tellAboutYourselfHint,
                           maxLines: 4,
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return l10n.aboutEmpty;
-                            }
-                            return null;
-                          },
                         ),
 
                         // Gender
@@ -346,12 +340,6 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           readOnly: true,
                           onTap: () {
                             _showDatePickerBottomSheet();
-                          },
-                          validator: (value) {
-                            if (value == null || value.trim().isEmpty) {
-                              return l10n.dobRequired;
-                            }
-                            return null;
                           },
                         ),
 

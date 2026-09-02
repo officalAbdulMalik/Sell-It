@@ -265,9 +265,11 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: 16.sp,
-                vertical: 16.sp,
+              padding: EdgeInsets.fromLTRB(
+                16.sp,
+                16.sp,
+                16.sp,
+                120.sp,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

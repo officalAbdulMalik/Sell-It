@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:cell_it/configs/styles/app_layout.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';
@@ -419,6 +418,7 @@ class _SearchScreenState extends State<SearchScreen> {
       child: GestureDetector(
         onTap: () {
           debugPrint('🔍 [SEARCH CATEGORY SELECTED]: "$categoryName"');
+          _focusNode.unfocus();
           _searchBloc.add(SearchFilterApplied({'category': categoryName}));
         },
         behavior: HitTestBehavior.opaque,

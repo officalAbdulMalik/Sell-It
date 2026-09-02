@@ -159,11 +159,11 @@ class ProfileScreen extends StatelessWidget {
                             backgroundColor: AppColors.ScrollColor,
                             backgroundImage:
                                 imageUrl != null && imageUrl.isNotEmpty
-                                    ? CachedNetworkImageProvider(
-                                        ApiUrl.resolveUrl(imageUrl),
-                                      )
-                                    : const AssetImage(AppImages.Avatar)
-                                        as ImageProvider,
+                                ? CachedNetworkImageProvider(
+                                    ApiUrl.resolveUrl(imageUrl),
+                                  )
+                                : const AssetImage(AppImages.Avatar)
+                                      as ImageProvider,
                           );
                         },
                       ),
@@ -231,7 +231,9 @@ class ProfileScreen extends StatelessWidget {
                       },
                     ),
                     ProfileItemWidget(
-                      iconPath: AppImages.videoIcon,
+                      iconData: Icons.smart_display_rounded,
+                      iconColor: AppColors.blackColor,
+                      iconSize: 18.sp,
                       title: 'Video Feed',
                       subtitle: 'Watch video ads in full-screen feed',
                       onTap: () {

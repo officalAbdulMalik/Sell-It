@@ -64,7 +64,7 @@ class MyAdDetailDataModel {
     final mediaJson = json['media'];
 
     return MyAdDetailDataModel(
-      id: json['adId']?.toString() ?? json['_id']?.toString() ?? '',
+      id: json['_id']?.toString() ?? json['id']?.toString() ?? json['adId']?.toString() ?? '',
       aiAnalysis: AiAnalysisModel.fromJson(
         aiAnalysisJson is Map ? Map<String, dynamic>.from(aiAnalysisJson) : json,
       ),

@@ -38,10 +38,21 @@ class _DetailsTabState extends State<DetailsTab> {
       if (ai.detectedCondition.isNotEmpty)
         fields.add({'label': 'Condition', 'value': ai.detectedCondition});
     } else {
-      // Fallback
-      if (widget.ad.category.isNotEmpty)
+      // Fallback: check widget.ad.attributes
+      if (widget.ad.attributes.isNotEmpty) {
+        for (var attr in widget.ad.attributes) {
+          if (attr is Map) {
+            final key = (attr['key'] ?? attr['label'])?.toString() ?? '';
+            final val = attr['value']?.toString() ?? '';
+            if (key.isNotEmpty && val.isNotEmpty) {
+              fields.add({'label': key, 'value': val});
+            }
+          }
+        }
+      }
+      if (widget.ad.category.isNotEmpty && !fields.any((f) => f['label'] == 'Category'))
         fields.add({'label': 'Category', 'value': widget.ad.category});
-      if (widget.ad.condition != null && widget.ad.condition!.isNotEmpty) {
+      if (widget.ad.condition != null && widget.ad.condition!.isNotEmpty && !fields.any((f) => f['label'] == 'Condition')) {
         fields.add({'label': 'Condition', 'value': widget.ad.condition!});
       }
     }

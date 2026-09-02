@@ -27,17 +27,14 @@ class VerificationCodeScreen extends StatefulWidget {
 }
 
 class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
-  final List<TextEditingController> _otpControllers = List.generate(
-    6,
-    (_) => TextEditingController(),
-  );
+  final TextEditingController _otpController = TextEditingController();
+  final FocusNode _otpFocusNode = FocusNode();
   String? _errorMessage;
 
   @override
   void dispose() {
-    for (var c in _otpControllers) {
-      c.dispose();
-    }
+    _otpController.dispose();
+    _otpFocusNode.dispose();
     super.dispose();
   }
 
@@ -64,13 +61,10 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
                   SizedBox(height: 32.sp),
                   AuthErrorContainer(errorMessage: _errorMessage),
 
-                  /// OTP Boxes
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: List.generate(
-                      6,
-                      (index) => OtpBox(controller: _otpControllers[index]),
-                    ),
+                  /// OTP Input
+                  OtpBox(
+                    controller: _otpController,
+                    focusNode: _otpFocusNode,
                   ),
 
                   SizedBox(height: 16.sp),
@@ -92,7 +86,7 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
                           RoutesName.newPassword,
                           arguments: {
                             'email': widget.email.trim(),
-                            'otp': _otpControllers.map((c) => c.text).join(),
+                            'otp': _otpController.text.trim(),
                           },
                         );
                       } else if (state is LoginError) {
@@ -105,7 +99,7 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
                         showIconLeft: false,
                         isLoading: state is LoginLoading,
                         onPressed: () {
-                          final otp = _otpControllers.map((c) => c.text).join();
+                          final otp = _otpController.text.trim();
                           if (otp.length < 6) {
                             setState(
                               () => _errorMessage = 'Code must be 6 digits',

@@ -62,6 +62,8 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
   MediaPipelineResult? _preparedMedia;
   ListingUploadSignResponse? _signResponse;
   _UploadStage _uploadStage = _UploadStage.idle;
+  String _uploadStatus = '';
+  int _uploadPercent = 0;
 
   @override
   void initState() {
@@ -84,18 +86,20 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       _preparedMedia = null;
       _signResponse = null;
       _uploadStage = _UploadStage.idle;
+      _uploadStatus = '';
+      _uploadPercent = 0;
     });
     _prepareMediaBloc.add(PrepareMediaStarted(sourcePath: videoPath));
   }
 
   /// Once the local pipeline is ready: request pre-signed upload URLs, then
-  /// push every file (frames, audio, video) straight to storage. Runs
-  /// automatically in the background, never triggered by tapping Continue —
-  /// the button just reflects [_uploadStage] as it changes.
+  /// push every file (frames, audio, video) straight to storage in parallel.
   Future<void> _runSignAndUpload(MediaPipelineResult media) async {
     setState(() {
       _preparedMedia = media;
       _uploadStage = _UploadStage.signing;
+      _uploadStatus = 'Preparing secure upload';
+      _uploadPercent = 10;
     });
 
     try {
@@ -123,9 +127,21 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       setState(() {
         _signResponse = sign;
         _uploadStage = _UploadStage.uploading;
+        _uploadStatus = 'Uploading video & frames';
+        _uploadPercent = 20;
       });
 
-      await _uploadService.upload(media: media, sign: sign);
+      await _uploadService.upload(
+        media: media,
+        sign: sign,
+        onProgress: (progress, status) {
+          if (!mounted) return;
+          setState(() {
+            _uploadPercent = (20 + (progress * 80)).toInt();
+            _uploadStatus = status;
+          });
+        },
+      );
 
       // Every file is in storage now. Log exactly what the next screen will
       // send to /api/listing/generate, before it actually sends it.
@@ -138,11 +154,18 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       );
 
       if (!mounted) return;
-      setState(() => _uploadStage = _UploadStage.ready);
+      setState(() {
+        _uploadStage = _UploadStage.ready;
+        _uploadStatus = 'Ready';
+        _uploadPercent = 100;
+      });
     } catch (e) {
       debugPrint('=== LISTING_UPLOAD_EXCEPTION === $e');
       if (!mounted) return;
-      setState(() => _uploadStage = _UploadStage.failed);
+      setState(() {
+        _uploadStage = _UploadStage.failed;
+        _uploadStatus = 'Upload failed';
+      });
     }
   }
 
@@ -347,11 +370,44 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     );
   }
 
+  /// Processing bar shown during background sign & parallel upload
+  Widget _buildUploadProcessingBar() {
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 8.sp),
+      padding: EdgeInsets.symmetric(horizontal: 14.sp, vertical: 10.sp),
+      decoration: BoxDecoration(
+        color: AppColors.bgColor,
+        borderRadius: BorderRadius.circular(12.r),
+      ),
+      child: Row(
+        children: [
+          SizedBox(
+            width: 16.sp,
+            height: 16.sp,
+            child: CircularProgressIndicator(
+              strokeWidth: 2,
+              color: AppColors.stepperTextColor,
+            ),
+          ),
+          SizedBox(width: 10.sp),
+          Expanded(
+            child: Text(
+              _uploadStatus.isNotEmpty
+                  ? '$_uploadStatus… ${_uploadPercent > 0 ? '$_uploadPercent%' : ''}'
+                  : 'Uploading media files…',
+              style: AppTextStyles.descriptions2.copyWith(
+                color: AppColors.textColor7D828F,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   /// Full-width "Continue" button shown once the local pipeline has finished
-  /// preparing the video. It just reflects [_uploadStage], which the
-  /// sign+upload handshake updates on its own in the background: a spinner
-  /// while that's running, "Continue" once it's done. Tapping while it
-  /// failed retries it instead of moving on.
+  /// preparing the video. It reflects [_uploadStage]: "Uploading media…" with
+  /// spinner while running, "Continue" once ready.
   Widget _buildContinueButton() {
     final isBusy =
         _uploadStage == _UploadStage.signing ||
@@ -378,13 +434,25 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
           ),
         ),
         child: isBusy
-            ? SizedBox(
-                width: 18.sp,
-                height: 18.sp,
-                child: const CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: Colors.white,
-                ),
+            ? Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  SizedBox(
+                    width: 18.sp,
+                    height: 18.sp,
+                    child: const CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: Colors.white,
+                    ),
+                  ),
+                  SizedBox(width: 10.sp),
+                  Text(
+                    'Uploading media…',
+                    style: AppTextStyles.buttonText4.copyWith(
+                      color: Colors.white,
+                    ),
+                  ),
+                ],
               )
             : Text(
                 isFailed ? 'Retry upload' : 'Continue',
@@ -599,6 +667,10 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
                                 ),
                               ),
                               // _buildPipelineTestEntry(),
+                              if (state is PrepareMediaInProgress) _buildProcessingBar(state),
+                              if (_uploadStage == _UploadStage.signing ||
+                                  _uploadStage == _UploadStage.uploading)
+                                _buildUploadProcessingBar(),
                               if (_uploadStage != _UploadStage.idle) ...[
                                 SizedBox(height: 20.sp),
                                 _buildContinueButton(),
@@ -678,6 +750,9 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
 
             // ── Local processing indicator (bottom of screen) ───────────────
             if (state is PrepareMediaInProgress) _buildProcessingBar(state),
+            if (_uploadStage == _UploadStage.signing ||
+                _uploadStage == _UploadStage.uploading)
+              _buildUploadProcessingBar(),
 
             SizedBox(height: 16.sp),
 
@@ -775,14 +850,14 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
             // SizedBox(height: 14.sp),
 
             // Choose from library
-            TextButton.icon(
-              onPressed: isProcessing ? null : _pickFromLibrary,
-              icon: Image.asset(AppImages.upload, height: 15.sp, width: 14.sp),
-              label: Text(
-                'Choose from library',
-                style: AppTextStyles.buttonText5,
-              ),
-            ),
+            // TextButton.icon(
+            //   onPressed: isProcessing ? null : _pickFromLibrary,
+            //   icon: Image.asset(AppImages.upload, height: 15.sp, width: 14.sp),
+            //   label: Text(
+            //     'Choose from library',
+            //     style: AppTextStyles.buttonText5,
+            //   ),
+            // ),
             // _buildPipelineTestEntry(),
             if (_uploadStage != _UploadStage.idle) ...[
               SizedBox(height: 12.sp),

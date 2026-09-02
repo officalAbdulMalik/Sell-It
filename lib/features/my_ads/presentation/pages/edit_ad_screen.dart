@@ -4,7 +4,6 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/configs/components/custom_app_bar.dart';
 import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:cell_it/core/services/image_upload_service.dart';
-import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_event.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_state.dart';
@@ -17,32 +16,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shimmer/shimmer.dart';
+import 'package:cell_it/core/widgets/bottom_sheets/image_source_bottom_sheet.dart';
 import 'dart:io';
 import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 import 'package:cell_it/core/utils/responsive.dart';
-
-class EditAdScreenProvider extends StatelessWidget {
-  final String adId;
-
-  const EditAdScreenProvider({super.key, required this.adId});
-
-  @override
-  Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) =>
-              MyAdDetailBloc(repository: MyAdsRepository())
-                ..add(FetchMyAdDetail(adId)),
-        ),
-        BlocProvider(
-          create: (context) => EditAdBloc(repository: MyAdsRepository()),
-        ),
-      ],
-      child: EditAdScreen(adId: adId),
-    );
-  }
-}
 
 class EditAdScreen extends StatefulWidget {
   final String adId;
@@ -76,6 +54,12 @@ class _EditAdScreenState extends State<EditAdScreen> {
 
   bool _initialized = false;
   bool _isUploadingThumbnail = false;
+
+  @override
+  void initState() {
+    super.initState();
+    context.read<MyAdDetailBloc>().add(FetchMyAdDetail(widget.adId));
+  }
 
   void _initializeData(MyAdDetailLoaded state) {
     if (_initialized) return;
@@ -141,9 +125,21 @@ class _EditAdScreenState extends State<EditAdScreen> {
     );
   }
 
-  Future<void> _pickThumbnail() async {
+  void _showImageSourcePicker() {
+    ImageSourceBottomSheet.show(
+      context: context,
+      onImageSourceSelected: (source) {
+        _pickThumbnail(source);
+      },
+    );
+  }
+
+  Future<void> _pickThumbnail(ImageSource source) async {
     final picker = ImagePicker();
-    final picked = await picker.pickImage(source: ImageSource.gallery);
+    final picked = await picker.pickImage(
+      source: source,
+      imageQuality: 85,
+    );
     if (picked == null || !mounted) return;
 
     setState(() {
@@ -321,25 +317,11 @@ class _EditAdScreenState extends State<EditAdScreen> {
                             ),
                           ),
               ),
-              if (_isUploadingThumbnail)
-                Positioned.fill(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.4),
-                      borderRadius: BorderRadius.circular(12.r),
-                    ),
-                    child: const Center(
-                      child: CircularProgressIndicator(
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                ),
               Positioned(
                 top: 10.sp,
                 right: 10.sp,
                 child: GestureDetector(
-                  onTap: _isUploadingThumbnail ? null : _pickThumbnail,
+                  onTap: _showImageSourcePicker,
                   child: Container(
                     padding: EdgeInsets.all(isTablet ? 8.sp : 6.sp),
                     decoration: BoxDecoration(
@@ -400,11 +382,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
           body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
             builder: (context, state) {
               if (state is MyAdDetailLoading || state is MyAdDetailInitial) {
-                return Center(
-                  child: CircularProgressIndicator(
-                    color: AppColors.stepperTextColor,
-                  ),
-                );
+                return const _EditAdShimmerLoading();
               } else if (state is MyAdDetailError) {
                 return Center(
                   child: Text('Failed to load ad: ${state.message}'),
@@ -1004,6 +982,76 @@ class _AddDetailDialogState extends State<_AddDetailDialog> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _EditAdShimmerLoading extends StatelessWidget {
+  const _EditAdShimmerLoading();
+
+  @override
+  Widget build(BuildContext context) {
+    final isTablet = Responsive.isTablet(context);
+    return Shimmer.fromColors(
+      baseColor: Colors.grey.shade300,
+      highlightColor: Colors.grey.shade100,
+      child: SingleChildScrollView(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.fromLTRB(
+          isTablet ? 20.sp : 16.sp,
+          isTablet ? 16.sp : 19.sp,
+          isTablet ? 20.sp : 16.sp,
+          32.sp,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // Thumbnail Shimmer Card
+            _buildShimmerCard(
+              height: isTablet ? 300.sp : 200.sp,
+            ),
+            SizedBox(height: 12.sp),
+            // Title Shimmer Card
+            _buildShimmerCard(height: 65.sp),
+            SizedBox(height: 12.sp),
+            // Price & Condition Shimmer Card
+            _buildShimmerCard(height: 70.sp),
+            SizedBox(height: 12.sp),
+            // Category Shimmer Card
+            _buildShimmerCard(height: 65.sp),
+            SizedBox(height: 12.sp),
+            // Description Shimmer Card
+            _buildShimmerCard(height: 95.sp),
+            SizedBox(height: 12.sp),
+            // Location Shimmer Card
+            _buildShimmerCard(height: 65.sp),
+            SizedBox(height: 12.sp),
+            // Details Shimmer Card
+            _buildShimmerCard(height: 130.sp),
+            SizedBox(height: 24.sp),
+            // Button Shimmer
+            Container(
+              width: double.infinity,
+              height: isTablet ? 54.sp : 48.sp,
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(12.r),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildShimmerCard({required double height}) {
+    return Container(
+      width: double.infinity,
+      height: height,
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12.r),
       ),
     );
   }

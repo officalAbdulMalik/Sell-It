@@ -15,7 +15,7 @@ import 'models/media_pipeline_result.dart';
 /// endpoint: same files, same order (frames, audio, video), just driven from
 /// the app instead of pasting a response into a script by hand.
 class ListingUploadService {
-  /// Uploads every file [sign] has a URL for. Throws
+  /// Uploads every file [sign] has a URL for in parallel. Throws
   /// [MediaProcessingException] on the first failed PUT.
   ///
   /// No thumbnail here — the user adds it manually later, when updating the
@@ -23,40 +23,81 @@ class ListingUploadService {
   Future<void> upload({
     required MediaPipelineResult media,
     required ListingUploadSignResponse sign,
+    void Function(double progress, String status)? onProgress,
   }) async {
     debugPrint(
       '=== LISTING_UPLOAD === ${media.frames.length} frames to upload, '
       '${sign.frameUrls.length} presigned URLs received',
     );
 
+    final totalTasks = media.frames.length +
+        ((sign.audioUrl != null && sign.audioUrl!.isNotEmpty && media.audio != null)
+            ? 1
+            : 0) +
+        (sign.videoUrl.isNotEmpty ? 1 : 0);
+
+    var completedTasks = 0;
+
+    void notifyProgress() {
+      completedTasks++;
+      final progress = totalTasks > 0 ? (completedTasks / totalTasks) : 1.0;
+      onProgress?.call(
+        progress,
+        'Uploading media files (${(progress * 100).toInt()}%)',
+      );
+    }
+
+    final futures = <Future<void>>[];
+
+    // 1. Parallel frame uploads
     for (var i = 0; i < media.frames.length; i++) {
       final url = sign.frameUrls['$i'];
       if (url == null || url.isEmpty) {
         debugPrint('=== LISTING_UPLOAD === Frame $i: no presigned URL, skipped');
         continue;
       }
-      await _putFile(url, media.frames[i].path, 'image/webp', 'frame $i');
-      debugPrint(
-        '=== LISTING_UPLOAD === Frame $i uploaded '
-        '(key: ${sign.frameKeys.length > i ? sign.frameKeys[i] : "?"})',
+      final framePath = media.frames[i].path;
+      final frameIndex = i;
+      futures.add(
+        _putFile(url, framePath, 'image/webp', 'frame $frameIndex').then((_) {
+          debugPrint(
+            '=== LISTING_UPLOAD === Frame $frameIndex uploaded '
+            '(key: ${sign.frameKeys.length > frameIndex ? sign.frameKeys[frameIndex] : "?"})',
+          );
+          notifyProgress();
+        }),
       );
     }
 
+    // 2. Parallel audio upload
     final audioUrl = sign.audioUrl;
     if (audioUrl != null && audioUrl.isNotEmpty && media.audio != null) {
-      await _putFile(audioUrl, media.audio!.path, 'audio/mp4', 'audio');
-      debugPrint('=== LISTING_UPLOAD === Audio uploaded');
+      futures.add(
+        _putFile(audioUrl, media.audio!.path, 'audio/mp4', 'audio').then((_) {
+          debugPrint('=== LISTING_UPLOAD === Audio uploaded');
+          notifyProgress();
+        }),
+      );
     }
 
+    // 3. Parallel video upload
     if (sign.videoUrl.isNotEmpty) {
-      await _putFileStreamed(
-        sign.videoUrl,
-        media.compressedVideoPath,
-        'video/mp4',
-        'video',
+      futures.add(
+        _putFileStreamed(
+          sign.videoUrl,
+          media.compressedVideoPath,
+          'video/mp4',
+          'video',
+        ).then((_) {
+          debugPrint('=== LISTING_UPLOAD === Video uploaded');
+          notifyProgress();
+        }),
       );
-      debugPrint('=== LISTING_UPLOAD === Video uploaded');
     }
+
+    // Await all parallel uploads concurrently
+    await Future.wait(futures);
+    debugPrint('=== LISTING_UPLOAD === All media uploads completed concurrently');
   }
 
   Future<void> _putFile(

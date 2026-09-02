@@ -16,9 +16,7 @@ import 'package:cell_it/features/chat/presentation/bloc/room_bloc/room_state.dar
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_bloc.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_event.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_state.dart';
-import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
-import 'package:cell_it/features/navigation/presentation/widgets/app_bottom_bar.dart';
 import 'package:cell_it/features/report/presentation/bloc/report_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -136,13 +134,9 @@ class _ConversationViewState extends State<ConversationView> {
   }
 
   void _handleBackNavigation(BuildContext ctx) {
-    final state = ctx.read<RoomBloc>().state;
-    bool hasMessages = false;
-    if (state is RoomLoaded) {
-      hasMessages = state.messages.isNotEmpty;
-    }
-
-    if (hasMessages) {
+    if (Navigator.canPop(ctx)) {
+      Navigator.pop(ctx);
+    } else {
       Navigator.pushAndRemoveUntil(
         ctx,
         MaterialPageRoute(
@@ -150,42 +144,17 @@ class _ConversationViewState extends State<ConversationView> {
         ),
         (route) => false,
       );
-    } else {
-      if (Navigator.canPop(ctx)) {
-        Navigator.pop(ctx);
-      } else {
-        Navigator.pushAndRemoveUntil(
-          ctx,
-          MaterialPageRoute(
-            builder: (_) => const MainNavigationScreen(initialIndex: 0),
-          ),
-          (route) => false,
-        );
-      }
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final state = context.watch<RoomBloc>().state;
-    bool hasMessages = false;
-    if (state is RoomLoaded) {
-      hasMessages = state.messages.isNotEmpty;
-    }
-
     return DismissKeyboard(
       child: PopScope(
-        canPop: !hasMessages,
+        canPop: true,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) return;
-
-          Navigator.pushAndRemoveUntil(
-            context,
-            MaterialPageRoute(
-              builder: (_) => const MainNavigationScreen(initialIndex: 1),
-            ),
-            (route) => false,
-          );
+          _handleBackNavigation(context);
         },
         child: Scaffold(
           resizeToAvoidBottomInset: true,

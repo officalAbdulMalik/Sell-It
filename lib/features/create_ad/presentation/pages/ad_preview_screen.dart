@@ -11,10 +11,10 @@ import 'package:cell_it/features/create_ad/presentation/widgets/app_video_player
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/video_player_placeholder.dart';
+import 'package:cell_it/features/create_ad/presentation/widgets/ad_published_success_dialog.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_bloc.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_event.dart';
 import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state.dart';
@@ -88,15 +88,13 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
         child: BlocConsumer<AnalyzeVideoBloc, AnalyzeVideoState>(
           listener: (context, state) {
             if (state is PublishListingSuccess) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(state.message)));
-              Navigator.of(context).pushAndRemoveUntil(
-                MaterialPageRoute(
-                  builder: (context) =>
-                      const MainNavigationScreen(initialIndex: 0),
+              // Show the centered success dialog; it handles navigation itself.
+              showDialog(
+                context: context,
+                barrierDismissible: false,
+                builder: (_) => AdPublishedSuccessDialog(
+                  adTitle: widget.data.title,
                 ),
-                (route) => false,
               );
             } else if (state is PublishListingFailure) {
               ScaffoldMessenger.of(

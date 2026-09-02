@@ -67,10 +67,10 @@ class UniversalProductCard extends StatelessWidget {
       },
       child: Container(
         width: 173.sp,
-        height: isTablet ? 268.sp : 258.sp,
+        height: isTablet ? 244.sp : 234.sp,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
-          borderRadius: BorderRadius.circular(22.r),
+          borderRadius: BorderRadius.circular(20.r),
           boxShadow: const [
             BoxShadow(
               color: Color(0x1209101D),
@@ -85,7 +85,7 @@ class UniversalProductCard extends StatelessWidget {
           children: [
             Container(
               width: double.infinity,
-              height: isTablet ? 140.sp : 130.sp,
+              height: isTablet ? 134.sp : 126.sp,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
               ),
@@ -100,6 +100,9 @@ class UniversalProductCard extends StatelessWidget {
                         ? CachedNetworkImage(
                             imageUrl: imageUrl,
                             fit: BoxFit.cover,
+                            memCacheWidth: 400,
+                            memCacheHeight: 400,
+                            fadeInDuration: const Duration(milliseconds: 150),
                             placeholder: (context, url) =>
                                 Container(color: AppColors.bgColor),
                             errorWidget: (context, url, error) => Image.asset(
@@ -197,7 +200,6 @@ class UniversalProductCard extends StatelessWidget {
                     : EdgeInsets.fromLTRB(10.sp, 6.sp, 10.sp, 8.sp),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.start,
                   children: [
                     Text(
                       price,
@@ -217,13 +219,14 @@ class UniversalProductCard extends StatelessWidget {
                         fontSize: isTablet ? 12.sp : null,
                       ),
                     ),
-                    SizedBox(height: isTablet ? 2.sp : 2.sp),
+                    const Spacer(),
                     Row(
+                      mainAxisAlignment: MainAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.location_on_outlined,
-                          size: isTablet ? 12.sp : 13.sp,
-                          color: const Color(0xFFA1A8B7),
+                        Image.asset(
+                          AppImages.locationIcon,
+                          color: AppColors.cardLightTextColor,
+                          height: isTablet ? 12.sp : 13.sp,
                         ),
                         SizedBox(width: 2.sp),
                         Expanded(

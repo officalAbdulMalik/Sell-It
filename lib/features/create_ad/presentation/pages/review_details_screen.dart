@@ -7,8 +7,10 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
+import 'package:cell_it/features/create_ad/data/models/category_fields_config.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
+import 'package:cell_it/features/create_ad/presentation/widgets/discard_ad_dialog.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/ad_preview_screen.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/city_search_bottom_sheet.dart';
 
@@ -135,8 +137,17 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
     }
   }
 
+  Future<bool> _handleBackConfirmation() async {
+    final shouldDiscard = await DiscardAdDialog.show(context);
+    if (shouldDiscard && mounted) {
+      Navigator.pop(context);
+      return true;
+    }
+    return false;
+  }
+
   void _onBackPressed() {
-    Navigator.pop(context);
+    _handleBackConfirmation();
   }
 
   void _onPreviewListing() {
@@ -176,9 +187,25 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
   }
 
   void _addNewDetailField() async {
+    // Collect all fields that are already displayed on the screen
+    final existingLabels = <String>{};
+    if (_brand.isNotEmpty) existingLabels.add('Brand');
+    if (_model.isNotEmpty) existingLabels.add('Model');
+    if (_storage.isNotEmpty) existingLabels.add('Storage');
+    if (_screenCondition.isNotEmpty) existingLabels.add('Screen Condition');
+    if (_bodyCondition.isNotEmpty) existingLabels.add('Body Condition');
+    for (final field in _additionalFields) {
+      if (field.label.isNotEmpty) {
+        existingLabels.add(field.label.trim().toLowerCase());
+      }
+    }
+
     final result = await showDialog<AnalyzeVideoAdditionalField>(
       context: context,
-      builder: (context) => const _AddFieldDialog(),
+      builder: (context) => _AddFieldDialog(
+        category: _category,
+        existingFieldLabels: existingLabels,
+      ),
     );
     if (result != null) {
       setState(() {
@@ -389,20 +416,27 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
   }
 
   Widget _buildTabletLayout() {
-    return Center(
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 1000),
-        decoration: const BoxDecoration(color: AppColors.bgColor),
-        child: Column(
-          children: [
-            SafeArea(
-              bottom: false,
-              child: CustomTabletStepHeader(
-                title: 'Review Details',
-                currentStep: 3,
-                totalSteps: 4,
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        _onBackPressed();
+      },
+      child: Center(
+        child: Container(
+          constraints: const BoxConstraints(maxWidth: 1000),
+          decoration: const BoxDecoration(color: AppColors.bgColor),
+          child: Column(
+            children: [
+              SafeArea(
+                bottom: false,
+                child: CustomTabletStepHeader(
+                  title: 'Review Details',
+                  currentStep: 3,
+                  totalSteps: 4,
+                  onBackPressed: _onBackPressed,
+                ),
               ),
-            ),
             Expanded(
               child: SingleChildScrollView(
                 child: Padding(
@@ -467,8 +501,9 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
           ],
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 
   Widget _buildTabletPhotosGrid() {
     final images = widget.imagePaths.isNotEmpty
@@ -746,7 +781,7 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
 
   Widget _buildMobileLayout() {
     return PopScope(
-      canPop: true,
+      canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
         _onBackPressed();
@@ -1112,22 +1147,69 @@ class _EditFieldDialogState extends State<_EditFieldDialog> {
 }
 
 class _AddFieldDialog extends StatefulWidget {
-  const _AddFieldDialog();
+  final String category;
+  final Set<String> existingFieldLabels;
+
+  const _AddFieldDialog({
+    required this.category,
+    required this.existingFieldLabels,
+  });
 
   @override
   State<_AddFieldDialog> createState() => _AddFieldDialogState();
 }
 
 class _AddFieldDialogState extends State<_AddFieldDialog> {
-  final _labelController = TextEditingController();
   final _valueController = TextEditingController();
+  final _customFieldController = TextEditingController();
   final _formKey = GlobalKey<FormState>();
+
+  late List<CategoryFieldOption> _availableFields;
+  CategoryFieldOption? _selectedField;
+  String? _selectedValue;
+  bool _isCustomField = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final allFields = CategoryFieldsConfig.getFieldsForCategory(widget.category);
+
+    // Filter out fields that are already added on the screen
+    _availableFields = allFields.where((f) {
+      final normName = f.name.trim().toLowerCase();
+      return !widget.existingFieldLabels.contains(normName);
+    }).toList();
+
+    if (_availableFields.isNotEmpty) {
+      _selectedField = _availableFields.first;
+      if (_selectedField!.predefinedValues.isNotEmpty) {
+        _selectedValue = _selectedField!.predefinedValues.first;
+        _valueController.text = _selectedValue!;
+      }
+    } else {
+      _isCustomField = true;
+    }
+  }
 
   @override
   void dispose() {
-    _labelController.dispose();
     _valueController.dispose();
+    _customFieldController.dispose();
     super.dispose();
+  }
+
+  void _onFieldSelected(CategoryFieldOption field) {
+    setState(() {
+      _selectedField = field;
+      _isCustomField = false;
+      if (field.predefinedValues.isNotEmpty) {
+        _selectedValue = field.predefinedValues.first;
+        _valueController.text = _selectedValue!;
+      } else {
+        _selectedValue = null;
+        _valueController.clear();
+      }
+    });
   }
 
   @override
@@ -1140,112 +1222,320 @@ class _AddFieldDialogState extends State<_AddFieldDialog> {
         padding: EdgeInsets.fromLTRB(16.sp, 24.sp, 16.sp, 24.sp),
         child: Form(
           key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Add Custom Field',
-                style: AppTextStyles.title4.copyWith(fontSize: 12.sp),
-              ),
-              SizedBox(height: 16.sp),
-              Text(
-                'Field Name',
-                style: AppTextStyles.buttonText1.copyWith(
-                  fontSize: 12.sp,
-                  color: AppColors.blackTextColor,
-                ),
-              ),
-              SizedBox(height: 5.sp),
-              CustomTextField(
-                controller: _labelController,
-                hintText: 'e.g. Color',
-                validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
-                    return 'Please enter field name';
-                  }
-                  return null;
-                },
-              ),
-              SizedBox(height: 16.sp),
-              Text(
-                'Value',
-                style: AppTextStyles.buttonText1.copyWith(
-                  fontSize: 12.sp,
-                  color: AppColors.blackTextColor,
-                ),
-              ),
-              SizedBox(height: 5.sp),
-              CustomTextField(
-                controller: _valueController,
-                hintText: 'e.g. Black',
-                validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
-                    return 'Please enter value';
-                  }
-                  return null;
-                },
-              ),
-              SizedBox(height: 24.sp),
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: 44.sp,
-                      child: TextButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        style: TextButton.styleFrom(
-                          backgroundColor: AppColors.stepperTextColor
-                              .withValues(alpha: 0.1),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(100.r),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Add Detail Field',
+                      style: AppTextStyles.title4.copyWith(fontSize: 14.sp),
+                    ),
+                    if (widget.category.isNotEmpty)
+                      Flexible(
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: 8.sp,
+                            vertical: 3.sp,
                           ),
-                        ),
-                        child: Text(
-                          'Cancel',
-                          style: AppTextStyles.buttonText3.copyWith(
-                            color: AppColors.stepperTextColor,
-                            fontSize: 12.sp,
+                          decoration: BoxDecoration(
+                            color: AppColors.filtercontainerBgColor,
+                            borderRadius: BorderRadius.circular(6.r),
+                          ),
+                          child: Text(
+                            widget.category.split('>').last.trim(),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.cardText2.copyWith(
+                              fontSize: 10.sp,
+                              color: AppColors.stepperTextColor,
+                            ),
                           ),
                         ),
                       ),
-                    ),
+                  ],
+                ),
+                SizedBox(height: 16.sp),
+
+                // ── Field Name Selection ──────────────────────────────────────────
+                Text(
+                  'Select Field',
+                  style: AppTextStyles.buttonText1.copyWith(
+                    fontSize: 12.sp,
+                    color: AppColors.blackTextColor,
                   ),
-                  SizedBox(width: 8.sp),
-                  Expanded(
-                    child: SizedBox(
-                      height: 44.sp,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          if (_formKey.currentState!.validate()) {
-                            Navigator.of(context).pop(
-                              AnalyzeVideoAdditionalField(
-                                label: _labelController.text.trim(),
-                                value: _valueController.text.trim(),
+                ),
+                SizedBox(height: 6.sp),
+
+                if (_availableFields.isNotEmpty && !_isCustomField) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(horizontal: 12.sp),
+                    decoration: BoxDecoration(
+                      color: AppColors.whiteColor,
+                      borderRadius: BorderRadius.circular(8.r),
+                      border: Border.all(color: AppColors.dividerColor),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<CategoryFieldOption>(
+                        value: _selectedField,
+                        isExpanded: true,
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down,
+                          color: AppColors.secondaryColor,
+                        ),
+                        items: [
+                          ..._availableFields.map(
+                            (f) => DropdownMenuItem(
+                              value: f,
+                              child: Text(
+                                f.name,
+                                style: AppTextStyles.buttonText1.copyWith(
+                                  color: AppColors.blackTextColor,
+                                  fontSize: 13.sp,
+                                ),
                               ),
-                            );
+                            ),
+                          ),
+                          DropdownMenuItem<CategoryFieldOption>(
+                            value: null,
+                            child: Text(
+                              '+ Custom Field...',
+                              style: AppTextStyles.buttonText2.copyWith(
+                                color: AppColors.stepperTextColor,
+                                fontSize: 13.sp,
+                              ),
+                            ),
+                          ),
+                        ],
+                        onChanged: (val) {
+                          if (val == null) {
+                            setState(() {
+                              _isCustomField = true;
+                              _selectedField = null;
+                              _selectedValue = null;
+                              _valueController.clear();
+                            });
+                          } else {
+                            _onFieldSelected(val);
                           }
                         },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.stepperTextColor,
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(100.r),
-                          ),
-                        ),
+                      ),
+                    ),
+                  ),
+                ] else ...[
+                  CustomTextField(
+                    controller: _customFieldController,
+                    hintText: 'e.g. Battery Health, Color',
+                    validator: (val) {
+                      if (val == null || val.trim().isEmpty) {
+                        return 'Please enter field name';
+                      }
+                      return null;
+                    },
+                  ),
+                  if (_availableFields.isNotEmpty) ...[
+                    SizedBox(height: 4.sp),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: GestureDetector(
+                        onTap: () {
+                          setState(() {
+                            _isCustomField = false;
+                            _selectedField = _availableFields.first;
+                            _onFieldSelected(_availableFields.first);
+                          });
+                        },
                         child: Text(
-                          'Add',
+                          'Choose from suggested',
                           style: AppTextStyles.buttonText2.copyWith(
-                            color: AppColors.whiteColor,
-                            fontSize: 12.sp,
+                            fontSize: 11.sp,
+                            color: AppColors.stepperTextColor,
                           ),
                         ),
                       ),
                     ),
+                  ],
+                ],
+
+                SizedBox(height: 16.sp),
+
+                // ── Field Value Selection / Input ────────────────────────────────
+                Text(
+                  'Value',
+                  style: AppTextStyles.buttonText1.copyWith(
+                    fontSize: 12.sp,
+                    color: AppColors.blackTextColor,
+                  ),
+                ),
+                SizedBox(height: 6.sp),
+
+                if (_selectedField != null &&
+                    _selectedField!.predefinedValues.isNotEmpty) ...[
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(horizontal: 12.sp),
+                    decoration: BoxDecoration(
+                      color: AppColors.whiteColor,
+                      borderRadius: BorderRadius.circular(8.r),
+                      border: Border.all(color: AppColors.dividerColor),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: _selectedField!.predefinedValues.contains(_selectedValue)
+                            ? _selectedValue
+                            : null,
+                        hint: Text(
+                          'Select option',
+                          style: AppTextStyles.descriptions.copyWith(
+                            fontSize: 13.sp,
+                            color: AppColors.subtitleTextColor,
+                          ),
+                        ),
+                        isExpanded: true,
+                        icon: const Icon(
+                          Icons.keyboard_arrow_down,
+                          color: AppColors.secondaryColor,
+                        ),
+                        items: _selectedField!.predefinedValues.map((v) {
+                          return DropdownMenuItem(
+                            value: v,
+                            child: Text(
+                              v,
+                              style: AppTextStyles.buttonText1.copyWith(
+                                color: AppColors.blackTextColor,
+                                fontSize: 13.sp,
+                              ),
+                            ),
+                          );
+                        }).toList(),
+                        onChanged: (val) {
+                          if (val != null) {
+                            setState(() {
+                              _selectedValue = val;
+                              _valueController.text = val;
+                            });
+                          }
+                        },
+                      ),
+                    ),
+                  ),
+                  if (_selectedField!.allowCustomValue) ...[
+                    SizedBox(height: 8.sp),
+                    CustomTextField(
+                      controller: _valueController,
+                      hintText: _selectedField!.hintText.isNotEmpty
+                          ? _selectedField!.hintText
+                          : 'Or enter custom value',
+                      onChanged: (val) {
+                        setState(() {
+                          _selectedValue = val;
+                        });
+                      },
+                    ),
+                  ],
+                ] else ...[
+                  CustomTextField(
+                    controller: _valueController,
+                    hintText: _selectedField?.hintText.isNotEmpty == true
+                        ? _selectedField!.hintText
+                        : 'e.g. Value',
+                    validator: (val) {
+                      if (val == null || val.trim().isEmpty) {
+                        return 'Please enter value';
+                      }
+                      return null;
+                    },
                   ),
                 ],
-              ),
-            ],
+
+                SizedBox(height: 24.sp),
+
+                // ── Actions ──────────────────────────────────────────────────────
+                Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 44.sp,
+                        child: TextButton(
+                          onPressed: () => Navigator.of(context).pop(),
+                          style: TextButton.styleFrom(
+                            backgroundColor: AppColors.stepperTextColor
+                                .withValues(alpha: 0.1),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(100.r),
+                            ),
+                          ),
+                          child: Text(
+                            'Cancel',
+                            style: AppTextStyles.buttonText3.copyWith(
+                              color: AppColors.stepperTextColor,
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: 8.sp),
+                    Expanded(
+                      child: SizedBox(
+                        height: 44.sp,
+                        child: ElevatedButton(
+                          onPressed: () {
+                            final label = _isCustomField
+                                ? _customFieldController.text.trim()
+                                : (_selectedField?.name ?? '').trim();
+                            final value = _valueController.text.trim();
+
+                            if (label.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Please select or enter a field name'),
+                                ),
+                              );
+                              return;
+                            }
+
+                            if (value.isEmpty) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Please select or enter a value'),
+                                ),
+                              );
+                              return;
+                            }
+
+                            Navigator.of(context).pop(
+                              AnalyzeVideoAdditionalField(
+                                label: label,
+                                value: value,
+                              ),
+                            );
+                          },
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.stepperTextColor,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(100.r),
+                            ),
+                          ),
+                          child: Text(
+                            'Add',
+                            style: AppTextStyles.buttonText2.copyWith(
+                              color: AppColors.whiteColor,
+                              fontSize: 12.sp,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),

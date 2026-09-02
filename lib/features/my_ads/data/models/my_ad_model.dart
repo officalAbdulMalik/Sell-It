@@ -1,3 +1,24 @@
+import 'package:cell_it/core/utils/localized_text.dart';
+import 'package:cell_it/core/utils/price_formatter.dart';
+import 'package:intl/intl.dart';
+
+class MyAdMedia {
+  final String video;
+  final String thumbnail;
+
+  MyAdMedia({this.video = '', this.thumbnail = ''});
+
+  factory MyAdMedia.fromJson(dynamic json) {
+    if (json is Map) {
+      return MyAdMedia(
+        video: (json['video'] ?? json['videoUrl'])?.toString() ?? '',
+        thumbnail: (json['thumbnail'] ?? json['thumbnailUrl'] ?? json['image'])?.toString() ?? '',
+      );
+    }
+    return MyAdMedia();
+  }
+}
+
 class MyAdModel {
   final String id;
   final String title;
@@ -6,18 +27,32 @@ class MyAdModel {
   final String date;
   final String category;
   final String adNumber;
-  final String imageUrl;
-  final String? videoUrl;
-  final String? thumbnailUrl;
+  final MyAdMedia media;
   final String status; // 'active', 'pending', 'rejected', 'inactive'
   final String? badge; // 'featured', 'trending', null
   final String? rejectionTitle; // e.g. 'Policy Violation', 'Missing Images'
   final String? rejectionReason; // shown for rejected ads
   final String? condition;
+  final String description;
+  final String city;
+  final String address;
+  final String flow;
   final int views;
   final int likes;
   final int comments;
   final int shares;
+  final int clickCount;
+  final int engagementScore;
+  final List<dynamic> attributes;
+  final List<dynamic> additionalItems;
+  final List<String> extractedImages;
+
+  // Direct getters for backward compatibility
+  String get imageUrl => media.thumbnail.isNotEmpty
+      ? media.thumbnail
+      : (extractedImages.isNotEmpty ? extractedImages.first : '');
+  String? get videoUrl => media.video.isNotEmpty ? media.video : null;
+  String? get thumbnailUrl => media.thumbnail.isNotEmpty ? media.thumbnail : null;
 
   MyAdModel({
     required this.id,
@@ -27,52 +62,163 @@ class MyAdModel {
     required this.date,
     required this.category,
     required this.adNumber,
-    required this.imageUrl,
-    this.videoUrl,
-    this.thumbnailUrl,
+    required this.media,
     required this.status,
     this.badge,
     this.condition,
     this.rejectionTitle,
     this.rejectionReason,
+    this.description = '',
+    this.city = '',
+    this.address = '',
+    this.flow = 'goods',
     this.views = 0,
     this.likes = 0,
     this.comments = 0,
     this.shares = 0,
+    this.clickCount = 0,
+    this.engagementScore = 0,
+    this.attributes = const [],
+    this.additionalItems = const [],
+    this.extractedImages = const [],
   });
 
   factory MyAdModel.fromJson(Map<String, dynamic> json) {
     final mediaJson = json['media'];
     final aiAnalysisJson = json['aiAnalysis'];
-    return MyAdModel(
-      id: json['id'] ?? json['adId'] ?? json['_id'] ?? '',
-      title: json['title'] ?? 'No Title',
-      price: json['price'] ?? 'N/A',
-      location: json['location'] ?? '',
-      date: json['date'] ?? '',
-      category: json['category'] ?? 'Uncategorized',
-      adNumber: json['adNumber'] ?? '',
-      imageUrl: json['imageUrl'] ??
-          (mediaJson is Map ? (mediaJson['thumbnail'] ?? mediaJson['thumbnailUrl'])?.toString() : null) ??
-          json['thumbnailUrl'] ??
+
+    // ── 1. Title Extraction (Handle {en, ur} map or string) ───────────────────
+    String parsedTitle = 'No Title';
+    final rawTitle = json['title'] ??
+        (aiAnalysisJson is Map ? aiAnalysisJson['suggestedTitle'] ?? aiAnalysisJson['title'] : null);
+    if (rawTitle is Map) {
+      parsedTitle = localizedText(rawTitle);
+    } else if (rawTitle != null && rawTitle.toString().trim().isNotEmpty) {
+      parsedTitle = rawTitle.toString().trim();
+    }
+
+    // ── 2. Price Extraction (Handle {amount, currency} map or numeric/string) ──
+    String parsedPrice = 'N/A';
+    final rawPrice = json['price'] ??
+        (aiAnalysisJson is Map ? aiAnalysisJson['price'] ?? aiAnalysisJson['estimatedMarketPrice'] : null);
+    if (rawPrice is Map) {
+      final amount = rawPrice['amount'] ?? rawPrice['value'];
+      if (amount is num) {
+        parsedPrice = formatPrice(amount.toDouble());
+      } else if (amount != null) {
+        final parsed = double.tryParse(amount.toString());
+        parsedPrice = parsed != null ? formatPrice(parsed) : amount.toString();
+      }
+    } else if (rawPrice is num) {
+      parsedPrice = formatPrice(rawPrice.toDouble());
+    } else if (rawPrice != null && rawPrice.toString().isNotEmpty) {
+      parsedPrice = rawPrice.toString();
+    }
+
+    // ── 3. Category Extraction (Handle {path, id} map or string) ──────────────
+    String parsedCategory = 'Uncategorized';
+    final rawCategory = json['category'] ??
+        (aiAnalysisJson is Map ? aiAnalysisJson['category'] : null);
+    if (rawCategory is Map) {
+      parsedCategory = rawCategory['path']?.toString() ??
+          rawCategory['id']?.toString() ??
+          rawCategory['name']?.toString() ??
+          'Uncategorized';
+    } else if (rawCategory != null && rawCategory.toString().isNotEmpty) {
+      parsedCategory = rawCategory.toString();
+    }
+
+    // ── 4. Location & Address Extraction ──────────────────────────────────────
+    final city = json['city']?.toString() ?? '';
+    final address = json['address']?.toString() ?? '';
+    final rawLoc = json['location'];
+    String locString = '';
+    if (city.isNotEmpty) {
+      locString = city;
+    } else if (address.isNotEmpty) {
+      locString = address;
+    } else if (rawLoc is String && rawLoc.isNotEmpty) {
+      locString = rawLoc;
+    } else {
+      locString = 'No location';
+    }
+
+    // ── 5. Date formatting ───────────────────────────────────────────────────
+    String formattedDate = json['date']?.toString() ?? '';
+    if (formattedDate.isEmpty) {
+      final created = json['createdAt']?.toString() ?? '';
+      if (created.isNotEmpty) {
+        try {
+          formattedDate = DateFormat('MMM d').format(DateTime.parse(created));
+        } catch (_) {}
+      }
+    }
+
+    // ── 6. Media Extraction (video & thumbnail) ──────────────────────────────
+    final parsedMedia = MyAdMedia(
+      video: (mediaJson is Map
+              ? (mediaJson['video'] ?? mediaJson['videoUrl'])
+              : json['videoUrl'] ?? json['video'] ?? json['video_url'])
+          ?.toString() ??
+          (aiAnalysisJson is Map
+              ? (aiAnalysisJson['videoUrl'] ?? aiAnalysisJson['video'])?.toString()
+              : '') ??
           '',
-      videoUrl: (mediaJson is Map ? (mediaJson['video'] ?? mediaJson['videoUrl'])?.toString() : null) ??
-          json['videoUrl']?.toString() ??
-          json['video']?.toString() ??
-          json['video_url']?.toString() ??
-          (aiAnalysisJson is Map ? (aiAnalysisJson['videoUrl'] ?? aiAnalysisJson['video'])?.toString() : null),
-      thumbnailUrl: (mediaJson is Map ? (mediaJson['thumbnail'] ?? mediaJson['thumbnailUrl'])?.toString() : null) ??
-          json['thumbnailUrl']?.toString() ??
-          json['thumbnail']?.toString(),
-      status: json['status'] ?? 'active',
-      badge: json['badge'],
-      condition: json['condition'],
-      rejectionTitle: json['rejectionTitle'],
-      rejectionReason: json['rejectionReason'],
-      views: json['views'] ?? 0,
-      likes: json['likes'] ?? 0,
-      comments: json['comments'] ?? 0,
-      shares: json['shares'] ?? 0,
+      thumbnail: (mediaJson is Map
+              ? (mediaJson['thumbnail'] ?? mediaJson['thumbnailUrl'] ?? mediaJson['image'])
+              : json['thumbnailUrl'] ?? json['thumbnail'] ?? json['imageUrl'])
+          ?.toString() ??
+          '',
+    );
+
+    final id = json['_id']?.toString() ?? json['id']?.toString() ?? json['adId']?.toString() ?? '';
+
+    // ── 7. Description Extraction ─────────────────────────────────────────────
+    String desc = '';
+    final rawDesc = json['description'] ??
+        (aiAnalysisJson is Map ? aiAnalysisJson['description'] : null);
+    if (rawDesc is Map) {
+      desc = localizedText(rawDesc);
+    } else if (rawDesc != null) {
+      desc = rawDesc.toString();
+    }
+
+    // ── 8. Extracted Images ──────────────────────────────────────────────────
+    List<String> images = [];
+    if (json['extractedImages'] is List) {
+      images = (json['extractedImages'] as List).map((e) => e.toString()).toList();
+    } else if (mediaJson is Map && mediaJson['images'] is List) {
+      images = (mediaJson['images'] as List).map((e) => e.toString()).toList();
+    }
+
+    return MyAdModel(
+      id: id,
+      title: parsedTitle,
+      price: parsedPrice,
+      location: locString,
+      date: formattedDate,
+      category: parsedCategory,
+      adNumber: id.length > 5 ? '#${id.substring(id.length - 5)}' : '#$id',
+      media: parsedMedia,
+      status: json['status']?.toString() ?? 'active',
+      badge: json['badge']?.toString(),
+      condition: json['condition']?.toString() ??
+          (aiAnalysisJson is Map ? aiAnalysisJson['detectedCondition']?.toString() : null),
+      rejectionTitle: json['rejectionTitle']?.toString(),
+      rejectionReason: json['rejectionReason']?.toString(),
+      description: desc,
+      city: city,
+      address: address,
+      flow: json['flow']?.toString() ?? 'goods',
+      views: json['viewCount'] ?? json['views'] ?? 0,
+      likes: json['saveCount'] ?? json['likes'] ?? 0,
+      comments: json['chatCount'] ?? json['comments'] ?? 0,
+      shares: json['shareCount'] ?? json['shares'] ?? 0,
+      clickCount: json['clickCount'] ?? 0,
+      engagementScore: json['engagementScore'] ?? 0,
+      attributes: (json['attributes'] as List?) ?? (json['additionalFields'] as List?) ?? const [],
+      additionalItems: (json['additionalItems'] as List?) ?? const [],
+      extractedImages: images,
     );
   }
 }

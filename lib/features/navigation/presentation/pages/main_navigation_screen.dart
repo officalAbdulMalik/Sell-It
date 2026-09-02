@@ -13,7 +13,6 @@ import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 
 class MainNavigationScreen extends StatefulWidget {
@@ -28,12 +27,46 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen> {
   late final PersistentTabController _controller;
   late final MyAdsBloc _myAdsBloc;
+  late final List<CustomNavBarScreen> _screens;
 
   @override
   void initState() {
     super.initState();
     _controller = PersistentTabController(initialIndex: widget.initialIndex);
-    _myAdsBloc = MyAdsBloc(repository: MyAdsRepository())..add(GetMyAdsRequested());
+    _myAdsBloc = MyAdsBloc(repository: MyAdsRepository())
+      ..add(GetMyAdsRequested());
+
+    _screens = [
+      CustomNavBarScreen(
+        screen: HomeScreen(
+          onNavigateTab: (index) {
+            _handleTabSelection(index);
+          },
+        ),
+      ),
+      CustomNavBarScreen(
+        screen: ChatScreen(
+          onNavigateTab: (index) {
+            _handleTabSelection(index);
+          },
+        ),
+      ),
+      // Index 2 = Sell button placeholder (the real action is the FAB onSellTap)
+      CustomNavBarScreen(
+        screen: const NavigationPlaceholder(
+          title: 'Sell',
+          subtitle: 'Create a new listing from this action.',
+        ),
+      ),
+      CustomNavBarScreen(
+        screen: MyAdsScreen(
+          onNavigateTab: (index) {
+            _handleTabSelection(index);
+          },
+        ),
+      ),
+      CustomNavBarScreen(screen: const ProfileScreen()),
+    ];
 
     // Mark the app as ready so subsequent deep links are handled immediately
     DeepLinkService.isAppReady = true;
@@ -55,38 +88,6 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
     _myAdsBloc.close();
     super.dispose();
   }
-
-  List<CustomNavBarScreen> _buildScreens() => [
-    CustomNavBarScreen(
-      screen: HomeScreen(
-        onNavigateTab: (index) {
-          _handleTabSelection(index);
-        },
-      ),
-    ),
-    CustomNavBarScreen(
-      screen: ChatScreen(
-        onNavigateTab: (index) {
-          _handleTabSelection(index);
-        },
-      ),
-    ),
-    // Index 2 = Sell button placeholder (the real action is the FAB onSellTap)
-    CustomNavBarScreen(
-      screen: const NavigationPlaceholder(
-        title: 'Sell',
-        subtitle: 'Create a new listing from this action.',
-      ),
-    ),
-    CustomNavBarScreen(
-      screen: MyAdsScreen(
-        onNavigateTab: (index) {
-          _handleTabSelection(index);
-        },
-      ),
-    ),
-    CustomNavBarScreen(screen: const ProfileScreen()),
-  ];
 
   void _handleTabSelection(int index) {
     // Auth-guard for Chat (1), My Ads (3), Account (4)
@@ -120,7 +121,7 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       child: PersistentTabView.custom(
         context,
         controller: _controller,
-        screens: _buildScreens(),
+        screens: _screens,
         itemCount: 5,
         stateManagement: true,
         handleAndroidBackButtonPress: true,

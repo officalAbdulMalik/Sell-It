@@ -62,7 +62,8 @@ class VideoPlaybackMetrics {
 
   void onSwipeAway() {
     _watchStopwatch.stop();
-    final watchTimeSec = (_watchStopwatch.elapsedMilliseconds / 1000).toStringAsFixed(1);
+    final watchTimeSec =
+        (_watchStopwatch.elapsedMilliseconds / 1000).toStringAsFixed(1);
     final isEarlySwipe = _watchStopwatch.elapsedMilliseconds < 3000;
 
     debugPrint(
@@ -114,6 +115,9 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
   late final PageController _pageController;
   final HomeFeedRepository _repository = HomeFeedRepository();
 
+  // In-memory feed cache: persists across screen navigations so returning is instant (0ms loading)
+  static List<FeedItemModel>? _cachedVideoFeedItems;
+
   List<FeedItemModel> _videoItems = [];
   bool _isLoading = true;
   bool _isFetchingMore = false;
@@ -121,6 +125,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
 
   int _currentIndex = 0;
   final Map<int, VideoPlayerController> _controllers = {};
+  final Map<int, Future<VideoPlayerController?>> _controllerFutures = {};
   final Map<int, bool> _isPlayingMap = {};
   final Map<int, VideoPlaybackMetrics> _metricsMap = {};
 
@@ -132,8 +137,26 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
 
     if (widget.initialItems != null && widget.initialItems!.isNotEmpty) {
       _filterAndSetVideos(widget.initialItems!);
+    } else if (_cachedVideoFeedItems != null && _cachedVideoFeedItems!.isNotEmpty) {
+      // Instant cache hit: Render immediately without showing a loading spinner
+      _videoItems = List.from(_cachedVideoFeedItems!);
+      _isLoading = false;
+      _precachePosters(0, 4);
+      _syncControllersForIndex(0);
+      // Silently refresh in the background
+      _silentRefreshFeed();
     } else {
+      // First time entry in this session: fetch API and show initial loading
       _fetchVideoFeed();
+    }
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Pre-cache posters for the first batch of videos
+    if (_videoItems.isNotEmpty) {
+      _precachePosters(0, 4);
     }
   }
 
@@ -163,6 +186,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
       controller.dispose();
     }
     _controllers.clear();
+    _controllerFutures.clear();
     _isPlayingMap.clear();
     _metricsMap.clear();
   }
@@ -187,6 +211,26 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
     }
   }
 
+  /// Silently refreshes the feed cache in the background without disturbing the user's UI
+  Future<void> _silentRefreshFeed() async {
+    try {
+      final response = await _repository.getFeed();
+      final allAds = [...response.popularProducts, ...response.recentlyViewed];
+      final filtered = _filterVideoItems(allAds);
+
+      if (filtered.isNotEmpty) {
+        final List<FeedItemModel> feedVideos = [];
+        const initialBatch = 25;
+        for (int i = 0; i < initialBatch; i++) {
+          feedVideos.add(filtered[i % filtered.length]);
+        }
+        _cachedVideoFeedItems = feedVideos;
+      }
+    } catch (e) {
+      debugPrint('VideoFeedScreen: Silent background feed refresh error: $e');
+    }
+  }
+
   /// Pagination: Fetch next feed batch before user reaches the end
   Future<void> _fetchMoreVideos() async {
     if (_isFetchingMore) return;
@@ -200,7 +244,9 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
       if (filteredNew.isNotEmpty && mounted) {
         setState(() {
           _videoItems.addAll(filteredNew);
+          _cachedVideoFeedItems = _videoItems;
         });
+        _precachePosters(_videoItems.length - filteredNew.length, filteredNew.length);
       }
     } catch (e) {
       debugPrint('VideoFeedScreen: Error fetching more video feed items: $e');
@@ -233,20 +279,31 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
       }
     }
 
+    _cachedVideoFeedItems = feedVideos;
+
     setState(() {
       _videoItems = feedVideos;
       _isLoading = false;
     });
 
     if (_videoItems.isNotEmpty) {
-      // 1. Play active video index 0
-      _initAndPlayVideo(0);
-
-      // 2. Prioritize N+1 preloading
-      if (_videoItems.length > 1) {
-        _precacheVideo(1);
-      }
+      _precachePosters(0, 4);
+      _syncControllersForIndex(0);
     }
+  }
+
+  /// Pre-caches poster thumbnails in RAM/disk image cache for instant rendering
+  void _precachePosters(int startIndex, int count) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      for (int i = startIndex; i < startIndex + count && i < _videoItems.length; i++) {
+        final imgUrl = _videoItems[i].firstImage;
+        if (imgUrl.isNotEmpty) {
+          final resolved = ApiUrl.resolveUrl(imgUrl);
+          precacheImage(CachedNetworkImageProvider(resolved), context).catchError((_) {});
+        }
+      }
+    });
   }
 
   /// CDN-ready URL resolution
@@ -265,13 +322,31 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
   }
 
   /// Initializes controller from disk cache or network stream with smart bandwidth handling
-  Future<VideoPlayerController?> _getInitializedController(int index) async {
-    if (index < 0 || index >= _videoItems.length) return null;
-    if (_controllers.containsKey(index)) return _controllers[index];
+  Future<VideoPlayerController?> _getInitializedController(int index) {
+    if (index < 0 || index >= _videoItems.length) return Future.value(null);
+
+    // If controller is already available and initialized, return immediately
+    if (_controllers.containsKey(index)) {
+      return Future.value(_controllers[index]);
+    }
+
+    // If already in-flight, return the existing future to prevent duplicate initializations
+    if (_controllerFutures.containsKey(index)) {
+      return _controllerFutures[index]!;
+    }
 
     final rawUrl = _videoItems[index].videoUrl;
-    if (rawUrl == null || rawUrl.isEmpty) return null;
+    if (rawUrl == null || rawUrl.isEmpty) return Future.value(null);
 
+    final future = _initializeControllerInternal(index, rawUrl);
+    _controllerFutures[index] = future;
+    return future;
+  }
+
+  Future<VideoPlayerController?> _initializeControllerInternal(
+    int index,
+    String rawUrl,
+  ) async {
     final fullUrl = _resolveFullVideoUrl(rawUrl);
     final metrics = _getOrCreateMetrics(index);
     metrics.onInitStarted();
@@ -281,23 +356,19 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
       VideoPlayerController controller;
 
       if (fileInfo != null && await fileInfo.file.exists()) {
-        // Cache Hit: Zero-network offline file playback
+        // Cache Hit: Instant zero-network offline file playback
         controller = VideoPlayerController.file(fileInfo.file);
       } else {
-        // Cache Miss: Stream immediately from CDN without routing through Node API
+        // Cache Miss: Stream immediately from CDN
         controller = VideoPlayerController.networkUrl(
           Uri.parse(fullUrl),
           videoPlayerOptions: VideoPlayerOptions(mixWithOthers: false),
         );
 
-        // Smart Caching: Only trigger background full download if on fast connection
-        // and only for the active or next video (prevents bandwidth starvation)
-        if (NetworkPreloadManager.instance.isFastNetwork &&
-            (index == _currentIndex || index == _currentIndex + 1)) {
-          DefaultCacheManager()
-              .downloadFile(fullUrl)
-              .then((_) {}, onError: (_) {});
-        }
+        // Background caching for subsequent views and seamless loops
+        DefaultCacheManager()
+            .downloadFile(fullUrl)
+            .then((_) {}, onError: (_) {});
       }
 
       await controller.initialize();
@@ -321,37 +392,76 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
         }
       });
 
-      if (mounted) {
-        // Enforce rule: All non-active controllers MUST remain paused
-        if (index != _currentIndex) {
-          await controller.pause();
-        }
-        _controllers[index] = controller;
-        return controller;
-      } else {
+      if (!mounted) {
         await controller.dispose();
         return null;
       }
+
+      // Non-active controllers MUST remain paused at frame 0
+      if (index != _currentIndex) {
+        await controller.pause();
+      }
+
+      _controllers[index] = controller;
+      _controllerFutures.remove(index);
+
+      // If this controller just finished initializing and is the active index, play it
+      if (index == _currentIndex && mounted) {
+        controller.play();
+        _isPlayingMap[index] = true;
+        setState(() {});
+      }
+
+      return controller;
     } catch (e) {
       debugPrint('VideoFeedScreen: Error loading video at index $index: $e');
+      _controllerFutures.remove(index);
       return null;
     }
   }
 
-  Future<void> _initAndPlayVideo(int index) async {
-    final controller = await _getInitializedController(index);
-    if (controller != null && mounted && _currentIndex == index) {
-      controller.play();
-      _isPlayingMap[index] = true;
-      setState(() {});
+  /// TikTok/Reels Style Sliding Window Manager:
+  /// Keeps: [N-1 (warm/paused), N (playing), N+1 (pre-warmed), N+2 (pre-warmed)]
+  /// Immediately disposes any controllers outside this active window.
+  void _syncControllersForIndex(int activeIndex) {
+    // 1. Immediately play active controller if ready, or initialize it
+    if (_controllers.containsKey(activeIndex)) {
+      _controllers[activeIndex]!.play();
+      _isPlayingMap[activeIndex] = true;
+    } else {
+      _getInitializedController(activeIndex);
     }
-  }
 
-  Future<void> _precacheVideo(int index) async {
-    final controller = await _getInitializedController(index);
-    // Keep paused until user explicitly lands on it
-    if (controller != null && index != _currentIndex) {
-      controller.pause();
+    // 2. High Priority Pre-warming: N+1 (Immediate next video)
+    if (activeIndex + 1 < _videoItems.length) {
+      _getInitializedController(activeIndex + 1);
+    }
+
+    // 3. Medium Priority Pre-warming: N+2 (Two videos ahead)
+    if (activeIndex + 2 < _videoItems.length) {
+      _getInitializedController(activeIndex + 2);
+    }
+
+    // 4. Low Priority Pre-warming: N-1 (Previous video for instant back-swipe)
+    if (activeIndex - 1 >= 0) {
+      _getInitializedController(activeIndex - 1);
+    }
+
+    // 5. Sliding Window Cleanup: Evict controllers outside [N-1, N+2]
+    final keysToRemove = <int>[];
+    _controllers.forEach((idx, ctrl) {
+      if (idx < activeIndex - 1 || idx > activeIndex + 2) {
+        ctrl.pause();
+        ctrl.dispose();
+        keysToRemove.add(idx);
+      }
+    });
+
+    for (final key in keysToRemove) {
+      _controllers.remove(key);
+      _controllerFutures.remove(key);
+      _isPlayingMap.remove(key);
+      _metricsMap.remove(key);
     }
   }
 
@@ -363,48 +473,13 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
 
     _currentIndex = newIndex;
 
-    // 2. Play newly active video
-    if (_controllers.containsKey(_currentIndex)) {
-      _controllers[_currentIndex]!.play();
-      _isPlayingMap[_currentIndex] = true;
-    } else {
-      _initAndPlayVideo(_currentIndex);
-    }
+    // 2. Synchronize active and pre-warmed controllers
+    _syncControllersForIndex(_currentIndex);
 
-    // 3. Prioritize N+1 preloading immediately (High priority)
-    if (_currentIndex + 1 < _videoItems.length) {
-      _precacheVideo(_currentIndex + 1);
-    }
+    // 3. Pre-cache posters ahead of time
+    _precachePosters(_currentIndex + 1, 4);
 
-    // 4. N-1 has lower priority: Preload only if fast network / idle
-    if (_currentIndex > 0) {
-      if (!_controllers.containsKey(_currentIndex - 1) &&
-          NetworkPreloadManager.instance.isFastNetwork) {
-        Future.delayed(const Duration(milliseconds: 300), () {
-          if (mounted && (_currentIndex - 1 >= 0)) {
-            _precacheVideo(_currentIndex - 1);
-          }
-        });
-      }
-    }
-
-    // 5. Sliding Window: Keep maximum 3 active controllers (N-1, N, N+1)
-    // Immediately dispose and free any controllers farther than 1 index away
-    final keysToRemove = <int>[];
-    _controllers.forEach((idx, ctrl) {
-      if ((idx - _currentIndex).abs() > 1) {
-        ctrl.dispose();
-        keysToRemove.add(idx);
-      }
-    });
-
-    for (final key in keysToRemove) {
-      _controllers.remove(key);
-      _isPlayingMap.remove(key);
-      _metricsMap.remove(key);
-    }
-
-    // 6. Pagination check: Fetch next batch when 10–15 items remain
+    // 4. Pagination check: Fetch next batch when 10–12 items remain
     if (_videoItems.length - _currentIndex <= 12) {
       _fetchMoreVideos();
     }
@@ -586,7 +661,7 @@ class _VideoFeedPageItem extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // 1. Video Surface with Smooth Poster Crossfade
+        // 1. Video Surface with Smooth Poster Crossfade & Zero Initial Spinner
         _VideoPlayerSurface(
           item: item,
           controller: controller,
@@ -621,7 +696,7 @@ class _VideoFeedPageItem extends StatelessWidget {
   }
 }
 
-// ── Optimized Video Player Surface with Crossfade Transition ─────────────────
+// ── Optimized Video Player Surface with Zero-Spinner Poster Masking ──────────
 
 class _VideoPlayerSurface extends StatelessWidget {
   final FeedItemModel item;
@@ -649,38 +724,41 @@ class _VideoPlayerSurface extends StatelessWidget {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // Poster thumbnail layer (Instant display from disk/network cache)
+            // Layer 1: Instant Poster Thumbnail (Zero spinner on initial swipe)
             if (thumbnailUrl.isNotEmpty)
               CachedNetworkImage(
                 imageUrl: thumbnailUrl,
                 fit: BoxFit.cover,
-                placeholder: (_, __) => const Center(
-                  child: CircularProgressIndicator(
-                    color: Colors.white38,
-                    strokeWidth: 2,
+                fadeInDuration: const Duration(milliseconds: 150),
+                fadeOutDuration: const Duration(milliseconds: 150),
+                placeholder: (_, __) => Container(color: Colors.black),
+                errorWidget: (_, __, ___) => Container(
+                  color: const Color(0xFF1A1A1A),
+                  child: const Center(
+                    child: Icon(Icons.broken_image_rounded, color: Colors.white24, size: 40),
                   ),
                 ),
-                errorWidget: (_, __, ___) => const Center(
-                  child: Icon(Icons.broken_image_rounded, color: Colors.white38),
-                ),
-              ),
+              )
+            else
+              Container(color: Colors.black),
 
-            // Video player layer with ValueListenable listener & smooth crossfade
+            // Layer 2: Video Player with smooth crossfade once decoded
             if (controller != null)
               ValueListenableBuilder<VideoPlayerValue>(
                 valueListenable: controller!,
                 builder: (context, value, _) {
+                  // Ready when initialized and has decoded the first frame
                   final isReady =
-                      value.isInitialized && value.position > Duration.zero;
+                      value.isInitialized && (value.isPlaying || value.position > Duration.zero);
 
                   return Stack(
                     fit: StackFit.expand,
                     children: [
-                      // Smoothly transition from poster to video
+                      // Smooth transition from poster to video texture
                       AnimatedOpacity(
                         opacity: isReady ? 1.0 : 0.0,
-                        duration: const Duration(milliseconds: 250),
-                        curve: Curves.easeInOut,
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOut,
                         child: Center(
                           child: value.isInitialized
                               ? AspectRatio(
@@ -691,8 +769,8 @@ class _VideoPlayerSurface extends StatelessWidget {
                         ),
                       ),
 
-                      // Buffering spinner on slow networks
-                      if (value.isBuffering)
+                      // Mid-playback Stalling Spinner: ONLY shown if video WAS playing and stalled
+                      if (isReady && value.isBuffering && isPlaying)
                         const Center(
                           child: CircularProgressIndicator(
                             color: Colors.white70,
@@ -700,7 +778,7 @@ class _VideoPlayerSurface extends StatelessWidget {
                           ),
                         ),
 
-                      // Floating Play/Pause Indicator
+                      // Floating Play/Pause Tap Indicator
                       if (value.isInitialized && !value.isPlaying)
                         Center(
                           child: Container(

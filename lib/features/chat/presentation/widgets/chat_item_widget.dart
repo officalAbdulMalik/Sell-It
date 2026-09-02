@@ -1,6 +1,5 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/chat/presentation/pages/conversation_screen.dart';
 import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_bloc.dart';
@@ -186,38 +185,41 @@ class ChatItemWidget extends StatelessWidget {
                   // Row 2: Price and Category Pill
                   Row(
                     children: [
-                      if (data.price.isNotEmpty) ...[
-                        Text(
-                          data.price,
-                          style: TextStyle(
-                            fontSize: isTablet ? 14.5.sp : 14.sp,
-                            fontWeight: FontWeight.w700,
-                            color: const Color(0xFF3B82F6),
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ],
-                      if (data.category.isNotEmpty) ...[
-                        if (data.price.isNotEmpty) SizedBox(width: 8.sp),
-                        Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 8.sp,
-                            vertical: 2.5.sp,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFEEF2FF),
-                            borderRadius: BorderRadius.circular(8.r),
-                          ),
+                      if (data.price.isNotEmpty)
+                        Flexible(
                           child: Text(
-                            data.category,
+                            data.price,
                             style: TextStyle(
-                              fontSize: isTablet ? 11.5.sp : 11.sp,
-                              fontWeight: FontWeight.w500,
-                              color: const Color(0xFF4F46E5),
+                              fontSize: isTablet ? 14.5.sp : 14.sp,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF3B82F6),
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
+                      if (data.category.isNotEmpty) ...[
+                        if (data.price.isNotEmpty) SizedBox(width: 8.sp),
+                        Flexible(
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 8.sp,
+                              vertical: 2.5.sp,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFEEF2FF),
+                              borderRadius: BorderRadius.circular(8.r),
+                            ),
+                            child: Text(
+                              data.category,
+                              style: TextStyle(
+                                fontSize: isTablet ? 11.5.sp : 11.sp,
+                                fontWeight: FontWeight.w500,
+                                color: const Color(0xFF4F46E5),
+                              ),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                           ),
                         ),
                       ],

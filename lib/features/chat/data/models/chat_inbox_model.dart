@@ -122,34 +122,56 @@ class ChatInboxModel {
 
     // ── 4. Image Extraction ───────────────────────────────────────────────────
     String adImg = '';
-    if (adData['thumbnailUrl'] != null &&
-        adData['thumbnailUrl'].toString().isNotEmpty) {
-      adImg = adData['thumbnailUrl'].toString();
-    } else if (adData['coverImage'] != null &&
-        adData['coverImage'].toString().isNotEmpty) {
-      adImg = adData['coverImage'].toString();
-    } else if (adData['images'] is List &&
-        (adData['images'] as List).isNotEmpty) {
-      final first = (adData['images'] as List).first;
-      adImg = first is Map ? (first['url']?.toString() ?? '') : first.toString();
-    } else if (adData['extractedImages'] is List &&
-        (adData['extractedImages'] as List).isNotEmpty) {
-      final first = (adData['extractedImages'] as List).first;
-      adImg = first is Map ? (first['url']?.toString() ?? '') : first.toString();
-    } else if (aiAnalysis['extractedImages'] is List &&
-        (aiAnalysis['extractedImages'] as List).isNotEmpty) {
-      final first = (aiAnalysis['extractedImages'] as List).first;
-      adImg = first is Map ? (first['url']?.toString() ?? '') : first.toString();
-    } else if (adData['media'] is List &&
-        (adData['media'] as List).isNotEmpty) {
-      final first = (adData['media'] as List).first;
-      adImg = first is Map ? (first['url']?.toString() ?? '') : first.toString();
-    } else if (json['thumbnailUrl'] != null &&
-        json['thumbnailUrl'].toString().isNotEmpty) {
-      adImg = json['thumbnailUrl'].toString();
-    } else if (json['adImage'] != null &&
-        json['adImage'].toString().isNotEmpty) {
-      adImg = json['adImage'].toString();
+    final dynamic rawMedia = adData['media'] ?? json['media'];
+    if (rawMedia is Map) {
+      if (rawMedia['thumbnail'] != null &&
+          rawMedia['thumbnail'].toString().isNotEmpty) {
+        adImg = rawMedia['thumbnail'].toString();
+      } else if (rawMedia['thumbnailUrl'] != null &&
+          rawMedia['thumbnailUrl'].toString().isNotEmpty) {
+        adImg = rawMedia['thumbnailUrl'].toString();
+      } else if (rawMedia['image'] != null &&
+          rawMedia['image'].toString().isNotEmpty) {
+        adImg = rawMedia['image'].toString();
+      }
+    }
+
+    if (adImg.isEmpty) {
+      if (adData['thumbnail'] != null &&
+          adData['thumbnail'].toString().isNotEmpty) {
+        adImg = adData['thumbnail'].toString();
+      } else if (adData['thumbnailUrl'] != null &&
+          adData['thumbnailUrl'].toString().isNotEmpty) {
+        adImg = adData['thumbnailUrl'].toString();
+      } else if (adData['coverImage'] != null &&
+          adData['coverImage'].toString().isNotEmpty) {
+        adImg = adData['coverImage'].toString();
+      } else if (adData['images'] is List &&
+          (adData['images'] as List).isNotEmpty) {
+        final first = (adData['images'] as List).first;
+        adImg = first is Map ? (first['url']?.toString() ?? '') : first.toString();
+      } else if (adData['extractedImages'] is List &&
+          (adData['extractedImages'] as List).isNotEmpty) {
+        final first = (adData['extractedImages'] as List).first;
+        adImg = first is Map ? (first['url']?.toString() ?? '') : first.toString();
+      } else if (aiAnalysis['extractedImages'] is List &&
+          (aiAnalysis['extractedImages'] as List).isNotEmpty) {
+        final first = (aiAnalysis['extractedImages'] as List).first;
+        adImg = first is Map ? (first['url']?.toString() ?? '') : first.toString();
+      } else if (adData['media'] is List &&
+          (adData['media'] as List).isNotEmpty) {
+        final first = (adData['media'] as List).first;
+        adImg = first is Map ? (first['url']?.toString() ?? '') : first.toString();
+      } else if (json['thumbnail'] != null &&
+          json['thumbnail'].toString().isNotEmpty) {
+        adImg = json['thumbnail'].toString();
+      } else if (json['thumbnailUrl'] != null &&
+          json['thumbnailUrl'].toString().isNotEmpty) {
+        adImg = json['thumbnailUrl'].toString();
+      } else if (json['adImage'] != null &&
+          json['adImage'].toString().isNotEmpty) {
+        adImg = json['adImage'].toString();
+      }
     }
 
     final resolvedImg = ApiUrl.resolveUrl(adImg);

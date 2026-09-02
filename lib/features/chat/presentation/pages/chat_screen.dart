@@ -52,9 +52,14 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
-    _initSocket();
-    _inboxBloc = InboxBloc()..add(GetInboxRequested(filter: 'all'));
+    _inboxBloc = InboxBloc();
+    // Only load chat data if the user is authenticated
+    if (TokenManager.instance.hasToken()) {
+      _initSocket();
+      _inboxBloc.add(GetInboxRequested(filter: 'all'));
+    }
     _searchController.addListener(() {
+      if (!TokenManager.instance.hasToken()) return;
       final filter = _getFilterString();
       _inboxBloc.add(
         GetInboxRequested(filter: filter, searchQuery: _searchController.text),
@@ -77,10 +82,10 @@ class _ChatScreenState extends State<ChatScreen> {
         myUserId = userMap['id'] ?? userMap['_id'] ?? '';
       } catch (e) {}
     }
-    
+
     if (myUserId.isEmpty) return;
     _myUserId = myUserId;
-    
+
     final token = TokenManager.instance.getToken() ?? '';
 
     _socket = io.io(ApiUrl.chatSocketUrl, <String, dynamic>{
@@ -127,21 +132,28 @@ class _ChatScreenState extends State<ChatScreen> {
       print('=== CHAT SCREEN: SOCKET MESSAGE RECEIVED ===');
       print('Raw Data: $data');
       if (data is Map<String, dynamic>) {
-        final messageData = data.containsKey('message') && data['message'] is Map
+        final messageData =
+            data.containsKey('message') && data['message'] is Map
             ? data['message']
             : data;
-        
+
         final senderId = messageData['senderId']?.toString();
-        final roomId = messageData['conversationId']?.toString() ?? messageData['roomId']?.toString();
-        
-        print('Parsed senderId: $senderId, roomId: $roomId, myUserId: $_myUserId');
-        
+        final roomId =
+            messageData['conversationId']?.toString() ??
+            messageData['roomId']?.toString();
+
+        print(
+          'Parsed senderId: $senderId, roomId: $roomId, myUserId: $_myUserId',
+        );
+
         if (senderId != null && roomId != null && senderId != _myUserId) {
           if (mounted) {
             setState(() {
               _liveUnreadCounts[roomId] = (_liveUnreadCounts[roomId] ?? 0) + 1;
             });
-            print('Updated unread count for $roomId to ${_liveUnreadCounts[roomId]}');
+            print(
+              'Updated unread count for $roomId to ${_liveUnreadCounts[roomId]}',
+            );
           }
         }
       }
@@ -151,24 +163,39 @@ class _ChatScreenState extends State<ChatScreen> {
       handleMessage(data);
       // Reload inbox silently to move the chat to top without showing shimmer
       if (mounted) {
-        _inboxBloc.add(GetInboxRequested(filter: 'all', searchQuery: _searchController.text, isSilent: true));
+        _inboxBloc.add(
+          GetInboxRequested(
+            filter: 'all',
+            searchQuery: _searchController.text,
+            isSilent: true,
+          ),
+        );
       }
     });
     _socket?.on('receiveMessage', handleMessage);
     _socket?.on('new_message', handleMessage);
     _socket?.on('newMessage', handleMessage);
     _socket?.on('message', handleMessage);
-    
+
     // Explicit inbox count event from backend
     _socket?.on('inbox_count_updated', (data) {
       if (data is Map<String, dynamic>) {
         final conversationId = data['conversationId']?.toString();
-        final incrementBy = data['incrementBy'] is num ? (data['incrementBy'] as num).toInt() : 1;
+        final incrementBy = data['incrementBy'] is num
+            ? (data['incrementBy'] as num).toInt()
+            : 1;
         if (conversationId != null && mounted) {
           setState(() {
-            _liveUnreadCounts[conversationId] = (_liveUnreadCounts[conversationId] ?? 0) + incrementBy;
+            _liveUnreadCounts[conversationId] =
+                (_liveUnreadCounts[conversationId] ?? 0) + incrementBy;
           });
-          _inboxBloc.add(GetInboxRequested(filter: 'all', searchQuery: _searchController.text, isSilent: true));
+          _inboxBloc.add(
+            GetInboxRequested(
+              filter: 'all',
+              searchQuery: _searchController.text,
+              isSilent: true,
+            ),
+          );
         }
       }
     });
@@ -254,7 +281,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   readOnly: true,
                   onTap: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (context) => const SearchScreen()),
+                      MaterialPageRoute(
+                        builder: (context) => const SearchScreen(),
+                      ),
                     );
                   },
                 ),
@@ -312,7 +341,9 @@ class _ChatScreenState extends State<ChatScreen> {
                             : ClipRRect(
                                 borderRadius: BorderRadius.circular(20.r),
                                 child: ConversationScreen(
-                                  key: ValueKey(_selectedRoomId ?? _selectedAdId),
+                                  key: ValueKey(
+                                    _selectedRoomId ?? _selectedAdId,
+                                  ),
                                   adId: _selectedAdId!,
                                   sellerName: _selectedSellerName ?? '',
                                   roomId: _selectedRoomId,
@@ -365,10 +396,21 @@ class _ChatScreenState extends State<ChatScreen> {
       value: _inboxBloc,
       child: BlocBuilder<InboxBloc, InboxState>(
         builder: (context, state) {
-          if (state is InboxLoading || state is InboxInitial) {
+          if (state is InboxLoading) {
             return const _ChatSkeleton();
-          } else if (state is InboxFailure) {
-            return Center(child: Text(state.message));
+          } else if (state is InboxInitial || state is InboxFailure) {
+            // Show a friendly empty state instead of raw backend error messages
+            return SizedBox(
+              height: MediaQuery.of(context).size.height * 0.5,
+              child: Center(
+                child: Text(
+                  'No conversations yet.',
+                  style: AppTextStyles.bodyMedium17.copyWith(
+                    color: AppColors.subtitleTextColor,
+                  ),
+                ),
+              ),
+            );
           } else if (state is InboxLoaded) {
             final allInboxes = state.inboxList;
 
@@ -392,14 +434,18 @@ class _ChatScreenState extends State<ChatScreen> {
             if (isTablet && _selectedAdId == null && inboxes.isNotEmpty) {
               final firstInbox = inboxes.first;
               final isSelling = firstInbox.sellerId == myUserId;
-              final otherName = isSelling ? firstInbox.buyerName : firstInbox.sellerName;
+              final otherName = isSelling
+                  ? firstInbox.buyerName
+                  : firstInbox.sellerName;
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (mounted && _selectedAdId == null) {
                   setState(() {
                     _selectedAdId = firstInbox.adId;
                     _selectedSellerName = otherName;
                     _selectedRoomId = firstInbox.id;
-                    _selectedOtherUserId = isSelling ? firstInbox.buyerId : firstInbox.sellerId;
+                    _selectedOtherUserId = isSelling
+                        ? firstInbox.buyerId
+                        : firstInbox.sellerId;
                   });
                 }
               });
@@ -440,11 +486,19 @@ class _ChatScreenState extends State<ChatScreen> {
                 itemBuilder: (context, index) {
                   final inbox = inboxes[index];
                   final isSelling = inbox.sellerId == myUserId;
-                  final otherName = isSelling ? inbox.buyerName : inbox.sellerName;
+                  final otherName = isSelling
+                      ? inbox.buyerName
+                      : inbox.sellerName;
                   final initial = _getUserInitials(otherName);
                   final avatarColor = _getAvatarColor(otherName);
-                  final totalUnread = _getParsedUnread(inbox, myUserId, isSelling);
-                  final otherUserId = isSelling ? inbox.buyerId : inbox.sellerId;
+                  final totalUnread = _getParsedUnread(
+                    inbox,
+                    myUserId,
+                    isSelling,
+                  );
+                  final otherUserId = isSelling
+                      ? inbox.buyerId
+                      : inbox.sellerId;
 
                   final chatItemData = ChatItemData(
                     imageUrl: inbox.adImage,
@@ -510,11 +564,19 @@ class _ChatScreenState extends State<ChatScreen> {
                 if (adInboxes.length == 1) {
                   final inbox = adInboxes.first;
                   final isSelling = inbox.sellerId == myUserId;
-                  final otherName = isSelling ? inbox.buyerName : inbox.sellerName;
+                  final otherName = isSelling
+                      ? inbox.buyerName
+                      : inbox.sellerName;
                   final initial = _getUserInitials(otherName);
                   final avatarColor = _getAvatarColor(otherName);
-                  final totalUnread = _getParsedUnread(inbox, myUserId, isSelling);
-                  final otherUserId = isSelling ? inbox.buyerId : inbox.sellerId;
+                  final totalUnread = _getParsedUnread(
+                    inbox,
+                    myUserId,
+                    isSelling,
+                  );
+                  final otherUserId = isSelling
+                      ? inbox.buyerId
+                      : inbox.sellerId;
 
                   final chatItemData = ChatItemData(
                     imageUrl: inbox.adImage,
@@ -563,10 +625,16 @@ class _ChatScreenState extends State<ChatScreen> {
                   final firstInbox = adInboxes.first;
                   final threads = adInboxes.map((inbox) {
                     final isSelling = inbox.sellerId == myUserId;
-                    final otherName = isSelling ? inbox.buyerName : inbox.sellerName;
+                    final otherName = isSelling
+                        ? inbox.buyerName
+                        : inbox.sellerName;
                     final initial = _getUserInitials(otherName);
                     final avatarColor = _getAvatarColor(otherName);
-                    final totalUnread = _getParsedUnread(inbox, myUserId, isSelling);
+                    final totalUnread = _getParsedUnread(
+                      inbox,
+                      myUserId,
+                      isSelling,
+                    );
                     final otherId = isSelling ? inbox.buyerId : inbox.sellerId;
 
                     return ThreadItemData(
@@ -586,7 +654,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   final groupedData = GroupedChatItemData(
                     imageUrl: firstInbox.adImage,
                     title: firstInbox.suggestedTitle,
-                    priceAndCategory: '${firstInbox.price} • ${firstInbox.category}',
+                    priceAndCategory:
+                        '${firstInbox.price} • ${firstInbox.category}',
                     chatCount: adInboxes.length,
                     threads: threads,
                   );
@@ -686,12 +755,14 @@ class _ChatScreenState extends State<ChatScreen> {
         return 'now';
       } else if (difference.inMinutes < 60) {
         return '${difference.inMinutes}m';
-      } else if (now.day == date.day && now.month == date.month && now.year == date.year) {
+      } else if (now.day == date.day &&
+          now.month == date.month &&
+          now.year == date.year) {
         return '${difference.inHours}h';
       } else {
         final yesterday = DateTime(now.year, now.month, now.day - 1);
         final targetDate = DateTime(date.year, date.month, date.day);
-        
+
         if (targetDate == yesterday) {
           return 'Yesterday';
         } else {

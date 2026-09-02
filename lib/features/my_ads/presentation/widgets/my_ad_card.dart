@@ -6,6 +6,7 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
+
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_event.dart';
@@ -163,7 +164,7 @@ class _MyAdCardState extends State<MyAdCard> {
                                 ).push(
                                   MaterialPageRoute(
                                     builder: (context) =>
-                                        EditAdScreenProvider(adId: ad.id),
+                                        EditAdScreen(adId: ad.id),
                                   ),
                                 );
                             if (result == true) {
@@ -425,7 +426,7 @@ class _MyAdCardState extends State<MyAdCard> {
                                       ).push(
                                         MaterialPageRoute(
                                           builder: (context) =>
-                                              EditAdScreenProvider(adId: ad.id),
+                                              EditAdScreen(adId: ad.id),
                                         ),
                                       );
                                   if (result == true) {
@@ -674,19 +675,45 @@ class _MyAdCardState extends State<MyAdCard> {
                                 child: Stack(
                                   fit: StackFit.expand,
                                   children: [
-                                    CachedNetworkImage(
-                                      imageUrl: ApiUrl.resolveUrl(
-                                        (ad.thumbnailUrl != null &&
-                                                ad.thumbnailUrl!.isNotEmpty)
-                                            ? ad.thumbnailUrl!
-                                            : ad.imageUrl,
-                                      ),
-                                      fit: BoxFit.cover,
-                                      fadeInDuration: Duration.zero,
-                                      fadeOutDuration: Duration.zero,
-                                      placeholderFadeInDuration: Duration.zero,
-                                      errorWidget: (context, url, error) =>
-                                          Container(
+                                    Builder(
+                                      builder: (context) {
+                                        final String imgUrl =
+                                            ApiUrl.resolveUrl(ad.media.thumbnail);
+
+                                        if (imgUrl.isEmpty) {
+                                          return Container(
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFF3F4F6),
+                                              borderRadius:
+                                                  BorderRadius.circular(12.r),
+                                            ),
+                                            child: Icon(
+                                              Icons
+                                                  .image_not_supported_outlined,
+                                              color:
+                                                  AppColors.cardLightTextColor,
+                                              size: 28.sp,
+                                            ),
+                                          );
+                                        }
+
+                                        return CachedNetworkImage(
+                                          imageUrl: imgUrl,
+                                          fit: BoxFit.cover,
+                                          fadeInDuration:
+                                              const Duration(milliseconds: 150),
+                                          placeholder: (context, url) =>
+                                              Shimmer.fromColors(
+                                            baseColor: Colors.grey
+                                                .withValues(alpha: 0.3),
+                                            highlightColor: Colors.grey
+                                                .withValues(alpha: 0.1),
+                                            child: Container(
+                                              color: Colors.white,
+                                            ),
+                                          ),
+                                          errorWidget: (context, url, error) =>
+                                              Container(
                                             decoration: BoxDecoration(
                                               color: const Color(0xFFF3F4F6),
                                               borderRadius:
@@ -700,12 +727,13 @@ class _MyAdCardState extends State<MyAdCard> {
                                               size: 28.sp,
                                             ),
                                           ),
+                                        );
+                                      },
                                     ),
-                                    if (ad.videoUrl != null &&
-                                        ad.videoUrl!.isNotEmpty)
+                                    if (ad.media.video.isNotEmpty)
                                       AutoPlayVideoPreview(
                                         videoUrl: ApiUrl.resolveUrl(
-                                          ad.videoUrl!,
+                                          ad.media.video,
                                         ),
                                         visibilityKey: 'my-ad-card-${ad.id}',
                                       ),
@@ -716,6 +744,7 @@ class _MyAdCardState extends State<MyAdCard> {
                             if (ad.badge != null) _BadgeLabel(badge: ad.badge!),
                           ],
                         ),
+
                         SizedBox(width: 16.sp),
                         Expanded(child: adInfoContent),
                       ],

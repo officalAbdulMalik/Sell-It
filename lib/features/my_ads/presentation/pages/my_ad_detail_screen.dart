@@ -67,7 +67,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
 
   void _navigateToEdit(BuildContext context, MyAdModel ad) async {
     final result = await Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute(builder: (_) => EditAdScreenProvider(adId: ad.id)),
+      MaterialPageRoute(builder: (_) => EditAdScreen(adId: ad.id)),
     );
     if (result == true && context.mounted) {
       context.read<MyAdDetailBloc>().add(FetchMyAdDetail(ad.id));

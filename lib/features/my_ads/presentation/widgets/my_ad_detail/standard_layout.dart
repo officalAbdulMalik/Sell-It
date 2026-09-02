@@ -123,7 +123,7 @@ class StandardLayout extends StatelessWidget {
                       Navigator.pop(context);
                       Navigator.of(context, rootNavigator: true).push(
                         MaterialPageRoute(
-                          builder: (_) => EditAdScreenProvider(adId: adId),
+                          builder: (_) => EditAdScreen(adId: adId),
                         ),
                       );
                     },

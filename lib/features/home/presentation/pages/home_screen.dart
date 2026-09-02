@@ -21,9 +21,7 @@ import 'package:cell_it/features/home/presentation/widgets/feed_content.dart';
 import 'package:cell_it/features/home/presentation/widgets/feed_skeleton.dart';
 import 'package:cell_it/features/home/presentation/widgets/feed_error.dart';
 
-import 'package:cell_it/features/home/presentation/pages/category_products_screen.dart';
-import 'package:cell_it/core/utils/category_mapping.dart';
-import 'package:cell_it/features/home/data/models/feed_item_model.dart';
+
 
 class HomeScreen extends StatefulWidget {
   final void Function(int)? onNavigateTab;
@@ -34,10 +32,14 @@ class HomeScreen extends StatefulWidget {
   State<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends State<HomeScreen>
+    with AutomaticKeepAliveClientMixin {
   late final HomeFeedBloc _bloc;
   final TextEditingController _searchController = TextEditingController();
   final Map<String, GlobalKey> _categoryKeys = {};
+
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -57,6 +59,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     return BlocProvider.value(
       value: _bloc,
       child: Scaffold(

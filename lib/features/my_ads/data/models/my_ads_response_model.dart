@@ -6,7 +6,7 @@ import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 class MyAdsResponseModel {
   final bool success;
   final MyAdsOverview overview;
-  final List<MyAdItemModel> ads;
+  final List<MyAdModel> ads;
 
   MyAdsResponseModel({
     required this.success,
@@ -20,7 +20,7 @@ class MyAdsResponseModel {
       overview: MyAdsOverview.fromJson(json['overview'] ?? {}),
       ads:
           (json['ads'] as List?)
-              ?.map((e) => MyAdItemModel.fromJson(e))
+              ?.map((e) => MyAdModel.fromJson(e is Map<String, dynamic> ? e : Map<String, dynamic>.from(e)))
               .toList() ??
           [],
     );
@@ -187,7 +187,7 @@ class MyAdItemModel {
       aiAnalysis: AiAnalysisModel.fromJson(
         aiAnalysisJson is Map ? Map<String, dynamic>.from(aiAnalysisJson) : json,
       ),
-      id: json['adId']?.toString() ?? json['_id']?.toString() ?? '',
+      id: json['_id']?.toString() ?? json['id']?.toString() ?? json['adId']?.toString() ?? '',
       // The listing schema nests this as {_id, name}; the old shape was a
       // plain string id.
       userId: userIdJson is Map
@@ -242,16 +242,23 @@ class MyAdItemModel {
           ? aiAnalysis.category
           : 'Uncategorized',
       adNumber: id.length > 5 ? '#${id.substring(id.length - 5)}' : '#$id',
-      imageUrl: (thumbnailUrl != null && thumbnailUrl!.isNotEmpty)
-          ? thumbnailUrl!
-          : (extractedImages.isNotEmpty ? extractedImages.first : ''),
-      videoUrl: videoUrl,
-      thumbnailUrl: thumbnailUrl,
+      media: MyAdMedia(
+        video: videoUrl ?? '',
+        thumbnail: (thumbnailUrl != null && thumbnailUrl!.isNotEmpty)
+            ? thumbnailUrl!
+            : (extractedImages.isNotEmpty ? extractedImages.first : ''),
+      ),
       status: status,
       views: viewCount,
       likes: saveCount,
       comments: chatCount,
       shares: shareCount,
+      clickCount: clickCount,
+      engagementScore: engagementScore,
+      description: aiAnalysis.description,
+      city: city,
+      address: address,
+      extractedImages: extractedImages,
       badge: null,
       condition: aiAnalysis.detectedCondition,
       rejectionTitle: null,
