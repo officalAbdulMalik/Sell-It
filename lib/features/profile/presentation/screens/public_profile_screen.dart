@@ -522,8 +522,12 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                               MaterialPageRoute(
                                 builder: (context) => AllListingsScreen(
                                   title: l10n.publishedListings,
-                                  listings: listings,
+                                  initialListings: listings,
                                   address: profile?.address ?? '',
+                                  userId: profile?.id ?? '',
+                                  listType: 'published',
+                                  totalPages:
+                                      data.publishedListings?.totalPages ?? 1,
                                 ),
                               ),
                             );
@@ -550,8 +554,11 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                               MaterialPageRoute(
                                 builder: (context) => AllListingsScreen(
                                   title: l10n.soldAdsTitle,
-                                  listings: soldAds,
+                                  initialListings: soldAds,
                                   address: profile?.address ?? '',
+                                  userId: profile?.id ?? '',
+                                  listType: 'sold',
+                                  totalPages: data.soldAds?.totalPages ?? 1,
                                 ),
                               ),
                             );

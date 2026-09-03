@@ -50,44 +50,18 @@ class AdPreviewScreen extends StatefulWidget {
 }
 
 class _AdPreviewScreenState extends State<AdPreviewScreen> {
-  late final AnalyzeVideoBloc _bloc;
   int _selectedTabIndex = 0;
 
-  @override
-  void initState() {
-    super.initState();
-    _bloc = AnalyzeVideoBloc();
-  }
-
-  @override
-  void dispose() {
-    _bloc.close();
-    super.dispose();
-  }
-
-  void _publish() {
-    final key = widget.getThumbnailKey();
-    if (key == null || key.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text(
-            'Thumbnail is still uploading. Please wait a moment...',
-            style: TextStyle(color: Colors.white),
-          ),
-          backgroundColor: Colors.orange,
-          behavior: SnackBarBehavior.floating,
-          margin: EdgeInsets.only(
-            bottom: MediaQuery.of(context).size.height - 200,
-            left: 20,
-            right: 20,
-          ),
-        ),
-      );
-      return;
-    }
-
+  void _publish(BuildContext context) {
     context.read<AnalyzeVideoBloc>().add(
-      PublishListingRequested(data: widget.data, thumbnailKey: key),
+      PublishListingRequested(
+        data: widget.data,
+        thumbnailKey: widget.getThumbnailKey() ?? '',
+        city: widget.city,
+        address: widget.address,
+        lat: widget.lat,
+        lng: widget.lng,
+      ),
     );
   }
 
@@ -98,7 +72,6 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
       child: BlocProvider(
         create: (context) => sl<AnalyzeVideoBloc>(),
         child: BlocConsumer<AnalyzeVideoBloc, AnalyzeVideoState>(
-          bloc: _bloc,
           listener: (context, state) {
             if (state is PublishListingSuccess) {
               // Show the centered success dialog; it handles navigation itself.
@@ -200,19 +173,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                               child: ElevatedButton(
                                 onPressed: isLoading
                                     ? null
-                                    : () {
-                                        context.read<AnalyzeVideoBloc>().add(
-                                          PublishListingRequested(
-                                            data: widget.data,
-                                            thumbnailKey:
-                                                widget.getThumbnailKey() ?? '',
-                                            city: widget.city,
-                                            address: widget.address,
-                                            lat: widget.lat,
-                                            lng: widget.lng,
-                                          ),
-                                        );
-                                      },
+                                    : () => _publish(context),
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.stepperTextColor,
                                   shape: RoundedRectangleBorder(
@@ -305,19 +266,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
             isLoading: isLoading,
             onPressed: isLoading
                 ? () {}
-                : () {
-                    print('=== PUBLISH BUTTON CLICKED ===');
-                    context.read<AnalyzeVideoBloc>().add(
-                      PublishListingRequested(
-                        data: widget.data,
-                        thumbnailKey: widget.getThumbnailKey() ?? '',
-                        city: widget.city,
-                        address: widget.address,
-                        lat: widget.lat,
-                        lng: widget.lng,
-                      ),
-                    );
-                  },
+                : () => _publish(context),
           ),
         ],
       ),

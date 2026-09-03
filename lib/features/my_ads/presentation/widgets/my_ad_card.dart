@@ -675,45 +675,27 @@ class _MyAdCardState extends State<MyAdCard> {
                                 child: Stack(
                                   fit: StackFit.expand,
                                   children: [
-                                    Builder(
-                                      builder: (context) {
-                                        final String imgUrl =
-                                            ApiUrl.resolveUrl(ad.media.thumbnail);
-
-                                        if (imgUrl.isEmpty) {
-                                          return Container(
-                                            decoration: BoxDecoration(
-                                              color: const Color(0xFFF3F4F6),
-                                              borderRadius:
-                                                  BorderRadius.circular(12.r),
+                                    CachedNetworkImage(
+                                      imageUrl: ApiUrl.resolveUrl(
+                                        (ad.thumbnailUrl != null &&
+                                                ad.thumbnailUrl!.isNotEmpty)
+                                            ? ad.thumbnailUrl!
+                                            : ad.imageUrl,
+                                      ),
+                                      fit: BoxFit.cover,
+                                      placeholder: (context, url) =>
+                                          Shimmer.fromColors(
+                                            baseColor: Colors.grey.withValues(
+                                              alpha: 0.3,
                                             ),
-                                            child: Icon(
-                                              Icons
-                                                  .image_not_supported_outlined,
-                                              color:
-                                                  AppColors.cardLightTextColor,
-                                              size: 28.sp,
-                                            ),
-                                          );
-                                        }
-
-                                        return CachedNetworkImage(
-                                          imageUrl: imgUrl,
-                                          fit: BoxFit.cover,
-                                          fadeInDuration:
-                                              const Duration(milliseconds: 150),
-                                          placeholder: (context, url) =>
-                                              Shimmer.fromColors(
-                                            baseColor: Colors.grey
-                                                .withValues(alpha: 0.3),
                                             highlightColor: Colors.grey
                                                 .withValues(alpha: 0.1),
                                             child: Container(
                                               color: Colors.white,
                                             ),
                                           ),
-                                          errorWidget: (context, url, error) =>
-                                              Container(
+                                      errorWidget: (context, url, error) =>
+                                          Container(
                                             decoration: BoxDecoration(
                                               color: const Color(0xFFF3F4F6),
                                               borderRadius:
@@ -727,13 +709,12 @@ class _MyAdCardState extends State<MyAdCard> {
                                               size: 28.sp,
                                             ),
                                           ),
-                                        );
-                                      },
                                     ),
-                                    if (ad.media.video.isNotEmpty)
+                                    if (ad.videoUrl != null &&
+                                        ad.videoUrl!.isNotEmpty)
                                       AutoPlayVideoPreview(
                                         videoUrl: ApiUrl.resolveUrl(
-                                          ad.media.video,
+                                          ad.videoUrl!,
                                         ),
                                         visibilityKey: 'my-ad-card-${ad.id}',
                                       ),

@@ -35,6 +35,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 import 'package:cell_it/core/utils/share_helper.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/core/di/injection_container.dart' as di;
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_event.dart';
@@ -61,7 +62,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    print("speicif ads------------------------");
+    final bool isTablet = Responsive.isTablet(context);
     return MultiBlocProvider(
       providers: [
         BlocProvider(
@@ -121,7 +122,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
         },
         child: Scaffold(
           backgroundColor: AppColors.bgColor,
-          appBar: AdDetailsAppBar(product: widget.product),
+          appBar: isTablet ? null : AdDetailsAppBar(product: widget.product),
           body: BlocBuilder<AdDetailsBloc, AdDetailsState>(
             builder: (context, state) {
               if (state is AdDetailsLoading || state is AdDetailsInitial) {
@@ -130,12 +131,16 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
                 return Center(child: Text(state.message));
               } else if (state is AdDetailsLoaded) {
                 final data = state.data;
-                return _buildMobileLayout(context, data);
+                return isTablet
+                    ? _buildTabletLayout(context, data)
+                    : _buildMobileLayout(context, data);
               }
               return const SizedBox();
             },
           ),
-          bottomNavigationBar: BlocBuilder<CreateRoomBloc, CreateRoomState>(
+          bottomNavigationBar: isTablet
+              ? null
+              : BlocBuilder<CreateRoomBloc, CreateRoomState>(
                   builder: (context, state) {
                     return AdDetailsBottomBar(
                       isChatLoading: state is CreateRoomLoading,
@@ -454,8 +459,138 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
         // 1. Copy Link
         GestureDetector(
           onTap: () {
-            Share.share(
-              'Check out this amazing product: ${widget.product.title} for ${widget.product.price} on Cell It!\n\nTap the link below to view it in the app:\nhttps://cell-it-7ba63.web.app/ad/${widget.product.id}',
+            Clipboard.setData(ClipboardData(text: deepLink));
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Link copied to clipboard!'),
+                duration: Duration(seconds: 2),
+              ),
+            );
+          },
+          child: Container(
+            width: 32.sp,
+            height: 32.sp,
+            decoration: const BoxDecoration(
+              color: Color(0xFFEFF4FF),
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              Icons.link_rounded,
+              size: 17.sp,
+              color: const Color(0xFF3B82F6),
+            ),
+          ),
+        ),
+        SizedBox(width: 7.sp),
+
+        // 2. WhatsApp
+        GestureDetector(
+          onTap: () async {
+            final uri = Uri.parse(
+              'whatsapp://send?text=${Uri.encodeComponent(shareText)}',
+            );
+            final fallbackUri = Uri.parse(
+              'https://api.whatsapp.com/send?text=${Uri.encodeComponent(shareText)}',
+            );
+            try {
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              } else if (await canLaunchUrl(fallbackUri)) {
+                await launchUrl(
+                  fallbackUri,
+                  mode: LaunchMode.externalApplication,
+                );
+              }
+            } catch (_) {}
+          },
+          child: Container(
+            width: 32.sp,
+            height: 32.sp,
+            decoration: const BoxDecoration(
+              color: Color(0xFF25D366),
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Icon(
+              Icons.chat_bubble_rounded,
+              size: 15.sp,
+              color: Colors.white,
+            ),
+          ),
+        ),
+        SizedBox(width: 7.sp),
+
+        // 3. Facebook
+        GestureDetector(
+          onTap: () async {
+            final uri = Uri.parse(
+              'https://www.facebook.com/sharer/sharer.php?u=${Uri.encodeComponent(deepLink)}',
+            );
+            try {
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+            } catch (_) {}
+          },
+          child: Container(
+            width: 32.sp,
+            height: 32.sp,
+            decoration: const BoxDecoration(
+              color: Color(0xFF1877F2),
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              'f',
+              style: TextStyle(
+                fontSize: 18.sp,
+                fontWeight: FontWeight.w900,
+                color: Colors.white,
+                fontFamily: 'Roboto',
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: 7.sp),
+
+        // 4. X (Twitter)
+        GestureDetector(
+          onTap: () async {
+            final uri = Uri.parse(
+              'https://twitter.com/intent/tweet?text=${Uri.encodeComponent(shareText)}',
+            );
+            try {
+              if (await canLaunchUrl(uri)) {
+                await launchUrl(uri, mode: LaunchMode.externalApplication);
+              }
+            } catch (_) {}
+          },
+          child: Container(
+            width: 32.sp,
+            height: 32.sp,
+            decoration: const BoxDecoration(
+              color: Colors.black,
+              shape: BoxShape.circle,
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              '𝕏',
+              style: TextStyle(
+                fontSize: 14.sp,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+        SizedBox(width: 7.sp),
+
+        // 5. Email
+        GestureDetector(
+          onTap: () async {
+            final uri = Uri.parse(
+              'mailto:?subject=${Uri.encodeComponent('Check out this listing on Cell It: ${widget.product.title}')}&body=${Uri.encodeComponent(shareText)}',
             );
             try {
               if (await canLaunchUrl(uri)) {

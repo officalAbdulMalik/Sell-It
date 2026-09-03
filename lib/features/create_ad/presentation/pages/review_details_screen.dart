@@ -17,6 +17,7 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
@@ -235,6 +236,15 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
               _thumbnailKey = key;
               _isUploading = false;
             });
+          }
+        } catch (e) {
+          debugPrint("ERROR $e");
+          if (mounted) {
+            setState(() {
+              _isUploading = false;
+            });
+          }
+        }
       },
     );
   }
@@ -500,10 +510,8 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
 }
 
   Widget _buildThumbnailCard({bool isTablet = false}) {
-    final hasLocalImage =
+    final hasThumbnail =
         _localThumbnailPath != null && _localThumbnailPath!.isNotEmpty;
-    final hasRemoteUrl = _thumbnailUrl != null && _thumbnailUrl!.isNotEmpty;
-    final hasThumbnail = hasLocalImage || hasRemoteUrl;
 
     return _ReviewCard(
       child: Column(
@@ -516,31 +524,28 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12.r),
-                  child: hasLocalImage
-                      ? Image.file(
-                          File(_localThumbnailPath!),
-                          width: double.infinity,
-                          height: isTablet ? 300.sp : 200.sp,
-                          fit: BoxFit.cover,
-                        )
-                      : Image.network(
-                          _thumbnailUrl!,
-                          width: double.infinity,
-                          height: isTablet ? 300.sp : 200.sp,
-                          fit: BoxFit.cover,
-                          errorBuilder: (context, error, stackTrace) =>
-                              Container(
-                                width: double.infinity,
-                                height: isTablet ? 300.sp : 200.sp,
-                                color: Colors.grey.shade200,
-                                child: Icon(
-                                  Icons.image,
-                                  size: isTablet ? 50.sp : 40.sp,
-                                  color: Colors.grey.shade400,
-                                ),
-                              ),
-                        ),
+                  child: Image.file(
+                    File(_localThumbnailPath!),
+                    width: double.infinity,
+                    height: isTablet ? 300.sp : 200.sp,
+                    fit: BoxFit.cover,
+                  ),
                 ),
+                if (_thumbnailKey == null)
+                  Positioned.fill(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(12.r),
+                      child: Container(
+                        color: Colors.black.withValues(alpha: 0.3),
+                        alignment: Alignment.center,
+                        child: _isUploading
+                            ? const CircularProgressIndicator(
+                                color: Colors.white,
+                              )
+                            : null,
+                      ),
+                    ),
+                  ),
                 Positioned(
                   top: 10.sp,
                   right: 10.sp,
