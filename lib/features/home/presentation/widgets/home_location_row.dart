@@ -19,7 +19,7 @@ class HomeLocationRow extends StatefulWidget {
 }
 
 class _HomeLocationRowState extends State<HomeLocationRow> {
-  String _location = 'Fetching location...';
+  String _location = LocationService.defaultLocation;
 
   @override
   void initState() {

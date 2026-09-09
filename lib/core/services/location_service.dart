@@ -4,9 +4,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 class LocationService {
   static const String _locationCacheKey = 'cached_user_location';
+  static const String defaultLocation = 'All Locations';
 
-  /// Fetches the current location string (e.g. "Lahore, Pakistan").
-  /// Returns the cached location if available, otherwise prompts for GPS.
+  /// Resets the cached location back to the default "All Locations".
+  static Future<void> resetToDefaultLocation() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_locationCacheKey, defaultLocation);
+  }
+
+  /// Fetches the current location string (e.g. "All Locations", "Lahore, Pakistan").
+  /// Returns the cached location if available, otherwise defaults to "All Locations".
   static Future<String> getCurrentLocation({
     bool promptPermission = false,
   }) async {
@@ -16,8 +23,25 @@ class LocationService {
       return cached;
     }
 
-    // 2. Otherwise fetch it and wait
-    return await _fetchAndCacheLocation(promptPermission: promptPermission);
+    // Default to 'All Locations' unless caller explicitly requested GPS prompt
+    if (!promptPermission) {
+      return defaultLocation;
+    }
+
+    return await _fetchAndCacheLocation(
+      promptPermission: promptPermission,
+      cacheResult: true,
+    );
+  }
+
+  /// Fetches the physical device location via GPS without overriding the cached filter.
+  static Future<String> getDeviceLocation({
+    bool promptPermission = false,
+  }) async {
+    return await _fetchAndCacheLocation(
+      promptPermission: promptPermission,
+      cacheResult: false,
+    );
   }
 
   static Future<void> setLocation(String locationStr) async {
@@ -27,6 +51,7 @@ class LocationService {
 
   static Future<String> _fetchAndCacheLocation({
     bool promptPermission = false,
+    bool cacheResult = true,
   }) async {
     try {
       bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
@@ -79,9 +104,11 @@ class LocationService {
           locationStr = 'Unknown Location';
         }
 
-        // Cache it
-        final prefs = await SharedPreferences.getInstance();
-        await prefs.setString(_locationCacheKey, locationStr);
+        // Cache it if requested
+        if (cacheResult) {
+          final prefs = await SharedPreferences.getInstance();
+          await prefs.setString(_locationCacheKey, locationStr);
+        }
 
         return locationStr;
       }

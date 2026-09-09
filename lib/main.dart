@@ -35,6 +35,7 @@ import 'package:cell_it/l10n/app_localizations.dart';
 
 import 'package:cell_it/core/services/notification_service.dart';
 import 'package:cell_it/core/services/deep_link_service.dart';
+import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'firebase_options.dart';
 
@@ -58,6 +59,7 @@ void main() async {
 
   await SharedPref.instance.init();
   await TokenManager.instance.init();
+  await LocationService.resetToDefaultLocation();
 
   // Initialize DeepLinkService so it starts listening for URIs
   DeepLinkService().init(navigatorKey);

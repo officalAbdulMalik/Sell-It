@@ -4,6 +4,87 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+/// Animated three-dot loading indicator for buttons.
+/// Dots pulse in sequence with a staggered fade animation.
+class ThreeDotLoading extends StatefulWidget {
+  final Color color;
+  final double dotSize;
+  const ThreeDotLoading({
+    super.key,
+    this.color = Colors.white,
+    this.dotSize = 6,
+  });
+
+  @override
+  State<ThreeDotLoading> createState() => _ThreeDotLoadingState();
+}
+
+class _ThreeDotLoadingState extends State<ThreeDotLoading>
+    with TickerProviderStateMixin {
+  late final List<AnimationController> _controllers;
+  late final List<Animation<double>> _animations;
+
+  @override
+  void initState() {
+    super.initState();
+    _controllers = List.generate(
+      3,
+      (i) => AnimationController(
+        vsync: this,
+        duration: const Duration(milliseconds: 400),
+      ),
+    );
+    _animations = _controllers
+        .map(
+          (c) => Tween<double>(begin: 0.3, end: 1.0).animate(
+            CurvedAnimation(parent: c, curve: Curves.easeInOut),
+          ),
+        )
+        .toList();
+
+    // Stagger each dot by 150ms then repeat
+    for (int i = 0; i < 3; i++) {
+      Future.delayed(Duration(milliseconds: i * 150), () {
+        if (mounted) {
+          _controllers[i].repeat(reverse: true);
+        }
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    for (final c in _controllers) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(3, (i) {
+        return Padding(
+          padding: EdgeInsets.symmetric(horizontal: widget.dotSize * 0.25),
+          child: FadeTransition(
+            opacity: _animations[i],
+            child: Container(
+              width: widget.dotSize,
+              height: widget.dotSize,
+              decoration: BoxDecoration(
+                color: widget.color,
+                shape: BoxShape.circle,
+              ),
+            ),
+          ),
+        );
+      }),
+    );
+  }
+}
+
+
 class AdDetailsBottomBar extends StatelessWidget {
   final VoidCallback? onChatTapped;
   final VoidCallback? onCallTapped;
@@ -86,14 +167,7 @@ class AdDetailsBottomBar extends StatelessWidget {
                   ),
                 ),
                 icon: isChatLoading
-                    ? SizedBox(
-                        width: isLandscape ? 14 : 14.sp,
-                        height: isLandscape ? 14 : 14.sp,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.whiteColor,
-                        ),
-                      )
+                    ? const ThreeDotLoading()
                     : Image.asset(
                         AppImages.chatbuttonicon,
                         height: isLandscape ? 13 : 14.63.sp,

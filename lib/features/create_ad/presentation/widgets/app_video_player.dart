@@ -4,6 +4,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:shimmer/shimmer.dart';
 import 'package:video_player/video_player.dart';
 
 /// A fully functional video player widget.
@@ -26,6 +27,12 @@ class AppVideoPlayer extends StatefulWidget {
   final Duration? startPosition;
   final bool autoPlay;
 
+  /// Pre-initialized external controller. When supplied the widget skips its
+  /// own controller creation and uses this one directly — enabling optimistic
+  /// playback where the parent starts buffering before the full data loads.
+  /// The caller is responsible for disposing this controller.
+  final VideoPlayerController? externalController;
+
   const AppVideoPlayer({
     super.key,
     this.videoPath,
@@ -34,9 +41,12 @@ class AppVideoPlayer extends StatefulWidget {
     this.isFullscreen = false,
     this.startPosition,
     this.autoPlay = false,
+    this.externalController,
   }) : assert(
-         videoPath != null || videoUrl != null,
-         'Provide either videoPath or videoUrl',
+         externalController != null ||
+             videoPath != null ||
+             videoUrl != null,
+         'Provide either externalController, videoPath or videoUrl',
        );
 
   @override
@@ -47,11 +57,30 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
   VideoPlayerController? _controller;
   bool _isInitialized = false;
   bool _isError = false;
+  // Whether _controller was supplied externally (we must not dispose it).
+  bool _isExternal = false;
 
   @override
   void initState() {
     super.initState();
-    _initController();
+    if (widget.externalController != null) {
+      _attachExternal(widget.externalController!);
+    } else {
+      _initController();
+    }
+  }
+
+  /// Attach an already-initialized controller supplied by the parent.
+  void _attachExternal(VideoPlayerController controller) {
+    _isExternal = true;
+    _controller = controller;
+    _isInitialized = controller.value.isInitialized;
+    _isError = false;
+    controller.addListener(_onControllerUpdate);
+    // If it's ready but not yet playing, start it.
+    if (_isInitialized && widget.autoPlay && !controller.value.isPlaying) {
+      controller.play();
+    }
   }
 
   Future<void> _initController() async {
@@ -112,11 +141,12 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
       Navigator.pop(context, _controller!.value.position);
     } else {
       final wasPlaying = _controller!.value.isPlaying;
-      final currentPosition = _controller!.value.position;
 
-      _controller!.pause();
-
-      final returnedPosition = await Navigator.push<Duration>(
+      // Pass the already-initialized controller directly so the fullscreen
+      // view attaches instantly — no re-buffering, no shimmer flash.
+      // _isExternal=true inside the fullscreen widget prevents it from
+      // disposing the controller when it pops.
+      await Navigator.push<Duration>(
         context,
         MaterialPageRoute(
           builder: (_) => Scaffold(
@@ -124,11 +154,10 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
             body: SafeArea(
               child: Center(
                 child: AppVideoPlayer(
-                  videoPath: widget.videoPath,
-                  videoUrl: widget.videoUrl,
+                  videoUrl: widget.videoUrl ?? widget.videoPath,
+                  externalController: _controller,
                   height: MediaQuery.of(context).size.height,
                   isFullscreen: true,
-                  startPosition: currentPosition,
                   autoPlay: wasPlaying,
                 ),
               ),
@@ -137,12 +166,8 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
         ),
       );
 
-      if (returnedPosition != null && _controller != null) {
-        await _controller!.seekTo(returnedPosition);
-        if (wasPlaying) {
-          _controller!.play();
-        }
-      }
+      // The controller is shared — position and play state are already
+      // in sync when the fullscreen route dismisses. Nothing to reconcile.
     }
   }
 
@@ -157,10 +182,12 @@ class _AppVideoPlayerState extends State<AppVideoPlayer> {
   void dispose() {
     if (_controller != null) {
       _controller!.removeListener(_onControllerUpdate);
-      // Owned outright (see _initController) — always fully disposed, not
-      // just paused, regardless of whether it came from a local file or a
-      // network URL.
-      _controller!.dispose();
+      // Only dispose the controller if we created it ourselves.
+      // External controllers are owned by the parent and must not be
+      // disposed here — the parent's dispose() will handle it.
+      if (!_isExternal) {
+        _controller!.dispose();
+      }
     }
     super.dispose();
   }
@@ -198,13 +225,15 @@ class _LoadingPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      color: AppColors.blackColor,
-      child: Center(
-        child: CircularProgressIndicator(
-          color: AppColors.stepperTextColor,
-          strokeWidth: 2,
+    return Shimmer.fromColors(
+      baseColor: Colors.grey[300]!,
+      highlightColor: Colors.grey[100]!,
+      child: Container(
+        height: height,
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(12.r),
         ),
       ),
     );
@@ -390,30 +419,67 @@ class _PlayerBody extends StatelessWidget {
 }
 
 /// Thin scrub-able seek bar that sits above the controls row.
-class _SeekBar extends StatelessWidget {
+/// Uses local drag state so the thumb follows the finger instantly
+/// and seekTo() is only called once when the drag ends — not on
+/// every pixel move.
+class _SeekBar extends StatefulWidget {
   final VideoPlayerController controller;
   final double progress;
 
   const _SeekBar({required this.controller, required this.progress});
 
   @override
+  State<_SeekBar> createState() => _SeekBarState();
+}
+
+class _SeekBarState extends State<_SeekBar> {
+  // While dragging, this overrides the controller's reported progress
+  // so the thumb follows the finger without waiting for async seeks.
+  double? _dragProgress;
+
+  double get _displayProgress => _dragProgress ?? widget.progress;
+
+  double _clampedRatio(Offset localPosition, double width) {
+    return (localPosition.dx / width).clamp(0.0, 1.0);
+  }
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final ratio = _clampedRatio(details.localPosition, box.size.width);
+    setState(() => _dragProgress = ratio);
+  }
+
+  void _onDragEnd(DragEndDetails _) {
+    if (_dragProgress == null) return;
+    final target = widget.controller.value.duration * _dragProgress!;
+    widget.controller.seekTo(target);
+    setState(() => _dragProgress = null);
+  }
+
+  void _onTapUp(TapUpDetails details) {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final ratio = _clampedRatio(details.localPosition, box.size.width);
+    final target = widget.controller.value.duration * ratio;
+    widget.controller.seekTo(target);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final p = _displayProgress;
+    final isDragging = _dragProgress != null;
+
     return GestureDetector(
-      // Scrubbing: map tap x-position to a seek position
-      onHorizontalDragUpdate: (details) {
-        final box = context.findRenderObject() as RenderBox?;
-        if (box == null) return;
-        final dx = details.localPosition.dx.clamp(0.0, box.size.width);
-        final ratio = dx / box.size.width;
-        final target = controller.value.duration * ratio.clamp(0.0, 1.0);
-        controller.seekTo(target);
-      },
+      onHorizontalDragUpdate: _onDragUpdate,
+      onHorizontalDragEnd: _onDragEnd,
+      onTapUp: _onTapUp,
       child: SizedBox(
-        height: 14.sp, // larger touch target
+        height: 22.sp, // generous touch target
         child: Stack(
           alignment: Alignment.center,
           children: [
-            // Track
+            // Track background
             Container(
               height: 2.sp,
               decoration: BoxDecoration(
@@ -425,7 +491,7 @@ class _SeekBar extends StatelessWidget {
             Align(
               alignment: Alignment.centerLeft,
               child: FractionallySizedBox(
-                widthFactor: progress,
+                widthFactor: p,
                 child: Container(
                   height: 2.sp,
                   decoration: BoxDecoration(
@@ -435,12 +501,13 @@ class _SeekBar extends StatelessWidget {
                 ),
               ),
             ),
-            // Thumb dot
+            // Thumb dot — grows while dragging for tactile feedback
             Align(
-              alignment: Alignment(progress * 2 - 1, 0),
-              child: Container(
-                width: 10.sp,
-                height: 10.sp,
+              alignment: Alignment(p * 2 - 1, 0),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 120),
+                width: isDragging ? 14.sp : 10.sp,
+                height: isDragging ? 14.sp : 10.sp,
                 decoration: const BoxDecoration(
                   color: AppColors.whiteColor,
                   shape: BoxShape.circle,

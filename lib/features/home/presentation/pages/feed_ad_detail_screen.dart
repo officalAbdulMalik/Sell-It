@@ -31,6 +31,8 @@ import 'package:cell_it/features/home/presentation/bloc/feed_ad_state.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_state.dart';
+import 'package:cell_it/core/constants/api_url.dart';
+import 'package:video_player/video_player.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -56,13 +58,7 @@ class FeedAdDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(create: (_) => FeedAdBloc()),
-        BlocProvider(create: (_) => RecommendedAdsBloc()),
-      ],
-      child: FeedAdDetailView(id: id, previewItem: previewItem),
-    );
+    return FeedAdDetailView(id: id, previewItem: previewItem);
   }
 }
 
@@ -79,11 +75,44 @@ class FeedAdDetailView extends StatefulWidget {
 class _FeedAdDetailViewState extends State<FeedAdDetailView> {
   int _selectedTabIndex = 0;
 
+  /// Optimistic video controller — created immediately from previewItem.videoUrl
+  /// so the video starts buffering before the API responds. The same controller
+  /// is handed to AppVideoPlayer in both the loading and loaded states, so
+  /// playback never restarts or flickers on the bloc state transition.
+  VideoPlayerController? _optimisticController;
+
   @override
   void initState() {
     super.initState();
     context.read<FeedAdBloc>().add(FeedAdFetchRequested(widget.id));
     context.read<RecommendedAdsBloc>().add(FetchRecommendedAds(widget.id));
+    _initOptimisticVideo();
+  }
+
+  Future<void> _initOptimisticVideo() async {
+    final videoUrl = widget.previewItem?.videoUrl;
+    if (videoUrl == null || videoUrl.isEmpty) return;
+    try {
+      final controller = VideoPlayerController.networkUrl(
+        Uri.parse(ApiUrl.resolveUrl(videoUrl)),
+      );
+      await controller.initialize();
+      if (!mounted) {
+        controller.dispose();
+        return;
+      }
+      await controller.setVolume(1.0);
+      await controller.play();
+      setState(() => _optimisticController = controller);
+    } catch (_) {
+      // Silently ignore — AppVideoPlayer will fall back to its own init.
+    }
+  }
+
+  @override
+  void dispose() {
+    _optimisticController?.dispose();
+    super.dispose();
   }
 
   @override
@@ -195,7 +224,11 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
                 color: AppColors.containerColor,
               ),
               child: Center(
-                child: Image.asset(AppImages.share, height: 13.sp, width: 13.sp),
+                child: Image.asset(
+                  AppImages.share,
+                  height: 13.sp,
+                  width: 13.sp,
+                ),
               ),
             ),
           ),
@@ -277,31 +310,35 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
   // ── Loading / Preview ──────────────────────────────────────────────────────
 
   Widget _buildLoadingOrPreview() {
-    final preview = widget.previewItem;
+    final hasOptimisticVideo = _optimisticController != null;
     return SingleChildScrollView(
       padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 16.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (preview != null && preview.firstImage.isNotEmpty)
-            ClipRRect(
-              borderRadius: BorderRadius.circular(16.r),
-              child: SizedBox(
-                height: 240.sp,
-                width: double.infinity,
-                child: CachedNetworkImage(
-                  imageUrl: preview.firstImage,
-                  fit: BoxFit.cover,
-                  fadeInDuration: Duration.zero,
-                  fadeOutDuration: Duration.zero,
-                  placeholderFadeInDuration: Duration.zero,
-                  errorWidget: (context, url, error) =>
-                      _imagePlaceholder(height: 240.sp),
-                ),
-              ),
+          if (hasOptimisticVideo)
+            // Video is already buffering/playing — show it immediately.
+            AppVideoPlayer(
+              key: const ValueKey('optimistic_video'),
+              videoUrl: widget.previewItem!.videoUrl,
+              externalController: _optimisticController,
+              height: 240.sp,
+              autoPlay: true,
             )
           else
-            _imagePlaceholder(height: 240.sp),
+            // No video ready yet — show a shimmer skeleton for the video slot.
+            Shimmer.fromColors(
+              baseColor: Colors.grey[300]!,
+              highlightColor: Colors.grey[100]!,
+              child: Container(
+                height: 240.sp,
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(16.r),
+                ),
+              ),
+            ),
           SizedBox(height: 20.sp),
           Shimmer.fromColors(
             baseColor: Colors.grey[300]!,
@@ -364,8 +401,6 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
   // ── Loaded content ─────────────────────────────────────────────────────────
 
   Widget _buildContent(BuildContext context, FeedAdLoaded state) {
-    
-
     final ad = state.ad;
     final adModel = _toAdDetailsModel(ad);
 
@@ -376,7 +411,15 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
         children: [
           // Media carousel or Video Player
           if (ad.videoUrl != null && ad.videoUrl!.isNotEmpty)
-            AppVideoPlayer(videoUrl: ad.videoUrl, height: 240.sp)
+            AppVideoPlayer(
+              key: const ValueKey('detail_video'),
+              videoUrl: ad.videoUrl,
+              // Reuse the optimistic controller if it's already running so the
+              // video doesn't restart when the bloc transitions to loaded.
+              externalController: _optimisticController,
+              height: 240.sp,
+              autoPlay: _optimisticController == null,
+            )
           else
             AdMediaCarousel(imageUrl: ad.firstImage),
           SizedBox(height: 16.sp),
@@ -458,8 +501,11 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
                               if (ad.videoUrl != null &&
                                   ad.videoUrl!.isNotEmpty)
                                 AppVideoPlayer(
+                                  key: const ValueKey('detail_video_tablet'),
                                   videoUrl: ad.videoUrl,
+                                  externalController: _optimisticController,
                                   height: 280.sp,
+                                  autoPlay: _optimisticController == null,
                                 )
                               else
                                 AdMediaCarousel(imageUrl: ad.firstImage),
@@ -801,14 +847,7 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
                   ),
                 ),
                 icon: isChatLoading
-                    ? SizedBox(
-                        width: 18.sp,
-                        height: 18.sp,
-                        child: const CircularProgressIndicator(
-                          color: Colors.white,
-                          strokeWidth: 2,
-                        ),
-                      )
+                    ? const ThreeDotLoading()
                     : Icon(
                         Icons.chat_bubble_outline,
                         color: Colors.white,
@@ -853,7 +892,7 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
             Icon(
               Icons.error_outline_rounded,
               size: 52.sp,
-            color: AppColors.redColor1,
+              color: AppColors.redColor1,
             ),
             SizedBox(height: 12.sp),
             Text('Failed to load ad', style: AppTextStyles.title2),
@@ -923,10 +962,7 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
 
       try {
         if (await canLaunchUrl(phoneUri)) {
-          await launchUrl(
-            phoneUri,
-            mode: LaunchMode.externalApplication,
-          );
+          await launchUrl(phoneUri, mode: LaunchMode.externalApplication);
         } else {
           await launchUrl(phoneUri);
         }
@@ -1280,7 +1316,8 @@ class _TabletHeader extends StatelessWidget {
                   onHomeTap: () {
                     Navigator.of(context).pushAndRemoveUntil(
                       MaterialPageRoute(
-                        builder: (_) => const MainNavigationScreen(initialIndex: 0),
+                        builder: (_) =>
+                            const MainNavigationScreen(initialIndex: 0),
                       ),
                       (route) => false,
                     );
@@ -1289,7 +1326,8 @@ class _TabletHeader extends StatelessWidget {
                     AuthGate.check(context, () {
                       Navigator.of(context).pushAndRemoveUntil(
                         MaterialPageRoute(
-                          builder: (_) => const MainNavigationScreen(initialIndex: 1),
+                          builder: (_) =>
+                              const MainNavigationScreen(initialIndex: 1),
                         ),
                         (route) => false,
                       );
@@ -1299,7 +1337,8 @@ class _TabletHeader extends StatelessWidget {
                     AuthGate.check(context, () {
                       Navigator.of(context).pushAndRemoveUntil(
                         MaterialPageRoute(
-                          builder: (_) => const MainNavigationScreen(initialIndex: 3),
+                          builder: (_) =>
+                              const MainNavigationScreen(initialIndex: 3),
                         ),
                         (route) => false,
                       );

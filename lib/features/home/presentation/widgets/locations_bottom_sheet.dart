@@ -34,7 +34,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
   }
 
   Future<void> _fetchCurrentLocation({bool promptPermission = false}) async {
-    final loc = await LocationService.getCurrentLocation(
+    final loc = await LocationService.getDeviceLocation(
       promptPermission: promptPermission,
     );
     if (mounted) {

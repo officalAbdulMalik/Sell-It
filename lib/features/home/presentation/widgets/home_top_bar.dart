@@ -25,7 +25,8 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeTopBar({super.key, this.onAvatarTap});
 
   @override
-  Size get preferredSize => Size.fromHeight(ScreenUtil().screenWidth > 600 ? 70.sp : 75.sp);
+  Size get preferredSize =>
+      Size.fromHeight(ScreenUtil().screenWidth > 600 ? 70.sp : 75.sp);
 
   @override
   Widget build(BuildContext context) {
@@ -33,7 +34,10 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
 
     return SafeArea(
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: isTablet ? 16.sp : 16.sp),
+        padding: EdgeInsets.symmetric(
+          horizontal: isTablet ? 16.sp : 16.sp,
+          vertical: 10.sp,
+        ),
         color: AppColors.whiteColor,
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -51,7 +55,9 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                     children: [
                       Text(
                         'Sell It',
-                        style: AppTextStyles.title.copyWith(fontSize: isTablet ? 20.sp : 20.sp),
+                        style: AppTextStyles.title.copyWith(
+                          fontSize: isTablet ? 20.sp : 20.sp,
+                        ),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -140,7 +146,9 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                         if (state is ProfileLoaded &&
                             state.profileData.name != null &&
                             state.profileData.name!.isNotEmpty) {
-                          final parts = state.profileData.name!.trim().split(' ');
+                          final parts = state.profileData.name!.trim().split(
+                            ' ',
+                          );
                           if (parts.length > 1 && parts[1].isNotEmpty) {
                             initials = '${parts[0][0]}${parts[1][0]}'
                                 .toUpperCase();
