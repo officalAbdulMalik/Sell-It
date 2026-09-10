@@ -110,7 +110,14 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
         },
-        body: jsonEncode({'frameCount': 8, 'includeAudio': true}),
+        // Video is deliberately left out here — it stays local through the
+        // whole create-ad flow (preview, review, etc.) and is only uploaded
+        // later, not as part of this initial sign+upload step.
+        body: jsonEncode({
+          'frameCount': 8,
+          'includeAudio': true,
+          'includeVideo': false,
+        }),
       );
       debugPrint(
         '=== LISTING_UPLOAD_SIGN === Status: ${response.statusCode}',
@@ -127,13 +134,16 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
       setState(() {
         _signResponse = sign;
         _uploadStage = _UploadStage.uploading;
-        _uploadStatus = 'Uploading video & frames';
+        _uploadStatus = 'Uploading audio & frames';
         _uploadPercent = 20;
       });
 
       await _uploadService.upload(
         media: media,
         sign: sign,
+        // Video stays local through the whole flow for now — only audio
+        // and frames go up at this step.
+        includeVideo: false,
         onProgress: (progress, status) {
           if (!mounted) return;
           setState(() {

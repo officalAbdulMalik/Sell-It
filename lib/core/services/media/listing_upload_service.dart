@@ -20,21 +20,29 @@ class ListingUploadService {
   ///
   /// No thumbnail here — the user adds it manually later, when updating the
   /// listing's details, so [sign]'s `thumbnailUrl` is left untouched.
+  ///
+  /// [includeVideo] defaults to false: the video currently stays local
+  /// through the whole create-ad flow and is uploaded separately later, not
+  /// as part of this step — even if [sign] happens to carry a video URL,
+  /// it's skipped here unless explicitly asked for.
   Future<void> upload({
     required MediaPipelineResult media,
     required ListingUploadSignResponse sign,
     void Function(double progress, String status)? onProgress,
+    bool includeVideo = false,
   }) async {
     debugPrint(
       '=== LISTING_UPLOAD === ${media.frames.length} frames to upload, '
       '${sign.frameUrls.length} presigned URLs received',
     );
 
+    final uploadVideo = includeVideo && sign.videoUrl.isNotEmpty;
+
     final totalTasks = media.frames.length +
         ((sign.audioUrl != null && sign.audioUrl!.isNotEmpty && media.audio != null)
             ? 1
             : 0) +
-        (sign.videoUrl.isNotEmpty ? 1 : 0);
+        (uploadVideo ? 1 : 0);
 
     var completedTasks = 0;
 
@@ -81,7 +89,7 @@ class ListingUploadService {
     }
 
     // 3. Parallel video upload
-    if (sign.videoUrl.isNotEmpty) {
+    if (uploadVideo) {
       futures.add(
         _putFileStreamed(
           sign.videoUrl,
