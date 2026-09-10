@@ -53,10 +53,27 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
   int _selectedTabIndex = 0;
 
   void _publish(BuildContext context) {
+    // The thumbnail is signed and uploaded in the background back on the
+    // review screen; if it hasn't finished yet, getThumbnailKey() returns
+    // empty. Publishing anyway silently drops the thumbnail forever — the
+    // update body only includes it when non-empty — so this has to block
+    // rather than just fall back to ''.
+    final thumbnailKey = widget.getThumbnailKey();
+    if (thumbnailKey == null || thumbnailKey.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Still uploading the thumbnail — please wait a moment and try again.',
+          ),
+        ),
+      );
+      return;
+    }
+
     context.read<AnalyzeVideoBloc>().add(
       PublishListingRequested(
         data: widget.data,
-        thumbnailKey: widget.getThumbnailKey() ?? '',
+        thumbnailKey: thumbnailKey,
         city: widget.city,
         address: widget.address,
         lat: widget.lat,

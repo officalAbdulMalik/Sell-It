@@ -1,5 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:developer';
+import 'dart:io';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:http/http.dart' as http;
 import 'package:cell_it/core/constants/api_url.dart';
@@ -93,11 +95,128 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
           localVideoPath: localVideoPath,
         ),
       );
+
+      // ── Video, in parallel, entirely in the background ──
+      // The video was deliberately left out of the initial bulk sign/upload
+      // (create_listing_screen) so the AI analysis above isn't blocked on a
+      // big streamed upload. It's signed and pushed to storage here instead,
+      // with nothing surfaced in the UI — the publish step is what actually
+      // waits on it, via videoStatus on GET /listing/:adId.
+      unawaited(
+        _uploadVideoInBackground(adId: event.adId, localVideoPath: localVideoPath),
+      );
     } catch (e) {
       print('=== LISTING_GENERATE_EXCEPTION === $e');
       if (!isClosed) {
         add(AnalyzeVideoFailedEvent(message: e.toString()));
       }
+    }
+  }
+
+  /// Signs, uploads and kicks off server-side processing for the video —
+  /// silently. Failures here are only logged; they don't touch bloc state,
+  /// since this isn't shown anywhere. The publish flow is what actually
+  /// blocks on the outcome, by polling `videoStatus`.
+  Future<void> _uploadVideoInBackground({
+    required String adId,
+    required String localVideoPath,
+  }) async {
+    try {
+      final token = TokenManager.instance.getToken() ?? '';
+      final signUrl = ApiUrl.uploadSignFor(adId);
+      print('=== VIDEO_BACKGROUND_UPLOAD === Sign URL: $signUrl');
+
+      final signResponse = await http.post(
+        Uri.parse(signUrl),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'type': 'video'}),
+      );
+
+      print(
+        '=== VIDEO_BACKGROUND_UPLOAD === Sign status: ${signResponse.statusCode}',
+      );
+      print('=== VIDEO_BACKGROUND_UPLOAD === Sign body: ${signResponse.body}');
+
+      if (signResponse.statusCode < 200 || signResponse.statusCode >= 300) {
+        print('=== VIDEO_BACKGROUND_UPLOAD === Aborting: sign call failed');
+        return;
+      }
+
+      final decoded = jsonDecode(signResponse.body);
+      final signJson = decoded is Map && decoded['data'] is Map
+          ? Map<String, dynamic>.from(decoded['data'] as Map)
+          : Map<String, dynamic>.from(decoded as Map);
+
+      final uploadUrl = (signJson['url'] ?? signJson['uploadUrl'])?.toString();
+      final videoKey = (signJson['key'] ?? signJson['videoKey'])?.toString();
+
+      if (uploadUrl == null ||
+          uploadUrl.isEmpty ||
+          videoKey == null ||
+          videoKey.isEmpty) {
+        print(
+          '=== VIDEO_BACKGROUND_UPLOAD === Aborting: sign response missing url/key',
+        );
+        return;
+      }
+
+      await _putFileStreamed(uploadUrl, localVideoPath, 'video/mp4');
+      print('=== VIDEO_BACKGROUND_UPLOAD === Video uploaded (key: $videoKey)');
+
+      final processUrl = ApiUrl.videoProcess(adId);
+      print('=== VIDEO_BACKGROUND_UPLOAD === Process URL: $processUrl');
+
+      final processResponse = await http.post(
+        Uri.parse(processUrl),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({'videoKey': videoKey}),
+      );
+
+      print(
+        '=== VIDEO_BACKGROUND_UPLOAD === Process status: ${processResponse.statusCode}',
+      );
+      print(
+        '=== VIDEO_BACKGROUND_UPLOAD === Process body: ${processResponse.body}',
+      );
+    } catch (e) {
+      print('=== VIDEO_BACKGROUND_UPLOAD_EXCEPTION === $e');
+    }
+  }
+
+  /// Streams [localPath] to a presigned PUT [url] — the video is the one
+  /// file large enough that loading it fully into memory first would matter.
+  Future<void> _putFileStreamed(
+    String url,
+    String localPath,
+    String contentType,
+  ) async {
+    final file = File(localPath);
+    final length = await file.length();
+
+    final request = http.StreamedRequest('PUT', Uri.parse(url));
+    request.headers['Content-Type'] = contentType;
+    request.contentLength = length;
+
+    unawaited(
+      file
+          .openRead()
+          .forEach(request.sink.add)
+          .then((_) => request.sink.close())
+          .catchError((Object error) {
+            request.sink.addError(error);
+          }),
+    );
+
+    final streamedResponse = await request.send();
+    final body = await streamedResponse.stream.bytesToString();
+    if (streamedResponse.statusCode < 200 || streamedResponse.statusCode >= 300) {
+      throw Exception('Video upload failed (${streamedResponse.statusCode}): $body');
     }
   }
 
@@ -367,11 +486,11 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         },
         if (event.city != null) 'city': event.city,
         if (event.address != null) 'address': event.address,
-        if (event.thumbnailKey.isNotEmpty) 'thumbnail': event.thumbnailKey,
+        if (event.thumbnailKey.isNotEmpty) 'thumbnailKey': event.thumbnailKey,
       };
 
-      print('=== UPDATE_LISTING === URL: $updateUrl');
-      print('=== UPDATE_LISTING === Body: ${jsonEncode(updateBody)}');
+      log('=== UPDATE_LISTING === URL: $updateUrl');
+      log('=== UPDATE_LISTING === Body: ${jsonEncode(updateBody)}');
 
       final updateResponse = await http.patch(
         Uri.parse(updateUrl),
@@ -394,7 +513,22 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         return;
       }
 
-      // ── 2. Publish ── (the thumbnail key already went out with the update
+      // ── 2. Wait for the background video upload+process to finish ──
+      // Publish is blocked until videoStatus comes back "ready" (or fails
+      // fast on "failed") via GET /listing/:adId.
+      final videoWait = await _waitForVideoReady(adId, headers: headers);
+      if (videoWait != _VideoWaitResult.ready) {
+        emit(
+          PublishListingFailure(
+            message: videoWait == _VideoWaitResult.failed
+                ? 'Video processing failed. Please re-record and try again.'
+                : 'Video is still processing. Please try again shortly.',
+          ),
+        );
+        return;
+      }
+
+      // ── 3. Publish ── (the thumbnail key already went out with the update
       // above, so this call needs nothing but the adId in the URL)
       final publishUrl = ApiUrl.publishListing(adId);
       final publishBody = <String, dynamic>{};
@@ -432,4 +566,65 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
       emit(PublishListingFailure(message: e.toString()));
     }
   }
+
+  /// Polls `GET /listing/:adId` for `videoStatus` until it's `"ready"` (or
+  /// gives up after [_videoReadyMaxAttempts] tries). `"failed"` is a
+  /// terminal state — it stops immediately rather than burning through the
+  /// rest of the retries waiting for a status that will never arrive.
+  static const int _videoReadyMaxAttempts = 30;
+  static const Duration _videoReadyPollInterval = Duration(seconds: 3);
+
+  Future<_VideoWaitResult> _waitForVideoReady(
+    String adId, {
+    required Map<String, String> headers,
+  }) async {
+    final url = ApiUrl.getListing(adId);
+
+    for (var attempt = 1; attempt <= _videoReadyMaxAttempts; attempt++) {
+      try {
+        final response = await http.get(Uri.parse(url), headers: headers);
+
+        print(
+          '=== GET_LISTING_RESPONSE === Attempt $attempt/$_videoReadyMaxAttempts, '
+          'Status: ${response.statusCode}',
+        );
+        log('=== GET_LISTING_RESPONSE === Body: ${response.body}');
+
+        if (response.statusCode >= 200 && response.statusCode < 300) {
+          final decoded = jsonDecode(response.body);
+          final listingJson = decoded is Map && decoded['data'] is Map
+              ? Map<String, dynamic>.from(decoded['data'] as Map)
+              : Map<String, dynamic>.from(decoded as Map);
+          final videoStatus = listingJson['videoStatus']?.toString();
+
+          print(
+            '=== VIDEO_STATUS_CHECK === Attempt $attempt/$_videoReadyMaxAttempts: '
+            '$videoStatus',
+          );
+
+          if (videoStatus == 'ready') return _VideoWaitResult.ready;
+          if (videoStatus == 'failed') {
+            print('=== VIDEO_STATUS_CHECK === videoStatus=failed, giving up');
+            return _VideoWaitResult.failed;
+          }
+        } else {
+          print(
+            '=== VIDEO_STATUS_CHECK === Attempt $attempt/$_videoReadyMaxAttempts: '
+            'HTTP ${response.statusCode}',
+          );
+        }
+      } catch (e) {
+        print('=== VIDEO_STATUS_CHECK_EXCEPTION === $e');
+      }
+
+      if (attempt < _videoReadyMaxAttempts) {
+        await Future.delayed(_videoReadyPollInterval);
+      }
+    }
+
+    print('=== VIDEO_STATUS_CHECK === Gave up waiting for videoStatus=ready');
+    return _VideoWaitResult.timedOut;
+  }
 }
+
+enum _VideoWaitResult { ready, failed, timedOut }

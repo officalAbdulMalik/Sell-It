@@ -161,8 +161,14 @@ class ApiUrl {
 
   /// Single-file sign, scoped to an ad that already exists (as opposed to
   /// [listingUploadSign]'s bulk sign during the initial create flow). Used
-  /// for anything uploaded afterwards, e.g. a manually-picked thumbnail.
+  /// for anything uploaded afterwards, e.g. a manually-picked thumbnail or
+  /// the video once it's uploaded separately in the background.
   static String uploadSignFor(String adId) => '$baseUrl/listing/$adId/upload/sign';
+
+  /// Tells the server to start processing the video once it's been PUT to
+  /// the presigned URL from [uploadSignFor] — the server responds with
+  /// `videoStatus` on [getListing] once it's done.
+  static String videoProcess(String adId) => '$baseUrl/listing/$adId/video/process';
 
   // offer
   static const String makeOffer = '$baseUrl/actions/offer';
