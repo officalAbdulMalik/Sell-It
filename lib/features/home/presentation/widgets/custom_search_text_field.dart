@@ -49,7 +49,7 @@ class CustomSearchTextField extends StatelessWidget {
 
     final effectiveHeight = isTablet ? 50.sp : height;
     final effectiveFontSize = isTablet ? 14.sp : null;
-    final iconSize = isTablet ? 18.sp : 16.sp;
+    final iconSize = isTablet ? 18.sp : 3.sp;
 
     return Container(
       height: effectiveHeight,
@@ -107,7 +107,7 @@ class CustomSearchTextField extends StatelessWidget {
             fontSize: effectiveFontSize,
           ),
           prefixIcon: Padding(
-            padding: EdgeInsets.symmetric(horizontal: isTablet ? 12.sp : 12.sp),
+            padding: EdgeInsets.symmetric(horizontal: isTablet ? 12.sp : 14.sp),
             child: Image.asset(
               imagePath,
               height: iconSize,
@@ -116,10 +116,10 @@ class CustomSearchTextField extends StatelessWidget {
               color: AppColors.subtitleTextColor,
             ),
           ),
-          prefixIconConstraints: BoxConstraints(
-            minWidth: isTablet ? 40.sp : (isLandscape ? 32.sp : 40.sp),
-            minHeight: isTablet ? 40.sp : (isLandscape ? 32.sp : 40.sp),
-          ),
+          // prefixIconConstraints: BoxConstraints(
+          //   minWidth: isTablet ? 40.sp : (isLandscape ? 32.sp : 40.sp),
+          //   minHeight: isTablet ? 40.sp : (isLandscape ? 32.sp : 40.sp),
+          // ),
           suffixIcon: suffixIcon,
         ),
       ),

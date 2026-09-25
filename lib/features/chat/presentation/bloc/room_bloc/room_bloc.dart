@@ -76,33 +76,30 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       try {
         final token = TokenManager.instance.getToken() ?? '';
 
-        if (event.messageType == 'image') {
-          String currentUserId = '';
-          final userStr = SharedPref.instance.getUser();
-          if (userStr != null && userStr.isNotEmpty) {
-            try {
-              final map = jsonDecode(userStr);
-              currentUserId = map['_id'] ?? map['id'] ?? '';
-            } catch (_) {}
-          }
-
-          final tempMessage = ChatMessageModel(
-            id: tempId,
-            roomId: currentState.roomId,
-            senderId: currentUserId,
-            message: '',
-            messageType: 'image',
-            mediaUrl: 'local:${event.filePath}',
-            isRead: true,
-            createdAt: DateTime.now().toIso8601String(),
-            updatedAt: DateTime.now().toIso8601String(),
-          );
-          final newMessages = List<ChatMessageModel>.from(currentState.messages)
-            ..add(tempMessage);
-          emit(currentState.copyWith(messages: newMessages));
-        } else {
-          emit(currentState.copyWith(isSending: true));
+        String currentUserId = '';
+        final userStr = SharedPref.instance.getUser();
+        if (userStr != null && userStr.isNotEmpty) {
+          try {
+            final map = jsonDecode(userStr);
+            currentUserId = map['_id'] ?? map['id'] ?? '';
+          } catch (_) {}
         }
+
+        // Optimistically insert the message so it renders instantly
+        final tempMessage = ChatMessageModel(
+          id: tempId,
+          roomId: currentState.roomId,
+          senderId: currentUserId,
+          message: '',
+          messageType: event.messageType,
+          mediaUrl: 'local:${event.filePath}',
+          isRead: true,
+          createdAt: DateTime.now().toIso8601String(),
+          updatedAt: DateTime.now().toIso8601String(),
+        );
+        final newMessages = List<ChatMessageModel>.from(currentState.messages)
+          ..add(tempMessage);
+        emit(currentState.copyWith(messages: newMessages));
 
         final request = http.MultipartRequest(
           'POST',
@@ -143,49 +140,57 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
 
         print('API RESPONSE [sendRoomMediaMessage]: ${response.body}');
 
-        if (event.messageType != 'image') {
-          emit(currentState.copyWith(isSending: false));
-        }
-
         if (response.statusCode >= 200 && response.statusCode < 300) {
           final jsonMap = jsonDecode(response.body);
           if (jsonMap['success'] == true) {
-            if (event.messageType == 'image') {
-              // The backend socket will trigger MessageReceived anyway.
-              // To avoid duplication, we should just remove the temp message and let the socket add the new one,
-              // OR we can manually fetch the new history.
-              add(LoadRoomHistory(roomId: currentState.roomId));
-            } else {
-              if (jsonMap['data'] != null) {
-                try {
-                  final data = jsonMap['data'];
-                  final messageData =
-                      data is Map<String, dynamic> &&
-                          data.containsKey('message')
-                      ? data['message']
-                      : data;
-                  final message = ChatMessageModel.fromJson(messageData);
-                  add(MessageReceived(message: message));
-                } catch (e) {
-                  add(LoadRoomHistory(roomId: currentState.roomId));
+            if (jsonMap['data'] != null) {
+              try {
+                final data = jsonMap['data'];
+                final messageData =
+                    data is Map<String, dynamic> &&
+                        data.containsKey('message')
+                    ? data['message']
+                    : data;
+                final message = ChatMessageModel.fromJson(messageData);
+
+                if (state is RoomLoaded) {
+                  final st = state as RoomLoaded;
+                  final updatedMsgs = List<ChatMessageModel>.from(st.messages);
+
+                  final socketAlreadyAdded = updatedMsgs.any(
+                    (m) => m.id == message.id,
+                  );
+                  final idx = updatedMsgs.indexWhere((m) => m.id == tempId);
+
+                  if (socketAlreadyAdded) {
+                    if (idx != -1) {
+                      updatedMsgs.removeAt(idx);
+                      emit(st.copyWith(messages: updatedMsgs));
+                    }
+                  } else {
+                    if (idx != -1) {
+                      updatedMsgs[idx] = message;
+                      emit(st.copyWith(messages: updatedMsgs));
+                    } else {
+                      add(MessageReceived(message: message));
+                    }
+                  }
                 }
-              } else {
+              } catch (e) {
                 add(LoadRoomHistory(roomId: currentState.roomId));
               }
+            } else {
+              add(LoadRoomHistory(roomId: currentState.roomId));
             }
-          } else if (event.messageType == 'image') {
-            _setErrorForMessage(tempId, currentState, emit);
+          } else {
+            _setErrorForMessage(tempId, state is RoomLoaded ? (state as RoomLoaded) : currentState, emit);
           }
-        } else if (event.messageType == 'image') {
-          _setErrorForMessage(tempId, currentState, emit);
+        } else {
+          _setErrorForMessage(tempId, state is RoomLoaded ? (state as RoomLoaded) : currentState, emit);
         }
       } catch (e) {
         print("Error sending media message: $e");
-        if (event.messageType != 'image') {
-          emit(currentState.copyWith(isSending: false));
-        } else {
-          _setErrorForMessage(tempId, currentState, emit);
-        }
+        _setErrorForMessage(tempId, state is RoomLoaded ? (state as RoomLoaded) : currentState, emit);
       }
     }
   }
@@ -830,12 +835,16 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
 
         bool replacedTemp = false;
         if (event.message.senderId == currentUserId) {
-          final tempIdx = updatedMessages.indexWhere(
-            (m) =>
-                m.id.startsWith('temp_') &&
-                m.message == event.message.message &&
-                m.messageType == event.message.messageType,
-          );
+          final tempIdx = updatedMessages.indexWhere((m) {
+            if (!m.id.startsWith('temp_')) return false;
+            if (m.messageType != event.message.messageType) return false;
+            // For text messages, check exact text content
+            if (event.message.messageType == 'text') {
+              return m.message == event.message.message;
+            }
+            // For media messages (audio, image, etc.), matching the most recent temp of that messageType is sufficient
+            return true;
+          });
           if (tempIdx != -1) {
             updatedMessages[tempIdx] = event.message;
             replacedTemp = true;

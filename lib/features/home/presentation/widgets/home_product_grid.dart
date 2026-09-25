@@ -2,7 +2,6 @@ import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/core/widgets/universal_product_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:cell_it/configs/styles/app_layout.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
 
@@ -50,7 +49,11 @@ class HomeProductGrid extends StatelessWidget {
                   void navigate() {
                     Navigator.of(context, rootNavigator: true).push(
                       MaterialPageRoute(
-                        builder: (_) => FeedAdDetailScreen(id: product.id),
+                        builder: (_) => FeedAdDetailScreen(
+                          id: product.id,
+                          previewImageUrl: product.imageUrl,
+                          previewVideoUrl: product.videoUrl,
+                        ),
                       ),
                     );
                   }

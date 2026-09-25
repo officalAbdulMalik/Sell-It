@@ -66,8 +66,8 @@ class UniversalProductCard extends StatelessWidget {
         }
       },
       child: Container(
-        width: 173.sp,
-        height: isTablet ? 244.sp : 234.sp,
+        width: isTablet ? 220.w : 173.w,
+        height: isTablet ? 254.h : 241.h,
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
           borderRadius: BorderRadius.circular(20.r),
@@ -85,7 +85,7 @@ class UniversalProductCard extends StatelessWidget {
           children: [
             Container(
               width: double.infinity,
-              height: isTablet ? 134.sp : 126.sp,
+              height: isTablet ? 138.h : 130.h,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.vertical(top: Radius.circular(22.r)),
               ),
@@ -96,21 +96,26 @@ class UniversalProductCard extends StatelessWidget {
                     borderRadius: BorderRadius.vertical(
                       top: Radius.circular(22.r),
                     ),
-                    child: imageUrl.startsWith('http')
-                        ? CachedNetworkImage(
-                            imageUrl: imageUrl,
-                            fit: BoxFit.cover,
-                            memCacheWidth: 400,
-                            memCacheHeight: 400,
-                            fadeInDuration: const Duration(milliseconds: 150),
-                            placeholder: (context, url) =>
-                                Container(color: AppColors.bgColor),
-                            errorWidget: (context, url, error) => Image.asset(
-                              AppImages.notfound,
-                              fit: BoxFit.cover,
-                            ),
-                          )
-                        : Image.asset(imageUrl, fit: BoxFit.cover),
+                    child: (imageUrl.isEmpty || imageUrl == '""')
+                        ? Image.asset(AppImages.notfound, fit: BoxFit.cover)
+                        : (imageUrl.startsWith('http')
+                              ? CachedNetworkImage(
+                                  imageUrl: imageUrl,
+                                  fit: BoxFit.cover,
+                                  memCacheWidth: 400,
+                                  memCacheHeight: 400,
+                                  fadeInDuration: const Duration(
+                                    milliseconds: 150,
+                                  ),
+                                  placeholder: (context, url) =>
+                                      Container(color: AppColors.bgColor),
+                                  errorWidget: (context, url, error) =>
+                                      Image.asset(
+                                        AppImages.notfound,
+                                        fit: BoxFit.cover,
+                                      ),
+                                )
+                              : Image.asset(imageUrl, fit: BoxFit.cover)),
                   ),
                   if (videoUrl != null && videoUrl!.isNotEmpty)
                     ClipRRect(
@@ -195,9 +200,7 @@ class UniversalProductCard extends StatelessWidget {
             ),
             Expanded(
               child: Padding(
-                padding: isTablet
-                    ? EdgeInsets.fromLTRB(10.sp, 6.sp, 10.sp, 8.sp)
-                    : EdgeInsets.fromLTRB(10.sp, 6.sp, 10.sp, 8.sp),
+                padding: EdgeInsets.fromLTRB(10.w, 7.h, 10.w, 5.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -210,32 +213,36 @@ class UniversalProductCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
-                    SizedBox(height: 2.sp),
-                    Text(
-                      title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.descriptions2.copyWith(
-                        fontSize: isTablet ? 12.sp : 12.sp,
-                        height: 1.2,
+                    SizedBox(height: 2.h),
+                    SizedBox(
+                      height: isTablet ? 30.h : 28.h,
+                      child: Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTextStyles.descriptions2.copyWith(
+                          fontSize: isTablet ? 12.sp : null,
+                          height: 1.15,
+                        ),
                       ),
                     ),
-                    const Spacer(),
+                    SizedBox(height: 4.h),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.start,
                       children: [
                         Image.asset(
                           AppImages.locationIcon,
                           color: AppColors.cardLightTextColor,
-                          height: isTablet ? 12.sp : 13.sp,
+                          height: isTablet ? 12.r : 13.r,
                         ),
-                        SizedBox(width: 2.sp),
+                        SizedBox(width: 3.w),
                         Expanded(
                           child: Text(
                             location,
                             style: AppTextStyles.bodyMedium20.copyWith(
                               fontSize: isTablet ? 10.sp : 11.sp,
                               color: AppColors.cardLightTextColor,
+                              height: 1.2,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -243,7 +250,7 @@ class UniversalProductCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                    SizedBox(height: 2.sp),
+                    SizedBox(height: 2.h),
                     Text(
                       timeAgo.isNotEmpty
                           ? timeAgo
@@ -251,7 +258,10 @@ class UniversalProductCard extends StatelessWidget {
                       style: AppTextStyles.bodyMedium20.copyWith(
                         fontSize: isTablet ? 10.sp : 11.sp,
                         color: AppColors.cardLightTextColor,
+                        height: 1.2,
                       ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
                     ),
                   ],
                 ),
@@ -263,7 +273,7 @@ class UniversalProductCard extends StatelessWidget {
     );
 
     if (useAspectRatioConstraint) {
-      return SizedBox(width: isTablet ? 255.sp : 173.sp, child: card);
+      return SizedBox(width: isTablet ? 220.w : 173.w, child: card);
     }
     return card;
   }

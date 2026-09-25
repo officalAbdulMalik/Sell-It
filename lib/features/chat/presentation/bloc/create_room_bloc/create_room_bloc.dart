@@ -1,4 +1,3 @@
-import 'dart:convert';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/data/network/network_api_services.dart';
@@ -17,7 +16,15 @@ class CreateRoomBloc extends Bloc<CreateRoomEvent, CreateRoomState> {
   ) async {
     emit(CreateRoomLoading());
     try {
-      final token = TokenManager.instance.getToken() ?? '';
+      final token = TokenManager.instance.getToken();
+      if (token == null || token.isEmpty || TokenManager.instance.isTokenExpired()) {
+        await TokenManager.instance.clearToken();
+        emit(const CreateRoomFailure(
+          message: 'Please sign in to start a chat.',
+          isUnauthorized: true,
+        ));
+        return;
+      }
       
       final api = NetworkApiServices();
       final response = await api.postApiAuthorizedWithBody(
@@ -37,10 +44,27 @@ class CreateRoomBloc extends Bloc<CreateRoomEvent, CreateRoomState> {
         emit(CreateRoomSuccess(roomId: roomId, adId: adId));
       } else {
         final errorMsg = jsonMap['message']?.toString() ?? 'Failed to create room';
-        emit(CreateRoomFailure(message: errorMsg));
+        final isAuthErr = errorMsg.toLowerCase().contains('not authorized') ||
+            errorMsg.toLowerCase().contains('token failed');
+        if (isAuthErr) {
+          await TokenManager.instance.clearToken();
+        }
+        emit(CreateRoomFailure(message: errorMsg, isUnauthorized: isAuthErr));
       }
     } catch (e) {
-      emit(CreateRoomFailure(message: e.toString()));
+      final errorMsg = e.toString();
+      final isAuthErr = errorMsg.toLowerCase().contains('not authorized') ||
+          errorMsg.toLowerCase().contains('token failed') ||
+          errorMsg.toLowerCase().contains('unauthorized');
+      if (isAuthErr) {
+        await TokenManager.instance.clearToken();
+        emit(const CreateRoomFailure(
+          message: 'Your session has expired. Please sign in to chat.',
+          isUnauthorized: true,
+        ));
+      } else {
+        emit(CreateRoomFailure(message: errorMsg));
+      }
     }
   }
 }

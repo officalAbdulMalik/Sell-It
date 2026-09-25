@@ -25,42 +25,41 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeTopBar({super.key, this.onAvatarTap});
 
   @override
-  Size get preferredSize =>
-      Size.fromHeight(ScreenUtil().screenWidth > 600 ? 70.sp : 75.sp);
+  Size get preferredSize => Size.fromHeight(
+        ScreenUtil().screenWidth >= 600 ? 72.0 : 76.0,
+      );
 
   @override
   Widget build(BuildContext context) {
     final isTablet = Responsive.isTablet(context);
 
     return SafeArea(
+      bottom: false,
       child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: isTablet ? 16.sp : 16.sp,
-          vertical: 10.sp,
-        ),
         color: AppColors.whiteColor,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.start,
+        alignment: Alignment.center,
+        padding: EdgeInsets.symmetric(
+          horizontal: 16.w,
+          vertical: 8.h,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            SizedBox(height: isTablet ? 4.sp : 4.sp),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Sell It',
-                        style: AppTextStyles.title.copyWith(
-                          fontSize: isTablet ? 20.sp : 20.sp,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+            Expanded(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Sell It',
+                    style: AppTextStyles.title.copyWith(
+                      fontSize: isTablet ? 20.sp : 20.sp,
+                      height: 1.2,
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                       SizedBox(height: isTablet ? 2.sp : 2.sp),
                       BlocBuilder<ProfileBloc, ProfileState>(
                         builder: (context, state) {
@@ -75,6 +74,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                             'Welcome back, $name',
                             style: AppTextStyles.bodyMedium16.copyWith(
                               fontSize: isTablet ? 13.sp : 12.sp,
+                              height: 1.2,
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
@@ -160,8 +160,8 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                           clipBehavior: Clip.none,
                           children: [
                             Container(
-                              height: 42.sp,
-                              width: 42.sp,
+                              height: 42.r,
+                              width: 42.r,
                               decoration: const BoxDecoration(
                                 color: AppColors.primaryColor,
                                 shape: BoxShape.circle,
@@ -178,10 +178,10 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                             ),
                             Positioned(
                               right: 0,
-                              bottom: 2.sp,
+                              bottom: 2.r,
                               child: Container(
-                                height: 10.sp,
-                                width: 10.sp,
+                                height: 10.r,
+                                width: 10.r,
                                 decoration: BoxDecoration(
                                   color: AppColors.liveColor,
                                   shape: BoxShape.circle,
@@ -200,8 +200,6 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                 ],
               ],
             ),
-          ],
-        ),
       ),
     );
   }
@@ -221,8 +219,8 @@ class _HeaderActionButton extends StatelessWidget {
       clipBehavior: Clip.none,
       children: [
         Container(
-          height: isTablet ? 42.sp : 46.sp,
-          width: isTablet ? 42.sp : 46.sp,
+          height: isTablet ? 42.r : 44.r,
+          width: isTablet ? 42.r : 44.r,
           alignment: Alignment.center,
           decoration: const BoxDecoration(
             color: AppColors.bgColor,
@@ -230,18 +228,18 @@ class _HeaderActionButton extends StatelessWidget {
           ),
           child: Image.asset(
             imagePath,
-            height: isTablet ? 20.sp : 20.sp,
-            width: isTablet ? 20.sp : 20.sp,
+            height: 20.r,
+            width: 20.r,
             fit: BoxFit.contain,
           ),
         ),
         if (badgeCount != null)
           Positioned(
-            right: -2.sp,
-            top: isTablet ? -4.sp : -7.sp,
+            right: -2,
+            top: isTablet ? -3 : -5,
             child: Container(
-              width: isTablet ? 16.sp : 17.sp,
-              height: isTablet ? 16.sp : 18.sp,
+              width: 16.r,
+              height: 16.r,
               decoration: const BoxDecoration(
                 color: AppColors.redColor1,
                 shape: BoxShape.circle,
@@ -254,6 +252,7 @@ class _HeaderActionButton extends StatelessWidget {
                   fontSize: isTablet ? 9.sp : 10.sp,
                   fontWeight: FontWeight.w500,
                   color: AppColors.whiteColor,
+                  height: 1.0,
                 ),
               ),
             ),

@@ -1,11 +1,6 @@
-import 'dart:developer';
-import 'dart:math' as developer;
-
 import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/auth/presentation/pages/splash_page/splash_screen.dart';
-import 'package:device_preview/device_preview.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -13,6 +8,7 @@ import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart'
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'configs/routes/routes.dart';
+import 'configs/routes/route_observer.dart';
 import 'core/di/injection_container.dart' as di;
 import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
@@ -37,7 +33,6 @@ import 'package:cell_it/core/services/notification_service.dart';
 import 'package:cell_it/core/services/deep_link_service.dart';
 import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/core/utils/responsive.dart';
-import 'firebase_options.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -51,8 +46,8 @@ void main() async {
     // DeviceOrientation.landscapeRight,
   ]);
   await Firebase.initializeApp(
-   // options: DefaultFirebaseOptions.currentPlatform
-    );
+    // options: DefaultFirebaseOptions.currentPlatform
+  );
   await di.init();
 
   await NotificationService().init();
@@ -74,9 +69,9 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final isTablet = Responsive.isTablet(context);
     return ScreenUtilInit(
-      designSize:  Size(
-     isTablet?    834 : 390,
-       isTablet? 900 : 844,
+      designSize: Size(
+        isTablet ? 834 : 390,
+        isTablet ? 900 : 844,
       ), // Standard responsive mobile design baseline
       minTextAdapt: true,
       splitScreenMode: true,
@@ -111,7 +106,8 @@ class MyApp extends StatelessWidget {
           ],
           child: MaterialApp(
             navigatorKey: navigatorKey,
-            title: 'Sell it',
+            navigatorObservers: [routeObserver],
+            title: 'Sell It',
             debugShowCheckedModeBanner: false,
             theme: ThemeData(
               colorScheme: ColorScheme.fromSeed(

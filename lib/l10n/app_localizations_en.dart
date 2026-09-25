@@ -456,7 +456,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteFriendsShareText =>
-      'Check out Cell IT app! Invite your friends to buy and sell.';
+      'Check out Sell It app! Invite your friends to buy and sell.';
 
   @override
   String get versionLabel => 'Version';
@@ -837,11 +837,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareProfilePrefix => 'Check out ';
 
   @override
-  String get shareProfileSuffix => ' profile on Cell It! ';
+  String get shareProfileSuffix => ' profile on Sell It! ';
 
   @override
   String get shareProfileFallback =>
-      'Check out this profile on Cell It! cellit://';
+      'Check out this profile on Sell It! cellit://';
 
   @override
   String get publishedListings => 'Published Listing';

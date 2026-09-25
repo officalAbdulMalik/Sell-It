@@ -147,7 +147,7 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _results.isEmpty && _searchController.text.isNotEmpty
-                ? const Center(child: Text('No cities found'))
+                ? const Center(child: Text('Region not supported'))
                 : ListView.builder(
                     itemCount: _results.length,
                     itemBuilder: (context, index) {

@@ -1,9 +1,11 @@
+import 'dart:developer';
 import 'dart:math' as math;
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+
 class OfferBottomSheet extends StatefulWidget {
   final void Function(
     String amount,
@@ -84,15 +86,15 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Center(
-                child: Container(
-                  width: 36.sp,
-                  height: 5.sp,
-                  decoration: BoxDecoration(
-                    color: AppColors.ScrollColor,
-                    borderRadius: BorderRadius.circular(100.r),
-                  ),
+              child: Container(
+                width: 36.sp,
+                height: 5.sp,
+                decoration: BoxDecoration(
+                  color: AppColors.ScrollColor,
+                  borderRadius: BorderRadius.circular(100.r),
                 ),
               ),
+            ),
             SizedBox(height: isLandscape ? 10.sp : 18.sp),
             Row(
               children: [
@@ -205,6 +207,7 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
             SizedBox(height: isLandscape ? 12.sp : 23.sp),
             GestureDetector(
               onTap: () {
+                log("offer click  ${_selectedOfferIndex.toString()}");
                 if (_isLoading) return;
                 if (widget.onSendOffer != null) {
                   setState(() {

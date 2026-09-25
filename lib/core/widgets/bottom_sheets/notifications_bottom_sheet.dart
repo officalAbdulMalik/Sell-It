@@ -20,8 +20,17 @@ class NotificationsBottomSheet extends StatelessWidget {
   }
 }
 
-class _NotificationsBottomSheetView extends StatelessWidget {
+class _NotificationsBottomSheetView extends StatefulWidget {
   const _NotificationsBottomSheetView();
+
+  @override
+  State<_NotificationsBottomSheetView> createState() =>
+      _NotificationsBottomSheetViewState();
+}
+
+class _NotificationsBottomSheetViewState
+    extends State<_NotificationsBottomSheetView> {
+  bool _isNavigating = false;
 
   @override
   Widget build(BuildContext context) {
@@ -376,31 +385,39 @@ class _NotificationsBottomSheetView extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 20.sp),
         child: Icon(Icons.delete_outline, color: Colors.white, size: 24.sp),
       ),
-      child: GestureDetector(
-        onTap: () async {
-          print('🔔 NOTIFICATION TAPPED type=${item.type} chatId=${item.chatId} senderId=${item.senderId}');
-          // Mark as read
-          if (item.isUnread) {
-            context.read<NotificationBloc>().add(MarkAsRead(item.id));
-          }
-          // Determine screen from type
-          final isChatNotification = item.type == 'CHAT' || item.type == 'MESSAGE';
-          final screen = isChatNotification ? 'ChatScreen' : '';
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: () async {
+            if (_isNavigating) return;
+            _isNavigating = true;
 
-          // Close the bottom sheet first, then navigate
-          Navigator.pop(context);
-          await NotificationService().handleNotificationNavigation({
-            'type': 'CHAT',          // normalize to CHAT so the router picks it up
-            'screen': screen,
-            'senderId': item.senderId ?? '',
-            'chatId': item.chatId ?? '',
-          });
-        },
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 16.sp),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+            print('🔔 NOTIFICATION TAPPED type=${item.type} chatId=${item.chatId} senderId=${item.senderId}');
+            // Mark as read
+            if (item.isUnread) {
+              context.read<NotificationBloc>().add(MarkAsRead(item.id));
+            }
+            // Determine screen from type
+            final isChatNotification = item.type == 'CHAT' || item.type == 'MESSAGE';
+            final screen = isChatNotification ? 'ChatScreen' : '';
+
+            // Close the bottom sheet first, then navigate
+            Navigator.pop(context);
+            await NotificationService().handleNotificationNavigation({
+              'type': 'CHAT',          // normalize to CHAT so the router picks it up
+              'screen': screen,
+              'senderId': item.senderId ?? '',
+              'chatId': item.chatId ?? '',
+              'sellerName': item.title,
+              'adId': item.adId ?? '',
+            });
+          },
+          child: Container(
+            width: double.infinity,
+            padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 16.sp),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
               Container(
                 width: 48.sp,
                 height: 48.sp,
@@ -490,6 +507,7 @@ class _NotificationsBottomSheetView extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
+    ),
+  );
+}
 }

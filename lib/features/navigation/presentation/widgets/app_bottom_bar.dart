@@ -105,7 +105,7 @@ class AppBottomBar extends StatelessWidget {
           ),
           // ── Circle button — sits in the notch above the bar ──────────────
           Positioned(
-            top: 0,
+            bottom: isTablet ? 20.sp : 50.sp,
             child: GestureDetector(
               onTap: onSellTap,
               child: Container(
@@ -123,9 +123,9 @@ class AppBottomBar extends StatelessWidget {
               ),
             ),
           ),
-          // ── "Sell" label — pinned to bar bottom, aligned with other labels ─
+          // ── "Sell" label — aligned horizontally with other tabs' labels ────
           Positioned(
-            bottom: isTablet ? 4.sp : 8.sp,
+            bottom: isTablet ? 8.sp : 17.sp,
             child: GestureDetector(
               onTap: onSellTap,
               child: FittedBox(

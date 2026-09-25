@@ -17,11 +17,11 @@ class AdPreviewInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String locationText = 'Peshawar, Pakistan';
-    if (address != null && address!.isNotEmpty) {
-      locationText = address!;
-    } else if (city != null && city!.isNotEmpty) {
-      locationText = '$city, Pakistan';
+    String locationText = 'Location not set';
+    if (address != null && address!.trim().isNotEmpty) {
+      locationText = address!.trim();
+    } else if (city != null && city!.trim().isNotEmpty) {
+      locationText = city!.trim();
     }
 
     return Container(

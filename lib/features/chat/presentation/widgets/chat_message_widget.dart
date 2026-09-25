@@ -1108,8 +1108,10 @@ class _AudioBubbleWidget extends StatefulWidget {
 }
 
 class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
+  static _AudioBubbleWidgetState? _currentlyPlaying;
+
   bool _isPlaying = false;
-  Timer? _playTimer;
+  bool _isPaused = false;
   Timer? _waveTimer;
   int _playSeconds = 0;
   List<int> _currentHeights = [];
@@ -1143,21 +1145,50 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
   late final AudioPlayer _audioPlayer;
   int? _totalDuration;
 
+  StreamSubscription? _playerCompleteSub;
+  StreamSubscription? _durationSub;
+  StreamSubscription? _positionSub;
+  StreamSubscription? _playerStateSub;
+
   @override
   void initState() {
     super.initState();
     _currentHeights = List.from(_baseHeights);
     _audioPlayer = AudioPlayer();
 
-    _audioPlayer.onPlayerComplete.listen((event) {
+    _playerCompleteSub = _audioPlayer.onPlayerComplete.listen((event) {
       if (mounted) _stopPlay();
     });
 
-    _audioPlayer.onDurationChanged.listen((duration) {
+    _durationSub = _audioPlayer.onDurationChanged.listen((duration) {
       if (mounted && _totalDuration == null) {
         setState(() {
           _totalDuration = duration.inSeconds;
         });
+      }
+    });
+
+    _positionSub = _audioPlayer.onPositionChanged.listen((position) {
+      if (mounted && _isPlaying) {
+        setState(() {
+          _playSeconds = position.inSeconds;
+        });
+      }
+    });
+
+    _playerStateSub = _audioPlayer.onPlayerStateChanged.listen((state) {
+      if (!mounted) return;
+      setState(() {
+        _isPlaying = state == PlayerState.playing;
+        _isPaused = state == PlayerState.paused;
+      });
+      if (_isPlaying) {
+        _startWaveTimer();
+      } else {
+        _waveTimer?.cancel();
+        if (state == PlayerState.completed || state == PlayerState.stopped) {
+          _currentHeights = List.from(_baseHeights);
+        }
       }
     });
 
@@ -1172,15 +1203,44 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
 
   @override
   void dispose() {
-    _playTimer?.cancel();
+    if (_currentlyPlaying == this) {
+      _currentlyPlaying = null;
+    }
+    _playerCompleteSub?.cancel();
+    _durationSub?.cancel();
+    _positionSub?.cancel();
+    _playerStateSub?.cancel();
     _waveTimer?.cancel();
     _audioPlayer.dispose();
     super.dispose();
   }
 
+  void _stopOtherPlayers() {
+    if (_currentlyPlaying != null && _currentlyPlaying != this) {
+      _currentlyPlaying?._pausePlay();
+    }
+    _currentlyPlaying = this;
+  }
+
+  void _startWaveTimer() {
+    _waveTimer?.cancel();
+    _waveTimer = Timer.periodic(const Duration(milliseconds: 150), (timer) {
+      if (!mounted || !_isPlaying) return;
+      setState(() {
+        _currentHeights = _baseHeights.map((h) {
+          final variation = _random.nextInt(10) - 5;
+          final newH = h + variation;
+          return newH > 3 ? newH : 3;
+        }).toList();
+      });
+    });
+  }
+
   void _togglePlay() {
     if (_isPlaying) {
-      _stopPlay();
+      _pausePlay();
+    } else if (_isPaused) {
+      _resumePlay();
     } else {
       _startPlay();
     }
@@ -1192,17 +1252,7 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
       debugPrint('Audio path is empty or null');
       return;
     }
-
-    setState(() {
-      _isPlaying = true;
-      _playSeconds = 0;
-    });
-
-    final durationParts =
-        widget.message.audioDuration?.split(':') ?? ['0', '0'];
-    final maxSeconds =
-        (int.tryParse(durationParts[0]) ?? 0) * 60 +
-        (int.tryParse(durationParts.length > 1 ? durationParts[1] : '0') ?? 0);
+    _stopOtherPlayers();
 
     final source = path.startsWith('http')
         ? UrlSource(path)
@@ -1211,37 +1261,40 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
       debugPrint('Error playing audio: $e');
       _stopPlay();
     });
+  }
 
-    _playTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (maxSeconds > 0 && _playSeconds >= maxSeconds) {
-        _stopPlay();
-      } else {
-        setState(() {
-          _playSeconds++;
-        });
-      }
-    });
+  void _pausePlay() async {
+    try {
+      await _audioPlayer.pause();
+    } catch (e) {
+      debugPrint('Error pausing audio: $e');
+    }
+  }
 
-    _waveTimer = Timer.periodic(const Duration(milliseconds: 150), (timer) {
-      setState(() {
-        _currentHeights = _baseHeights.map((h) {
-          final variation = _random.nextInt(10) - 5;
-          final newH = h + variation;
-          return newH > 3 ? newH : 3;
-        }).toList();
-      });
-    });
+  void _resumePlay() async {
+    _stopOtherPlayers();
+    try {
+      await _audioPlayer.resume();
+    } catch (e) {
+      debugPrint('Error resuming audio: $e');
+      _startPlay();
+    }
   }
 
   void _stopPlay() {
     _audioPlayer.stop();
-    _playTimer?.cancel();
     _waveTimer?.cancel();
-    setState(() {
-      _isPlaying = false;
-      _currentHeights = List.from(_baseHeights);
-      _playSeconds = 0;
-    });
+    if (_currentlyPlaying == this) {
+      _currentlyPlaying = null;
+    }
+    if (mounted) {
+      setState(() {
+        _isPlaying = false;
+        _isPaused = false;
+        _currentHeights = List.from(_baseHeights);
+        _playSeconds = 0;
+      });
+    }
   }
 
   String _formatDuration(int seconds) {
@@ -1273,7 +1326,7 @@ class _AudioBubbleWidgetState extends State<_AudioBubbleWidget> {
             ),
             SizedBox(height: 4),
             Text(
-              _isPlaying
+              (_isPlaying || _isPaused)
                   ? _formatDuration(_playSeconds)
                   : (_totalDuration != null
                         ? _formatDuration(_totalDuration!)

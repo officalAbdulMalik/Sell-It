@@ -41,9 +41,7 @@ class LogoutBottomSheet extends StatelessWidget {
           SizedBox(height: 24.sp),
           Text(
             'Confirm Logout',
-            style: AppTextStyles.title2.copyWith(
-              fontSize: 20.sp,
-            ),
+            style: AppTextStyles.title2.copyWith(fontSize: 20.sp),
           ),
           SizedBox(height: 12.sp),
           Text(

@@ -104,7 +104,11 @@ class _EditAdPreviewScreenState extends State<EditAdPreviewScreen> {
                         color: Colors.grey.shade500,
                       ),
                     ),
-              AdPreviewInfoCard(data: widget.data),
+              AdPreviewInfoCard(
+                data: widget.data,
+                city: widget.payload['city']?.toString(),
+                address: widget.payload['address']?.toString(),
+              ),
               AdPreviewTabBar(
                 selectedIndex: _selectedTabIndex,
                 onTabChanged: (index) =>

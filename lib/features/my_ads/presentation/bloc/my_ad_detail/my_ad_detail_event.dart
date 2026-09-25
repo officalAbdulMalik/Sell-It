@@ -43,3 +43,7 @@ class DeleteAdEvent extends MyAdDetailEvent {
   @override
   List<Object> get props => [adId];
 }
+
+class ResetMyAdDetail extends MyAdDetailEvent {
+  const ResetMyAdDetail();
+}

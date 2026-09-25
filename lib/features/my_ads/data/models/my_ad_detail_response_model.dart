@@ -22,6 +22,7 @@ class MyAdDetailResponseModel {
 
 class MyAdDetailDataModel {
   final String id;
+  final String? adId;
   final AiAnalysisModel aiAnalysis;
   final AdUserModel? user;
   final String? videoUrl;
@@ -40,6 +41,7 @@ class MyAdDetailDataModel {
 
   MyAdDetailDataModel({
     required this.id,
+    this.adId,
     required this.aiAnalysis,
     this.user,
     this.videoUrl,
@@ -65,6 +67,7 @@ class MyAdDetailDataModel {
 
     return MyAdDetailDataModel(
       id: json['_id']?.toString() ?? json['id']?.toString() ?? json['adId']?.toString() ?? '',
+      adId: json['adId']?.toString(),
       aiAnalysis: AiAnalysisModel.fromJson(
         aiAnalysisJson is Map ? Map<String, dynamic>.from(aiAnalysisJson) : json,
       ),

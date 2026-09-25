@@ -1,3 +1,5 @@
+import 'package:cell_it/core/utils/localized_text.dart';
+
 class PublicProfileResponseModel {
   bool? success;
   PublicProfileData? data;
@@ -132,16 +134,36 @@ class ListingData {
   });
 
   ListingData.fromJson(Map<String, dynamic> json) {
-    aiAnalysis = json['aiAnalysis'] != null
-        ? AiAnalysis.fromJson(json['aiAnalysis'])
-        : null;
-    id = json['_id'];
+    final aiAnalysisJson = json['aiAnalysis'];
+    aiAnalysis = AiAnalysis.fromJson(
+      aiAnalysisJson is Map<String, dynamic> ? aiAnalysisJson : json,
+    );
+
+    id = json['id']?.toString() ??
+        json['adId']?.toString() ??
+        json['_id']?.toString() ??
+        '';
+
+    final mediaJson = json['media'];
+    thumbnailUrl =
+        (mediaJson is Map ? mediaJson['thumbnail']?.toString() : null) ??
+        json['thumbnailUrl']?.toString();
+    videoUrl =
+        (mediaJson is Map ? mediaJson['video']?.toString() : null) ??
+        json['videoUrl']?.toString();
+
     if (json['extractedImages'] != null) {
-      extractedImages = json['extractedImages'].cast<String>();
+      extractedImages =
+          (json['extractedImages'] as List).map((e) => e.toString()).toList();
+    } else if (json['images'] != null) {
+      extractedImages =
+          (json['images'] as List).map((e) => e.toString()).toList();
+    } else if (mediaJson is Map && mediaJson['images'] is List) {
+      extractedImages =
+          (mediaJson['images'] as List).map((e) => e.toString()).toList();
     }
-    createdAt = json['createdAt'];
-    thumbnailUrl = json['thumbnailUrl'];
-    videoUrl = json['videoUrl'];
+
+    createdAt = json['createdAt']?.toString();
   }
 }
 
@@ -152,14 +174,25 @@ class AiAnalysis {
   AiAnalysis({this.suggestedTitle, this.estimatedMarketPrice});
 
   AiAnalysis.fromJson(Map<String, dynamic> json) {
-    suggestedTitle = json['suggestedTitle']?.toString();
-    final rawPrice = json['estimatedMarketPrice'];
+    final title = json['title'] ?? json['suggestedTitle'];
+    if (title is Map) {
+      suggestedTitle = localizedText(title);
+    } else {
+      suggestedTitle = title?.toString();
+    }
+
+    final priceJson = json['price'];
+    final rawPrice = priceJson is Map
+        ? priceJson['amount']
+        : (json['estimatedMarketPrice'] ?? json['price']);
+
     if (rawPrice != null) {
-      estimatedMarketPrice = (rawPrice is int)
-          ? rawPrice
-          : (rawPrice is double)
-          ? rawPrice.toInt()
-          : int.tryParse(rawPrice.toString());
+      if (rawPrice is num) {
+        estimatedMarketPrice = rawPrice.toInt();
+      } else {
+        estimatedMarketPrice = int.tryParse(rawPrice.toString()) ??
+            double.tryParse(rawPrice.toString())?.toInt();
+      }
     }
   }
 }

@@ -1,9 +1,9 @@
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
-import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/widgets/user_avatar.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
 import 'package:cell_it/features/home/presentation/widgets/home_top_bar.dart';
@@ -15,7 +15,6 @@ import 'package:cell_it/features/profile/presentation/screens/all_listings_scree
 import 'package:cell_it/features/profile/presentation/screens/profile_screen.dart';
 import 'package:cell_it/features/profile/presentation/widgets/public_profile_widgets.dart';
 import 'package:cell_it/features/search/presentation/pages/search_screen.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -477,19 +476,9 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   // Avatar
-                                  CircleAvatar(
+                                  UserAvatar(
                                     radius: 46.r,
-                                    backgroundColor: AppColors.ScrollColor,
-                                    backgroundImage: profile?.profileImage !=
-                                                null &&
-                                            profile!.profileImage!.isNotEmpty
-                                        ? CachedNetworkImageProvider(
-                                            ApiUrl.resolveUrl(
-                                              profile.profileImage!,
-                                            ),
-                                          )
-                                        : const AssetImage(AppImages.Avatar)
-                                            as ImageProvider,
+                                    imageUrl: profile?.profileImage,
                                   ),
                                   SizedBox(height: 16.sp),
                                   UserInfoCard(profile: profile),
@@ -736,17 +725,9 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                     // Avatar
                     Container(
                       margin: EdgeInsets.only(bottom: 16.sp),
-                      child: CircleAvatar(
+                      child: UserAvatar(
                         radius: 40.r,
-                        backgroundColor: AppColors.ScrollColor,
-                        backgroundImage:
-                            profile?.profileImage != null &&
-                                profile!.profileImage!.isNotEmpty
-                            ? CachedNetworkImageProvider(
-                                ApiUrl.resolveUrl(profile.profileImage!),
-                              )
-                            : const AssetImage(AppImages.Avatar)
-                                as ImageProvider,
+                        imageUrl: profile?.profileImage,
                       ),
                     ),
 

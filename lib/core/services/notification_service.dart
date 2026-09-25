@@ -443,108 +443,111 @@ class NotificationService {
       // DEFAULT VALUES
       // --------------------------------------------------------
 
-      String resolvedName = 'Seller';
-      String resolvedAdId = '';
+      String resolvedName =
+          (data['sellerName']?.toString().isNotEmpty == true)
+              ? data['sellerName'].toString()
+              : 'Seller';
+      String resolvedAdId = data['adId']?.toString() ?? '';
 
       // --------------------------------------------------------
-      // RESOLVE CHAT INFORMATION
+      // RESOLVE CHAT INFORMATION (IF MISSING)
       // --------------------------------------------------------
 
-      try {
-        final token = TokenManager.instance.getToken() ?? '';
+      if (chatId != null && (resolvedAdId.isEmpty || resolvedName == 'Seller')) {
+        try {
+          final token = TokenManager.instance.getToken() ?? '';
 
-        if (token.isNotEmpty && chatId != null) {
-          final response = await http.get(
-            Uri.parse('${ApiUrl.getInbox}?filter=all'),
-            headers: {
-              'Authorization': 'Bearer $token',
-              'Content-Type': 'application/json',
-            },
-          );
+          if (token.isNotEmpty) {
+            final response = await http.get(
+              Uri.parse('${ApiUrl.getInbox}?filter=all'),
+              headers: {
+                'Authorization': 'Bearer $token',
+                'Content-Type': 'application/json',
+              },
+            ).timeout(const Duration(milliseconds: 800));
 
-          if (response.statusCode == 200) {
-            final jsonMap = jsonDecode(response.body);
+            if (response.statusCode == 200) {
+              final jsonMap = jsonDecode(response.body);
 
-            if (jsonMap['success'] == true) {
-              final dataList = jsonMap['data'] as List<dynamic>? ?? [];
+              if (jsonMap['success'] == true) {
+                final dataList = jsonMap['data'] as List<dynamic>? ?? [];
 
-              // ------------------------------------------------
-              // FIND ROOM
-              // ------------------------------------------------
+                // ------------------------------------------------
+                // FIND ROOM
+                // ------------------------------------------------
 
-              dynamic room;
+                dynamic room;
 
-              for (final item in dataList) {
-                if (item is Map && (item['_id'] ?? '').toString() == chatId) {
-                  room = item;
-                  break;
-                }
-              }
-
-              if (room != null) {
-                // ----------------------------------------------
-                // GET AD ID
-                // ----------------------------------------------
-
-                final adData = room['adId'];
-
-                resolvedAdId = adData is Map
-                    ? adData['_id']?.toString() ?? ''
-                    : adData?.toString() ?? '';
-
-                // ----------------------------------------------
-                // GET CURRENT USER
-                // ----------------------------------------------
-
-                final userStr = SharedPref.instance.getUser();
-
-                String currentUserId = '';
-
-                if (userStr != null && userStr.isNotEmpty) {
-                  try {
-                    final map = jsonDecode(userStr);
-
-                    currentUserId = map['_id'] ?? map['id'] ?? '';
-                  } catch (_) {}
+                for (final item in dataList) {
+                  if (item is Map && (item['_id'] ?? '').toString() == chatId) {
+                    room = item;
+                    break;
+                  }
                 }
 
-                // ----------------------------------------------
-                // SELLER DATA
-                // ----------------------------------------------
+                if (room != null) {
+                  // ----------------------------------------------
+                  // GET AD ID
+                  // ----------------------------------------------
 
-                final sData = room['sellerId'] is Map
-                    ? room['sellerId'] as Map
-                    : {};
+                  final adData = room['adId'];
 
-                // ----------------------------------------------
-                // BUYER DATA
-                // ----------------------------------------------
+                  if (resolvedAdId.isEmpty) {
+                    resolvedAdId = adData is Map
+                        ? adData['_id']?.toString() ?? ''
+                        : adData?.toString() ?? '';
+                  }
 
-                final bData = room['buyerId'] is Map
-                    ? room['buyerId'] as Map
-                    : {};
+                  // ----------------------------------------------
+                  // GET CURRENT USER & RESOLVE NAME
+                  // ----------------------------------------------
 
-                final sellerId = sData['_id']?.toString() ?? '';
+                  if (resolvedName == 'Seller') {
+                    final userStr = SharedPref.instance.getUser();
 
-                final sellerName = sData['name']?.toString() ?? '';
+                    String currentUserId = '';
 
-                final buyerName = bData['name']?.toString() ?? '';
+                    if (userStr != null && userStr.isNotEmpty) {
+                      try {
+                        final map = jsonDecode(userStr);
 
-                // ----------------------------------------------
-                // RESOLVE OTHER USER
-                // ----------------------------------------------
+                        currentUserId = map['_id'] ?? map['id'] ?? '';
+                      } catch (_) {}
+                    }
 
-                if (currentUserId == sellerId) {
-                  resolvedName = buyerName.isNotEmpty ? buyerName : 'Seller';
-                } else {
-                  resolvedName = sellerName.isNotEmpty ? sellerName : 'Seller';
+                    // ----------------------------------------------
+                    // SELLER DATA
+                    // ----------------------------------------------
+
+                    final sData = room['sellerId'] is Map
+                        ? room['sellerId'] as Map
+                        : {};
+
+                    // ----------------------------------------------
+                    // BUYER DATA
+                    // ----------------------------------------------
+
+                    final bData = room['buyerId'] is Map
+                        ? room['buyerId'] as Map
+                        : {};
+
+                    final sellerId = sData['_id']?.toString() ?? '';
+                    final sName = sData['name']?.toString() ?? '';
+                    final buyerName = bData['name']?.toString() ?? '';
+
+                    if (currentUserId == sellerId) {
+                      resolvedName = buyerName.isNotEmpty ? buyerName : 'Seller';
+                    } else {
+                      resolvedName = sName.isNotEmpty ? sName : 'Seller';
+                    }
+                  }
                 }
               }
             }
           }
+        } catch (e) {
+          log('Could not resolve sender name quickly: $e');
         }
-      } catch (e) {
-        log('Could not resolve sender name: $e');
       }
 
       // --------------------------------------------------------

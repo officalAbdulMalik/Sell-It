@@ -21,17 +21,40 @@ import 'package:cell_it/core/widgets/bottom_sheets/image_source_bottom_sheet.dar
 import 'dart:io';
 import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 
-class EditAdScreen extends StatefulWidget {
+class EditAdScreen extends StatelessWidget {
   final String adId;
 
   const EditAdScreen({super.key, required this.adId});
 
   @override
-  State<EditAdScreen> createState() => _EditAdScreenState();
+  Widget build(BuildContext context) {
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => MyAdDetailBloc(repository: MyAdsRepository())
+            ..add(FetchMyAdDetail(adId)),
+        ),
+        BlocProvider(
+          create: (_) => EditAdBloc(repository: MyAdsRepository()),
+        ),
+      ],
+      child: _EditAdScreenContent(adId: adId),
+    );
+  }
 }
 
-class _EditAdScreenState extends State<EditAdScreen> {
+class _EditAdScreenContent extends StatefulWidget {
+  final String adId;
+
+  const _EditAdScreenContent({required this.adId});
+
+  @override
+  State<_EditAdScreenContent> createState() => _EditAdScreenContentState();
+}
+
+class _EditAdScreenContentState extends State<_EditAdScreenContent> {
   String _title = '';
   String _brand = '';
   String _model = '';
@@ -58,13 +81,17 @@ class _EditAdScreenState extends State<EditAdScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<MyAdDetailBloc>().add(FetchMyAdDetail(widget.adId));
   }
 
   void _initializeData(MyAdDetailLoaded state) {
     if (_initialized) return;
     final data = state.detail.data;
     if (data == null) return;
+    // Guard against stale state from a previously viewed/edited ad
+    if (data.id != widget.adId &&
+        (data.adId == null || data.adId != widget.adId)) {
+      return;
+    }
 
     _title = data.aiAnalysis.suggestedTitle;
     _brand = data.aiAnalysis.brand;
@@ -381,13 +408,14 @@ class _EditAdScreenState extends State<EditAdScreen> {
           ),
           body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
             builder: (context, state) {
-              if (state is MyAdDetailLoading || state is MyAdDetailInitial) {
-                return const _EditAdShimmerLoading();
-              } else if (state is MyAdDetailError) {
+              if (state is MyAdDetailError) {
                 return Center(
                   child: Text('Failed to load ad: ${state.message}'),
                 );
-              } else if (state is MyAdDetailLoaded) {
+              } else if (state is MyAdDetailLoaded &&
+                  state.detail.data != null &&
+                  (state.detail.data!.id == widget.adId ||
+                      state.detail.data!.adId == widget.adId)) {
                 _initializeData(state);
                 final isTablet = Responsive.isTablet(context);
 
@@ -704,7 +732,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                   ),
                 );
               }
-              return const SizedBox.shrink();
+              return const _EditAdShimmerLoading();
             },
           ),
         ),

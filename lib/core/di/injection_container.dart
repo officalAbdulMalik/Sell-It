@@ -19,6 +19,9 @@ import '../../features/app_reviews/data/repository/app_review_repository.dart';
 import '../../features/app_reviews/presentation/bloc/app_review_bloc.dart';
 import '../../features/create_ad/presentation/bloc/analyze_video_bloc.dart';
 import '../../features/create_ad/presentation/bloc/prepare_media/prepare_media_bloc.dart';
+import '../../features/create_ad/data/repository/listing_upload_repository.dart';
+import '../../features/create_ad/presentation/bloc/listing_upload/listing_upload_bloc.dart';
+import '../../features/create_ad/presentation/bloc/thumbnail_upload/thumbnail_upload_bloc.dart';
 import '../services/media/media_pipeline_service.dart';
 import '../services/media/listing_upload_service.dart';
 final sl = GetIt.instance;
@@ -69,7 +72,12 @@ Future<void> init() async {
   // session, so two screens can never cancel each other's work.
   sl.registerFactory(() => MediaPipelineService());
   sl.registerFactory(() => ListingUploadService());
+  sl.registerLazySingleton<ListingUploadRepository>(
+    () => ListingUploadRepository(uploadService: sl()),
+  );
   sl.registerFactory(() => PrepareMediaBloc(pipeline: sl()));
+  sl.registerFactory(() => ListingUploadBloc(repository: sl()));
+  sl.registerFactory(() => ThumbnailUploadBloc(repository: sl()));
   sl.registerFactory(() => AnalyzeVideoBloc());
 
   // ==================== Core / Network ====================

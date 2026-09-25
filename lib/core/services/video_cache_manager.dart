@@ -44,7 +44,15 @@ class VideoCacheManager {
       throw ArgumentError('Invalid video URL: $resolvedUrl');
     }
 
-    final controller = VideoPlayerController.networkUrl(uri);
+    final controller = VideoPlayerController.networkUrl(
+      uri,
+      // mixWithOthers:true because preview cards are always muted.
+      // This prevents the OS from granting exclusive audio focus to the
+      // preview controller, which would compete with AppVideoPlayer when
+      // the user navigates to a detail screen and causes the brief
+      // pause-then-resume stutter on Android.
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+    );
     try {
       await controller.initialize();
     } catch (e) {
@@ -108,6 +116,22 @@ class VideoCacheManager {
     try {
       controller?.dispose();
     } catch (_) {}
+  }
+
+  /// Immediately pauses and evicts the cached controller for [url] (if any).
+  /// Call this before creating an owned controller for the same URL so that
+  /// there is never more than one hardware-decoder instance per video at a time.
+  void evictUrl(String url) {
+    final resolvedUrl = ApiUrl.resolveUrl(url);
+    final controller = _cache.remove(resolvedUrl);
+    _usageOrder.remove(resolvedUrl);
+    _refCounts.remove(resolvedUrl);
+    if (controller != null) {
+      try {
+        controller.pause();
+        controller.dispose();
+      } catch (_) {}
+    }
   }
 
   void clearCache() {

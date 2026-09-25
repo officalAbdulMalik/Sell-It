@@ -26,9 +26,13 @@ class CreateRoomSuccess extends CreateRoomState {
 
 class CreateRoomFailure extends CreateRoomState {
   final String message;
+  final bool isUnauthorized;
 
-  const CreateRoomFailure({required this.message});
+  const CreateRoomFailure({
+    required this.message,
+    this.isUnauthorized = false,
+  });
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, isUnauthorized];
 }

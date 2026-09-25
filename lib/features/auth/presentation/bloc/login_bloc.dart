@@ -1,6 +1,5 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'dart:developer';
 import 'package:cell_it/features/auth/data/models/login_model.dart';
 import 'package:cell_it/features/auth/data/models/forgot_password_model.dart';
 import 'package:cell_it/features/auth/data/models/verify_email_model.dart';
@@ -132,6 +131,9 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     LogoutRequestEvent event,
     Emitter<LoginState> emit,
   ) async {
+    try {
+      await SocialAuthService().signOut();
+    } catch (_) {}
     await SharedPref.instance.clearAuth();
     emit(LoggedOut());
   }
@@ -145,23 +147,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       final socialAuthService = SocialAuthService();
       Map<String, String>? socialData;
       if (event.authProvider == 'google') {
-        await socialAuthService.signInWithGoogle();
-        final user = socialAuthService.currentUser;
-        if (user != null) {
-          final idToken = await user.getIdToken(true) ?? '';
-          log(
-            "🚀 FIREBASE ID TOKEN (LoginBloc): \n$idToken",
-            name: 'LoginBloc',
-          );
-          socialData = {
-            'provider': 'google',
-            'idToken': idToken,
-            'uid': user.uid,
-            'email': user.email ?? '',
-            'fullname': user.displayName ?? '',
-            'profileImage': user.photoURL ?? '',
-          };
-        }
+        socialData = await socialAuthService.signInWithGoogle();
       } else if (event.authProvider == 'apple') {
         final map = await socialAuthService.signInWithApple();
         if (map != null) {
@@ -186,7 +172,8 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
           );
         }
       } else {
-        emit(const LoginError(error: 'Social login cancelled or failed.'));
+        // User cancelled the prompt or social sign in was aborted
+        emit(LoginInitial());
       }
     } catch (e) {
       emit(LoginError(error: AuthErrorMapper.mapError(e.toString())));

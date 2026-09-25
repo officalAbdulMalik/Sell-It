@@ -12,6 +12,7 @@ class MyAdDetailBloc extends Bloc<MyAdDetailEvent, MyAdDetailState> {
     on<PauseAdEvent>(_onPauseAd);
     on<ReactivateAdEvent>(_onReactivateAd);
     on<DeleteAdEvent>(_onDeleteAd);
+    on<ResetMyAdDetail>((event, emit) => emit(MyAdDetailInitial()));
   }
 
   Future<void> _onFetchMyAdDetail(

@@ -17,6 +17,9 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
   int _currentPage = 1;
   int _totalPages = 1;
 
+  bool _isSubmitted = false;
+  int _searchSessionId = 0;
+
   int get activeFiltersCount => _currentFilters.keys
       .where(
         (k) =>
@@ -56,7 +59,16 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     SearchQueryChanged event,
     Emitter<SearchState> emit,
   ) async {
+    final trimmed = event.query.trim();
+    if (trimmed == _currentQuery.trim() && _isSubmitted) {
+      return;
+    }
+
+    _isSubmitted = false;
     _currentQuery = event.query;
+    _searchSessionId++;
+    final currentSession = _searchSessionId;
+
     if (_currentQuery.isEmpty) {
       if (_currentFilters.isNotEmpty) {
         _currentPage = 1;
@@ -68,8 +80,10 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
       return;
     }
 
-    // You could add a small debounce here if needed in UI or rx_dart, but for now fetch directly.
     final suggestions = await repository.getSearchSuggestions(_currentQuery);
+    if (currentSession != _searchSessionId || _isSubmitted) {
+      return;
+    }
 
     emit(
       SearchSuggestionsLoaded(suggestions: suggestions, query: _currentQuery),
@@ -80,27 +94,32 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     SearchSubmitted event,
     Emitter<SearchState> emit,
   ) async {
+    _isSubmitted = true;
+    _searchSessionId++;
     _currentQuery = event.query;
+
     if (_currentQuery.isEmpty && _currentFilters.isEmpty) {
       emit(SearchInitial(recentSearches: _recentSearches));
       return;
     }
 
-    // Save the recent search query to the server
-    await repository.saveRecentSearch(_currentQuery);
+    // Save the recent search query to the server in background without blocking UI
+    repository.saveRecentSearch(_currentQuery).then((_) async {
+      _recentSearches = await repository.getRecentSearches();
+    }).catchError((_) {});
 
     _currentPage = 1;
     emit(SearchLoading());
     await _fetchResults(emit);
-
-    // Refresh recent searches silently in the background
-    _recentSearches = await repository.getRecentSearches();
   }
 
   Future<void> _onSortChanged(
     SearchSortChanged event,
     Emitter<SearchState> emit,
   ) async {
+    _isSubmitted = true;
+    _searchSessionId++;
+
     if (event.sortOption == 'nearest' && (_currentFilters['lat'] == null || _currentFilters['lng'] == null)) {
       emit(SearchLoading());
       try {
@@ -122,7 +141,9 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
           return;
         }
         Position position = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.low,
+          locationSettings: const LocationSettings(
+            accuracy: LocationAccuracy.low,
+          ),
         );
         _currentFilters = Map.from(_currentFilters);
         _currentFilters['lat'] = position.latitude;
@@ -143,6 +164,8 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     SearchFilterApplied event,
     Emitter<SearchState> emit,
   ) async {
+    _isSubmitted = true;
+    _searchSessionId++;
     _currentFilters = event.filters;
     _currentPage = 1;
     emit(SearchLoading());
@@ -153,6 +176,8 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     SearchFiltersReset event,
     Emitter<SearchState> emit,
   ) async {
+    _isSubmitted = true;
+    _searchSessionId++;
     _currentFilters = {};
     _currentPage = 1;
     emit(SearchLoading());

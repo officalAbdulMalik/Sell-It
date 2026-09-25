@@ -11,23 +11,32 @@ class SocialAuthService {
   static const String webClientId =
       "283848642540-0bm79mhp8clsr990203nnmvinsgqdpij.apps.googleusercontent.com";
 
-  Future<void> signInWithGoogle() async {
+  Future<Map<String, String>?> signInWithGoogle() async {
     try {
       print("🚀 Starting Google Sign-In");
+
+      // Sign out any existing Google session first so user can choose account
+      try {
+        await GoogleSignIn.instance.signOut();
+      } catch (_) {}
 
       // Initialize
       await GoogleSignIn.instance.initialize(serverClientId: webClientId);
       print("✅ GoogleSignIn initialized");
 
       // Sign in
-      final GoogleSignInAccount googleUser = await GoogleSignIn.instance
-          .authenticate();
+      final GoogleSignInAccount googleUser =
+          await GoogleSignIn.instance.authenticate();
 
       print("👤 Google User: ${googleUser.email}");
 
       // Auth tokens
-      final GoogleSignInAuthentication googleAuth =
-          await googleUser.authentication;
+      final GoogleSignInAuthentication googleAuth = googleUser.authentication;
+
+      if (googleAuth.idToken == null || googleAuth.idToken!.isEmpty) {
+        print("❌ Google Sign-In Error: idToken is null or empty");
+        return null;
+      }
 
       print("🔑 Google ID Token: ${googleAuth.idToken}");
 
@@ -38,18 +47,33 @@ class SocialAuthService {
       print("🔥 Signing in with Firebase...");
 
       final userCredential = await _auth.signInWithCredential(credential);
+      final user = userCredential.user;
+
+      if (user == null) {
+        print("❌ Google Sign-In Error: Firebase user is null");
+        return null;
+      }
 
       print("✅ Firebase login success");
-
-      print("👤 UID: ${userCredential.user?.uid}");
-      print("📧 Email: ${userCredential.user?.email}");
+      print("👤 UID: ${user.uid}");
+      print("📧 Email: ${user.email}");
 
       // Firebase ID token (THIS is for backend)
-      final idToken = await userCredential.user?.getIdToken(true);
+      final idToken = await user.getIdToken(true) ?? '';
 
       log("🚀 FIREBASE ID TOKEN: \n$idToken", name: 'SocialAuthService');
+
+      return {
+        'provider': 'google',
+        'idToken': idToken,
+        'uid': user.uid,
+        'email': user.email ?? '',
+        'fullname': user.displayName ?? '',
+        'profileImage': user.photoURL ?? '',
+      };
     } catch (e) {
-      print("❌ Google Sign-In Error: $e");
+      print("❌ Google Sign-In Error / Cancelled: $e");
+      return null;
     }
   }
 
@@ -121,6 +145,8 @@ class SocialAuthService {
       await GoogleSignIn.instance.signOut();
     } catch (_) {}
 
-    await _auth.signOut();
+    try {
+      await _auth.signOut();
+    } catch (_) {}
   }
 }

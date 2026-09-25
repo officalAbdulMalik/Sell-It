@@ -261,7 +261,11 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                     timeText: '0:36 / 3:47',
                   ),
                 SizedBox(height: 16.sp),
-                AdPreviewInfoCard(data: widget.data),
+                AdPreviewInfoCard(
+                  data: widget.data,
+                  city: widget.city,
+                  address: widget.address,
+                ),
                 SizedBox(height: 10.sp),
                 AdPreviewTabBar(
                   selectedIndex: _selectedTabIndex,

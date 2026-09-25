@@ -10,8 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:cell_it/core/constants/api_url.dart';
+import 'package:cell_it/core/widgets/user_avatar.dart';
 import 'package:cell_it/core/services/image_upload_service.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/date_picker_bottom_sheet.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/gender_bottom_sheet.dart';
@@ -249,21 +248,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                             children: [
                               GestureDetector(
                                 onTap: _showImageSourceDialog,
-                                child: CircleAvatar(
+                                child: UserAvatar(
                                   radius: 40.r,
-                                  backgroundColor: AppColors.ScrollColor,
-                                  backgroundImage: _pickedImage != null
-                                      ? FileImage(_pickedImage!)
-                                            as ImageProvider
-                                      : (_existingImageUrl != null &&
-                                                _existingImageUrl!.isNotEmpty
-                                            ? CachedNetworkImageProvider(
-                                                ApiUrl.resolveUrl(
-                                                  _existingImageUrl!,
-                                                ),
-                                              )
-                                            : const AssetImage(AppImages.Avatar)
-                                                  as ImageProvider),
+                                  imageFile: _pickedImage,
+                                  imageUrl: _existingImageUrl,
                                 ),
                               ),
                               Positioned(

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -38,6 +39,8 @@ class _SearchScreenState extends State<SearchScreen> {
   late SearchBloc _searchBloc;
 
   bool _ignoringListenerChange = false;
+  Timer? _debounceTimer;
+  String _lastDispatchedQuery = '';
 
   String _getSortLabel(String sortKey) {
     const Map<String, String> sortMap = {
@@ -57,6 +60,7 @@ class _SearchScreenState extends State<SearchScreen> {
     _searchBloc = SearchBloc(repository: SearchRepository());
     if (widget.initialCategory != null) {
       _ignoringListenerChange = true;
+      _lastDispatchedQuery = widget.initialCategory!;
       _searchController.text = widget.initialCategory!;
       _searchBloc.add(
         SearchFilterApplied({'category': widget.initialCategory}),
@@ -68,14 +72,28 @@ class _SearchScreenState extends State<SearchScreen> {
         }
       });
     }
-    _searchController.addListener(() {
-      if (_ignoringListenerChange) {
-        _ignoringListenerChange = false;
-        return;
-      }
-      _searchBloc.add(SearchQueryChanged(_searchController.text));
-    });
+    _searchController.addListener(_onSearchTextChanged);
     _scrollController.addListener(_onScroll);
+  }
+
+  void _onSearchTextChanged() {
+    if (_ignoringListenerChange) {
+      _ignoringListenerChange = false;
+      return;
+    }
+    final text = _searchController.text;
+    if (text == _lastDispatchedQuery) return;
+
+    _debounceTimer?.cancel();
+    if (text.isEmpty) {
+      _lastDispatchedQuery = '';
+      _searchBloc.add(const SearchQueryChanged(''));
+    } else {
+      _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+        _lastDispatchedQuery = text;
+        _searchBloc.add(SearchQueryChanged(text));
+      });
+    }
   }
 
   void _onScroll() {
@@ -87,6 +105,8 @@ class _SearchScreenState extends State<SearchScreen> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
+    _searchController.removeListener(_onSearchTextChanged);
     _searchController.dispose();
     _focusNode.dispose();
     _scrollController.dispose();
@@ -95,6 +115,8 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   void _onSubmitted(String query) {
+    _debounceTimer?.cancel();
+    _lastDispatchedQuery = query;
     _searchBloc.add(SearchSubmitted(query));
     _focusNode.unfocus();
   }
@@ -154,6 +176,8 @@ class _SearchScreenState extends State<SearchScreen> {
                           size: isLandscape ? 20 : 20.sp,
                         ),
                         onPressed: () {
+                          _debounceTimer?.cancel();
+                          _lastDispatchedQuery = '';
                           _searchController.clear();
                           _focusNode.requestFocus();
                         },
@@ -400,6 +424,9 @@ class _SearchScreenState extends State<SearchScreen> {
                   ),
 
                   onTap: () {
+                    _ignoringListenerChange = true;
+                    _debounceTimer?.cancel();
+                    _lastDispatchedQuery = state.recentSearches[index].query;
                     _searchController.text = state.recentSearches[index].query;
                     _onSubmitted(state.recentSearches[index].query);
                   },
@@ -617,6 +644,9 @@ class _SearchScreenState extends State<SearchScreen> {
             size: 20.sp,
           ),
           onTap: () {
+            _ignoringListenerChange = true;
+            _debounceTimer?.cancel();
+            _lastDispatchedQuery = suggestion.title;
             _searchController.text = suggestion.title;
             _onSubmitted(suggestion.title);
           },

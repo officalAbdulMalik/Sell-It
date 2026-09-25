@@ -977,7 +977,7 @@ abstract class AppLocalizations {
   /// No description provided for @inviteFriendsShareText.
   ///
   /// In en, this message translates to:
-  /// **'Check out Cell IT app! Invite your friends to buy and sell.'**
+  /// **'Check out Sell It app! Invite your friends to buy and sell.'**
   String get inviteFriendsShareText;
 
   /// No description provided for @versionLabel.
@@ -1715,13 +1715,13 @@ abstract class AppLocalizations {
   /// No description provided for @shareProfileSuffix.
   ///
   /// In en, this message translates to:
-  /// **' profile on Cell It! '**
+  /// **' profile on Sell It! '**
   String get shareProfileSuffix;
 
   /// No description provided for @shareProfileFallback.
   ///
   /// In en, this message translates to:
-  /// **'Check out this profile on Cell It! cellit://'**
+  /// **'Check out this profile on Sell It! cellit://'**
   String get shareProfileFallback;
 
   /// No description provided for @publishedListings.

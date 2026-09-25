@@ -9,6 +9,7 @@ class NotificationModel {
   final String type;        // e.g. 'CHAT', 'OFFER'
   final String? senderId;   // used for CHAT routing
   final String? chatId;     // used for CHAT routing
+  final String? adId;       // used for CHAT/AD routing
   final NotificationIconType iconType;
   final String? iconText;
   final IconData? iconData;
@@ -25,6 +26,7 @@ class NotificationModel {
     required this.type,
     this.senderId,
     this.chatId,
+    this.adId,
     required this.iconType,
     this.iconText,
     this.iconData,
@@ -43,6 +45,9 @@ class NotificationModel {
     // Extract routing data — backend uses 'dataPayload' key
     final String? senderId = json['dataPayload']?['senderId']?.toString() ?? json['senderId']?.toString();
     final String? chatId = json['dataPayload']?['chatId']?.toString() ?? json['chatId']?.toString();
+    final String? adId = json['dataPayload']?['adId']?.toString() ??
+        json['dataPayload']?['ad']?.toString() ??
+        json['adId']?.toString();
     
     // Default fallback values
     NotificationIconType iconType = NotificationIconType.image;
@@ -118,6 +123,7 @@ class NotificationModel {
       type: type,
       senderId: senderId,
       chatId: chatId,
+      adId: adId,
       iconType: iconType,
       iconText: iconText,
       iconData: iconData,
@@ -138,6 +144,7 @@ class NotificationModel {
     String? type,
     String? senderId,
     String? chatId,
+    String? adId,
     NotificationIconType? iconType,
     String? iconText,
     IconData? iconData,
@@ -154,6 +161,7 @@ class NotificationModel {
       type: type ?? this.type,
       senderId: senderId ?? this.senderId,
       chatId: chatId ?? this.chatId,
+      adId: adId ?? this.adId,
       iconType: iconType ?? this.iconType,
       iconText: iconText ?? this.iconText,
       iconData: iconData ?? this.iconData,

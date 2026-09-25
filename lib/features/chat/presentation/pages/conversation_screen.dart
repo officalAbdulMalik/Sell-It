@@ -385,7 +385,12 @@ class _ConversationViewState extends State<ConversationView> {
                                   String? percentage;
 
                                   if (msg.messageType == 'audio') {
-                                    audioPath = ApiUrl.resolveUrl(msg.mediaUrl);
+                                    if (msg.mediaUrl != null &&
+                                        msg.mediaUrl!.startsWith('local:')) {
+                                      audioPath = msg.mediaUrl!.replaceFirst('local:', '');
+                                    } else {
+                                      audioPath = ApiUrl.resolveUrl(msg.mediaUrl);
+                                    }
                                   } else if (msg.message.startsWith(
                                     '[Audio:',
                                   )) {

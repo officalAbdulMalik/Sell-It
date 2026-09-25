@@ -6,6 +6,7 @@ import 'package:cell_it/core/utils/responsive.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:video_player/video_player.dart';
+import 'package:cell_it/configs/routes/route_observer.dart';
 
 class VideoPlayerWidget extends StatefulWidget {
   final String videoUrl;
@@ -24,10 +25,11 @@ class VideoPlayerWidget extends StatefulWidget {
 }
 
 class VideoPlayerWidgetState extends State<VideoPlayerWidget>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, RouteAware {
   VideoPlayerController? _controller;
   bool _isInitialized = false;
   bool _isError = false;
+  ModalRoute<dynamic>? _subscribedRoute;
 
   void _listener() {
     if (mounted) setState(() {});
@@ -38,6 +40,26 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _initController();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final modalRoute = ModalRoute.of(context);
+    if (modalRoute != _subscribedRoute) {
+      if (_subscribedRoute != null) {
+        routeObserver.unsubscribe(this);
+      }
+      _subscribedRoute = modalRoute;
+      if (modalRoute != null) {
+        routeObserver.subscribe(this, modalRoute);
+      }
+    }
+  }
+
+  @override
+  void didPushNext() {
+    _controller?.pause();
   }
 
   @override
@@ -72,6 +94,10 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
 
   @override
   void dispose() {
+    if (_subscribedRoute != null) {
+      routeObserver.unsubscribe(this);
+      _subscribedRoute = null;
+    }
     WidgetsBinding.instance.removeObserver(this);
     _disposeController();
     super.dispose();

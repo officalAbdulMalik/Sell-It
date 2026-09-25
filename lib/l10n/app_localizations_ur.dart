@@ -463,7 +463,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get inviteFriendsShareText =>
-      'سیل آئی ٹی ایپ دیکھیں! اپنے دوستوں کو خرید و فروخت کے لیے مدعو کریں۔';
+      'سیل اٹ ایپ دیکھیں! اپنے دوستوں کو خرید و فروخت کے لیے مدعو کریں۔';
 
   @override
   String get versionLabel => 'ورژن';
