@@ -22,20 +22,20 @@ class MyAdsEmptyView extends StatelessWidget {
             Text(
               'No Ads Yet',
               style: AppTextStyles.title.copyWith(
-                fontSize: 18.sp,
+                fontSize: 22.sp,
                 fontWeight: FontWeight.w700,
-                color: AppColors.blackTextColor,
+                color: AppColors.blackColor,
               ),
             ),
-            SizedBox(height: 8.sp),
+            SizedBox(height: 10.sp),
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 40.sp),
               child: Text(
                 'Start selling today! Post your first listing\nand reach thousands of buyers.',
                 textAlign: TextAlign.center,
-                style: AppTextStyles.descriptions.copyWith(
+                style: AppTextStyles.bodyMedium19.copyWith(
                   fontSize: 14.sp,
-                  color: AppColors.cardLightTextColor,
+                  color: AppColors.blackColor,
                 ),
               ),
             ),

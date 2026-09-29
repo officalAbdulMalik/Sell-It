@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/seller_profile_card.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
@@ -11,10 +12,11 @@ import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_det
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_state.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/app_bar_action.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/image_header.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/video_player_widget.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/my_ad_info_card.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/my_ad_tablet_options_menu.dart';
 
-class TabletMyAdDetailView extends StatelessWidget {
+class TabletMyAdDetailView extends StatefulWidget {
   final MyAdModel ad;
   final TabController tabController;
   final List<String> tabs;
@@ -53,84 +55,115 @@ class TabletMyAdDetailView extends StatelessWidget {
   });
 
   @override
+  State<TabletMyAdDetailView> createState() => _TabletMyAdDetailViewState();
+}
+
+class _TabletMyAdDetailViewState extends State<TabletMyAdDetailView> {
+  /// Cached resolved video URL, updated only when the detail response provides
+  /// a genuinely different URL to prevent VideoPlayerWidget teardown.
+  late String _resolvedVideoUrl;
+  MyAdDetailResponseModel? _detailResponse;
+
+  @override
+  void initState() {
+    super.initState();
+    _resolvedVideoUrl = ApiUrl.resolveUrl(widget.ad.videoUrl ?? '');
+  }
+
+  void _onBlocState(MyAdDetailState state) {
+    if (state is MyAdDetailLoaded) {
+      final newDetail = state.detail;
+      final rawDetailUrl = newDetail.data?.videoUrl?.trim() ?? '';
+      final resolved = rawDetailUrl.isNotEmpty
+          ? ApiUrl.resolveUrl(rawDetailUrl)
+          : ApiUrl.resolveUrl(widget.ad.videoUrl ?? '');
+      setState(() {
+        _detailResponse = newDetail;
+        if (resolved.isNotEmpty && resolved != _resolvedVideoUrl) {
+          _resolvedVideoUrl = resolved;
+        }
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.bgColor,
-      appBar: AppBar(
-        backgroundColor: AppColors.whiteColor,
-        elevation: 0,
-        leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, height: 24.sp, width: 24.sp),
-          onPressed: () {
-            if (onBackTap != null) {
-              onBackTap!();
-            } else if (Navigator.canPop(context)) {
-              Navigator.pop(context, true);
-            }
-          },
-        ),
-        actions: [
-          AppBarAction(
-            imagePath: AppImages.boster,
-            bg: AppColors.boosterColor,
-            onTap: onPromote,
-          ),
-          SizedBox(width: 8.sp),
-          AppBarAction(
-            imagePath: AppImages.editAd,
-            imageColor: AppColors.stepperTextColor,
-            bg: AppColors.containercolor,
-            onTap: onNavigateToEdit,
-          ),
-          SizedBox(width: 8.sp),
-          AppBarAction(
-            imagePath: AppImages.share,
-            bg: AppColors.containerColor,
-            isBgSolid: true,
-            onTap: onShare,
-          ),
-          SizedBox(width: 8.sp),
-          Builder(
-            builder: (buttonCtx) {
-              return AppBarAction(
-                imagePath: AppImages.threedots,
-                bg: AppColors.cardLightTextColor,
-                isBgSolid: true,
-                onTap: () {
-                  MyAdTabletOptionsMenu.show(
-                    context: context,
-                    buttonContext: buttonCtx,
-                    onEdit: onNavigateToEdit,
-                    onPromote: onPromote,
-                    onPause: onPause,
-                    onReactivate: onReactivate,
-                    onMarkSold: onMarkSold,
-                    onDelete: onDelete,
-                  );
-                },
-              );
+    return PopScope(
+      canPop: true,
+      onPopInvokedWithResult: (didPop, result) {
+        VideoPlayerWidget.pauseAll();
+      },
+      child: Scaffold(
+        backgroundColor: AppColors.bgColor,
+        appBar: AppBar(
+          backgroundColor: AppColors.whiteColor,
+          elevation: 0,
+          leading: IconButton(
+            icon: Image.asset(AppImages.arrowleft, height: 24.sp, width: 24.sp),
+            onPressed: () {
+              VideoPlayerWidget.pauseAll();
+              if (widget.onBackTap != null) {
+                widget.onBackTap!();
+              } else if (Navigator.canPop(context)) {
+                Navigator.pop(context, false);
+              }
             },
           ),
-          SizedBox(width: 8.sp),
-        ],
-      ),
-      body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
-        builder: (context, state) {
-          MyAdDetailResponseModel? detailResponse;
-          if (state is MyAdDetailLoaded) {
-            detailResponse = state.detail;
-          }
-          return _buildTabletBody(context, ad, detailResponse);
-        },
+          actions: [
+            AppBarAction(
+              imagePath: AppImages.boster,
+              bg: AppColors.boosterColor,
+              onTap: widget.onPromote,
+            ),
+            SizedBox(width: 8.sp),
+            AppBarAction(
+              imagePath: AppImages.editAd,
+              imageColor: AppColors.stepperTextColor,
+              bg: AppColors.containercolor,
+              onTap: widget.onNavigateToEdit,
+            ),
+            SizedBox(width: 8.sp),
+            AppBarAction(
+              imagePath: AppImages.share,
+              bg: AppColors.containerColor,
+              isBgSolid: true,
+              onTap: widget.onShare,
+            ),
+            SizedBox(width: 8.sp),
+            Builder(
+              builder: (buttonCtx) {
+                return AppBarAction(
+                  imagePath: AppImages.threedots,
+                  bg: AppColors.cardLightTextColor,
+                  isBgSolid: true,
+                  onTap: () {
+                    MyAdTabletOptionsMenu.show(
+                      context: context,
+                      buttonContext: buttonCtx,
+                      onEdit: widget.onNavigateToEdit,
+                      onPromote: widget.onPromote,
+                      onPause: widget.onPause,
+                      onReactivate: widget.onReactivate,
+                      onMarkSold: widget.onMarkSold,
+                      onDelete: widget.onDelete,
+                    );
+                  },
+                );
+              },
+            ),
+            SizedBox(width: 8.sp),
+          ],
+        ),
+        body: BlocListener<MyAdDetailBloc, MyAdDetailState>(
+          listener: (context, state) => _onBlocState(state),
+          child: _buildTabletBody(context),
+        ),
       ),
     );
   }
 
-  Widget _buildTabletBody(
-    BuildContext context,
-    MyAdModel ad,
-    MyAdDetailResponseModel? detailResponse,
-  ) {
+  Widget _buildTabletBody(BuildContext context) {
+    final ad = widget.ad;
     final isRejectedOrPending =
         ad.status == 'rejected' || ad.status == 'pending';
 
@@ -144,17 +177,18 @@ class TabletMyAdDetailView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                // Image Header lives OUTSIDE BlocBuilder
                 ClipRRect(
                   borderRadius: BorderRadius.circular(12.r),
                   child: SizedBox(
                     height: 280.sp,
                     width: double.infinity,
                     child: ImageHeader(
+                      key: ValueKey(_resolvedVideoUrl),
                       imageUrl: ad.imageUrl,
-                      videoUrl: (detailResponse?.data?.videoUrl != null &&
-                              detailResponse!.data!.videoUrl!.trim().isNotEmpty)
-                          ? detailResponse.data!.videoUrl
-                          : ad.videoUrl,
+                      videoUrl: _resolvedVideoUrl.isNotEmpty
+                          ? _resolvedVideoUrl
+                          : null,
                     ),
                   ),
                 ),
@@ -166,7 +200,7 @@ class TabletMyAdDetailView extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: TabBar(
-                    controller: tabController,
+                    controller: widget.tabController,
                     isScrollable: true,
                     tabAlignment: TabAlignment.start,
                     padding: EdgeInsets.zero,
@@ -192,15 +226,15 @@ class TabletMyAdDetailView extends StatelessWidget {
                       fontSize: 13.sp,
                     ),
                     dividerColor: Colors.transparent,
-                    tabs: tabs.map((t) => Tab(text: t, height: 40.sp)).toList(),
+                    tabs: widget.tabs.map((t) => Tab(text: t, height: 40.sp)).toList(),
                   ),
                 ),
                 SizedBox(height: 12.sp),
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 250),
                   child: isRejectedOrPending
-                      ? buildRejectedTabBody(tabController.index, ad)
-                      : buildTabBody(tabController.index, ad, detailResponse),
+                      ? widget.buildRejectedTabBody(widget.tabController.index, ad)
+                      : widget.buildTabBody(widget.tabController.index, ad, _detailResponse),
                 ),
               ],
             ),
@@ -213,16 +247,16 @@ class TabletMyAdDetailView extends StatelessWidget {
               children: [
                 MyAdInfoCard(
                   ad: ad,
-                  detailResponse: detailResponse,
+                  detailResponse: _detailResponse,
                   isTablet: true,
                 ),
                 SizedBox(height: 10.sp),
                 SellerProfileCard(
-                  userName: detailResponse?.data?.user?.name ?? 'Unknown User',
-                  memberSince: formatDate(
-                    detailResponse?.data?.user?.createdAt,
+                  userName: _detailResponse?.data?.user?.name ?? 'Unknown User',
+                  memberSince: widget.formatDate(
+                    _detailResponse?.data?.user?.createdAt,
                   ),
-                  listingCount: detailResponse?.data?.user?.adsCount ?? 0,
+                  listingCount: _detailResponse?.data?.user?.adsCount ?? 0,
                 ),
               ],
             ),

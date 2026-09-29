@@ -1,8 +1,7 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/configs/color/colors.dart';
-import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/constants/api_url.dart';
-import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/services/video_cache_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:video_player/video_player.dart';
@@ -20,6 +19,15 @@ class VideoPlayerWidget extends StatefulWidget {
     this.autoPlay = true,
   });
 
+  static final Set<VideoPlayerWidgetState> _activeInstances = {};
+
+  /// Immediately pauses all active VideoPlayerWidget instances across the app.
+  static void pauseAll() {
+    for (final state in _activeInstances) {
+      state.pause();
+    }
+  }
+
   @override
   State<VideoPlayerWidget> createState() => VideoPlayerWidgetState();
 }
@@ -29,15 +37,60 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
   VideoPlayerController? _controller;
   bool _isInitialized = false;
   bool _isError = false;
+  bool _isRouteActive = true;
+  bool _isUserPaused = false;
+  bool _isDisposed = false;
   ModalRoute<dynamic>? _subscribedRoute;
 
+  bool _lastPlaying = false;
+  bool _lastBuffering = false;
+  bool _lastEnded = false;
+
   void _listener() {
+    if (!mounted || _controller == null) return;
+    final v = _controller!.value;
+    final playing = v.isPlaying;
+    final buffering = v.isBuffering;
+    final ended = v.position >= v.duration && v.duration > Duration.zero;
+
+    if (playing && _isUserPaused) {
+      _isUserPaused = false;
+    }
+
+    if (playing != _lastPlaying ||
+        buffering != _lastBuffering ||
+        ended != _lastEnded) {
+      _lastPlaying = playing;
+      _lastBuffering = buffering;
+      _lastEnded = ended;
+      setState(() {});
+    }
+  }
+
+  void pause() {
+    _isUserPaused = true;
+    try {
+      if (_controller != null && _controller!.value.isPlaying) {
+        _controller!.pause();
+      }
+    } catch (_) {}
+    if (mounted) setState(() {});
+  }
+
+  void play() {
+    _isUserPaused = false;
+    try {
+      if (_controller != null && !_controller!.value.isPlaying) {
+        _controller!.play();
+      }
+    } catch (_) {}
     if (mounted) setState(() {});
   }
 
   @override
   void initState() {
     super.initState();
+    VideoPlayerWidget._activeInstances.add(this);
     WidgetsBinding.instance.addObserver(this);
     _initController();
   }
@@ -59,21 +112,58 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
 
   @override
   void didPushNext() {
-    _controller?.pause();
+    _isRouteActive = false;
+    try {
+      _controller?.pause();
+    } catch (_) {}
+  }
+
+  @override
+  void didPopNext() {
+    _isRouteActive = true;
+    if (widget.autoPlay &&
+        !_isUserPaused &&
+        _controller != null &&
+        !_controller!.value.isPlaying) {
+      try {
+        _controller!.play();
+      } catch (_) {}
+    }
+  }
+
+  @override
+  void didPop() {
+    _isRouteActive = false;
+    pause();
+    try {
+      _controller?.setVolume(0.0);
+    } catch (_) {}
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.inactive) {
-      _controller?.pause();
+    if (state != AppLifecycleState.resumed) {
+      try {
+        _controller?.pause();
+      } catch (_) {}
+    } else if (state == AppLifecycleState.resumed &&
+        _isRouteActive &&
+        !_isUserPaused &&
+        widget.autoPlay) {
+      try {
+        if (_controller != null && !_controller!.value.isPlaying) {
+          _controller!.play();
+        }
+      } catch (_) {}
     }
   }
 
   @override
   void didUpdateWidget(VideoPlayerWidget oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.videoUrl != widget.videoUrl) {
+    final oldResolved = ApiUrl.resolveUrl(oldWidget.videoUrl);
+    final newResolved = ApiUrl.resolveUrl(widget.videoUrl);
+    if (oldResolved != newResolved) {
       _disposeController();
       _initController();
     }
@@ -84,6 +174,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
       try {
         _controller!.removeListener(_listener);
         _controller!.pause();
+        _controller!.setVolume(0.0);
         _controller!.dispose();
       } catch (_) {}
       _controller = null;
@@ -94,6 +185,9 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
 
   @override
   void dispose() {
+    _isDisposed = true;
+    _isRouteActive = false;
+    VideoPlayerWidget._activeInstances.remove(this);
     if (_subscribedRoute != null) {
       routeObserver.unsubscribe(this);
       _subscribedRoute = null;
@@ -110,6 +204,8 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
       return;
     }
 
+    VideoCacheManager().evictUrl(rawUrl);
+
     final resolvedUrl = ApiUrl.resolveUrl(rawUrl);
     final uri = Uri.tryParse(resolvedUrl);
     if (uri == null) {
@@ -120,15 +216,20 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
     final controller = VideoPlayerController.networkUrl(uri);
     try {
       await controller.initialize();
-      if (!mounted) {
-        await controller.dispose();
+      if (!mounted || !_isRouteActive || _isDisposed) {
+        try {
+          await controller.pause();
+          await controller.setVolume(0.0);
+          await controller.dispose();
+        } catch (_) {}
         return;
       }
       _controller = controller;
       _controller!.setVolume(1.0);
       _controller!.setLooping(true);
       _controller!.addListener(_listener);
-      if (widget.autoPlay) {
+      final isTopRoute = ModalRoute.of(context)?.isCurrent ?? true;
+      if (widget.autoPlay && !_isUserPaused && _isRouteActive && isTopRoute) {
         await _controller!.play();
       }
       if (mounted) {
@@ -140,6 +241,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
     } catch (e) {
       debugPrint('VideoPlayerWidget: Error initializing $resolvedUrl: $e');
       try {
+        await controller.pause();
         await controller.dispose();
       } catch (_) {}
       if (mounted) {
@@ -150,7 +252,6 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
       }
     }
   }
-
 
   String _formatDuration(Duration duration) {
     String twoDigits(int n) => n.toString().padLeft(2, '0');
@@ -166,8 +267,8 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
   Widget build(BuildContext context) {
     final resolvedThumb =
         widget.thumbnailUrl != null && widget.thumbnailUrl!.isNotEmpty
-            ? ApiUrl.resolveUrl(widget.thumbnailUrl!)
-            : '';
+        ? ApiUrl.resolveUrl(widget.thumbnailUrl!)
+        : '';
 
     if (_isError || (!_isInitialized && _controller == null)) {
       if (!_isError && !_isInitialized) {
@@ -245,15 +346,14 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
     }
 
     final controller = _controller!;
-    final position = controller.value.position;
-    final duration = controller.value.duration;
 
     return ClipRRect(
       borderRadius: BorderRadius.circular(12.r),
       child: Stack(
         alignment: Alignment.center,
         children: [
-          SizedBox.expand(
+          // ── Video Frame ─────────────────────────────────────────────────
+          Positioned.fill(
             child: FittedBox(
               fit: BoxFit.cover,
               child: SizedBox(
@@ -267,13 +367,13 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
               ),
             ),
           ),
+
+          // ── Background Tap to toggle play/pause ──────────────────────────
           Positioned.fill(
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {
-                controller.value.isPlaying
-                    ? controller.pause()
-                    : controller.play();
+                controller.value.isPlaying ? pause() : play();
               },
               child: Container(
                 color: Colors.black.withValues(
@@ -282,20 +382,21 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
               ),
             ),
           ),
-          // Gradient at the bottom
+
+          // ── Dark gradient overlay at the bottom ──────────────────────────
           Positioned(
-            bottom: 0,
             left: 0,
             right: 0,
+            bottom: 0,
+            height: 70.sp,
             child: IgnorePointer(
               child: Container(
-                height: 80.sp,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
                     begin: Alignment.bottomCenter,
                     end: Alignment.topCenter,
                     colors: [
-                      Colors.black.withValues(alpha: 0.70),
+                      AppColors.blackColor.withValues(alpha: 0.7),
                       Colors.transparent,
                     ],
                   ),
@@ -303,183 +404,268 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
               ),
             ),
           ),
-          if (!controller.value.isPlaying)
-            IgnorePointer(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  bottom: Responsive.isTablet(context) ? 30.sp : 40.sp,
-                ),
-                child: Container(
-                  width: Responsive.isTablet(context) ? 56.sp : 52.sp,
-                  height: Responsive.isTablet(context) ? 56.sp : 52.sp,
-                  decoration: BoxDecoration(
-                    color: AppColors.whiteColor.withValues(alpha: 0.15),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: AppColors.whiteColor.withValues(alpha: 0.35),
-                      width: 1.5,
+
+          // ── Centre Play / Buffering icon ──────────────────────────────
+          ValueListenableBuilder<VideoPlayerValue>(
+            valueListenable: controller,
+            builder: (_, value, __) {
+              if (value.isBuffering) {
+                return Center(
+                  child: SizedBox(
+                    width: 36.sp,
+                    height: 36.sp,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      valueColor: AlwaysStoppedAnimation(
+                        Colors.white.withValues(alpha: 0.85),
+                      ),
                     ),
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.playShadowColor.withValues(
-                          alpha: 0.35,
-                        ),
-                        blurRadius: 32,
-                        spreadRadius: 0,
-                        offset: const Offset(0, 0),
+                  ),
+                );
+              }
+              if (!value.isPlaying) {
+                return Center(
+                  child: Container(
+                    padding: EdgeInsets.all(12.sp),
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.blackColor.withValues(alpha: 0.45),
+                    ),
+                    child: Icon(
+                      Icons.play_arrow,
+                      color: AppColors.whiteColor,
+                      size: 30.sp,
+                    ),
+                  ),
+                );
+              }
+              return const SizedBox.shrink();
+            },
+          ),
+
+          // ── Controls bar ───────────────────────────────────────────────
+          Positioned(
+            bottom: 10.sp,
+            left: 10.sp,
+            right: 10.sp,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {}, // Prevent taps in controls area from triggering video play/pause
+              child: ValueListenableBuilder<VideoPlayerValue>(
+                valueListenable: controller,
+                builder: (context, value, _) {
+                  final position = value.position;
+                  final duration = value.duration;
+                  final progress = duration.inMilliseconds > 0
+                      ? (position.inMilliseconds / duration.inMilliseconds)
+                            .clamp(0.0, 1.0)
+                      : 0.0;
+
+                  return Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      // Seek bar
+                      _SeekBar(controller: controller, progress: progress),
+                      SizedBox(height: 4.sp),
+                      // Play · Volume · Time · Fullscreen row
+                      Row(
+                        children: [
+                          GestureDetector(
+                            onTap: () {
+                              controller.value.isPlaying ? pause() : play();
+                            },
+                            child: Icon(
+                              value.isPlaying ? Icons.pause : Icons.play_arrow,
+                              color: AppColors.whiteColor,
+                              size: 20.sp,
+                            ),
+                          ),
+                          SizedBox(width: 7.sp),
+                          GestureDetector(
+                            onTap: () {
+                              controller.setVolume(value.volume > 0 ? 0 : 1);
+                            },
+                            child: Icon(
+                              value.volume > 0
+                                  ? Icons.volume_up
+                                  : Icons.volume_off,
+                              color: AppColors.whiteColor,
+                              size: 20.sp,
+                            ),
+                          ),
+                          SizedBox(width: 8.sp),
+                          Text(
+                            '${_formatDuration(position)} / ${_formatDuration(duration)}',
+                            style: TextStyle(
+                              fontFamily: 'PlusJakartaSans',
+                              fontSize: 10.sp,
+                              color: AppColors.whiteColor,
+                              fontWeight: FontWeight.w500,
+                            ),
+                          ),
+                          const Spacer(),
+                          GestureDetector(
+                            onTap: () => _handleToggleFullScreen(controller),
+                            child: Container(
+                              padding: EdgeInsets.all(4.sp),
+                              color: Colors.transparent, // expand hit area
+                              child: Icon(
+                                Icons.fullscreen,
+                                color: AppColors.whiteColor,
+                                size: 20.sp,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
-                  ),
-                  child: Icon(
-                    Icons.play_arrow_rounded,
+                  );
+                },
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Future<void> _handleToggleFullScreen(VideoPlayerController controller) async {
+    final wasPlaying = controller.value.isPlaying;
+    final positionBeforeFullscreen = controller.value.position;
+    controller.pause();
+
+    await Navigator.of(context, rootNavigator: true).push(
+      MaterialPageRoute(
+        builder: (_) => _FullscreenVideoPage(
+          videoUrl: widget.videoUrl,
+          startPosition: positionBeforeFullscreen,
+        ),
+      ),
+    );
+
+    controller.seekTo(positionBeforeFullscreen);
+    if (widget.autoPlay && !_isUserPaused && wasPlaying) {
+      controller.play();
+    }
+  }
+}
+
+/// Thin scrub-able seek bar that sits above the controls row.
+/// Uses local drag state so the thumb follows the finger instantly
+/// and seekTo() is only called once when the drag ends — not on
+/// every pixel move.
+class _SeekBar extends StatefulWidget {
+  final VideoPlayerController controller;
+  final double progress;
+
+  const _SeekBar({required this.controller, required this.progress});
+
+  @override
+  State<_SeekBar> createState() => _SeekBarState();
+}
+
+class _SeekBarState extends State<_SeekBar> {
+  // While dragging, this overrides the controller's reported progress
+  // so the thumb follows the finger without waiting for async seeks.
+  double? _dragProgress;
+
+  double get _displayProgress => _dragProgress ?? widget.progress;
+
+  double _clampedRatio(Offset localPosition, double width) {
+    return (localPosition.dx / width).clamp(0.0, 1.0);
+  }
+
+  void _seekToPosition(Offset localPosition) {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final ratio = _clampedRatio(localPosition, box.size.width);
+    final duration = widget.controller.value.duration;
+    if (duration <= Duration.zero) return;
+    final target = duration * ratio;
+    widget.controller.seekTo(target);
+    widget.controller.play();
+  }
+
+  void _onDragStart(DragStartDetails details) {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final ratio = _clampedRatio(details.localPosition, box.size.width);
+    setState(() => _dragProgress = ratio);
+  }
+
+  void _onDragUpdate(DragUpdateDetails details) {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null) return;
+    final ratio = _clampedRatio(details.localPosition, box.size.width);
+    setState(() => _dragProgress = ratio);
+  }
+
+  void _onDragEnd(DragEndDetails _) {
+    if (_dragProgress == null) return;
+    final duration = widget.controller.value.duration;
+    if (duration > Duration.zero) {
+      final target = duration * _dragProgress!;
+      widget.controller.seekTo(target);
+      widget.controller.play();
+    }
+    setState(() => _dragProgress = null);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final p = _displayProgress;
+    final isDragging = _dragProgress != null;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragStart: _onDragStart,
+      onHorizontalDragUpdate: _onDragUpdate,
+      onHorizontalDragEnd: _onDragEnd,
+      onTapDown: (details) => _seekToPosition(details.localPosition),
+      onTap:
+          () {}, // Absorbs tap completely so background video never toggles pause
+      child: SizedBox(
+        height: 24.sp, // generous touch target
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // Track background
+            Container(
+              height: 3.sp,
+              decoration: BoxDecoration(
+                color: AppColors.whiteColor.withValues(alpha: 0.35),
+                borderRadius: BorderRadius.circular(2.r),
+              ),
+            ),
+            // Progress fill
+            Align(
+              alignment: Alignment.centerLeft,
+              child: FractionallySizedBox(
+                widthFactor: p,
+                child: Container(
+                  height: 3.sp,
+                  decoration: BoxDecoration(
                     color: AppColors.whiteColor,
-                    size: Responsive.isTablet(context) ? 32.sp : 30.sp,
+                    borderRadius: BorderRadius.circular(2.r),
                   ),
                 ),
               ),
             ),
-          Positioned(
-            bottom: Responsive.isTablet(context) ? 12.sp : 10.sp,
-            left: Responsive.isTablet(context) ? 16.sp : 14.sp,
-            right: Responsive.isTablet(context) ? 16.sp : 14.sp,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    vertical: Responsive.isTablet(context) ? 4.sp : 6.sp,
-                    horizontal: Responsive.isTablet(context) ? 4.sp : 13.sp,
-                  ),
-                  child: SizedBox(
-                    height: Responsive.isTablet(context) ? 20.sp : 16.sp,
-                    child: SliderTheme(
-                      data: SliderTheme.of(context).copyWith(
-                        trackHeight:
-                            Responsive.isTablet(context) ? 3.5.sp : 2.sp,
-                        thumbShape: RoundSliderThumbShape(
-                          enabledThumbRadius:
-                              Responsive.isTablet(context) ? 6.r : 5.r,
-                          elevation: 0,
-                        ),
-                        overlayShape: RoundSliderOverlayShape(
-                          overlayRadius:
-                              Responsive.isTablet(context) ? 12.r : 10.r,
-                        ),
-                        activeTrackColor: AppColors.stepperTextColor,
-                        inactiveTrackColor: AppColors.whiteColor.withValues(
-                          alpha: 0.25,
-                        ),
-                        thumbColor: AppColors.whiteColor,
-                      ),
-                      child: Slider(
-                        value: position.inMilliseconds.toDouble().clamp(
-                          0.0,
-                          duration.inMilliseconds.toDouble() > 0
-                              ? duration.inMilliseconds.toDouble()
-                              : 1.0,
-                        ),
-                        min: 0.0,
-                        max: duration.inMilliseconds.toDouble() > 0
-                            ? duration.inMilliseconds.toDouble()
-                            : 1.0,
-                        onChanged: (value) {
-                          controller.seekTo(
-                            Duration(milliseconds: value.toInt()),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
+            // Thumb dot — grows while dragging for tactile feedback
+            Align(
+              alignment: Alignment(p * 2 - 1, 0),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 120),
+                width: isDragging ? 14.sp : 10.sp,
+                height: isDragging ? 14.sp : 10.sp,
+                decoration: const BoxDecoration(
+                  color: AppColors.whiteColor,
+                  shape: BoxShape.circle,
                 ),
-                SizedBox(height: Responsive.isTablet(context) ? 4.sp : 7.sp),
-                Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: Responsive.isTablet(context) ? 6.sp : 10.sp,
-                  ),
-                  child: Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () {
-                          controller.value.isPlaying
-                              ? controller.pause()
-                              : controller.play();
-                        },
-                        child: Icon(
-                          controller.value.isPlaying
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
-                          color: Colors.white,
-                          size: Responsive.isTablet(context) ? 24.sp : 22.sp,
-                        ),
-                      ),
-                      SizedBox(
-                        width: Responsive.isTablet(context) ? 12.sp : 9.sp,
-                      ),
-                      GestureDetector(
-                        onTap: () {
-                          controller.setVolume(
-                            controller.value.volume > 0 ? 0 : 1,
-                          );
-                        },
-                        child: Icon(
-                          controller.value.volume > 0
-                              ? Icons.volume_up_rounded
-                              : Icons.volume_off_rounded,
-                          color: Colors.white,
-                          size: Responsive.isTablet(context) ? 24.sp : 22.sp,
-                        ),
-                      ),
-                      SizedBox(
-                        width: Responsive.isTablet(context) ? 12.sp : 9.sp,
-                      ),
-                      Flexible(
-                        child: Text(
-                          '${_formatDuration(position)} / ${_formatDuration(duration)}',
-                          style: AppTextStyles.cardText.copyWith(
-                            color: Colors.white,
-                            fontSize: Responsive.isTablet(context)
-                                ? 13.sp
-                                : 12.sp,
-                            fontWeight: FontWeight.w600,
-                          ),
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      const Spacer(),
-                      GestureDetector(
-                        onTap: () async {
-                          final positionBeforeFullscreen =
-                              controller.value.position;
-                          controller.pause();
-
-                          await Navigator.of(context, rootNavigator: true).push(
-                            MaterialPageRoute(
-                              builder: (_) => _FullscreenVideoPage(
-                                videoUrl: widget.videoUrl,
-                                startPosition: positionBeforeFullscreen,
-                              ),
-                            ),
-                          );
-
-                          controller.seekTo(positionBeforeFullscreen);
-                          if (widget.autoPlay) {
-                            controller.play();
-                          }
-                        },
-                        child: Icon(
-                          Icons.fullscreen_rounded,
-                          color: Colors.white,
-                          size: Responsive.isTablet(context) ? 26.sp : 22.sp,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -511,25 +697,45 @@ class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
     final uri = Uri.tryParse(resolvedUrl);
     if (uri != null) {
       final controller = VideoPlayerController.networkUrl(uri);
-      controller.initialize().then((_) {
-        if (!mounted) {
-          controller.dispose();
-          return;
-        }
-        _controller = controller;
-        _controller!.seekTo(widget.startPosition);
-        _controller!.setLooping(true);
-        _controller!.play();
-        _controller!.addListener(_listener);
-        setState(() => _isInitialized = true);
-      }).catchError((e) {
-        debugPrint('Fullscreen video error: $e');
-      });
+      controller
+          .initialize()
+          .then((_) {
+            if (!mounted) {
+              controller.dispose();
+              return;
+            }
+            _controller = controller;
+            _controller!.seekTo(widget.startPosition);
+            _controller!.setLooping(true);
+            _controller!.play();
+            _controller!.addListener(_listener);
+            setState(() => _isInitialized = true);
+          })
+          .catchError((e) {
+            debugPrint('Fullscreen video error: $e');
+          });
     }
   }
 
+  bool _lastPlaying = false;
+  bool _lastBuffering = false;
+  bool _lastEnded = false;
+
   void _listener() {
-    if (mounted) setState(() {});
+    if (!mounted || _controller == null) return;
+    final v = _controller!.value;
+    final playing = v.isPlaying;
+    final buffering = v.isBuffering;
+    final ended = v.position >= v.duration && v.duration > Duration.zero;
+
+    if (playing != _lastPlaying ||
+        buffering != _lastBuffering ||
+        ended != _lastEnded) {
+      _lastPlaying = playing;
+      _lastBuffering = buffering;
+      _lastEnded = ended;
+      setState(() {});
+    }
   }
 
   @override
@@ -566,7 +772,9 @@ class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
                 ),
               )
             else
-              const CircularProgressIndicator(color: Colors.white),
+              const Center(
+                child: CircularProgressIndicator(color: Colors.white),
+              ),
 
             // Tap anywhere to play/pause
             if (_isInitialized && controller != null)
@@ -576,96 +784,177 @@ class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
                   onTap: () => controller.value.isPlaying
                       ? controller.pause()
                       : controller.play(),
+                  child: Container(
+                    color: Colors.black.withValues(
+                      alpha: controller.value.isPlaying ? 0.0 : 0.3,
+                    ),
+                  ),
                 ),
+              ),
+
+            // Bottom gradient
+            if (_isInitialized && controller != null)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: 0,
+                height: 80.sp,
+                child: IgnorePointer(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.topCenter,
+                        colors: [
+                          AppColors.blackColor.withValues(alpha: 0.7),
+                          Colors.transparent,
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+
+            // Centre Play / Buffering icon
+            if (_isInitialized && controller != null)
+              ValueListenableBuilder<VideoPlayerValue>(
+                valueListenable: controller,
+                builder: (_, value, __) {
+                  if (value.isBuffering) {
+                    return Center(
+                      child: SizedBox(
+                        width: 36.sp,
+                        height: 36.sp,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          valueColor: AlwaysStoppedAnimation(
+                            Colors.white.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ),
+                    );
+                  }
+                  if (!value.isPlaying) {
+                    return Center(
+                      child: Container(
+                        padding: EdgeInsets.all(12.sp),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.blackColor.withValues(alpha: 0.45),
+                        ),
+                        child: Icon(
+                          Icons.play_arrow,
+                          color: AppColors.whiteColor,
+                          size: 30.sp,
+                        ),
+                      ),
+                    );
+                  }
+                  return const SizedBox.shrink();
+                },
               ),
 
             // Controls bar at the bottom
             if (_isInitialized && controller != null)
               Positioned(
-                bottom: 16,
-                left: 16,
-                right: 16,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    VideoProgressIndicator(
-                      controller,
-                      allowScrubbing: true,
-                      padding: const EdgeInsets.symmetric(vertical: 6),
-                      colors: VideoProgressColors(
-                        playedColor: AppColors.stepperTextColor,
-                        bufferedColor: Colors.grey.withValues(alpha: 0.5),
-                        backgroundColor: Colors.white.withValues(alpha: 0.4),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        GestureDetector(
-                          onTap: () => controller.value.isPlaying
-                              ? controller.pause()
-                              : controller.play(),
-                          child: Icon(
-                            controller.value.isPlaying
-                                ? Icons.pause_rounded
-                                : Icons.play_arrow_rounded,
-                            color: Colors.white,
-                            size: 22,
+                bottom: 12.sp,
+                left: 12.sp,
+                right: 12.sp,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () {},
+                  child: ValueListenableBuilder<VideoPlayerValue>(
+                    valueListenable: controller,
+                    builder: (context, value, _) {
+                      final position = value.position;
+                      final duration = value.duration;
+                      final progress = duration.inMilliseconds > 0
+                          ? (position.inMilliseconds / duration.inMilliseconds)
+                                .clamp(0.0, 1.0)
+                          : 0.0;
+
+                      return Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          _SeekBar(controller: controller, progress: progress),
+                          SizedBox(height: 4.sp),
+                          Row(
+                            children: [
+                              GestureDetector(
+                                onTap: () => controller.value.isPlaying
+                                    ? controller.pause()
+                                    : controller.play(),
+                                child: Icon(
+                                  value.isPlaying
+                                      ? Icons.pause
+                                      : Icons.play_arrow,
+                                  color: AppColors.whiteColor,
+                                  size: 20.sp,
+                                ),
+                              ),
+                              SizedBox(width: 7.sp),
+                              GestureDetector(
+                                onTap: () {
+                                  controller.setVolume(
+                                    value.volume > 0 ? 0 : 1,
+                                  );
+                                },
+                                child: Icon(
+                                  value.volume > 0
+                                      ? Icons.volume_up
+                                      : Icons.volume_off,
+                                  color: AppColors.whiteColor,
+                                  size: 20.sp,
+                                ),
+                              ),
+                              SizedBox(width: 8.sp),
+                              Text(
+                                '${_fmt(position)} / ${_fmt(duration)}',
+                                style: TextStyle(
+                                  fontFamily: 'PlusJakartaSans',
+                                  fontSize: 10.sp,
+                                  color: AppColors.whiteColor,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const Spacer(),
+                              GestureDetector(
+                                onTap: () => Navigator.of(context).pop(),
+                                child: Container(
+                                  padding: EdgeInsets.all(4.sp),
+                                  color: Colors.transparent,
+                                  child: Icon(
+                                    Icons.fullscreen_exit,
+                                    color: AppColors.whiteColor,
+                                    size: 20.sp,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        const SizedBox(width: 10),
-                        GestureDetector(
-                          onTap: () => controller.setVolume(
-                            controller.value.volume > 0 ? 0 : 1,
-                          ),
-                          child: Icon(
-                            controller.value.volume > 0
-                                ? Icons.volume_up_rounded
-                                : Icons.volume_off_rounded,
-                            color: Colors.white,
-                            size: 22,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        Text(
-                          '${_fmt(controller.value.position)} / ${_fmt(controller.value.duration)}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w500,
-                          ),
-                        ),
-                        const Spacer(),
-                        GestureDetector(
-                          onTap: () => Navigator.of(context).pop(),
-                          child: const Icon(
-                            Icons.fullscreen_exit_rounded,
-                            color: Colors.white,
-                            size: 24,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                        ],
+                      );
+                    },
+                  ),
                 ),
               ),
 
             // Close button at top-left
             Positioned(
-              top: 8,
-              left: 8,
+              top: 12.sp,
+              left: 12.sp,
               child: GestureDetector(
                 onTap: () => Navigator.of(context).pop(),
                 child: Container(
-                  padding: const EdgeInsets.all(6),
+                  padding: EdgeInsets.all(6.sp),
                   decoration: BoxDecoration(
                     color: Colors.black.withValues(alpha: 0.5),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.close_rounded,
                     color: Colors.white,
-                    size: 20,
+                    size: 20.sp,
                   ),
                 ),
               ),

@@ -17,6 +17,7 @@ import 'package:cell_it/features/profile/presentation/bloc/address/address_event
 import 'package:cell_it/features/notifications/presentation/bloc/notification_bloc.dart';
 import 'package:cell_it/features/notifications/presentation/bloc/notification_event.dart';
 import 'package:cell_it/features/chat/presentation/bloc/room_bloc/room_bloc.dart';
+import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_bloc.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_bloc.dart';
 import 'package:cell_it/features/ad_details/presentation/bloc/recommended_ads_bloc/recommended_ads_bloc.dart';
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_bloc.dart';
@@ -91,6 +92,7 @@ class MyApp extends StatelessWidget {
               create: (_) => NotificationBloc()..add(FetchNotifications()),
             ),
             BlocProvider(create: (_) => RoomBloc()),
+            BlocProvider(create: (_) => InboxBloc()),
             BlocProvider(create: (_) => FeedAdBloc()),
             BlocProvider(create: (_) => RecommendedAdsBloc()),
             BlocProvider(create: (_) => CreateRoomBloc()),

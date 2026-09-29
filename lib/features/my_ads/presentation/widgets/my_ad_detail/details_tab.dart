@@ -50,9 +50,12 @@ class _DetailsTabState extends State<DetailsTab> {
           }
         }
       }
-      if (widget.ad.category.isNotEmpty && !fields.any((f) => f['label'] == 'Category'))
+      if (widget.ad.category.isNotEmpty &&
+          !fields.any((f) => f['label'] == 'Category'))
         fields.add({'label': 'Category', 'value': widget.ad.category});
-      if (widget.ad.condition != null && widget.ad.condition!.isNotEmpty && !fields.any((f) => f['label'] == 'Condition')) {
+      if (widget.ad.condition != null &&
+          widget.ad.condition!.isNotEmpty &&
+          !fields.any((f) => f['label'] == 'Condition')) {
         fields.add({'label': 'Condition', 'value': widget.ad.condition!});
       }
     }
@@ -87,7 +90,7 @@ class _DetailsTabState extends State<DetailsTab> {
         : defaultShowCount;
 
     return Padding(
-      padding: EdgeInsets.all(16.sp),
+      padding: EdgeInsets.only(bottom: 100.h),
       child: Container(
         decoration: BoxDecoration(
           color: AppColors.whiteColor,
@@ -158,30 +161,36 @@ class _DetailRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Column(
-      mainAxisSize: MainAxisSize.min,
       children: [
         Padding(
           padding: EdgeInsets.symmetric(vertical: 16.sp, horizontal: 16.sp),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Expanded(
                 child: Text(
                   label,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
-                    fontSize: 13.sp,
+                    fontSize: 10.sp,
                     fontWeight: FontWeight.w700,
                     color: AppColors.blackTextColor,
                   ),
                 ),
               ),
-              Text(
-                value,
-                style: TextStyle(
-                  fontFamily: 'PlusJakartaSans',
-                  fontSize: 13.sp,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.stepperTextColor,
+              Flexible(
+                child: Text(
+                  value,
+                  textAlign: TextAlign.end,
+                  overflow: TextOverflow.ellipsis,
+                  maxLines: 2,
+                  style: TextStyle(
+                    fontFamily: 'DM Sans',
+                    fontSize: 11.sp,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.stepperTextColor,
+                  ),
                 ),
               ),
             ],

@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/shared_pref.dart';
@@ -33,7 +34,7 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
-    _inboxBloc = InboxBloc();
+    _inboxBloc = context.read<InboxBloc>();
     // Only load chat data if the user is authenticated
     if (TokenManager.instance.hasToken()) {
       _initSocket();
@@ -87,16 +88,25 @@ class _ChatScreenState extends State<ChatScreen> {
       if (data is List) {
         if (mounted) {
           setState(() {
-            _onlineUserIds = data.map((e) => e.toString()).toSet();
+            // Backend may send plain IDs or objects like {userId: "abc"}
+            _onlineUserIds = data.map((e) {
+              if (e is Map) {
+                final m = Map<String, dynamic>.from(e);
+                return (m['userId'] ?? m['_id'] ?? m['id'] ?? e).toString();
+              }
+              return e.toString();
+            }).toSet();
           });
         }
       }
     });
 
     _socket?.on('user_status_change', (data) {
-      if (data is Map<String, dynamic>) {
-        final userId = data['userId']?.toString();
-        final isOnline = data['isOnline'] == true;
+      // socket_io_client delivers data as Map<dynamic,dynamic>, not Map<String,dynamic>
+      if (data is Map) {
+        final map = Map<String, dynamic>.from(data);
+        final userId = map['userId']?.toString();
+        final isOnline = map['isOnline'] == true;
         if (userId != null && mounted) {
           setState(() {
             if (isOnline) {
@@ -181,7 +191,6 @@ class _ChatScreenState extends State<ChatScreen> {
     _socket?.dispose();
     _searchController.dispose();
     _tabletGlobalSearchController.dispose();
-    _inboxBloc.close();
     super.dispose();
   }
 
@@ -232,7 +241,17 @@ class _ChatScreenState extends State<ChatScreen> {
             otherUserId: otherUserId,
           ),
         ),
-      );
+      ).then((_) {
+        if (mounted) {
+          _inboxBloc.add(
+            GetInboxRequested(
+              filter: _getFilterString(),
+              searchQuery: _searchController.text,
+              isSilent: true,
+            ),
+          );
+        }
+      });
     }
   }
 

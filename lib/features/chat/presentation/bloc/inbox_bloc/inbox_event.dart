@@ -6,3 +6,8 @@ class GetInboxRequested extends InboxEvent {
   final bool isSilent;
   GetInboxRequested({this.filter = 'all', this.searchQuery = '', this.isSilent = false});
 }
+
+class DeleteInboxRoomRequested extends InboxEvent {
+  final String roomId;
+  DeleteInboxRoomRequested({required this.roomId});
+}

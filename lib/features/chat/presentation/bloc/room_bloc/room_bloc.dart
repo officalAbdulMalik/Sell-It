@@ -548,8 +548,34 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
   ) async {
     if (state is RoomLoaded) {
       final currentState = state as RoomLoaded;
+      String tempId = 'temp_${DateTime.now().millisecondsSinceEpoch}';
       try {
-        emit(currentState.copyWith(isSending: true));
+        String currentUserId = '';
+        final userStr = SharedPref.instance.getUser();
+        if (userStr != null && userStr.isNotEmpty) {
+          try {
+            final map = jsonDecode(userStr);
+            currentUserId = map['_id'] ?? map['id'] ?? '';
+          } catch (_) {}
+        }
+
+        // Optimistically insert the offer message so it renders instantly in the chat thread
+        final tempMessage = ChatMessageModel(
+          id: tempId,
+          roomId: currentState.roomId,
+          senderId: currentUserId,
+          message:
+              '[Offer:${event.amount}:${event.originalPrice}:${event.percentage}]',
+          messageType: 'text',
+          isRead: true,
+          createdAt: DateTime.now().toIso8601String(),
+          updatedAt: DateTime.now().toIso8601String(),
+        );
+
+        final newMessages = List<ChatMessageModel>.from(currentState.messages)
+          ..add(tempMessage);
+        emit(currentState.copyWith(messages: newMessages, isSending: true));
+
         final token = TokenManager.instance.getToken() ?? '';
 
         final response = await http.post(
@@ -560,7 +586,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
           },
           body: jsonEncode({
             'roomId': currentState.roomId,
-            'offerPrice': event.amount,
+            'offerPrice': num.tryParse(event.amount) ?? event.amount,
           }),
         );
 
@@ -582,6 +608,10 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
             }),
           );
 
+          print(
+            'API RESPONSE [sendOfferMessage]: ${msgResponse.statusCode} - ${msgResponse.body}',
+          );
+
           if (msgResponse.statusCode >= 200 && msgResponse.statusCode < 300) {
             final msgJson = jsonDecode(msgResponse.body);
             if (msgJson['success'] == true && msgJson['data'] != null) {
@@ -591,8 +621,28 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
                     data is Map<String, dynamic> && data.containsKey('message')
                     ? data['message']
                     : data;
-                final message = ChatMessageModel.fromJson(messageData);
-                add(MessageReceived(message: message));
+                final realMessage = ChatMessageModel.fromJson(messageData);
+                if (state is RoomLoaded) {
+                  final st = state as RoomLoaded;
+                  final updatedMsgs = List<ChatMessageModel>.from(st.messages);
+                  final socketAlreadyAdded = updatedMsgs.any(
+                    (m) => m.id == realMessage.id,
+                  );
+                  final idx = updatedMsgs.indexWhere((m) => m.id == tempId);
+                  if (socketAlreadyAdded) {
+                    if (idx != -1) {
+                      updatedMsgs.removeAt(idx);
+                      emit(st.copyWith(messages: updatedMsgs, isSending: false));
+                    }
+                  } else {
+                    if (idx != -1) {
+                      updatedMsgs[idx] = realMessage;
+                      emit(st.copyWith(messages: updatedMsgs, isSending: false));
+                    } else {
+                      add(MessageReceived(message: realMessage));
+                    }
+                  }
+                }
               } catch (e) {
                 add(LoadRoomHistory(roomId: currentState.roomId));
               }
@@ -603,16 +653,24 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
             add(LoadRoomHistory(roomId: currentState.roomId));
           }
 
-          emit(currentState.copyWith(isSending: false));
+          if (state is RoomLoaded) {
+            emit((state as RoomLoaded).copyWith(isSending: false));
+          }
           event.onComplete?.call(true);
         } else {
-          emit(currentState.copyWith(isSending: false));
+          _setErrorForMessage(tempId, state is RoomLoaded ? (state as RoomLoaded) : currentState, emit);
+          if (state is RoomLoaded) {
+            emit((state as RoomLoaded).copyWith(isSending: false));
+          }
           event.onComplete?.call(false);
         }
       } catch (e) {
         // ignore: avoid_print
         print("Error sending offer: $e");
-        emit(currentState.copyWith(isSending: false));
+        _setErrorForMessage(tempId, state is RoomLoaded ? (state as RoomLoaded) : currentState, emit);
+        if (state is RoomLoaded) {
+          emit((state as RoomLoaded).copyWith(isSending: false));
+        }
         event.onComplete?.call(false);
       }
     }
@@ -931,7 +989,14 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         '=== SOCKET EVENT [online_users_list] Received raw data: $data ===',
       );
       if (data is List) {
-        final onlineUserIds = data.map((e) => e.toString()).toList();
+        // Backend may send plain string IDs or objects like {userId: "abc"}
+        final onlineUserIds = data.map((e) {
+          if (e is Map) {
+            final m = Map<String, dynamic>.from(e);
+            return (m['userId'] ?? m['_id'] ?? m['id'] ?? e).toString();
+          }
+          return e.toString();
+        }).toList();
         print(
           '=== SOCKET EVENT [online_users_list] Parsed IDs: $onlineUserIds ===',
         );
@@ -947,10 +1012,13 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       print(
         '=== SOCKET EVENT [user_status_change] Received raw data: $data ===',
       );
-      if (data is Map<String, dynamic>) {
-        final userId = data['userId']?.toString() ?? '';
-        final isOnline = data['isOnline'] == true;
-        final lastSeen = data['lastSeen']?.toString();
+      // socket_io_client delivers data as Map<dynamic,dynamic>, not Map<String,dynamic>
+      // so we must check `is Map` and then cast, not `is Map<String, dynamic>`
+      if (data is Map) {
+        final map = Map<String, dynamic>.from(data);
+        final userId = map['userId']?.toString() ?? '';
+        final isOnline = map['isOnline'] == true;
+        final lastSeen = map['lastSeen']?.toString();
         print(
           '=== SOCKET EVENT [user_status_change] Parsed -> userId: $userId, isOnline: $isOnline, lastSeen: $lastSeen ===',
         );
@@ -963,7 +1031,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         );
       } else {
         print(
-          '=== SOCKET EVENT [user_status_change] Expected Map<String, dynamic>, but got: ${data.runtimeType} ===',
+          '=== SOCKET EVENT [user_status_change] Expected Map, but got: ${data.runtimeType} ===',
         );
       }
     });

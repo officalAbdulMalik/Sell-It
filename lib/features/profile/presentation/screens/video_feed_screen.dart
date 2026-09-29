@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/configs/routes/route_observer.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/utils/share_helper.dart';
 import 'package:cell_it/features/home/data/models/feed_item_model.dart';
@@ -46,8 +47,9 @@ class VideoPlaybackMetrics {
       bufferCount++;
       _bufferStartTime = DateTime.now();
     } else if (_bufferStartTime != null) {
-      final duration =
-          DateTime.now().difference(_bufferStartTime!).inMilliseconds;
+      final duration = DateTime.now()
+          .difference(_bufferStartTime!)
+          .inMilliseconds;
       totalBufferDurationMs += duration;
       _bufferStartTime = null;
     }
@@ -62,8 +64,8 @@ class VideoPlaybackMetrics {
 
   void onSwipeAway() {
     _watchStopwatch.stop();
-    final watchTimeSec =
-        (_watchStopwatch.elapsedMilliseconds / 1000).toStringAsFixed(1);
+    final watchTimeSec = (_watchStopwatch.elapsedMilliseconds / 1000)
+        .toStringAsFixed(1);
     final isEarlySwipe = _watchStopwatch.elapsedMilliseconds < 3000;
 
     debugPrint(
@@ -111,7 +113,7 @@ class VideoFeedScreen extends StatefulWidget {
 }
 
 class _VideoFeedScreenState extends State<VideoFeedScreen>
-    with WidgetsBindingObserver {
+    with WidgetsBindingObserver, RouteAware {
   late final PageController _pageController;
   final HomeFeedRepository _repository = HomeFeedRepository();
 
@@ -129,6 +131,28 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
   final Map<int, bool> _isPlayingMap = {};
   final Map<int, VideoPlaybackMetrics> _metricsMap = {};
 
+  bool _isExiting = false;
+  bool _isRouteActive = true;
+  ModalRoute<dynamic>? _subscribedRoute;
+
+  void _handleBackNavigation() {
+    if (_isExiting) return;
+    _isExiting = true;
+    _pauseAndMuteAllControllers();
+    if (mounted) {
+      Navigator.of(context).pop();
+    }
+  }
+
+  void _pauseAndMuteAllControllers() {
+    for (final controller in _controllers.values) {
+      try {
+        controller.pause();
+        controller.setVolume(0.0);
+      } catch (_) {}
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -137,7 +161,8 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
 
     if (widget.initialItems != null && widget.initialItems!.isNotEmpty) {
       _filterAndSetVideos(widget.initialItems!);
-    } else if (_cachedVideoFeedItems != null && _cachedVideoFeedItems!.isNotEmpty) {
+    } else if (_cachedVideoFeedItems != null &&
+        _cachedVideoFeedItems!.isNotEmpty) {
       // Instant cache hit: Render immediately without showing a loading spinner
       _videoItems = List.from(_cachedVideoFeedItems!);
       _isLoading = false;
@@ -154,6 +179,16 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
+    final modalRoute = ModalRoute.of(context);
+    if (modalRoute != _subscribedRoute) {
+      if (_subscribedRoute != null) {
+        routeObserver.unsubscribe(this);
+      }
+      _subscribedRoute = modalRoute;
+      if (modalRoute != null) {
+        routeObserver.subscribe(this, modalRoute);
+      }
+    }
     // Pre-cache posters for the first batch of videos
     if (_videoItems.isNotEmpty) {
       _precachePosters(0, 4);
@@ -161,12 +196,32 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
   }
 
   @override
+  void didPushNext() {
+    _isRouteActive = false;
+    _pauseAndMuteAllControllers();
+  }
+
+  @override
+  void didPopNext() {
+    _isRouteActive = true;
+    if (!_isExiting && (_isPlayingMap[_currentIndex] ?? true)) {
+      _controllers[_currentIndex]?.setVolume(1.0);
+      _controllers[_currentIndex]?.play();
+      _isPlayingMap[_currentIndex] = true;
+      setState(() {});
+    }
+  }
+
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
-      _controllers[_currentIndex]?.pause();
-    } else if (state == AppLifecycleState.resumed) {
+      _pauseAndMuteAllControllers();
+    } else if (state == AppLifecycleState.resumed &&
+        !_isExiting &&
+        _isRouteActive) {
       if (_isPlayingMap[_currentIndex] ?? true) {
+        _controllers[_currentIndex]?.setVolume(1.0);
         _controllers[_currentIndex]?.play();
       }
     }
@@ -174,6 +229,11 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
 
   @override
   void dispose() {
+    _isExiting = true;
+    if (_subscribedRoute != null) {
+      routeObserver.unsubscribe(this);
+      _subscribedRoute = null;
+    }
     WidgetsBinding.instance.removeObserver(this);
     _pageController.dispose();
     _disposeAllControllers();
@@ -183,7 +243,11 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
   void _disposeAllControllers() {
     _metricsMap[_currentIndex]?.onSwipeAway();
     for (final controller in _controllers.values) {
-      controller.dispose();
+      try {
+        controller.pause();
+        controller.setVolume(0.0);
+        controller.dispose();
+      } catch (_) {}
     }
     _controllers.clear();
     _controllerFutures.clear();
@@ -246,7 +310,10 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
           _videoItems.addAll(filteredNew);
           _cachedVideoFeedItems = _videoItems;
         });
-        _precachePosters(_videoItems.length - filteredNew.length, filteredNew.length);
+        _precachePosters(
+          _videoItems.length - filteredNew.length,
+          filteredNew.length,
+        );
       }
     } catch (e) {
       debugPrint('VideoFeedScreen: Error fetching more video feed items: $e');
@@ -296,11 +363,18 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
   void _precachePosters(int startIndex, int count) {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      for (int i = startIndex; i < startIndex + count && i < _videoItems.length; i++) {
+      for (
+        int i = startIndex;
+        i < startIndex + count && i < _videoItems.length;
+        i++
+      ) {
         final imgUrl = _videoItems[i].firstImage;
         if (imgUrl.isNotEmpty) {
           final resolved = ApiUrl.resolveUrl(imgUrl);
-          precacheImage(CachedNetworkImageProvider(resolved), context).catchError((_) {});
+          precacheImage(
+            CachedNetworkImageProvider(resolved),
+            context,
+          ).catchError((_) {});
         }
       }
     });
@@ -314,10 +388,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
   VideoPlaybackMetrics _getOrCreateMetrics(int index) {
     return _metricsMap.putIfAbsent(
       index,
-      () => VideoPlaybackMetrics(
-        adId: _videoItems[index].id,
-        index: index,
-      ),
+      () => VideoPlaybackMetrics(adId: _videoItems[index].id, index: index),
     );
   }
 
@@ -393,7 +464,21 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
       });
 
       if (!mounted) {
-        await controller.dispose();
+        try {
+          await controller.pause();
+          await controller.setVolume(0.0);
+          await controller.dispose();
+        } catch (_) {}
+        return null;
+      }
+
+      final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? true;
+      if (_isExiting || !_isRouteActive || !isCurrentRoute) {
+        try {
+          await controller.pause();
+          await controller.setVolume(0.0);
+          await controller.dispose();
+        } catch (_) {}
         return null;
       }
 
@@ -406,7 +491,11 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
       _controllerFutures.remove(index);
 
       // If this controller just finished initializing and is the active index, play it
-      if (index == _currentIndex && mounted) {
+      if (index == _currentIndex &&
+          mounted &&
+          !_isExiting &&
+          _isRouteActive &&
+          isCurrentRoute) {
         controller.play();
         _isPlayingMap[index] = true;
         setState(() {});
@@ -424,8 +513,11 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
   /// Keeps: [N-1 (warm/paused), N (playing), N+1 (pre-warmed), N+2 (pre-warmed)]
   /// Immediately disposes any controllers outside this active window.
   void _syncControllersForIndex(int activeIndex) {
+    if (_isExiting || !_isRouteActive) return;
+
     // 1. Immediately play active controller if ready, or initialize it
     if (_controllers.containsKey(activeIndex)) {
+      _controllers[activeIndex]!.setVolume(1.0);
       _controllers[activeIndex]!.play();
       _isPlayingMap[activeIndex] = true;
     } else {
@@ -451,8 +543,11 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
     final keysToRemove = <int>[];
     _controllers.forEach((idx, ctrl) {
       if (idx < activeIndex - 1 || idx > activeIndex + 2) {
-        ctrl.pause();
-        ctrl.dispose();
+        try {
+          ctrl.pause();
+          ctrl.setVolume(0.0);
+          ctrl.dispose();
+        } catch (_) {}
         keysToRemove.add(idx);
       }
     });
@@ -522,45 +617,47 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => FeedAdDetailScreen(
-          id: item.id,
-          previewItem: item,
-        ),
+        builder: (_) => FeedAdDetailScreen(id: item.id, previewItem: item),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: Stack(
-        children: [
-          // ── Main Video PageView Body ─────────────────────────────────────
-          _VideoFeedBody(
-            isLoading: _isLoading,
-            errorMessage: _errorMessage,
-            videoItems: _videoItems,
-            pageController: _pageController,
-            controllers: _controllers,
-            isPlayingMap: _isPlayingMap,
-            onPageChanged: _onPageChanged,
-            onTogglePlayPause: _togglePlayPause,
-            onNavigateToDetail: _navigateToDetail,
-            onShare: _handleShare,
-            onRetry: _fetchVideoFeed,
-          ),
-
-          // ── Top Bar (Back Button + Title) ────────────────────────────────
-          Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: _VideoFeedTopBar(
-              onBack: () => Navigator.of(context).pop(),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        _handleBackNavigation();
+      },
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: Stack(
+          children: [
+            // ── Main Video PageView Body ─────────────────────────────────────
+            _VideoFeedBody(
+              isLoading: _isLoading,
+              errorMessage: _errorMessage,
+              videoItems: _videoItems,
+              pageController: _pageController,
+              controllers: _controllers,
+              isPlayingMap: _isPlayingMap,
+              onPageChanged: _onPageChanged,
+              onTogglePlayPause: _togglePlayPause,
+              onNavigateToDetail: _navigateToDetail,
+              onShare: _handleShare,
+              onRetry: _fetchVideoFeed,
             ),
-          ),
-        ],
+
+            // ── Top Bar (Back Button + Title) ────────────────────────────────
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: _VideoFeedTopBar(onBack: _handleBackNavigation),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -604,10 +701,7 @@ class _VideoFeedBody extends StatelessWidget {
     }
 
     if (errorMessage != null) {
-      return _VideoFeedErrorView(
-        errorMessage: errorMessage!,
-        onRetry: onRetry,
-      );
+      return _VideoFeedErrorView(errorMessage: errorMessage!, onRetry: onRetry);
     }
 
     if (videoItems.isEmpty) {
@@ -670,9 +764,7 @@ class _VideoFeedPageItem extends StatelessWidget {
         ),
 
         // 2. Readability Gradient Vignette
-        const Positioned.fill(
-          child: _VideoFeedGradientOverlay(),
-        ),
+        const Positioned.fill(child: _VideoFeedGradientOverlay()),
 
         // 3. Bottom Ad Details Overlay (Isolated from video ticks)
         Positioned(
@@ -686,10 +778,7 @@ class _VideoFeedPageItem extends StatelessWidget {
         Positioned(
           right: 16.w,
           bottom: 30.h,
-          child: _VideoFeedSidebar(
-            onViewAd: onViewAd,
-            onShare: onShare,
-          ),
+          child: _VideoFeedSidebar(onViewAd: onViewAd, onShare: onShare),
         ),
       ],
     );
@@ -713,8 +802,9 @@ class _VideoPlayerSurface extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final thumbnailUrl =
-        item.firstImage.isNotEmpty ? ApiUrl.resolveUrl(item.firstImage) : '';
+    final thumbnailUrl = item.firstImage.isNotEmpty
+        ? ApiUrl.resolveUrl(item.firstImage)
+        : '';
 
     return GestureDetector(
       onTap: onTap,
@@ -735,7 +825,11 @@ class _VideoPlayerSurface extends StatelessWidget {
                 errorWidget: (_, __, ___) => Container(
                   color: const Color(0xFF1A1A1A),
                   child: const Center(
-                    child: Icon(Icons.broken_image_rounded, color: Colors.white24, size: 40),
+                    child: Icon(
+                      Icons.broken_image_rounded,
+                      color: Colors.white24,
+                      size: 40,
+                    ),
                   ),
                 ),
               )
@@ -749,7 +843,8 @@ class _VideoPlayerSurface extends StatelessWidget {
                 builder: (context, value, _) {
                   // Ready when initialized and has decoded the first frame
                   final isReady =
-                      value.isInitialized && (value.isPlaying || value.position > Duration.zero);
+                      value.isInitialized &&
+                      (value.isPlaying || value.position > Duration.zero);
 
                   return Stack(
                     fit: StackFit.expand,
@@ -841,9 +936,7 @@ class _VideoFeedTopBar extends StatelessWidget {
                 color: Colors.white,
                 fontSize: 18.sp,
                 fontWeight: FontWeight.bold,
-                shadows: const [
-                  Shadow(color: Colors.black54, blurRadius: 8),
-                ],
+                shadows: const [Shadow(color: Colors.black54, blurRadius: 8)],
               ),
             ),
           ],
@@ -895,10 +988,7 @@ class _VideoFeedOverlayDetails extends StatelessWidget {
       children: [
         if (item.category.isNotEmpty)
           Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: 10.w,
-              vertical: 4.h,
-            ),
+            padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 4.h),
             decoration: BoxDecoration(
               color: AppColors.stepperTextColor.withValues(alpha: 0.9),
               borderRadius: BorderRadius.circular(20.r),
@@ -947,10 +1037,7 @@ class _VideoFeedOverlayDetails extends StatelessWidget {
                   item.location,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 12.sp,
-                  ),
+                  style: TextStyle(color: Colors.white70, fontSize: 12.sp),
                 ),
               ),
             ],
@@ -966,10 +1053,7 @@ class _VideoFeedSidebar extends StatelessWidget {
   final VoidCallback onViewAd;
   final VoidCallback onShare;
 
-  const _VideoFeedSidebar({
-    required this.onViewAd,
-    required this.onShare,
-  });
+  const _VideoFeedSidebar({required this.onViewAd, required this.onShare});
 
   @override
   Widget build(BuildContext context) {
@@ -1093,11 +1177,7 @@ class _VideoFeedErrorView extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            Icons.error_outline_rounded,
-            color: Colors.white70,
-            size: 48.sp,
-          ),
+          Icon(Icons.error_outline_rounded, color: Colors.white70, size: 48.sp),
           SizedBox(height: 12.h),
           Text(
             errorMessage,

@@ -41,20 +41,24 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
 
   @override
   void dispose() {
+    VideoPlayerWidget.pauseAll();
     _tabController.dispose();
     super.dispose();
   }
 
   void _navigateToEdit(BuildContext context, MyAdModel ad) async {
-    final result = await Navigator.of(context, rootNavigator: true).push(
-      MaterialPageRoute(builder: (_) => EditAdScreen(adId: ad.id)),
-    );
+    VideoPlayerWidget.pauseAll();
+    final result = await Navigator.of(
+      context,
+      rootNavigator: true,
+    ).push(MaterialPageRoute(builder: (_) => EditAdScreen(adId: ad.id)));
     if (result == true && context.mounted) {
       context.read<MyAdDetailBloc>().add(FetchMyAdDetail(ad.id));
     }
   }
 
   void _onPromote(BuildContext context, MyAdModel ad) {
+    VideoPlayerWidget.pauseAll();
     Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => PromoteAdScreen(ad: ad)),
@@ -151,8 +155,9 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
   @override
   Widget build(BuildContext context) {
     final ad = widget.ad;
-    final recommendedAdId =
-        ad.id.isNotEmpty ? ad.id : '6a2109c098ab72505f75ba47';
+    final recommendedAdId = ad.id.isNotEmpty
+        ? ad.id
+        : '6a2109c098ab72505f75ba47';
 
     return BlocProvider(
       create: (_) =>
@@ -160,16 +165,16 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
       child: BlocListener<MyAdDetailBloc, MyAdDetailState>(
         listener: (context, state) {
           if (state is MyAdDetailActionSuccess) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.message)));
             if (state.message.toLowerCase().contains('delete')) {
               Navigator.pop(context, true);
             }
           } else if (state is MyAdDetailActionError) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.message)));
           }
         },
         child: Responsive.isTablet(context)
@@ -183,8 +188,9 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                 onShare: () => _onShare(context, ad),
                 onPause: () =>
                     context.read<MyAdDetailBloc>().add(PauseAdEvent(ad.id)),
-                onReactivate: () =>
-                    context.read<MyAdDetailBloc>().add(ReactivateAdEvent(ad.id)),
+                onReactivate: () => context.read<MyAdDetailBloc>().add(
+                  ReactivateAdEvent(ad.id),
+                ),
                 onMarkSold: () =>
                     context.read<MyAdDetailBloc>().add(MarkAdSoldEvent(ad.id)),
                 onDelete: () => _onDelete(context, ad.id),
@@ -201,8 +207,9 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                 onShare: () => _onShare(context, ad),
                 onPause: () =>
                     context.read<MyAdDetailBloc>().add(PauseAdEvent(ad.id)),
-                onReactivate: () =>
-                    context.read<MyAdDetailBloc>().add(ReactivateAdEvent(ad.id)),
+                onReactivate: () => context.read<MyAdDetailBloc>().add(
+                  ReactivateAdEvent(ad.id),
+                ),
                 onMarkSold: () =>
                     context.read<MyAdDetailBloc>().add(MarkAdSoldEvent(ad.id)),
                 onDelete: () => _onDelete(context, ad.id),

@@ -78,6 +78,7 @@ class InboxListView extends StatelessWidget {
             }
 
             final inboxes = allInboxes.where((inbox) {
+              if (inbox.lastMessage.trim().isEmpty) return false;
               if (myUserId.isEmpty) return true;
               final isSelling = inbox.sellerId == myUserId;
               if (selectedTabIndex == 1) return !isSelling; // Buying

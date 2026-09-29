@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:developer';
+
 import 'package:intl/intl.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/shared_pref.dart';
@@ -16,6 +18,8 @@ import 'package:cell_it/features/chat/presentation/bloc/room_bloc/room_state.dar
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_bloc.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_event.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_state.dart';
+import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_bloc.dart';
+import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_event.dart';
 import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 import 'package:cell_it/features/report/presentation/bloc/report_bloc.dart';
 import 'package:flutter/material.dart';
@@ -133,9 +137,14 @@ class _ConversationViewState extends State<ConversationView> {
   }
 
   void _handleBackNavigation(BuildContext ctx) {
-    if (Navigator.canPop(ctx)) {
-      Navigator.pop(ctx);
-    } else {
+    final roomState = context.read<RoomBloc>().state;
+    final bool hasMessages =
+        roomState is RoomLoaded && roomState.messages.isNotEmpty;
+
+    if (hasMessages) {
+      if (widget.isEmbedded) {
+        return;
+      }
       Navigator.pushAndRemoveUntil(
         ctx,
         MaterialPageRoute(
@@ -143,6 +152,18 @@ class _ConversationViewState extends State<ConversationView> {
         ),
         (route) => false,
       );
+    } else {
+      if (Navigator.canPop(ctx)) {
+        Navigator.pop(ctx);
+      } else {
+        Navigator.pushAndRemoveUntil(
+          ctx,
+          MaterialPageRoute(
+            builder: (_) => const MainNavigationScreen(initialIndex: 1),
+          ),
+          (route) => false,
+        );
+      }
     }
   }
 
@@ -150,7 +171,7 @@ class _ConversationViewState extends State<ConversationView> {
   Widget build(BuildContext context) {
     return DismissKeyboard(
       child: PopScope(
-        canPop: true,
+        canPop: false,
         onPopInvokedWithResult: (didPop, result) {
           if (didPop) return;
           _handleBackNavigation(context);
@@ -296,27 +317,41 @@ class _ConversationViewState extends State<ConversationView> {
               } else if (state is RoomLoaded) {
                 return BlocBuilder<FeedAdBloc, FeedAdState>(
                   builder: (context, feedState) {
-                    bool isSeller = false;
-                    if (feedState is FeedAdLoaded) {
-                      isSeller = feedState.seller.sellerId == _currentUserId;
-                    }
-
                     final messages = state.messages.where((msg) {
-                      final isOffer =
-                          msg.messageType == 'offer' ||
-                          msg.message.startsWith('[Offer:');
-                      if (isOffer && isSeller) {
-                        return false;
-                      }
+                      final isStructuredOffer = msg.message.startsWith(
+                        '[Offer:',
+                      );
+                      if (isStructuredOffer) return true;
 
-                      if (msg.messageType == 'offer' &&
-                          !msg.message.startsWith('[Offer:')) {
-                        return false;
-                      }
                       final textLower = msg.message.toLowerCase();
-                      if (textLower.startsWith('sent an offer:') ||
-                          textLower.startsWith('received an offer:')) {
-                        return false;
+                      final isBackendOfferText =
+                          msg.messageType == 'offer' ||
+                          textLower.startsWith('sent an offer:') ||
+                          textLower.startsWith('received an offer:');
+
+                      if (isBackendOfferText) {
+                        // Extract the numeric amount from this backend text message
+                        final amountMatch = RegExp(
+                          r'[\d,]+',
+                        ).firstMatch(msg.message);
+                        final backendAmount = amountMatch
+                            ?.group(0)
+                            ?.replaceAll(',', '');
+
+                        // Only suppress if a structured [Offer:] bubble with the same amount already exists
+                        if (backendAmount != null && backendAmount.isNotEmpty) {
+                          final hasPairedStructured = state.messages.any((m) {
+                            if (!m.message.startsWith('[Offer:')) return false;
+                            final structuredAmountMatch = RegExp(
+                              r'[\d,]+',
+                            ).firstMatch(m.message);
+                            final structuredAmount = structuredAmountMatch
+                                ?.group(0)
+                                ?.replaceAll(',', '');
+                            return structuredAmount == backendAmount;
+                          });
+                          if (hasPairedStructured) return false;
+                        }
                       }
                       return true;
                     }).toList();
@@ -373,9 +408,14 @@ class _ConversationViewState extends State<ConversationView> {
                                   final isImage = msg.messageType == 'image';
                                   final isLocation =
                                       msg.messageType == 'location';
-                                  final isOffer = msg.message.startsWith(
-                                    '[Offer:',
-                                  );
+                                  final textLower = msg.message.toLowerCase();
+                                  final isOffer =
+                                      msg.message.startsWith('[Offer:') ||
+                                      msg.messageType == 'offer' ||
+                                      textLower.startsWith('sent an offer:') ||
+                                      textLower.startsWith(
+                                        'received an offer:',
+                                      );
 
                                   String? audioDuration;
                                   String? audioPath;
@@ -387,9 +427,14 @@ class _ConversationViewState extends State<ConversationView> {
                                   if (msg.messageType == 'audio') {
                                     if (msg.mediaUrl != null &&
                                         msg.mediaUrl!.startsWith('local:')) {
-                                      audioPath = msg.mediaUrl!.replaceFirst('local:', '');
+                                      audioPath = msg.mediaUrl!.replaceFirst(
+                                        'local:',
+                                        '',
+                                      );
                                     } else {
-                                      audioPath = ApiUrl.resolveUrl(msg.mediaUrl);
+                                      audioPath = ApiUrl.resolveUrl(
+                                        msg.mediaUrl,
+                                      );
                                     }
                                   } else if (msg.message.startsWith(
                                     '[Audio:',
@@ -414,16 +459,59 @@ class _ConversationViewState extends State<ConversationView> {
                                         ? msg.mediaUrl!
                                         : ApiUrl.resolveUrl(msg.mediaUrl);
                                   } else if (isOffer) {
-                                    final content = msg.message.substring(
-                                      7,
-                                      msg.message.length - 1,
-                                    );
-                                    final parts = content.split(':');
-                                    if (parts.isNotEmpty)
-                                      offerAmount = parts[0];
-                                    if (parts.length > 1)
-                                      originalPrice = parts[1];
-                                    if (parts.length > 2) percentage = parts[2];
+                                    if (msg.message.startsWith('[Offer:')) {
+                                      final content = msg.message.substring(
+                                        7,
+                                        msg.message.length - 1,
+                                      );
+                                      final parts = content.split(':');
+                                      if (parts.isNotEmpty) {
+                                        offerAmount = parts[0].replaceFirst(
+                                          RegExp(r'^Rs\s*'),
+                                          '',
+                                        );
+                                      }
+                                      if (parts.length > 1) {
+                                        originalPrice = parts[1];
+                                      }
+                                      if (parts.length > 2) {
+                                        percentage = parts[2];
+                                      }
+                                    } else {
+                                      final match = RegExp(
+                                        r'[\d,]+',
+                                      ).firstMatch(msg.message);
+                                      offerAmount =
+                                          (match != null
+                                                  ? match.group(0)
+                                                  : msg.message)
+                                              ?.replaceFirst(
+                                                RegExp(r'^Rs\s*'),
+                                                '',
+                                              );
+                                      if (feedState is FeedAdLoaded) {
+                                        final askingPrice = feedState
+                                            .ad
+                                            .aiAnalysis
+                                            .estimatedMarketPrice;
+                                        if (askingPrice > 0) {
+                                          originalPrice ??=
+                                              'Rs ${feedState.ad.displayPrice}';
+                                          final cleanOffer = num.tryParse(
+                                            offerAmount?.replaceAll(',', '') ??
+                                                '',
+                                          );
+                                          if (cleanOffer != null &&
+                                              cleanOffer > 0) {
+                                            final pct =
+                                                ((cleanOffer / askingPrice) *
+                                                        100)
+                                                    .round();
+                                            percentage ??= '$pct%';
+                                          }
+                                        }
+                                      }
+                                    }
                                   }
 
                                   final chatMsgData = ChatMessageData(
@@ -544,10 +632,15 @@ class _ConversationViewState extends State<ConversationView> {
     if (state is RoomLoaded && state.messages.isNotEmpty) {
       final currentId = _getCurrentUserId();
       final otherMsg = state.messages.firstWhere(
-        (msg) => msg.senderId != currentId && msg.senderName != null && msg.senderName!.isNotEmpty,
+        (msg) =>
+            msg.senderId != currentId &&
+            msg.senderName != null &&
+            msg.senderName!.isNotEmpty,
         orElse: () => state.messages.first,
       );
-      if (otherMsg.senderId != currentId && otherMsg.senderName != null && otherMsg.senderName!.isNotEmpty) {
+      if (otherMsg.senderId != currentId &&
+          otherMsg.senderName != null &&
+          otherMsg.senderName!.isNotEmpty) {
         finalSellerName = otherMsg.senderName!;
       }
     }
@@ -572,7 +665,11 @@ class _ConversationViewState extends State<ConversationView> {
       leading: widget.isEmbedded
           ? null
           : IconButton(
-              icon: Image.asset(AppImages.arrowleft, height: isTablet ? 24.sp : 24.sp, width: isTablet ? 24.sp : 24),
+              icon: Image.asset(
+                AppImages.arrowleft,
+                height: isTablet ? 24.sp : 24.sp,
+                width: isTablet ? 24.sp : 24,
+              ),
               onPressed: () {
                 _handleBackNavigation(context);
               },
@@ -679,55 +776,65 @@ class _ConversationViewState extends State<ConversationView> {
       ),
       actions: [
         IconButton(
-                icon: const Icon(Icons.more_vert, color: AppColors.dotsColor),
-                onPressed: () {
-                  final bloc = context.read<RoomBloc>();
-                  final roomState = bloc.state;
-                  final roomId = roomState is RoomLoaded
-                      ? roomState.roomId
-                      : '';
+          icon: const Icon(Icons.more_vert, color: AppColors.dotsColor),
+          onPressed: () {
+            final bloc = context.read<RoomBloc>();
+            final roomState = bloc.state;
+            final roomId = roomState is RoomLoaded ? roomState.roomId : '';
 
-                  final reportBloc = context.read<ReportBloc>();
-                  showModalBottomSheet(
-                    context: context,
-                    isScrollControlled: true,
-                    backgroundColor: Colors.transparent,
-                    builder: (sheetCtx) => BlocProvider.value(
-                      value: reportBloc,
-                      child: MessageOptionsBottomSheet(
-                        otherUserId: widget.otherUserId ?? '',
-                        onDeleteChat: () {
-                          if (roomId.isEmpty) return;
-                          bloc.add(
-                            DeleteRoomRequested(
-                              roomId: roomId,
-                              onComplete: (success) {
-                                if (success && context.mounted) {
-                                  Navigator.pop(context);
-                                } else if (!success && context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text('Failed to delete chat.'),
-                                    ),
-                                  );
-                                }
-                              },
-                            ),
-                          );
-                        },
-                        onBlockUser: (userId) {
-                          bloc.add(
-                            BlockUserRequested(
-                              userIdToBlock: userId,
-                              onComplete: (success) {},
-                            ),
-                          );
+            final reportBloc = context.read<ReportBloc>();
+            showModalBottomSheet(
+              context: context,
+              isScrollControlled: true,
+              backgroundColor: Colors.transparent,
+              builder: (sheetCtx) => BlocProvider.value(
+                value: reportBloc,
+                child: MessageOptionsBottomSheet(
+                  otherUserId: widget.otherUserId ?? '',
+                  onDeleteChat: () {
+                    if (roomId.isEmpty) return;
+                    try {
+                      context.read<InboxBloc>().add(
+                        DeleteInboxRoomRequested(roomId: roomId),
+                      );
+                    } catch (_) {}
+                    bloc.add(
+                      DeleteRoomRequested(
+                        roomId: roomId,
+                        onComplete: (success) {
+                          if (success && context.mounted) {
+                            Navigator.pushAndRemoveUntil(
+                              context,
+                              MaterialPageRoute(
+                                builder: (_) =>
+                                    const MainNavigationScreen(initialIndex: 1),
+                              ),
+                              (route) => false,
+                            );
+                          } else if (!success && context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              const SnackBar(
+                                content: Text('Failed to delete chat.'),
+                              ),
+                            );
+                          }
                         },
                       ),
-                    ), // closes BlocProvider.value
-                  ); // closes showModalBottomSheet
-                },
-              ),
+                    );
+                  },
+                  onBlockUser: (userId) {
+                    bloc.add(
+                      BlockUserRequested(
+                        userIdToBlock: userId,
+                        onComplete: (success) {},
+                      ),
+                    );
+                  },
+                ),
+              ), // closes BlocProvider.value
+            ); // closes showModalBottomSheet
+          },
+        ),
       ],
     );
   }
@@ -753,12 +860,24 @@ class _ConversationViewState extends State<ConversationView> {
               isDestructive: true,
               onYes: () {
                 if (roomId.isEmpty) return;
+                try {
+                  context.read<InboxBloc>().add(
+                    DeleteInboxRoomRequested(roomId: roomId),
+                  );
+                } catch (_) {}
                 bloc.add(
                   DeleteRoomRequested(
                     roomId: roomId,
                     onComplete: (success) {
                       if (success && context.mounted) {
-                        Navigator.pop(context);
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) =>
+                                const MainNavigationScreen(initialIndex: 1),
+                          ),
+                          (route) => false,
+                        );
                       } else if (!success && context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
                           const SnackBar(
@@ -774,16 +893,16 @@ class _ConversationViewState extends State<ConversationView> {
           );
         } else if (value == 1) {
           showModalBottomSheet(
-              context: context,
-              isScrollControlled: true,
-              backgroundColor: Colors.transparent,
-              builder: (context) => BlocProvider.value(
-                value: reportBloc,
-                child: ReportUserBottomSheet(
-                  otherUserId: widget.otherUserId ?? '',
-                ),
+            context: context,
+            isScrollControlled: true,
+            backgroundColor: Colors.transparent,
+            builder: (context) => BlocProvider.value(
+              value: reportBloc,
+              child: ReportUserBottomSheet(
+                otherUserId: widget.otherUserId ?? '',
               ),
-            );
+            ),
+          );
         } else if (value == 2) {
           showDialog(
             context: context,

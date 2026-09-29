@@ -10,13 +10,13 @@ class ConditionBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 4.sp),
+      padding: EdgeInsets.symmetric(horizontal: 6.5.sp, vertical: 4.5.sp),
       decoration: BoxDecoration(
         color: AppColors.stepperTextColor,
-        borderRadius: BorderRadius.circular(20.r),
+        borderRadius: BorderRadius.circular(999.r),
       ),
       child: Text(
-        condition,
+        condition.toUpperCase(),
         style: AppTextStyles.cardText1.copyWith(
           color: AppColors.whiteColor,
           fontSize: 8.sp,

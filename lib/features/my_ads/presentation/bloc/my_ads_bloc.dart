@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'my_ads_event.dart';
 import 'my_ads_state.dart';

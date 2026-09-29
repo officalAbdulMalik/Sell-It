@@ -4,9 +4,12 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/chat/presentation/pages/conversation_screen.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_bloc.dart';
+import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_event.dart';
 
 class ThreadItemData {
   final String adId;
@@ -167,7 +170,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                         ),
                       ],
                     ),
-                  //  SizedBox(height: 4.sp),
+                    //  SizedBox(height: 4.sp),
                     Text(
                       data.priceAndCategory,
                       style: AppTextStyles.title3.copyWith(
@@ -205,16 +208,26 @@ class GroupedChatItemWidget extends StatelessWidget {
                         thread.otherUserId,
                       );
                     } else {
-                      Navigator.of(context, rootNavigator: true).push(
-                        MaterialPageRoute(
-                          builder: (context) => ConversationScreen(
-                            adId: thread.adId,
-                            sellerName: thread.userName,
-                            roomId: thread.roomId,
-                            otherUserId: thread.otherUserId,
-                          ),
-                        ),
-                      );
+                      Navigator.of(context, rootNavigator: true)
+                          .push(
+                            MaterialPageRoute(
+                              builder: (context) => ConversationScreen(
+                                adId: thread.adId,
+                                sellerName: thread.userName,
+                                roomId: thread.roomId,
+                                otherUserId: thread.otherUserId,
+                              ),
+                            ),
+                          )
+                          .then((_) {
+                            if (context.mounted) {
+                              try {
+                                context.read<InboxBloc>().add(
+                                  GetInboxRequested(isSilent: true),
+                                );
+                              } catch (_) {}
+                            }
+                          });
                     }
                   },
                   child: Row(
@@ -320,9 +333,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                               ),
                             )
                           else
-                            SizedBox(
-                              height: isTablet ? 20.sp : 20.sp,
-                            ),
+                            SizedBox(height: isTablet ? 20.sp : 20.sp),
                         ],
                       ),
                     ],

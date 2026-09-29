@@ -10,6 +10,20 @@ import 'inbox_state.dart';
 class InboxBloc extends Bloc<InboxEvent, InboxState> {
   InboxBloc() : super(InboxInitial()) {
     on<GetInboxRequested>(_onGetInboxRequested);
+    on<DeleteInboxRoomRequested>(_onDeleteInboxRoom);
+  }
+
+  void _onDeleteInboxRoom(
+    DeleteInboxRoomRequested event,
+    Emitter<InboxState> emit,
+  ) {
+    if (state is InboxLoaded) {
+      final currentList = (state as InboxLoaded).inboxList;
+      final updatedList = currentList
+          .where((chat) => chat.id != event.roomId && chat.adId != event.roomId)
+          .toList();
+      emit(InboxLoaded(inboxList: updatedList));
+    }
   }
 
   Future<void> _onGetInboxRequested(

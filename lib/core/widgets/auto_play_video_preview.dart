@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/routes/route_observer.dart';
 import 'package:cell_it/core/services/video_cache_manager.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
@@ -17,16 +18,27 @@ class AutoPlayVideoPreview extends StatefulWidget {
     this.fit = BoxFit.cover,
   });
 
+  static final Set<_AutoPlayVideoPreviewState> _activeInstances = {};
+
+  static void pauseAll() {
+    for (final state in _activeInstances) {
+      state._pause();
+    }
+  }
+
   @override
   State<AutoPlayVideoPreview> createState() => _AutoPlayVideoPreviewState();
 }
 
-class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
+class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview>
+    with RouteAware, WidgetsBindingObserver {
   VideoPlayerController? _videoController;
   bool _isVideoInitialized = false;
   bool _isVisible = false;
   bool _isHolding = false;
   bool _isInitializing = false;
+  bool _isRouteActive = true;
+  ModalRoute<dynamic>? _subscribedRoute;
 
   bool get _isControllerValid {
     if (_videoController == null) return false;
@@ -38,7 +50,68 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
   }
 
   @override
+  void initState() {
+    super.initState();
+    AutoPlayVideoPreview._activeInstances.add(this);
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final modalRoute = ModalRoute.of(context);
+    if (modalRoute != _subscribedRoute) {
+      if (_subscribedRoute != null) {
+        routeObserver.unsubscribe(this);
+      }
+      _subscribedRoute = modalRoute;
+      if (modalRoute != null) {
+        routeObserver.subscribe(this, modalRoute);
+      }
+    }
+  }
+
+  @override
+  void didPushNext() {
+    _isRouteActive = false;
+    _pause();
+  }
+
+  @override
+  void didPopNext() {
+    _isRouteActive = true;
+    _checkPlayState();
+  }
+
+  @override
+  void didPop() {
+    _isRouteActive = false;
+    _pause();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed) {
+      _pause();
+    } else if (state == AppLifecycleState.resumed && _isRouteActive) {
+      _checkPlayState();
+    }
+  }
+
+  void _pause() {
+    try {
+      _videoController?.pause();
+    } catch (_) {}
+  }
+
+  @override
   void dispose() {
+    AutoPlayVideoPreview._activeInstances.remove(this);
+    if (_subscribedRoute != null) {
+      routeObserver.unsubscribe(this);
+      _subscribedRoute = null;
+    }
+    WidgetsBinding.instance.removeObserver(this);
     _releaseController();
     super.dispose();
   }
@@ -56,9 +129,9 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
   }
 
   void _checkPlayState() {
-    if (widget.videoUrl.isEmpty || !mounted) return;
+    if (widget.videoUrl.isEmpty || !mounted || !_isRouteActive) return;
 
-    bool shouldPlay = _isVisible || _isHolding;
+    bool shouldPlay = (_isVisible || _isHolding) && _isRouteActive;
 
     if (shouldPlay) {
       if ((_videoController == null || !_isControllerValid) &&
@@ -88,9 +161,10 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
               });
               try {
                 _videoController?.setLooping(true);
-                if (_isVisible || _isHolding) {
+                if ((_isVisible || _isHolding) && _isRouteActive) {
                   _videoController?.setVolume(0.0).then((_) {
                     if (mounted &&
+                        _isRouteActive &&
                         _isControllerValid &&
                         (_isVisible || _isHolding)) {
                       _videoController?.play();
@@ -109,7 +183,10 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
       } else if (_isVideoInitialized && _isControllerValid) {
         try {
           _videoController?.setVolume(0.0).then((_) {
-            if (mounted && _isControllerValid && (_isVisible || _isHolding)) {
+            if (mounted &&
+                _isRouteActive &&
+                _isControllerValid &&
+                (_isVisible || _isHolding)) {
               _videoController?.play();
             }
           }).catchError((_) {});
@@ -196,3 +273,4 @@ class _AutoPlayVideoPreviewState extends State<AutoPlayVideoPreview> {
     );
   }
 }
+

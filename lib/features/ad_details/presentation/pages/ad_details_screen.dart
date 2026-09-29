@@ -9,6 +9,7 @@ import 'package:cell_it/core/widgets/bottom_sheets/auth_login_bottom_sheet.dart'
 import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_barrel.dart';
+import 'package:cell_it/features/create_ad/presentation/widgets/app_video_player.dart';
 
 class SpecificAdsScreen extends StatefulWidget {
   final HomeProductData product;
@@ -31,6 +32,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
   }
 
   void _onChatTapped(BuildContext context) {
+    AppVideoPlayer.pauseAll();
     MarketplaceAnalyticsService().trackInteraction(widget.product.id, 'chat');
     AuthGate.check(context, () {
       final profileState = context.read<ProfileBloc>().state;
@@ -121,6 +123,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
 
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (!context.mounted) return;
+              AppVideoPlayer.pauseAll();
               Navigator.of(context, rootNavigator: true).push(
                 MaterialPageRoute(
                   builder: (_) => ConversationScreen(

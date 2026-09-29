@@ -18,6 +18,7 @@ import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/tab_ba
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/analytics_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/overview_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/details_tab.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/video_player_widget.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/photos_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/bottom_sheet_option.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_screen.dart';
@@ -189,11 +190,9 @@ class StandardLayout extends StatelessWidget {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
     return PopScope(
-      canPop: false,
+      canPop: true,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) {
-          Navigator.pop(context, true);
-        }
+        VideoPlayerWidget.pauseAll();
       },
       child: Scaffold(
         backgroundColor: AppColors.bgColor,
@@ -212,7 +211,10 @@ class StandardLayout extends StatelessWidget {
                   backgroundColor: AppColors.whiteColor,
                   elevation: 0,
                   leading: GestureDetector(
-                    onTap: () => Navigator.pop(context, true),
+                    onTap: () {
+                      VideoPlayerWidget.pauseAll();
+                      Navigator.pop(context, false);
+                    },
                     child: Icon(
                       Icons.arrow_back,
                       size: 24.sp,

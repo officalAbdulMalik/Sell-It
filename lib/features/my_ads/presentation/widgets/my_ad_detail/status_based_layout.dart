@@ -16,6 +16,7 @@ import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/condit
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/rejected_overview_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/details_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/photos_tab.dart';
+import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/video_player_widget.dart';
 
 class StatusBasedLayout extends StatelessWidget {
   final MyAdModel ad;
@@ -43,11 +44,9 @@ class StatusBasedLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return PopScope(
-      canPop: false,
+      canPop: true,
       onPopInvokedWithResult: (didPop, result) {
-        if (!didPop) {
-          Navigator.pop(context, true);
-        }
+        VideoPlayerWidget.pauseAll();
       },
       child: Scaffold(
         backgroundColor: AppColors.bgColor, // #F8FAFC
@@ -57,7 +56,10 @@ class StatusBasedLayout extends StatelessWidget {
           scrolledUnderElevation: 0,
           leading: IconButton(
             icon: Icon(Icons.arrow_back, color: AppColors.titleTextColor),
-            onPressed: () => Navigator.pop(context, true),
+            onPressed: () {
+              VideoPlayerWidget.pauseAll();
+              Navigator.pop(context, false);
+            },
           ),
           actions: [
             AppBarAction(

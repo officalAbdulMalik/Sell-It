@@ -1,3 +1,4 @@
+import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -7,6 +8,7 @@ class TabInfoBanner extends StatelessWidget {
   final String message;
   final Color bgColor;
   final Color textColor;
+  final Color? imageColor;
 
   const TabInfoBanner({
     super.key,
@@ -14,6 +16,7 @@ class TabInfoBanner extends StatelessWidget {
     required this.message,
     required this.bgColor,
     required this.textColor,
+    this.imageColor,
   });
 
   @override
@@ -27,17 +30,21 @@ class TabInfoBanner extends StatelessWidget {
         // border: Border.all(color: borderColor, width: 1),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Image.asset(imagePath, height: 16.sp, width: 16.sp),
+          Image.asset(
+            imagePath,
+            height: 16.sp,
+            width: 16.sp,
+            color: imageColor,
+          ),
           SizedBox(width: 8.sp),
           Expanded(
             child: Text(
               message,
-              style: AppTextStyles.descriptions.copyWith(
+              style: AppTextStyles.bodyMedium17.copyWith(
                 color: textColor,
                 fontSize: 12.sp,
-                fontWeight: FontWeight.w500,
               ),
             ),
           ),

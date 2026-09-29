@@ -12,6 +12,7 @@ export 'tab_bar_delegate.dart';
 export 'my_ad_info_card.dart';
 export 'my_ad_tablet_options_menu.dart';
 export 'my_ad_options_bottom_sheet.dart';
+export 'video_player_widget.dart';
 
 // Views
 export 'mobile/mobile_my_ad_detail_view.dart';

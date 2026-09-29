@@ -55,9 +55,7 @@ class AppVideoPlayer extends StatefulWidget {
     this.autoResumeOnPop = false,
     this.externalController,
   }) : assert(
-         externalController != null ||
-             videoPath != null ||
-             videoUrl != null,
+         externalController != null || videoPath != null || videoUrl != null,
          'Provide either externalController, videoPath or videoUrl',
        );
 
@@ -66,6 +64,7 @@ class AppVideoPlayer extends StatefulWidget {
   /// Immediately pauses all active AppVideoPlayer instances across the app.
   static void pauseAll() {
     for (final state in _activeInstances) {
+      state._autoPlaySuppressed = true;
       state.pause();
     }
   }
@@ -83,6 +82,8 @@ class _AppVideoPlayerState extends State<AppVideoPlayer>
   bool _isExternal = false;
   bool _isTransitioningToFullscreen = false;
   bool _wasPlayingBeforeRoute = false;
+  bool _isRouteActive = true;
+  bool _autoPlaySuppressed = false;
   ModalRoute<dynamic>? _subscribedRoute;
 
   // Cached controller-state snapshots used to throttle rebuilds.
@@ -164,8 +165,14 @@ class _AppVideoPlayerState extends State<AppVideoPlayer>
     _isError = false;
     controller.addListener(_onControllerUpdate);
     if (mounted) setState(() {});
-    // If it's ready but not yet playing, start it.
-    if (_isInitialized && widget.autoPlay && !controller.value.isPlaying) {
+    // If it's ready but not yet playing, start it only if route is active.
+    final bool isTopRoute = ModalRoute.of(context)?.isCurrent ?? true;
+    if (_isInitialized &&
+        widget.autoPlay &&
+        _isRouteActive &&
+        isTopRoute &&
+        !_autoPlaySuppressed &&
+        !controller.value.isPlaying) {
       controller.play();
     }
   }
@@ -214,13 +221,17 @@ class _AppVideoPlayerState extends State<AppVideoPlayer>
       // Keep UI in sync when position/playing state changes
       _controller!.addListener(_onControllerUpdate);
 
-      // Mount the VideoPlayer texture surface first to prevent re-binding stutter
-      if (mounted) {
-        setState(() => _isInitialized = true);
-      }
+      if (!mounted) return;
 
-      // Start playback after the texture is mounted
-      if (widget.autoPlay && mounted) {
+      // Mount the VideoPlayer texture surface first to prevent re-binding stutter
+      setState(() => _isInitialized = true);
+
+      // Start playback after the texture is mounted only if the screen is actively in the foreground
+      final bool isTopRoute = ModalRoute.of(context)?.isCurrent ?? true;
+      if (widget.autoPlay &&
+          _isRouteActive &&
+          isTopRoute &&
+          !_autoPlaySuppressed) {
         _controller!.play();
       }
     } catch (_) {
@@ -251,7 +262,7 @@ class _AppVideoPlayerState extends State<AppVideoPlayer>
   void _togglePlay() {
     if (_controller == null) return;
     try {
-      _controller!.value.isPlaying ? _controller!.pause() : _controller!.play();
+      _controller!.value.isPlaying ? pause() : play();
     } catch (_) {}
   }
 
@@ -293,6 +304,8 @@ class _AppVideoPlayerState extends State<AppVideoPlayer>
   void didPushNext() {
     // Another route was pushed over this screen (e.g. Chat thread, Seller profile).
     if (_isTransitioningToFullscreen) return;
+    _isRouteActive = false;
+    _autoPlaySuppressed = true;
     _wasPlayingBeforeRoute = _controller?.value.isPlaying ?? false;
     pause();
   }
@@ -301,6 +314,8 @@ class _AppVideoPlayerState extends State<AppVideoPlayer>
   void didPopNext() {
     // Returned to this screen from a pushed route.
     if (_isTransitioningToFullscreen) return;
+    _isRouteActive = true;
+    _autoPlaySuppressed = false;
     if (widget.autoResumeOnPop && _wasPlayingBeforeRoute) {
       play();
     }
@@ -317,6 +332,7 @@ class _AppVideoPlayerState extends State<AppVideoPlayer>
   }
 
   void pause() {
+    _autoPlaySuppressed = true;
     try {
       if (_controller != null && _controller!.value.isPlaying) {
         _controller!.pause();
@@ -325,6 +341,7 @@ class _AppVideoPlayerState extends State<AppVideoPlayer>
   }
 
   void play() {
+    _autoPlaySuppressed = false;
     try {
       if (_controller != null && !_controller!.value.isPlaying) {
         _controller!.play();
@@ -409,9 +426,8 @@ class _LoadingPlaceholder extends StatelessWidget {
                 ? CachedNetworkImage(
                     imageUrl: resolvedUrl,
                     fit: BoxFit.cover,
-                    placeholder: (context, url) => Container(
-                      color: AppColors.bgColor,
-                    ),
+                    placeholder: (context, url) =>
+                        Container(color: AppColors.bgColor),
                     errorWidget: (context, url, error) => Container(
                       color: AppColors.blackColor.withValues(alpha: 0.1),
                     ),
@@ -585,7 +601,8 @@ class _PlayerBody extends StatelessWidget {
             right: 10.sp,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () {}, // Prevent taps in controls area from triggering video toggle
+              onTap:
+                  () {}, // Prevent taps in controls area from triggering video toggle
               child: ValueListenableBuilder<VideoPlayerValue>(
                 valueListenable: controller,
                 builder: (context, value, _) {
@@ -593,7 +610,7 @@ class _PlayerBody extends StatelessWidget {
                   final duration = value.duration;
                   final progress = duration.inMilliseconds > 0
                       ? (position.inMilliseconds / duration.inMilliseconds)
-                          .clamp(0.0, 1.0)
+                            .clamp(0.0, 1.0)
                       : 0.0;
 
                   return Column(
@@ -616,9 +633,7 @@ class _PlayerBody extends StatelessWidget {
                           SizedBox(width: 7.sp),
                           GestureDetector(
                             onTap: () {
-                              controller.setVolume(
-                                value.volume > 0 ? 0 : 1,
-                              );
+                              controller.setVolume(value.volume > 0 ? 0 : 1);
                             },
                             child: Icon(
                               value.volume > 0
@@ -739,7 +754,8 @@ class _SeekBarState extends State<_SeekBar> {
       onHorizontalDragUpdate: _onDragUpdate,
       onHorizontalDragEnd: _onDragEnd,
       onTapDown: (details) => _seekToPosition(details.localPosition),
-      onTap: () {}, // Absorbs tap completely so background video never toggles pause
+      onTap:
+          () {}, // Absorbs tap completely so background video never toggles pause
       child: SizedBox(
         height: 24.sp, // generous touch target
         child: Stack(

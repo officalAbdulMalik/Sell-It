@@ -90,22 +90,16 @@ class MobileMyAdsView extends StatelessWidget {
           ),
         ),
 
-        SliverToBoxAdapter(
-          child: SizedBox(height: 20.sp),
-        ),
+        SliverToBoxAdapter(child: SizedBox(height: 20.sp)),
 
         // ── Overview section ─────────────────────────────────────
         SliverToBoxAdapter(
           child: state is MyAdsLoaded && (state as MyAdsLoaded).overview != null
-              ? MyAdsOverviewSection(
-                  overview: (state as MyAdsLoaded).overview,
-                )
+              ? MyAdsOverviewSection(overview: (state as MyAdsLoaded).overview)
               : const MyAdsOverviewSection(),
         ),
 
-        SliverToBoxAdapter(
-          child: SizedBox(height: 15.sp),
-        ),
+        SliverToBoxAdapter(child: SizedBox(height: 15.sp)),
 
         // ── Filter tabs ──────────────────────────────────────────
         SliverToBoxAdapter(
@@ -119,9 +113,7 @@ class MobileMyAdsView extends StatelessWidget {
           ),
         ),
 
-        SliverToBoxAdapter(
-          child: SizedBox(height: 18.sp),
-        ),
+        SliverToBoxAdapter(child: SizedBox(height: 18.sp)),
 
         // ── Search bar ───────────────────────────────────────────
         SliverToBoxAdapter(
@@ -138,12 +130,13 @@ class MobileMyAdsView extends StatelessWidget {
         SliverToBoxAdapter(child: SizedBox(height: 10.sp)),
 
         // ── Contextual tab banner (Pending / Rejected) ──────────────────
-        if (currentTab == 'Pending') ...[
+        if (currentTab == 'Pending' && filteredAds.isNotEmpty) ...[
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(20.sp, 0, 20.sp, 14.sp),
               child: const TabInfoBanner(
-                imagePath: AppImages.accountIcon,
+                imagePath: AppImages.authinfo,
+                imageColor: AppColors.orangeColor,
                 message:
                     'Ads are reviewed within 2–6 hours. You\'ll get a notification when approved.',
                 bgColor: AppColors.bannerColor,
@@ -151,16 +144,16 @@ class MobileMyAdsView extends StatelessWidget {
               ),
             ),
           ),
-        ] else if (currentTab == 'Rejected') ...[
+        ] else if (currentTab == 'Rejected' && filteredAds.isNotEmpty) ...[
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(20.sp, 0, 20.sp, 14.sp),
               child: const TabInfoBanner(
-                imagePath: AppImages.ai,
+                imagePath: AppImages.violation,
                 message:
                     'Fix the issues below and resubmit. Ads not resubmitted within 30 days will be archived.',
                 bgColor: AppColors.bannerColor1,
-                textColor: AppColors.redColor,
+                textColor: AppColors.redColor1,
               ),
             ),
           ),
@@ -174,24 +167,18 @@ class MobileMyAdsView extends StatelessWidget {
             hasScrollBody: false,
             child: MyAdsErrorView(
               message: (state as MyAdsFailure).message,
-              onRetry: () =>
-                  context.read<MyAdsBloc>().add(GetMyAdsRequested()),
+              onRetry: () => context.read<MyAdsBloc>().add(GetMyAdsRequested()),
             ),
           )
         else if (state is MyAdsLoaded) ...[
           if (filteredAds.isEmpty)
             SliverFillRemaining(
               hasScrollBody: false,
-              child: MyAdsEmptyView(
-                tab: currentTab,
-              ),
+              child: MyAdsEmptyView(tab: currentTab),
             )
           else
             SliverPadding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 20.sp,
-                vertical: 4.sp,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 4.sp),
               sliver: SliverList(
                 delegate: SliverChildBuilderDelegate(
                   (_, i) => MyAdCard(ad: filteredAds[i]),

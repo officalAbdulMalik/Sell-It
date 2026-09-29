@@ -322,7 +322,7 @@ class ChatMessageWidget extends StatelessWidget {
         ),
         SizedBox(height: 2.sp),
         Text(
-          'Listed at ${message.originalPrice ?? 'Rs 450'} · ${message.percentage} of asking',
+          'Listed at ${message.originalPrice ?? 'Asking Price'}${message.percentage != null && message.percentage!.isNotEmpty ? ' · ${message.percentage} of asking' : ''}',
           style: AppTextStyles.bodyMedium19.copyWith(
             color: isMe
                 ? AppColors.whiteColor.withValues(alpha: 0.9)

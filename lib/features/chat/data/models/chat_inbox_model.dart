@@ -114,8 +114,15 @@ class ChatInboxModel {
     }
 
     if (numericPrice != null && numericPrice > 0) {
+      // Normal case: valid positive price
       priceStr = formatPrice(numericPrice);
-    } else if (rawPrice != null && rawPrice.toString().trim().isNotEmpty) {
+    } else if (numericPrice != null && numericPrice == 0) {
+      // Price was parsed successfully but is 0 — show "Rs 0" not a raw Map
+      priceStr = 'Rs 0';
+    } else if (rawPrice != null &&
+        rawPrice is! Map &&
+        rawPrice.toString().trim().isNotEmpty) {
+      // Only fall back to raw string if it's NOT a Map object
       final s = rawPrice.toString().trim();
       priceStr = s.startsWith('Rs') ? s : 'Rs $s';
     }
@@ -201,7 +208,23 @@ class ChatInboxModel {
       sellerName: sName,
       buyerId: bId,
       buyerName: bName,
-      lastMessage: json['lastMessage'] ?? '',
+      lastMessage: () {
+        final rawMsg = json['lastMessage'] ?? '';
+        if (rawMsg is String) {
+          if (rawMsg.startsWith('[Offer:')) {
+            final content = rawMsg.substring(
+              7,
+              rawMsg.endsWith(']') ? rawMsg.length - 1 : rawMsg.length,
+            );
+            final parts = content.split(':');
+            return 'Offer: Rs ${parts.isNotEmpty ? parts[0] : ''}';
+          } else if (rawMsg.startsWith('[Audio:')) {
+            return 'Voice note';
+          }
+          return rawMsg;
+        }
+        return '';
+      }(),
       lastMessageTime: json['lastMessageTime'] ?? json['updatedAt'] ?? '',
       createdAt: json['createdAt'] ?? '',
       updatedAt: json['updatedAt'] ?? '',

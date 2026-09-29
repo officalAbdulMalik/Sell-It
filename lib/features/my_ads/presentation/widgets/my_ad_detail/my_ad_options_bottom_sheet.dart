@@ -88,14 +88,7 @@ class MyAdOptionsBottomSheet {
                         onPause();
                       },
                     ),
-                    BottomSheetOption(
-                      imagePath: AppImages.reactive,
-                      label: 'Reactivate Ad',
-                      onTap: () {
-                        Navigator.pop(sheetContext);
-                        onReactivate();
-                      },
-                    ),
+
                     BottomSheetOption(
                       imagePath: AppImages.markasSold,
                       label: 'Mark as Sold',
