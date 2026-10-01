@@ -1,4 +1,5 @@
-import 'dart:math';
+import 'dart:developer';
+import 'dart:math' hide log;
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -10,6 +11,7 @@ import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/stat_data.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+
 class AnalyticsTab extends StatelessWidget {
   final MyAdModel ad;
   final MyAdDetailResponseModel? detailResponse;
@@ -21,48 +23,65 @@ class AnalyticsTab extends StatelessWidget {
 
     if (detailResponse?.analytics != null) {
       final a = detailResponse!.analytics!;
+      String formatChange(dynamic val) {
+        if (val == null || val == 0 || val == '0' || val == 0.0) return '-';
+        if (val is num) {
+          return val > 0 ? '+$val' : '$val';
+        }
+        final s = val.toString().trim();
+        if (s.isEmpty || s == '0' || s == '0%' || s == '-') return '-';
+        if (!s.startsWith('+') && !s.startsWith('-')) return '+$s';
+        return s;
+      }
+
+      bool isPos(dynamic val) {
+        if (val is num) return val >= 0;
+        final s = val.toString();
+        return !s.startsWith('-');
+      }
+
       displayStats = [
         StatData(
           imagePath: AppImages.view,
           value: a.totalViews.toString(),
           label: 'Total Views',
-          change: '-',
-          isPositive: true,
+          change: formatChange(a.viewsChange),
+          isPositive: isPos(a.viewsChange),
         ),
         StatData(
           imagePath: AppImages.click,
           value: a.clickCount.toString(),
           label: 'Total Clicks',
-          change: '-',
-          isPositive: true,
+          change: formatChange(a.clicksChange),
+          isPositive: isPos(a.clicksChange),
         ),
         StatData(
           imagePath: AppImages.saves,
           value: a.totalSaves.toString(),
           label: 'Total Saves',
-          change: '-',
-          isPositive: true,
+          change: formatChange(a.savesChange),
+          isPositive: isPos(a.savesChange),
         ),
         StatData(
           imagePath: AppImages.chats,
           value: a.chatCount.toString(),
           label: 'Total Chats',
-          change: '-',
-          isPositive: true,
+          change: formatChange(a.chatsChange),
+          isPositive: isPos(a.chatsChange),
         ),
         StatData(
           imagePath: AppImages.leads,
           value: a.totalLeads.toString(),
           label: 'Total Leads',
-          change: '-',
-          isPositive: true,
+          change: formatChange(a.leadsChange),
+          isPositive: isPos(a.leadsChange),
         ),
         StatData(
           imagePath: AppImages.rate,
           value: a.conversionRate,
           label: 'Conv. Rate',
-          change: '-',
-          isPositive: true,
+          change: formatChange(a.convRateChange),
+          isPositive: isPos(a.convRateChange),
         ),
       ];
     }
@@ -89,7 +108,7 @@ class AnalyticsTab extends StatelessWidget {
               crossAxisCount: 3,
               mainAxisSpacing: isTablet ? 10.sp : 10.sp,
               crossAxisSpacing: isTablet ? 10.sp : 10.sp,
-              childAspectRatio: isTablet ? 1.25 : 1.10,
+              childAspectRatio: isTablet ? 1.25 : 1.0,
             ),
             itemBuilder: (_, i) => AnalyticCard(data: displayStats[i]),
           ),
@@ -98,12 +117,19 @@ class AnalyticsTab extends StatelessWidget {
 
           // ── View this week ──────────────────────────────────────────
           Container(
-            height: isTablet ? 190.sp : 183.sp,
+            height: isTablet ? 220.sp : 210.sp,
             width: double.infinity,
             padding: EdgeInsets.all(isTablet ? 14.sp : 16.sp),
             decoration: BoxDecoration(
               color: AppColors.whiteColor,
               borderRadius: BorderRadius.circular(isTablet ? 12.r : 16.r),
+              boxShadow: [
+                BoxShadow(
+                  color: AppColors.titleTextColor.withValues(alpha: 0.04),
+                  blurRadius: 8,
+                  offset: const Offset(0, 2),
+                ),
+              ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -128,35 +154,30 @@ class AnalyticsTab extends StatelessWidget {
   }
 
   Widget _buildWeeklyChart() {
-    final apiWeekly = detailResponse?.analytics?.weeklyViews ?? [];
-    final bool isAllZeros = apiWeekly.every((e) => e == 0);
-    if (apiWeekly.isEmpty || isAllZeros) {
-      // API hasn't returned weekly data yet, or all data for this week is zero
-      return Center(
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.bar_chart_rounded,
-              size: 40.sp,
-              color: AppColors.cardLightTextColor.withValues(alpha: 0.5),
-            ),
-            SizedBox(height: 8.sp),
-            Text(
-              'No views recorded yet this week',
-              style: AppTextStyles.descriptions.copyWith(
-                color: AppColors.cardLightTextColor,
-                fontSize: 12.sp,
-              ),
-            ),
-          ],
-        ),
-      );
+    final weeklyList = detailResponse?.weeklyData.isNotEmpty == true
+        ? detailResponse!.weeklyData
+        : (detailResponse?.analytics?.weeklyData ??
+              const <AdWeeklyDataModel>[]);
+
+    final List<double> viewsData;
+    final List<String> labels;
+
+    if (weeklyList.isNotEmpty) {
+      viewsData = weeklyList.map((e) => e.views.toDouble()).toList();
+      labels = weeklyList
+          .map(
+            (e) => e.day.isNotEmpty ? e.day : (e.date.isNotEmpty ? e.date : ''),
+          )
+          .toList();
+    } else if (detailResponse?.analytics?.weeklyViews.isNotEmpty == true) {
+      viewsData = detailResponse!.analytics!.weeklyViews;
+      labels = const ['Mon', 'Tues', 'Web', 'Thurs', 'Fri', 'Sat', 'Sun'];
+    } else {
+      viewsData = const [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+      labels = const ['Mon', 'Tues', 'Web', 'Thurs', 'Fri', 'Sat', 'Sun'];
     }
-    return WeeklyChart(
-      data: apiWeekly.map((e) => e.toDouble()).toList(),
-      labels: const ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
-    );
+
+    return WeeklyChart(data: viewsData, labels: labels);
   }
 }
 
@@ -235,6 +256,8 @@ class AnalyticCard extends StatelessWidget {
           SizedBox(height: isTablet ? 4.sp : 6.sp),
           Text(
             data.value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: AppTextStyles.title2.copyWith(
               fontSize: isTablet ? 16.sp : 15.sp,
               fontWeight: FontWeight.w700,
@@ -243,6 +266,8 @@ class AnalyticCard extends StatelessWidget {
           ),
           Text(
             data.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: AppTextStyles.cardText.copyWith(
               color: AppColors.cardLightTextColor,
               fontSize: isTablet ? 11.sp : 10.sp,
@@ -254,25 +279,89 @@ class AnalyticCard extends StatelessWidget {
   }
 }
 
-class WeeklyChart extends StatelessWidget {
+class WeeklyChart extends StatefulWidget {
   final List<double> data;
   final List<String> labels;
   const WeeklyChart({super.key, required this.data, required this.labels});
 
   @override
-  Widget build(BuildContext context) {
-    if (data.isEmpty) return const SizedBox.expand();
+  State<WeeklyChart> createState() => _WeeklyChartState();
+}
 
-    // Ensure data length is up to 7
-    final List<double> chartData = List.from(data);
+class _WeeklyChartState extends State<WeeklyChart> {
+  int? _touchedIndex;
+
+  @override
+  void didUpdateWidget(covariant WeeklyChart oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.data != oldWidget.data) {
+      _touchedIndex = null;
+    }
+  }
+
+  String _formatDay(String raw) {
+    final lower = raw.trim().toLowerCase();
+    if (lower == 'mon' || lower == 'monday') return 'Mon';
+    if (lower == 'tue' || lower == 'tues' || lower == 'tuesday') return 'Tues';
+    if (lower == 'wed' || lower == 'web' || lower == 'wednesday') return 'Web';
+    if (lower == 'thu' || lower == 'thurs' || lower == 'thursday')
+      return 'Thurs';
+    if (lower == 'fri' || lower == 'friday') return 'Fri';
+    if (lower == 'sat' || lower == 'saturday') return 'Sat';
+    if (lower == 'sun' || lower == 'sunday') return 'Sun';
+    return raw;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.data.isEmpty) return const SizedBox.expand();
+
+    final List<double> chartData = List.from(widget.data);
+    final List<String> chartLabels = List.from(widget.labels);
+
     while (chartData.length < 7) {
       chartData.add(0.0);
     }
+    while (chartLabels.length < chartData.length) {
+      chartLabels.add('');
+    }
 
+    final count = chartData.length;
     final maxVal = chartData.reduce(max);
-    final maxY = maxVal == 0 ? 10.0 : maxVal + (maxVal * 0.2);
+    final double maxY = maxVal == 0 ? 10.0 : (maxVal * 1.35);
+    final double minY = maxVal == 0 ? -1.0 : -(maxVal * 0.08);
 
-    final spots = List.generate(7, (i) => FlSpot(i.toDouble(), chartData[i]));
+    // Pick peak index by default (highest value spot, like 500 on Friday)
+    int peakIndex = 0;
+    double highest = -1.0;
+    for (int i = 0; i < count; i++) {
+      if (chartData[i] > highest) {
+        highest = chartData[i];
+        peakIndex = i;
+      }
+    }
+    if (highest <= 0) {
+      peakIndex = min(4, count - 1); // default Friday/middle if all 0
+    }
+
+    final activeIndex = (_touchedIndex != null && _touchedIndex! < count)
+        ? _touchedIndex!
+        : peakIndex;
+
+    final spots = List.generate(
+      count,
+      (i) => FlSpot(i.toDouble(), chartData[i]),
+    );
+
+    final lineBarData = LineChartBarData(
+      spots: spots,
+      isCurved: false,
+      color: const Color(0xFF4C6FFF),
+      barWidth: 3.2,
+      isStrokeCapRound: true,
+      dotData: const FlDotData(show: false),
+      belowBarData: BarAreaData(show: false),
+    );
 
     return LineChart(
       LineChartData(
@@ -291,22 +380,22 @@ class WeeklyChart extends StatelessWidget {
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
-              reservedSize: 22.sp,
+              reservedSize: 28.sp,
               interval: 1,
               getTitlesWidget: (value, meta) {
-                if (value < 0 || value >= labels.length) {
+                final index = value.toInt();
+                if (index < 0 || index >= chartLabels.length) {
                   return const SizedBox();
                 }
-                final label = labels[value.toInt()];
-                // Mockup adjustment
-                final displayLabel = label == 'Wed' ? 'Web' : label;
+                final label = _formatDay(chartLabels[index]);
                 return Padding(
                   padding: EdgeInsets.only(top: 8.sp),
                   child: Text(
-                    displayLabel,
-                    style: const TextStyle(
-                      color: Color(0xFF8B8E97),
-                      fontSize: 10,
+                    label,
+                    style: TextStyle(
+                      color: const Color(0xFF6B7280),
+                      fontSize: 11.sp,
+                      fontWeight: FontWeight.w500,
                       fontFamily: 'PlusJakartaSans',
                     ),
                   ),
@@ -317,33 +406,48 @@ class WeeklyChart extends StatelessWidget {
         ),
         borderData: FlBorderData(show: false),
         minX: 0,
-        maxX: 6,
-        minY: 0,
+        maxX: (count - 1).toDouble(),
+        minY: minY,
         maxY: maxY,
-        lineBarsData: [
-          LineChartBarData(
-            spots: spots,
-            isCurved: false,
-            color: const Color(0xFF4C6FFF),
-            barWidth: 2.5,
-            isStrokeCapRound: true,
-            dotData: const FlDotData(show: false),
-            belowBarData: BarAreaData(show: false),
-          ),
+        showingTooltipIndicators: [
+          ShowingTooltipIndicators([
+            LineBarSpot(lineBarData, 0, spots[activeIndex]),
+          ]),
         ],
+        lineBarsData: [lineBarData],
         lineTouchData: LineTouchData(
-          handleBuiltInTouches: true,
+          enabled: true,
+          handleBuiltInTouches: false,
+          touchCallback: (FlTouchEvent event, LineTouchResponse? response) {
+            if (response != null &&
+                response.lineBarSpots != null &&
+                response.lineBarSpots!.isNotEmpty) {
+              final spotIdx = response.lineBarSpots!.first.spotIndex;
+              if (spotIdx != _touchedIndex && spotIdx >= 0 && spotIdx < count) {
+                setState(() {
+                  _touchedIndex = spotIdx;
+                });
+              }
+            }
+          },
           touchTooltipData: LineTouchTooltipData(
-            getTooltipColor: (_) => const Color(0xFFD5E9FF),
-            tooltipBorderRadius: BorderRadius.circular(6.r),
+            getTooltipColor: (_) => const Color(0xFFDCEBFE),
+            tooltipBorderRadius: BorderRadius.circular(8.r),
+            tooltipPadding: EdgeInsets.symmetric(
+              horizontal: 10.sp,
+              vertical: 4.sp,
+            ),
+            tooltipMargin: 8.sp,
+            fitInsideHorizontally: true,
+            fitInsideVertically: true,
             getTooltipItems: (List<LineBarSpot> touchedBarSpots) {
               return touchedBarSpots.map((barSpot) {
                 return LineTooltipItem(
                   barSpot.y.toInt().toString(),
                   TextStyle(
                     color: const Color(0xFF4C6FFF),
-                    fontSize: 10.sp,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 12.sp,
+                    fontWeight: FontWeight.w700,
                     fontFamily: 'PlusJakartaSans',
                   ),
                 );

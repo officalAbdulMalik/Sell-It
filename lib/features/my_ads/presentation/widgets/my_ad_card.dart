@@ -64,19 +64,26 @@ class _MyAdCardState extends State<MyAdCard> {
           return;
         }
         AutoPlayVideoPreview.pauseAll();
+        final myAdsBloc = context.read<MyAdsBloc>();
         final result = await Navigator.push(
           context,
           MaterialPageRoute(
-            builder: (_) => BlocProvider(
-              create: (context) =>
-                  MyAdDetailBloc(repository: MyAdsRepository())
-                    ..add(FetchMyAdDetail(ad.id)),
+            builder: (_) => MultiBlocProvider(
+              providers: [
+                BlocProvider.value(value: myAdsBloc),
+                BlocProvider(
+                  create: (_) =>
+                      MyAdDetailBloc(repository: MyAdsRepository())
+                        ..add(FetchMyAdDetail(ad.id)),
+                ),
+              ],
               child: MyAdDetailScreen(ad: ad),
             ),
           ),
         );
-        if (result == true && context.mounted) {
-          context.read<MyAdsBloc>().add(GetMyAdsRequested());
+        if (result == true || result == ad.id) {
+          myAdsBloc.add(RemoveAdLocally(adId: ad.id));
+          myAdsBloc.add(GetMyAdsRequested());
         }
       },
       child: Container(
@@ -321,6 +328,7 @@ class _MyAdCardState extends State<MyAdCard> {
                           containercolor: AppColors.bannerColor1,
                           onTap: () {
                             if (_isDeleting) return;
+                            final myAdsBloc = context.read<MyAdsBloc>();
                             showDialog(
                               context: context,
                               builder: (dialogContext) => ActionConfirmationDialog(
@@ -328,33 +336,8 @@ class _MyAdCardState extends State<MyAdCard> {
                                 subtitle:
                                     'Are you sure you want to delete this\nAd?',
                                 isDestructive: true,
-                                onYes: () async {
-                                  setState(() {
-                                    _isDeleting = true;
-                                  });
-
-                                  try {
-                                    await MyAdsRepository().deleteAd(ad.id);
-                                    if (!mounted || !context.mounted) return;
-                                    setState(() {
-                                      _isDeleting = false;
-                                    });
-                                    context.read<MyAdsBloc>().add(
-                                      GetMyAdsRequested(),
-                                    );
-                                  } catch (e) {
-                                    if (!mounted || !context.mounted) return;
-                                    setState(() {
-                                      _isDeleting = false;
-                                    });
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          'Failed to delete ad: $e',
-                                        ),
-                                      ),
-                                    );
-                                  }
+                                onYes: () {
+                                  myAdsBloc.add(DeleteAdRequested(adId: ad.id));
                                 },
                               ),
                             );
@@ -973,7 +956,7 @@ class _WithdrawButton extends StatelessWidget {
           vertical: 4.sp,
         ),
         decoration: BoxDecoration(
-          color: AppColors.redColor.withValues(alpha: 0.08),
+          color: AppColors.bannerColor1,
           borderRadius: BorderRadius.circular(10.r),
         ),
         child: Row(
@@ -983,16 +966,15 @@ class _WithdrawButton extends StatelessWidget {
             Icon(
               Icons.cancel_outlined,
               size: isLandscape ? 12.sp : 15.sp,
-              color: AppColors.redColor,
+              color: AppColors.redColor1,
             ),
             SizedBox(width: 5.sp),
             Text(
               'Withdraw',
               maxLines: 1,
-              style: AppTextStyles.descriptions2.copyWith(
+              style: AppTextStyles.bodyMedium19.copyWith(
                 fontSize: isLandscape ? 11.sp : null,
-                color: AppColors.redColor,
-                fontWeight: FontWeight.w600,
+                color: AppColors.redColor1,
               ),
             ),
           ],

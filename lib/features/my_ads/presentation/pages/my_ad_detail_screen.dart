@@ -75,14 +75,15 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
   }
 
   void _onDelete(BuildContext context, String adId) {
+    final detailBloc = context.read<MyAdDetailBloc>();
     showDialog(
       context: context,
-      builder: (context) => ActionConfirmationDialog(
+      builder: (dialogContext) => ActionConfirmationDialog(
         title: 'Delete Ad',
         subtitle: 'Are you sure you want to delete this\nAd?',
         isDestructive: true,
         onYes: () {
-          context.read<MyAdDetailBloc>().add(DeleteAdEvent(adId));
+          detailBloc.add(DeleteAdEvent(adId));
         },
       ),
     );
@@ -120,7 +121,7 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
     switch (index) {
       case 0:
         return AnalyticsTab(
-          key: const ValueKey('analytics'),
+          key: ValueKey('analytics_${detailResponse != null ? detailResponse.weeklyData.length : "empty"}'),
           ad: ad,
           detailResponse: detailResponse,
         );
@@ -168,8 +169,17 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
             ScaffoldMessenger.of(
               context,
             ).showSnackBar(SnackBar(content: Text(state.message)));
-            if (state.message.toLowerCase().contains('delete')) {
-              Navigator.pop(context, true);
+            if (state.isDeleted ||
+                state.message.toLowerCase().contains('delete')) {
+              try {
+                context.read<MyAdsBloc>().add(RemoveAdLocally(adId: ad.id));
+              } catch (_) {}
+
+              if (widget.onBackTap != null) {
+                widget.onBackTap!();
+              } else if (Navigator.canPop(context)) {
+                Navigator.pop(context, true);
+              }
             }
           } else if (state is MyAdDetailActionError) {
             ScaffoldMessenger.of(

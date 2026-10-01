@@ -162,6 +162,7 @@ class TabletMyAdsView extends StatelessWidget {
               Column(
                 children: filteredAds.map((ad) {
                   return MyAdCard(
+                    key: ValueKey(ad.id),
                     ad: ad,
                     onTap: () => onAdSelected(ad),
                   );

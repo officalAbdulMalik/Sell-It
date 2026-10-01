@@ -7,23 +7,139 @@ class MyAdsResponseModel {
   final bool success;
   final MyAdsOverview overview;
   final List<MyAdModel> ads;
+  final List<AdWeeklyDataModel> weeklyData;
 
   MyAdsResponseModel({
     required this.success,
     required this.overview,
     required this.ads,
+    this.weeklyData = const [],
   });
 
   factory MyAdsResponseModel.fromJson(Map<String, dynamic> json) {
+    final rawWeekly =
+        json['weeklyData'] ?? json['weeklyViews'] ?? json['weekly'];
+    final List<AdWeeklyDataModel> parsedWeekly = [];
+    if (rawWeekly is List) {
+      for (final e in rawWeekly) {
+        parsedWeekly.add(AdWeeklyDataModel.fromDynamic(e));
+      }
+    }
+
     return MyAdsResponseModel(
-      success: json['success'] ?? false,
+      success: json['success'] == true ||
+          json['success']?.toString().toLowerCase() == 'true' ||
+          json['status'] == true ||
+          json['status']?.toString().toLowerCase() == 'success' ||
+          json['ads'] != null,
       overview: MyAdsOverview.fromJson(json['overview'] ?? {}),
       ads:
           (json['ads'] as List?)
               ?.map((e) => MyAdModel.fromJson(e is Map<String, dynamic> ? e : Map<String, dynamic>.from(e)))
               .toList() ??
           [],
+      weeklyData: parsedWeekly,
     );
+  }
+}
+
+class AdWeeklyDataModel {
+  final String date;
+  final String day;
+  final int views;
+  final int clicks;
+  final int saves;
+  final int chats;
+
+  const AdWeeklyDataModel({
+    this.date = '',
+    this.day = '',
+    this.views = 0,
+    this.clicks = 0,
+    this.saves = 0,
+    this.chats = 0,
+  });
+
+  factory AdWeeklyDataModel.fromJson(Map<String, dynamic> json) {
+    int parseInt(dynamic v) {
+      if (v == null) return 0;
+      if (v is num) return v.toInt();
+      return int.tryParse(v.toString()) ?? 0;
+    }
+
+    final dateStr = json['date']?.toString() ?? '';
+    String dayStr = json['day']?.toString() ?? '';
+    if (dayStr.isEmpty && dateStr.isNotEmpty) {
+      try {
+        final parsed = DateTime.parse(dateStr);
+        const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        dayStr = days[parsed.weekday - 1];
+      } catch (_) {}
+    }
+
+    return AdWeeklyDataModel(
+      date: dateStr,
+      day: dayStr,
+      views: parseInt(
+        json['views'] ??
+            json['viewCount'] ??
+            json['view'] ??
+            json['viewsCount'] ??
+            json['view_count'] ??
+            json['views_count'],
+      ),
+      clicks: parseInt(
+        json['clicks'] ??
+            json['clickCount'] ??
+            json['click'] ??
+            json['clicksCount'] ??
+            json['click_count'] ??
+            json['clicks_count'],
+      ),
+      saves: parseInt(
+        json['saves'] ??
+            json['saveCount'] ??
+            json['save'] ??
+            json['savesCount'] ??
+            json['save_count'] ??
+            json['saves_count'] ??
+            json['likes'],
+      ),
+      chats: parseInt(
+        json['chats'] ??
+            json['chatCount'] ??
+            json['chat'] ??
+            json['chatsCount'] ??
+            json['chat_count'] ??
+            json['chats_count'] ??
+            json['comments'],
+      ),
+    );
+  }
+
+  factory AdWeeklyDataModel.fromDynamic(dynamic item) {
+    if (item is Map) {
+      return AdWeeklyDataModel.fromJson(Map<String, dynamic>.from(item));
+    } else if (item is num) {
+      return AdWeeklyDataModel(views: item.toInt());
+    } else if (item != null) {
+      final parsed = int.tryParse(item.toString());
+      if (parsed != null) {
+        return AdWeeklyDataModel(views: parsed);
+      }
+    }
+    return const AdWeeklyDataModel();
+  }
+
+  Map<String, dynamic> toJson() {
+    return {
+      'date': date,
+      'day': day,
+      'views': views,
+      'clicks': clicks,
+      'saves': saves,
+      'chats': chats,
+    };
   }
 }
 
@@ -45,13 +161,19 @@ class MyAdsOverview {
   });
 
   factory MyAdsOverview.fromJson(Map<String, dynamic> json) {
+    int parseInt(dynamic v) {
+      if (v == null) return 0;
+      if (v is num) return v.toInt();
+      return int.tryParse(v.toString()) ?? 0;
+    }
+
     return MyAdsOverview(
-      totalViews: json['totalViews'] ?? 0,
-      totalClicks: json['totalClicks'] ?? 0,
-      totalSaves: json['totalSaves'] ?? 0,
-      totalChats: json['totalChats'] ?? 0,
-      totalLeads: json['totalLeads'] ?? 0,
-      conversionRate: json['conversionRate'] ?? '0%',
+      totalViews: parseInt(json['totalViews'] ?? json['viewCount'] ?? json['views']),
+      totalClicks: parseInt(json['totalClicks'] ?? json['clickCount'] ?? json['clicks']),
+      totalSaves: parseInt(json['totalSaves'] ?? json['saveCount'] ?? json['saves']),
+      totalChats: parseInt(json['totalChats'] ?? json['chatCount'] ?? json['chats']),
+      totalLeads: parseInt(json['totalLeads'] ?? json['leadCount'] ?? json['leads']),
+      conversionRate: json['conversionRate']?.toString() ?? '0%',
     );
   }
 }
@@ -108,6 +230,12 @@ class AiAnalysisModel {
 
     final title = json['title'];
 
+    double parseDouble(dynamic v) {
+      if (v == null) return 0.0;
+      if (v is num) return v.toDouble();
+      return double.tryParse(v.toString()) ?? 0.0;
+    }
+
     return AiAnalysisModel(
       suggestedTitle: title is Map
           ? localizedText(title)
@@ -119,8 +247,8 @@ class AiAnalysisModel {
           json['condition']?.toString() ??
           '',
       estimatedMarketPrice: priceJson is Map
-          ? ((priceJson['amount'] as num?)?.toDouble() ?? 0)
-          : ((json['estimatedMarketPrice'] as num?)?.toDouble() ?? 0),
+          ? parseDouble(priceJson['amount'])
+          : parseDouble(json['estimatedMarketPrice']),
       category: categoryJson is Map
           ? (categoryJson['path']?.toString() ??
                 categoryJson['id']?.toString() ??

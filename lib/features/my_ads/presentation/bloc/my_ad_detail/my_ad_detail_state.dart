@@ -34,11 +34,12 @@ class MyAdDetailActionLoading extends MyAdDetailState {}
 
 class MyAdDetailActionSuccess extends MyAdDetailState {
   final String message;
+  final bool isDeleted;
 
-  const MyAdDetailActionSuccess(this.message);
+  const MyAdDetailActionSuccess(this.message, {this.isDeleted = false});
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, isDeleted];
 }
 
 class MyAdDetailActionError extends MyAdDetailState {

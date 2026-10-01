@@ -65,6 +65,17 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
   void initState() {
     super.initState();
     _resolvedVideoUrl = ApiUrl.resolveUrl(widget.ad.videoUrl ?? '');
+    final currentState = context.read<MyAdDetailBloc>().state;
+    if (currentState is MyAdDetailLoaded) {
+      _detailResponse = currentState.detail;
+      final rawDetailUrl = currentState.detail.data?.videoUrl?.trim() ?? '';
+      final resolved = rawDetailUrl.isNotEmpty
+          ? ApiUrl.resolveUrl(rawDetailUrl)
+          : ApiUrl.resolveUrl(widget.ad.videoUrl ?? '');
+      if (resolved.isNotEmpty) {
+        _resolvedVideoUrl = resolved;
+      }
+    }
   }
 
   void _onBlocState(MyAdDetailState state) {
@@ -85,13 +96,20 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
 
   @override
   Widget build(BuildContext context) {
+    final blocState = context.watch<MyAdDetailBloc>().state;
+    final currentDetail =
+        blocState is MyAdDetailLoaded ? blocState.detail : _detailResponse;
+
     if (widget.ad.status == 'rejected' || widget.ad.status == 'pending') {
-      return _buildStatusBasedLayout(context);
+      return _buildStatusBasedLayout(context, currentDetail);
     }
-    return _buildStandardLayout(context);
+    return _buildStandardLayout(context, currentDetail);
   }
 
-  Widget _buildStandardLayout(BuildContext context) {
+  Widget _buildStandardLayout(
+    BuildContext context,
+    MyAdDetailResponseModel? currentDetail,
+  ) {
     return PopScope(
       canPop: true,
       onPopInvokedWithResult: (didPop, result) {
@@ -194,7 +212,7 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
                     padding: EdgeInsets.symmetric(horizontal: 16.sp),
                     child: MyAdInfoCard(
                       ad: widget.ad,
-                      detailResponse: _detailResponse,
+                      detailResponse: currentDetail,
                     ),
                   ),
                 ),
@@ -245,7 +263,7 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
                       child: widget.buildTabBody(
                         widget.tabController.index,
                         widget.ad,
-                        _detailResponse,
+                        currentDetail,
                       ),
                     ),
                   ),
@@ -259,7 +277,10 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
     );
   }
 
-  Widget _buildStatusBasedLayout(BuildContext context) {
+  Widget _buildStatusBasedLayout(
+    BuildContext context,
+    MyAdDetailResponseModel? currentDetail,
+  ) {
     return PopScope(
       canPop: true,
       onPopInvokedWithResult: (didPop, result) {
@@ -317,7 +338,7 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
                 ),
               ),
               SizedBox(height: 16.sp),
-              MyAdInfoCard(ad: widget.ad, detailResponse: _detailResponse),
+              MyAdInfoCard(ad: widget.ad, detailResponse: currentDetail),
               SizedBox(height: 12.sp),
               Container(
                 padding: EdgeInsets.symmetric(

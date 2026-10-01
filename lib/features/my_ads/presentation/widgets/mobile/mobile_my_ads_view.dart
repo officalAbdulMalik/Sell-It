@@ -181,7 +181,10 @@ class MobileMyAdsView extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 20.sp, vertical: 4.sp),
               sliver: SliverList(
                 delegate: SliverChildBuilderDelegate(
-                  (_, i) => MyAdCard(ad: filteredAds[i]),
+                  (_, i) => MyAdCard(
+                    key: ValueKey(filteredAds[i].id),
+                    ad: filteredAds[i],
+                  ),
                   childCount: filteredAds.length,
                 ),
               ),

@@ -16,6 +16,7 @@ export 'my_ad_detail/my_ad_detail_barrel.dart';
 // Models & Bloc
 export 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 export 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
+export 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
 export 'package:cell_it/features/my_ads/presentation/bloc/my_ads_state.dart';
 
 // Common Dependencies

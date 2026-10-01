@@ -68,6 +68,17 @@ class _TabletMyAdDetailViewState extends State<TabletMyAdDetailView> {
   void initState() {
     super.initState();
     _resolvedVideoUrl = ApiUrl.resolveUrl(widget.ad.videoUrl ?? '');
+    final currentState = context.read<MyAdDetailBloc>().state;
+    if (currentState is MyAdDetailLoaded) {
+      _detailResponse = currentState.detail;
+      final rawDetailUrl = currentState.detail.data?.videoUrl?.trim() ?? '';
+      final resolved = rawDetailUrl.isNotEmpty
+          ? ApiUrl.resolveUrl(rawDetailUrl)
+          : ApiUrl.resolveUrl(widget.ad.videoUrl ?? '');
+      if (resolved.isNotEmpty) {
+        _resolvedVideoUrl = resolved;
+      }
+    }
   }
 
   void _onBlocState(MyAdDetailState state) {
@@ -88,6 +99,10 @@ class _TabletMyAdDetailViewState extends State<TabletMyAdDetailView> {
 
   @override
   Widget build(BuildContext context) {
+    final blocState = context.watch<MyAdDetailBloc>().state;
+    final currentDetail =
+        blocState is MyAdDetailLoaded ? blocState.detail : _detailResponse;
+
     return PopScope(
       canPop: true,
       onPopInvokedWithResult: (didPop, result) {
@@ -156,13 +171,16 @@ class _TabletMyAdDetailViewState extends State<TabletMyAdDetailView> {
         ),
         body: BlocListener<MyAdDetailBloc, MyAdDetailState>(
           listener: (context, state) => _onBlocState(state),
-          child: _buildTabletBody(context),
+          child: _buildTabletBody(context, currentDetail),
         ),
       ),
     );
   }
 
-  Widget _buildTabletBody(BuildContext context) {
+  Widget _buildTabletBody(
+    BuildContext context,
+    MyAdDetailResponseModel? currentDetail,
+  ) {
     final ad = widget.ad;
     final isRejectedOrPending =
         ad.status == 'rejected' || ad.status == 'pending';
@@ -234,7 +252,7 @@ class _TabletMyAdDetailViewState extends State<TabletMyAdDetailView> {
                   duration: const Duration(milliseconds: 250),
                   child: isRejectedOrPending
                       ? widget.buildRejectedTabBody(widget.tabController.index, ad)
-                      : widget.buildTabBody(widget.tabController.index, ad, _detailResponse),
+                      : widget.buildTabBody(widget.tabController.index, ad, currentDetail),
                 ),
               ],
             ),
@@ -247,16 +265,16 @@ class _TabletMyAdDetailViewState extends State<TabletMyAdDetailView> {
               children: [
                 MyAdInfoCard(
                   ad: ad,
-                  detailResponse: _detailResponse,
+                  detailResponse: currentDetail,
                   isTablet: true,
                 ),
                 SizedBox(height: 10.sp),
                 SellerProfileCard(
-                  userName: _detailResponse?.data?.user?.name ?? 'Unknown User',
+                  userName: currentDetail?.data?.user?.name ?? 'Unknown User',
                   memberSince: widget.formatDate(
-                    _detailResponse?.data?.user?.createdAt,
+                    currentDetail?.data?.user?.createdAt,
                   ),
-                  listingCount: _detailResponse?.data?.user?.adsCount ?? 0,
+                  listingCount: currentDetail?.data?.user?.adsCount ?? 0,
                 ),
               ],
             ),
