@@ -1,5 +1,6 @@
 import 'package:cell_it/core/utils/localized_text.dart';
 import 'package:cell_it/core/utils/price_formatter.dart';
+import 'package:cell_it/core/utils/thumbnail_resolver.dart';
 import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
 
 class AiAnalysis {
@@ -199,8 +200,8 @@ class FeedItemModel {
         (mediaJson is Map ? mediaJson['video']?.toString() : null) ??
         json['videoUrl']?.toString();
     final thumbnailUrl =
-        (mediaJson is Map ? mediaJson['thumbnail']?.toString() : null) ??
-        json['thumbnailUrl']?.toString();
+        (mediaJson is Map ? resolveThumbnailField(mediaJson['thumbnail']) : null) ??
+        resolveThumbnailField(json['thumbnailUrl']);
 
     return FeedItemModel(
       id: json['adId']?.toString() ?? json['_id']?.toString() ?? '',

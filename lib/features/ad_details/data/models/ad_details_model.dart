@@ -1,4 +1,5 @@
 import 'package:cell_it/core/utils/localized_text.dart';
+import 'package:cell_it/core/utils/thumbnail_resolver.dart';
 
 class AdDetailsAdditionalField {
   final String label;
@@ -174,8 +175,8 @@ class AdDetailsModel {
           (mediaJson is Map ? mediaJson['video']?.toString() : null) ??
           json['videoUrl']?.toString(),
       thumbnailUrl:
-          (mediaJson is Map ? mediaJson['thumbnail']?.toString() : null) ??
-          json['thumbnailUrl']?.toString(),
+          (mediaJson is Map ? resolveThumbnailField(mediaJson['thumbnail']) : null) ??
+          resolveThumbnailField(json['thumbnailUrl']),
       status: json['status']?.toString() ?? '',
       createdAt: json['createdAt']?.toString() ?? '',
       updatedAt: json['updatedAt']?.toString() ?? '',

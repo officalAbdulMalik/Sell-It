@@ -19,6 +19,22 @@ class MyAdsRepository {
       token,
     );
 
+    if (response is Map && response['ads'] is List) {
+      final ads = response['ads'] as List;
+      log('=== MY_ADS_LIST === ${ads.length} ad(s)');
+      for (final raw in ads) {
+        if (raw is! Map) continue;
+        final id = raw['_id'] ?? raw['id'] ?? raw['adId'];
+        final adId = raw['adId'];
+        final mediaJson = raw['media'];
+        final mediaThumbnail = mediaJson is Map ? mediaJson['thumbnail'] : null;
+        log(
+          '=== MY_ADS_LIST_ITEM === id: $id, adId: $adId, '
+          'thumbnail: ${raw['thumbnail']}, media.thumbnail: $mediaThumbnail',
+        );
+      }
+    }
+
     return MyAdsResponseModel.fromJson(response);
   }
 
@@ -33,14 +49,31 @@ class MyAdsRepository {
       "response of specific ------------------------->${response.toString()}",
     );
 
+    // Targeted, short — the full response dump above gets cut off by
+    // logcat before reaching this field. Compares directly against
+    // MY_ADS_LIST_ITEM's media.thumbnail for the same ad, since MyAdCard
+    // (list) and EditAdScreen (this, detail) read from different endpoints
+    // that may not return the same thing for the same ad.
+    if (response is Map) {
+      final dataJson = response['data'] is Map ? response['data'] : response;
+      final mediaJson = dataJson is Map ? dataJson['media'] : null;
+      log(
+        '=== EDIT_AD_DETAIL_THUMBNAIL === thumbnail: ${dataJson is Map ? dataJson['thumbnail'] : null}, '
+        'media.thumbnail: ${mediaJson is Map ? mediaJson['thumbnail'] : null}',
+      );
+    }
+
     return MyAdDetailResponseModel.fromJson(response);
   }
 
+  /// Same endpoint and verb the create-ad flow's publish step uses —
+  /// `PATCH /listing/:adId` — so edits land in the unified listing schema
+  /// instead of the legacy `/marketplace/edit-ad/:adId`.
   Future<dynamic> editAd(String adId, Map<String, dynamic> data) async {
     final token = TokenManager.instance.getToken() ?? '';
 
-    final response = await _apiServices.putApiAuthorizedWithBody(
-      ApiUrl.editAd(adId),
+    final response = await _apiServices.patchApiAuthorizedWithBody(
+      ApiUrl.getListing(adId),
       token,
       data,
     );

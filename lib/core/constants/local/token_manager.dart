@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class TokenManager {
@@ -15,11 +16,14 @@ class TokenManager {
   Future<void> saveToken(String token) async {
     await _prefs.setString('auth_token', token);
     await _prefs.setString('token', token);
+    debugPrint('=== AUTH_TOKEN === $token');
   }
 
   String? getToken() {
     final token = _prefs.getString('auth_token');
+    debugPrint('=== AUTH_TOKEN === $token');
     if (token != null && token.isNotEmpty) return token;
+    debugPrint('=== AUTH_TOKEN === $token');
     return _prefs.getString('token');
   }
 

@@ -1,9 +1,15 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/configs/components/custom_app_bar.dart';
 import 'package:cell_it/configs/components/custom_text_field.dart';
-import 'package:cell_it/core/services/image_upload_service.dart';
+import 'package:cell_it/core/constants/api_url.dart';
+import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_event.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_state.dart';
@@ -13,48 +19,26 @@ import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_det
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/city_search_bottom_sheet.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
+import 'package:path/path.dart' as p;
 import 'package:shimmer/shimmer.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/image_source_bottom_sheet.dart';
-import 'dart:io';
-import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 import 'package:cell_it/core/utils/responsive.dart';
-import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 
-class EditAdScreen extends StatelessWidget {
+class EditAdScreen extends StatefulWidget {
   final String adId;
 
   const EditAdScreen({super.key, required this.adId});
 
   @override
-  Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (_) => MyAdDetailBloc(repository: MyAdsRepository())
-            ..add(FetchMyAdDetail(adId)),
-        ),
-        BlocProvider(
-          create: (_) => EditAdBloc(repository: MyAdsRepository()),
-        ),
-      ],
-      child: _EditAdScreenContent(adId: adId),
-    );
-  }
+  State<EditAdScreen> createState() => _EditAdScreenState();
 }
 
-class _EditAdScreenContent extends StatefulWidget {
-  final String adId;
-
-  const _EditAdScreenContent({required this.adId});
-
-  @override
-  State<_EditAdScreenContent> createState() => _EditAdScreenContentState();
-}
-
-class _EditAdScreenContentState extends State<_EditAdScreenContent> {
+class _EditAdScreenState extends State<EditAdScreen> {
   String _title = '';
   String _brand = '';
   String _model = '';
@@ -70,28 +54,36 @@ class _EditAdScreenContentState extends State<_EditAdScreenContent> {
   List<dynamic> _additionalFields = [];
   List<String> _images = [];
   String? _thumbnailUrl;
-  String? _videoUrl;
-  String? _status;
-  Map<String, dynamic>? _rawLocation;
   File? _localThumbnailFile;
 
   bool _initialized = false;
   bool _isUploadingThumbnail = false;
 
+  /// `/marketplace/my-ads/:id` and `/listing/:adId/...` are different ID
+  /// spaces — `widget.adId` (the `/marketplace` document id) 404s against
+  /// `/listing`. The ad detail response carries the listing's own id
+  /// separately as `adId`; that's what the thumbnail sign call needs.
+  String? _listingAdId;
+
   @override
   void initState() {
     super.initState();
+    context.read<MyAdDetailBloc>().add(FetchMyAdDetail(widget.adId));
   }
 
   void _initializeData(MyAdDetailLoaded state) {
     if (_initialized) return;
     final data = state.detail.data;
     if (data == null) return;
-    // Guard against stale state from a previously viewed/edited ad
-    if (data.id != widget.adId &&
-        (data.adId == null || data.adId != widget.adId)) {
-      return;
-    }
+
+    // MyAdDetailBloc is a single global instance (see main.dart), not a
+    // fresh one per screen — on first build it can still be holding the
+    // previously-viewed/edited ad's data while this screen's own
+    // FetchMyAdDetail(widget.adId) is still in flight. Without this check,
+    // that stale ad's data gets consumed here and _initialized locks it in
+    // before the real response for this ad ever arrives.
+    final matchesThisAd = data.id == widget.adId || data.adId == widget.adId;
+    if (!matchesThisAd) return;
 
     _title = data.aiAnalysis.suggestedTitle;
     _brand = data.aiAnalysis.brand;
@@ -108,9 +100,15 @@ class _EditAdScreenContentState extends State<_EditAdScreenContent> {
     _images = List<String>.from(data.extractedImages);
     _location = data.location;
     _thumbnailUrl = data.thumbnailUrl;
-    _videoUrl = data.videoUrl;
-    _status = data.status;
-    _rawLocation = data.rawLocation;
+    _listingAdId = data.adId ?? data.id;
+    debugPrint(
+      '=== EDIT_AD_IDS === widget.adId: ${widget.adId}, data.id: ${data.id}, '
+      'data.adId: ${data.adId}, using: $_listingAdId',
+    );
+    debugPrint(
+      '=== EDIT_AD_THUMBNAIL === resolved: $_thumbnailUrl, '
+      'display url: ${_thumbnailUrl == null ? null : ApiUrl.resolveUrl(_thumbnailUrl)}',
+    );
 
     _initialized = true;
   }
@@ -126,29 +124,40 @@ class _EditAdScreenContentState extends State<_EditAdScreenContent> {
       return;
     }
 
-    final payload = {
-      "suggestedTitle": _title,
-      if (_thumbnailUrl != null) "thumbnailUrl": _thumbnailUrl,
-      if (_videoUrl != null) "videoUrl": _videoUrl,
-      "brand": _brand,
-      if (_rawLocation != null) "location": _rawLocation,
-      "model": _model,
-      "detectedCondition": _condition,
-      "estimatedMarketPrice": _price,
-      "category": _category,
-      "description": _description,
-      "year": _year,
-      "processor": _processor,
-      "memory": _memory,
-      "storage": _storage,
-      "additionalFields": _additionalFields,
-      "status": _status ?? "active",
-      "images": _images,
-      "imageUrl": _images.isNotEmpty ? _images.first : "",
+    // Guards against a fast double-tap firing EditAdSubmitted twice before
+    // the BlocBuilder-driven button disable takes effect — two identical
+    // success SnackBars (SnackBar wraps its content in a Hero keyed by that
+    // content) mounted at once crashes with a duplicate Hero tag.
+    if (context.read<EditAdBloc>().state is EditAdLoading) return;
+
+    // Same PATCH /listing/:adId body shape the create-ad flow sends on
+    // publish (AnalyzeVideoBloc._onPublishListingRequested) — nested
+    // title/description/price/category, plus the thumbnail key from the
+    // sign+upload script run when the thumbnail was picked.
+
+print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
+
+    final updateBody = <String, dynamic>{
+      'title': {'en': _title},
+      'description': {'en': _description},
+      'condition': _condition,
+      'price': {'amount': _price},
+      'category': {'id': _category},
+      // Only sent when a new thumbnail was actually picked this session
+      // (_localThumbnailFile is only ever set by _pickThumbnail) — not just
+      // because _thumbnailUrl holds the ad's existing one. Sending it on
+      // every save, even unchanged, risks the backend re-triggering its
+      // thumbnail processing pipeline on edits that never touched it.
+      if (_localThumbnailFile != null &&
+          _thumbnailUrl != null &&
+          _thumbnailUrl!.isNotEmpty)
+        'thumbnailKey': _thumbnailUrl,
     };
 
+    debugPrint('=== EDIT_AD_SAVE === Body: ${jsonEncode(updateBody)}');
+
     context.read<EditAdBloc>().add(
-      EditAdSubmitted(adId: widget.adId, data: payload),
+      EditAdSubmitted(adId: _listingAdId ?? widget.adId, data: updateBody),
     );
   }
 
@@ -175,15 +184,20 @@ class _EditAdScreenContentState extends State<_EditAdScreenContent> {
     });
 
     try {
-      final url = await ImageUploadService.upload(
-        File(picked.path),
-        filename: picked.name,
-      );
+      final key = await _signAndUploadThumbnail(picked.path);
+
+      // The backend stores every thumbnail for an ad under the same fixed
+      // key (<adId>-thumbnail-raw.webp), so a re-upload doesn't change the
+      // URL — CachedNetworkImage (used everywhere this thumbnail is shown:
+      // MyAdCard, ImageHeader, etc.) keeps serving the stale bytes it
+      // already cached under that URL unless evicted explicitly.
+      await CachedNetworkImage.evictFromCache(ApiUrl.resolveUrl(key));
+
       if (!mounted) return;
       setState(() {
-        _thumbnailUrl = url;
-        if (!_images.contains(url)) {
-          _images.insert(0, url);
+        _thumbnailUrl = key;
+        if (!_images.contains(key)) {
+          _images.insert(0, key);
         }
         _isUploadingThumbnail = false;
       });
@@ -196,6 +210,72 @@ class _EditAdScreenContentState extends State<_EditAdScreenContent> {
         context,
       ).showSnackBar(SnackBar(content: Text('Upload failed: ${e.toString()}')));
     }
+  }
+
+  /// Signs and uploads the picked thumbnail straight to storage — the same
+  /// sign/PUT script the create-ad flow uses — just scoped to this already-
+  /// existing ad. Returns the storage key (e.g.
+  /// `ads/<adId>/<adId>-thumbnail-raw.webp`), which goes out in the save
+  /// payload as `thumbnailUrl` (the field this screen already treats as a
+  /// raw storage key elsewhere, e.g. `ApiUrl.resolveUrl(ad.thumbnailUrl)` in
+  /// MyAdCard).
+  Future<String> _signAndUploadThumbnail(String localPath) async {
+    final token = TokenManager.instance.getToken() ?? '';
+
+    final signUrl = ApiUrl.uploadSignFor(_listingAdId ?? widget.adId);
+    debugPrint('=== EDIT_THUMBNAIL_UPLOAD_SIGN === URL: $signUrl');
+
+    final signResponse = await http.post(
+      Uri.parse(signUrl),
+      headers: {
+        'Authorization': 'Bearer $token',
+        'Content-Type': 'application/json',
+      },
+      body: jsonEncode({'type': 'thumbnail'}),
+    );
+
+    debugPrint(
+      '=== EDIT_THUMBNAIL_UPLOAD_SIGN === Status: ${signResponse.statusCode}',
+    );
+    debugPrint('=== EDIT_THUMBNAIL_UPLOAD_SIGN === Body: ${signResponse.body}');
+
+    if (signResponse.statusCode < 200 || signResponse.statusCode >= 300) {
+      throw Exception('Could not get an upload URL for the thumbnail.');
+    }
+
+    final decoded = jsonDecode(signResponse.body);
+    final signJson = decoded is Map && decoded['data'] is Map
+        ? Map<String, dynamic>.from(decoded['data'] as Map)
+        : Map<String, dynamic>.from(decoded as Map);
+
+    final uploadUrl = (signJson['url'] ?? signJson['uploadUrl'])?.toString();
+    final key = (signJson['key'] ?? signJson['thumbnailKey'])?.toString();
+
+    if (uploadUrl == null || uploadUrl.isEmpty || key == null || key.isEmpty) {
+      throw Exception('Thumbnail sign response is missing url/key.');
+    }
+
+    final ext = p.extension(localPath).toLowerCase();
+    final contentType = ext == '.png' ? 'image/png' : 'image/jpeg';
+    final bytes = await File(localPath).readAsBytes();
+
+    final uploadResponse = await http.put(
+      Uri.parse(uploadUrl),
+      headers: {'Content-Type': contentType},
+      body: bytes,
+    );
+
+    debugPrint(
+      '=== EDIT_THUMBNAIL_UPLOAD === Status: ${uploadResponse.statusCode}',
+    );
+
+    if (uploadResponse.statusCode < 200 || uploadResponse.statusCode >= 300) {
+      throw Exception(
+        'Thumbnail upload failed (${uploadResponse.statusCode}).',
+      );
+    }
+
+    return key;
   }
 
   void _addNewField() async {
@@ -317,7 +397,7 @@ class _EditAdScreenContentState extends State<_EditAdScreenContent> {
                       )
                     : (_thumbnailUrl != null && _thumbnailUrl!.isNotEmpty)
                         ? Image.network(
-                            _thumbnailUrl!,
+                            ApiUrl.resolveUrl(_thumbnailUrl),
                             width: double.infinity,
                             height: isTablet ? 300.sp : 200.sp,
                             fit: BoxFit.cover,
@@ -384,16 +464,24 @@ class _EditAdScreenContentState extends State<_EditAdScreenContent> {
       child: BlocListener<EditAdBloc, EditAdState>(
         listener: (context, state) {
           if (state is EditAdSuccess) {
-            ScaffoldMessenger.of(context).showSnackBar(
+            // Defensive re-evict — the URL may have been re-cached (another
+            // screen rendering this ad) in the gap between the thumbnail
+            // upload and this save actually landing.
+            if (_thumbnailUrl != null && _thumbnailUrl!.isNotEmpty) {
+              CachedNetworkImage.evictFromCache(
+                ApiUrl.resolveUrl(_thumbnailUrl),
+              );
+            }
+            final messenger = ScaffoldMessenger.of(context);
+            messenger.clearSnackBars();
+            messenger.showSnackBar(
               const SnackBar(content: Text('Ad updated successfully!')),
             );
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(
-                builder: (context) =>
-                    const MainNavigationScreen(initialIndex: 3),
-              ),
-              (route) => false,
-            );
+            // Pop with `true` instead of resetting the whole nav stack — the
+            // callers (MyAdCard, MyAdDetailScreen) already await this result
+            // and call the my-ads API themselves to refresh, but that only
+            // fires if this screen actually returns to them.
+            Navigator.of(context).pop(true);
           } else if (state is EditAdFailure) {
             ScaffoldMessenger.of(
               context,
@@ -408,14 +496,13 @@ class _EditAdScreenContentState extends State<_EditAdScreenContent> {
           ),
           body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
             builder: (context, state) {
-              if (state is MyAdDetailError) {
+              if (state is MyAdDetailLoading || state is MyAdDetailInitial) {
+                return const _EditAdShimmerLoading();
+              } else if (state is MyAdDetailError) {
                 return Center(
                   child: Text('Failed to load ad: ${state.message}'),
                 );
-              } else if (state is MyAdDetailLoaded &&
-                  state.detail.data != null &&
-                  (state.detail.data!.id == widget.adId ||
-                      state.detail.data!.adId == widget.adId)) {
+              } else if (state is MyAdDetailLoaded) {
                 _initializeData(state);
                 final isTablet = Responsive.isTablet(context);
 
@@ -459,13 +546,43 @@ class _EditAdScreenContentState extends State<_EditAdScreenContent> {
                           children: [
                             const _SectionLabel('PRICE'),
                             SizedBox(height: 4.sp),
-                            Text(
-                              'Rs ${_price.toStringAsFixed(0)}',
+                            TextFormField(
+                              initialValue: _price == 0
+                                  ? ''
+                                  : _price.toStringAsFixed(0),
+                              keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true,
+                              ),
+                              inputFormatters: [
+                                FilteringTextInputFormatter.allow(
+                                  RegExp(r'^\d*\.?\d{0,2}'),
+                                ),
+                              ],
+                              onChanged: (val) =>
+                                  _price = double.tryParse(val) ?? 0,
                               style: TextStyle(
                                 fontFamily: 'PlusJakartaSans',
                                 fontSize: isTablet ? 20.sp : 22.sp,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.blackTextColor,
+                              ),
+                              decoration: InputDecoration(
+                                border: InputBorder.none,
+                                isDense: true,
+                                contentPadding: EdgeInsets.zero,
+                                prefixText: 'Rs ',
+                                prefixStyle: TextStyle(
+                                  fontFamily: 'PlusJakartaSans',
+                                  fontSize: isTablet ? 20.sp : 22.sp,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.blackTextColor,
+                                ),
+                                hintText: 'Enter Price',
+                                hintStyle: TextStyle(
+                                  fontFamily: 'PlusJakartaSans',
+                                  fontSize: isTablet ? 20.sp : 22.sp,
+                                  color: AppColors.TextFieldHintColor,
+                                ),
                               ),
                             ),
                           ],
@@ -672,7 +789,7 @@ class _EditAdScreenContentState extends State<_EditAdScreenContent> {
                   builder: (context, editState) {
                     final isSubmitting = editState is EditAdLoading;
                     return ReviewBottomButton(
-                      label: 'Preview Listing',
+                      label: 'Update',
                       isLoading: isSubmitting,
                       isFixed: false,
                       onPressed: isSubmitting ? () {} : _saveEdit,
@@ -732,7 +849,7 @@ class _EditAdScreenContentState extends State<_EditAdScreenContent> {
                   ),
                 );
               }
-              return const _EditAdShimmerLoading();
+              return const SizedBox.shrink();
             },
           ),
         ),
@@ -740,6 +857,8 @@ class _EditAdScreenContentState extends State<_EditAdScreenContent> {
     );
   }
 }
+
+
 
 // ── Private helper widgets ────────────
 

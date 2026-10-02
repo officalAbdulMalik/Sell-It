@@ -38,9 +38,9 @@ class _EditAdPreviewScreenState extends State<EditAdPreviewScreen> {
     return BlocListener<EditAdBloc, EditAdState>(
       listener: (context, state) {
         if (state is EditAdSuccess) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.message)));
+          final messenger = ScaffoldMessenger.of(context);
+          messenger.clearSnackBars();
+          messenger.showSnackBar(SnackBar(content: Text(state.message)));
           Navigator.of(context).pop(true);
         } else if (state is EditAdFailure) {
           ScaffoldMessenger.of(
@@ -131,6 +131,14 @@ class _EditAdPreviewScreenState extends State<EditAdPreviewScreen> {
                       onPressed: isLoading
                           ? () {}
                           : () {
+                              // Guards the same fast-double-tap race fixed on
+                              // EditAdScreen — two EditAdSuccess emissions
+                              // would mount two identically-tagged SnackBar
+                              // Heroes at once and crash.
+                              if (context.read<EditAdBloc>().state
+                                  is EditAdLoading) {
+                                return;
+                              }
                               context.read<EditAdBloc>().add(
                                 EditAdSubmitted(
                                   adId: widget.adId,

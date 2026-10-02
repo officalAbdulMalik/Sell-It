@@ -16,16 +16,31 @@ class EditAdBloc extends Bloc<EditAdEvent, EditAdState> {
   ) async {
     try {
       emit(EditAdLoading());
-      
+
+      print('=== EDIT_AD_SUBMIT === adId: ${event.adId}');
+      print('=== EDIT_AD_SUBMIT === data: ${event.data}');
+
+      // /listing/:adId returns the updated listing object directly — no
+      // {success, message} wrapper — so reaching here without an exception
+      // (patchApiAuthorizedWithBody throws on 4xx/5xx) is success.
       final response = await repository.editAd(event.adId, event.data);
-      print('Edit Ad API Response: $response');
-      
-      if (response['success'] == true) {
-        emit(EditAdSuccess(response['message'] ?? 'Ad updated successfully'));
+
+      // Logged separately, short and un-truncated: the full response dump
+      // is a huge nested map and logcat/IDE consoles cut it off well before
+      // reaching media/thumbnail, which is exactly the field we need to see.
+      if (response is Map) {
+        print('=== EDIT_AD_SUBMIT_RESPONSE_THUMBNAIL === '
+            'thumbnail: ${response['thumbnail']}, '
+            'media: ${response['media']}');
       } else {
-        emit(EditAdFailure(response['message'] ?? 'Failed to update ad'));
+        print(
+          '=== EDIT_AD_SUBMIT_RESPONSE === response is not a Map: $response',
+        );
       }
+
+      emit(EditAdSuccess('Ad updated successfully'));
     } catch (e) {
+      print('=== EDIT_AD_SUBMIT_EXCEPTION === $e');
       emit(EditAdFailure(e.toString()));
     }
   }

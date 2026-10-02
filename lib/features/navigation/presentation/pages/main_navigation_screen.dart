@@ -118,30 +118,32 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   Widget build(BuildContext context) {
     final isTablet = Responsive.isTablet(context);
 
-    return BlocProvider.value(
-      value: _myAdsBloc,
-      child: PersistentTabView.custom(
-        context,
-        controller: _controller,
-        screens: _screens,
-        itemCount: 5,
-        stateManagement: true,
-        handleAndroidBackButtonPress: true,
-        resizeToAvoidBottomInset: false,
-        hideNavigationBarWhenKeyboardAppears: true,
-        navBarHeight: isTablet ? 0 : 98,
-        confineToSafeArea: false,
-        backgroundColor: Colors.transparent,
-        customWidget: isTablet
-            ? const SizedBox()
-            : Material(
-                color: Colors.transparent,
-                child: AppBottomBar(
-                  currentIndex: _controller.index,
-                  onItemSelected: _handleTabSelection,
-                  onSellTap: _handleSellTap,
+    return SafeArea(
+      child: BlocProvider.value(
+        value: _myAdsBloc,
+        child: PersistentTabView.custom(
+          context,
+          controller: _controller,
+          screens: _screens,
+          itemCount: 5,
+          stateManagement: true,
+          handleAndroidBackButtonPress: true,
+          resizeToAvoidBottomInset: false,
+          hideNavigationBarWhenKeyboardAppears: true,
+          navBarHeight: isTablet ? 0 : 98,
+          confineToSafeArea: false,
+          backgroundColor: Colors.transparent,
+          customWidget: isTablet
+              ? const SizedBox()
+              : Material(
+                  color: Colors.transparent,
+                  child: AppBottomBar(
+                    currentIndex: _controller.index,
+                    onItemSelected: _handleTabSelection,
+                    onSellTap: _handleSellTap,
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }

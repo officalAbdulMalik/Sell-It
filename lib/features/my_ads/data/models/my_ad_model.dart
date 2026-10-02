@@ -1,5 +1,6 @@
 import 'package:cell_it/core/utils/localized_text.dart';
 import 'package:cell_it/core/utils/price_formatter.dart';
+import 'package:cell_it/core/utils/thumbnail_resolver.dart';
 import 'package:intl/intl.dart';
 
 class MyAdMedia {
@@ -12,7 +13,10 @@ class MyAdMedia {
     if (json is Map) {
       return MyAdMedia(
         video: (json['video'] ?? json['videoUrl'])?.toString() ?? '',
-        thumbnail: (json['thumbnail'] ?? json['thumbnailUrl'] ?? json['image'])?.toString() ?? '',
+        thumbnail: resolveThumbnailField(
+              json['thumbnail'] ?? json['thumbnailUrl'] ?? json['image'],
+            ) ??
+            '',
       );
     }
     return MyAdMedia();

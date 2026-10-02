@@ -1,3 +1,4 @@
+import 'package:cell_it/core/utils/thumbnail_resolver.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ads_response_model.dart';
 export 'package:cell_it/features/my_ads/data/models/my_ads_response_model.dart' show AdWeeklyDataModel;
 
@@ -164,9 +165,11 @@ class MyAdDetailDataModel {
           json['video_url']?.toString() ??
           (aiAnalysisJson is Map ? (aiAnalysisJson['videoUrl'] ?? aiAnalysisJson['video'])?.toString() : null),
       thumbnailUrl:
-          (mediaJson is Map ? (mediaJson['thumbnail'] ?? mediaJson['thumbnailUrl'])?.toString() : null) ??
-          json['thumbnailUrl']?.toString() ??
-          json['thumbnail']?.toString() ??
+          (mediaJson is Map
+              ? resolveThumbnailField(mediaJson['thumbnail'] ?? mediaJson['thumbnailUrl'])
+              : null) ??
+          resolveThumbnailField(json['thumbnailUrl']) ??
+          resolveThumbnailField(json['thumbnail']) ??
           json['imageUrl']?.toString(),
       location: json['location'] is String
           ? json['location']

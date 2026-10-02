@@ -1,6 +1,7 @@
 import 'package:intl/intl.dart';
 import 'package:cell_it/core/utils/localized_text.dart';
 import 'package:cell_it/core/utils/price_formatter.dart';
+import 'package:cell_it/core/utils/thumbnail_resolver.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 
 class MyAdsResponseModel {
@@ -328,9 +329,11 @@ class MyAdItemModel {
           json['video_url']?.toString() ??
           (aiAnalysisJson is Map ? (aiAnalysisJson['videoUrl'] ?? aiAnalysisJson['video'])?.toString() : null),
       thumbnailUrl:
-          (mediaJson is Map ? (mediaJson['thumbnail'] ?? mediaJson['thumbnailUrl'])?.toString() : null) ??
-          json['thumbnailUrl']?.toString() ??
-          json['thumbnail']?.toString() ??
+          (mediaJson is Map
+              ? resolveThumbnailField(mediaJson['thumbnail'] ?? mediaJson['thumbnailUrl'])
+              : null) ??
+          resolveThumbnailField(json['thumbnailUrl']) ??
+          resolveThumbnailField(json['thumbnail']) ??
           json['imageUrl']?.toString(),
       extractedImages: List<String>.from(json['extractedImages'] ?? []),
       status: json['status'] ?? 'active',
