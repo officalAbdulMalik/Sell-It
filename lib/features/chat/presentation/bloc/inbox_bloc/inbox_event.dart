@@ -11,3 +11,6 @@ class DeleteInboxRoomRequested extends InboxEvent {
   final String roomId;
   DeleteInboxRoomRequested({required this.roomId});
 }
+
+/// Drops the loaded inbox, e.g. on logout.
+class ClearInbox extends InboxEvent {}

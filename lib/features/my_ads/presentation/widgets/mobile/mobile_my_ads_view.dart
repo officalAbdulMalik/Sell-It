@@ -24,6 +24,7 @@ class MobileMyAdsView extends StatelessWidget {
   final List<String> tabs;
   final MyAdsState state;
   final List<MyAdModel> filteredAds;
+  final String greeting;
 
   const MobileMyAdsView({
     super.key,
@@ -33,6 +34,7 @@ class MobileMyAdsView extends StatelessWidget {
     required this.tabs,
     required this.state,
     required this.filteredAds,
+    this.greeting = "Good Afternoon",
   });
 
   @override
@@ -69,7 +71,7 @@ class MobileMyAdsView extends StatelessWidget {
                     Row(
                       children: [
                         Text(
-                          'Good afternoon',
+                          '$greeting',
                           style: AppTextStyles.descriptions.copyWith(
                             fontSize: isLandscape ? 10.sp : null,
                           ),

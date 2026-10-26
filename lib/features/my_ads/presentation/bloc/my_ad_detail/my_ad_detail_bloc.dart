@@ -67,7 +67,7 @@ class MyAdDetailBloc extends Bloc<MyAdDetailEvent, MyAdDetailState> {
         final message = (response is Map)
             ? (response['message'] ?? response['msg'] ?? 'Ad marked as sold')
             : 'Ad marked as sold';
-        emit(MyAdDetailActionSuccess(message.toString()));
+        emit(MyAdDetailActionSuccess(message.toString(), isSold: true));
         add(FetchMyAdDetail(event.adId)); // refresh data
       } else {
         final errorMsg = (response is Map)
@@ -94,7 +94,7 @@ class MyAdDetailBloc extends Bloc<MyAdDetailEvent, MyAdDetailState> {
         final message = (response is Map)
             ? (response['message'] ?? response['msg'] ?? 'Ad paused')
             : 'Ad paused';
-        emit(MyAdDetailActionSuccess(message.toString()));
+        emit(MyAdDetailActionSuccess(message.toString(), isPaused: true));
         add(FetchMyAdDetail(event.adId));
       } else {
         final errorMsg = (response is Map)
@@ -121,7 +121,7 @@ class MyAdDetailBloc extends Bloc<MyAdDetailEvent, MyAdDetailState> {
         final message = (response is Map)
             ? (response['message'] ?? response['msg'] ?? 'Ad reactivated')
             : 'Ad reactivated';
-        emit(MyAdDetailActionSuccess(message.toString()));
+        emit(MyAdDetailActionSuccess(message.toString(), isReactivated: true));
         add(FetchMyAdDetail(event.adId));
       } else {
         final errorMsg = (response is Map)

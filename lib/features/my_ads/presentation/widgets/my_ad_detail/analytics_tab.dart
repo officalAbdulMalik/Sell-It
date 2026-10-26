@@ -1,5 +1,4 @@
-import 'dart:developer';
-import 'dart:math' hide log;
+import 'dart:math';
 
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
@@ -25,12 +24,10 @@ class AnalyticsTab extends StatelessWidget {
       final a = detailResponse!.analytics!;
       String formatChange(dynamic val) {
         if (val == null || val == 0 || val == '0' || val == 0.0) return '-';
-        if (val is num) {
-          return val > 0 ? '+$val' : '$val';
-        }
-        final s = val.toString().trim();
+        String s = val.toString().trim();
         if (s.isEmpty || s == '0' || s == '0%' || s == '-') return '-';
-        if (!s.startsWith('+') && !s.startsWith('-')) return '+$s';
+        if (!s.endsWith('%')) s = '$s%';
+        if (!s.startsWith('+') && !s.startsWith('-')) s = '+$s';
         return s;
       }
 
@@ -147,7 +144,7 @@ class AnalyticsTab extends StatelessWidget {
               ],
             ),
           ),
-          SizedBox(height: isTablet ? 20.sp : 70.sp),
+          SizedBox(height: 16.sp),
         ],
       ),
     );
@@ -189,12 +186,11 @@ class AnalyticCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isTablet = Responsive.isTablet(context);
-    final changeColor = data.isPositive
-        ? const Color(0xFF22C55E)
-        : const Color(0xffEF4444);
-    final changeBg = data.isPositive
-        ? AppColors.reactoveColor
-        : AppColors.bannerColor1;
+    final isNegative = data.change.startsWith('-') && data.change != '-';
+    final changeColor =
+        isNegative ? AppColors.redColor1 : AppColors.liveColor;
+    final changeBg =
+        isNegative ? AppColors.bannerColor1 : AppColors.reactoveColor;
 
     return Container(
       decoration: BoxDecoration(
@@ -232,21 +228,18 @@ class AnalyticCard extends StatelessWidget {
               ),
               const Spacer(),
               Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: isTablet ? 6.sp : 5.sp,
-                  vertical: isTablet ? 2.sp : 2.sp,
-                ),
+                alignment: Alignment.center,
+                height: 14.h,
+                width: 35.w,
                 decoration: BoxDecoration(
                   color: changeBg,
-                  borderRadius: BorderRadius.circular(20.r),
+                  borderRadius: BorderRadius.circular(5.r),
                 ),
                 child: Text(
                   data.change,
                   style: AppTextStyles.cardText.copyWith(
-                    color: data.change == '-'
-                        ? AppColors.stepperTextColor
-                        : changeColor,
-                    fontSize: isTablet ? 10.sp : 9.sp,
+                    color: changeColor,
+                    fontSize: isTablet ? 10.sp : 8.sp,
                     fontWeight: FontWeight.w600,
                   ),
                 ),

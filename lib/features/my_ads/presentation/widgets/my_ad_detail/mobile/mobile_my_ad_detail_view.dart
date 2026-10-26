@@ -15,6 +15,7 @@ import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/video_
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/my_ad_info_card.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/my_ad_options_bottom_sheet.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/tab_bar_delegate.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class MobileMyAdDetailView extends StatefulWidget {
   final MyAdModel ad;
@@ -110,6 +111,10 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
     BuildContext context,
     MyAdDetailResponseModel? currentDetail,
   ) {
+    final double bottomInset = MediaQuery.paddingOf(context).bottom;
+    final double bottomBarHeight = Responsive.isTablet(context) ? 52.sp : 96.sp;
+    final double dynamicBottomPadding = bottomBarHeight + bottomInset + 24.sp;
+
     return PopScope(
       canPop: true,
       onPopInvokedWithResult: (didPop, result) {
@@ -197,7 +202,10 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
                         width: double.infinity,
                         child: ImageHeader(
                           key: ValueKey(_resolvedVideoUrl),
-                          imageUrl: widget.ad.imageUrl,
+                          imageUrl: (currentDetail?.data?.thumbnailUrl != null &&
+                                  currentDetail!.data!.thumbnailUrl!.trim().isNotEmpty)
+                              ? currentDetail.data!.thumbnailUrl!
+                              : widget.ad.imageUrl,
                           videoUrl: _resolvedVideoUrl.isNotEmpty
                               ? _resolvedVideoUrl
                               : null,
@@ -268,7 +276,9 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
                     ),
                   ),
                 ),
-                SliverToBoxAdapter(child: SizedBox(height: 40.sp)),
+                SliverToBoxAdapter(
+                  child: SizedBox(height: dynamicBottomPadding),
+                ),
               ],
             ),
           ),
@@ -281,6 +291,10 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
     BuildContext context,
     MyAdDetailResponseModel? currentDetail,
   ) {
+    final double bottomInset = MediaQuery.paddingOf(context).bottom;
+    final double bottomBarHeight = Responsive.isTablet(context) ? 52.sp : 96.sp;
+    final double dynamicBottomPadding = bottomBarHeight + bottomInset + 24.sp;
+
     return PopScope(
       canPop: true,
       onPopInvokedWithResult: (didPop, result) {
@@ -330,7 +344,10 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
                   height: 220.sp,
                   child: ImageHeader(
                     key: ValueKey(_resolvedVideoUrl),
-                    imageUrl: widget.ad.imageUrl,
+                    imageUrl: (currentDetail?.data?.thumbnailUrl != null &&
+                            currentDetail!.data!.thumbnailUrl!.trim().isNotEmpty)
+                        ? currentDetail.data!.thumbnailUrl!
+                        : widget.ad.imageUrl,
                     videoUrl: _resolvedVideoUrl.isNotEmpty
                         ? _resolvedVideoUrl
                         : null,
@@ -445,7 +462,7 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
                 child: widget.buildRejectedTabBody(
                     widget.tabController.index, widget.ad),
               ),
-              SizedBox(height: 40.sp),
+              SizedBox(height: dynamicBottomPadding),
             ],
           ),
         ),

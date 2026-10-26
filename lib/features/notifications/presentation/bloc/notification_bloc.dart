@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/notifications/data/models/notification_model.dart';
 import 'package:cell_it/features/notifications/presentation/bloc/notification_event.dart';
 import 'package:cell_it/features/notifications/presentation/bloc/notification_state.dart';
@@ -14,6 +15,7 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     on<MarkAllAsRead>(_onMarkAllAsRead);
     on<MarkAsRead>(_onMarkAsRead);
     on<DeleteNotification>(_onDeleteNotification);
+    on<ClearNotifications>((_, emit) => emit(const NotificationState()));
 
     _startPolling();
   }
@@ -35,6 +37,13 @@ class NotificationBloc extends Bloc<NotificationEvent, NotificationState> {
     FetchNotifications event,
     Emitter<NotificationState> emit,
   ) async {
+    // Guests have no notifications; skip the request (polling still runs so
+    // they appear once the user logs in).
+    if (!TokenManager.instance.hasToken()) {
+      if (state.notifications.isNotEmpty) emit(const NotificationState());
+      return;
+    }
+
     if (state.notifications.isEmpty) {
       emit(state.copyWith(status: NotificationStatus.loading));
     }

@@ -11,6 +11,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/home/presentation/widgets/custom_search_text_field.dart';
 import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class LocationsBottomSheet extends StatefulWidget {
   const LocationsBottomSheet({super.key});
@@ -27,10 +28,72 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
   bool _isSearching = false;
   String _currentLocation = 'Detecting location...';
 
+  /// Cities the user actually picked (popular grid, search), newest first.
+  List<Map<String, String>> _recent = [];
+  static const _recentKey = 'recent_locations';
+  static const _maxRecent = 5;
+
   @override
   void initState() {
     super.initState();
     _fetchCurrentLocation();
+    _loadRecent();
+  }
+
+  Future<void> _loadRecent() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_recentKey);
+      if (raw == null || !mounted) return;
+      setState(() {
+        _recent = (jsonDecode(raw) as List)
+            .whereType<Map>()
+            .map((e) => {
+                  'city': e['city']?.toString() ?? '',
+                  'subtitle': e['subtitle']?.toString() ?? '',
+                })
+            .where((e) => e['city']!.isNotEmpty)
+            .toList();
+      });
+    } catch (_) {
+      // Corrupt entry: just show no recents.
+    }
+  }
+
+  /// Records [city] as the most recent pick (de-duplicated, capped at
+  /// [_maxRecent]) and closes the sheet with it.
+  Future<void> _selectCity(String city, [String subtitle = '']) async {
+    final name = city.trim();
+    if (name.isEmpty) return;
+    final updated = [
+      {'city': name, 'subtitle': subtitle.trim()},
+      ..._recent.where((e) => e['city']!.toLowerCase() != name.toLowerCase()),
+    ].take(_maxRecent).toList();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(_recentKey, jsonEncode(updated));
+    } catch (_) {}
+    if (mounted) Navigator.pop(context, name);
+  }
+
+  /// Current location, recents (only when there are any) and popular cities.
+  Widget _buildDefaultList({required double bottomPadding}) {
+    return ListView(
+      padding: EdgeInsets.zero,
+      children: [
+        _buildCurrentLocationTile(),
+        SizedBox(height: 13.sp),
+        if (_recent.isNotEmpty) ...[
+          _buildSectionHeader('RECENT'),
+          for (final r in _recent)
+            _buildRecentLocationTile(r['city']!, r['subtitle']!),
+          SizedBox(height: 13.sp),
+        ],
+        _buildSectionHeader('POPULAR CITIES'),
+        _buildPopularCitiesGrid(),
+        SizedBox(height: bottomPadding),
+      ],
+    );
   }
 
   Future<void> _fetchCurrentLocation({bool promptPermission = false}) async {
@@ -155,41 +218,14 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                         hintText: 'Search City',
                         fillColor: AppColors.bgColor,
                         onChanged: _onSearchChanged,
-                        onSubmitted: (value) {
-                          if (value.trim().isNotEmpty) {
-                            Navigator.pop(context, value.trim());
-                          }
-                        },
+                        onSubmitted: (value) => _selectCity(value),
                       ),
                     ),
                     SizedBox(height: 16.sp),
                     Expanded(
                       child: _isSearching
                           ? _buildSearchResults()
-                          : ListView(
-                              padding: EdgeInsets.zero,
-                              children: [
-                                _buildCurrentLocationTile(),
-                                SizedBox(height: 13.sp),
-                                _buildSectionHeader('RECENT'),
-                                _buildRecentLocationTile(
-                                  'Brooklyn, New York',
-                                  'New York, USA',
-                                ),
-                                _buildRecentLocationTile(
-                                  'Downtown Dubai',
-                                  'Dubai, UAE',
-                                ),
-                                _buildRecentLocationTile(
-                                  'Austin, Texas',
-                                  'Texas, USA',
-                                ),
-                                SizedBox(height: 13.sp),
-                                _buildSectionHeader('POPULAR CITIES'),
-                                _buildPopularCitiesGrid(),
-                                SizedBox(height: 30.sp),
-                              ],
-                            ),
+                          : _buildDefaultList(bottomPadding: 30.sp),
                     ),
                   ],
                 ),
@@ -224,41 +260,14 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                     hintText: 'Search City',
                     fillColor: AppColors.bgColor,
                     onChanged: _onSearchChanged,
-                    onSubmitted: (value) {
-                      if (value.trim().isNotEmpty) {
-                        Navigator.pop(context, value.trim());
-                      }
-                    },
+                    onSubmitted: (value) => _selectCity(value),
                   ),
                 ),
                 SizedBox(height: 16.sp),
                 Expanded(
                   child: _isSearching
                       ? _buildSearchResults()
-                      : ListView(
-                          padding: EdgeInsets.zero,
-                          children: [
-                            _buildCurrentLocationTile(),
-                            SizedBox(height: 13.sp),
-                            _buildSectionHeader('RECENT'),
-                            _buildRecentLocationTile(
-                              'Brooklyn, New York',
-                              'New York, USA',
-                            ),
-                            _buildRecentLocationTile(
-                              'Downtown Dubai',
-                              'Dubai, UAE',
-                            ),
-                            _buildRecentLocationTile(
-                              'Austin, Texas',
-                              'Texas, USA',
-                            ),
-                            SizedBox(height: 13.sp),
-                            _buildSectionHeader('POPULAR CITIES'),
-                            _buildPopularCitiesGrid(),
-                            SizedBox(height: 100.sp),
-                          ],
-                        ),
+                      : _buildDefaultList(bottomPadding: 100.sp),
                 ),
               ],
             ),
@@ -422,7 +431,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
 
   Widget _buildRecentLocationTile(String city, String country) {
     return InkWell(
-      onTap: () => Navigator.pop(context, city),
+      onTap: () => _selectCity(city, country),
       child: Container(
         decoration: BoxDecoration(
           border: Border.symmetric(
@@ -513,7 +522,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
           final city = popularCities[index]['city']!;
           final country = popularCities[index]['country']!;
           return InkWell(
-            onTap: () => Navigator.pop(context, city),
+            onTap: () => _selectCity(city, country),
             child: Container(
               decoration: BoxDecoration(
                 color: AppColors.whiteColor,
@@ -589,7 +598,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
         final adminName = place['admin_name'] ?? '';
 
         return InkWell(
-          onTap: () => Navigator.pop(context, city),
+          onTap: () => _selectCity(city, adminName),
           child: Container(
             decoration: BoxDecoration(
               border: Border(

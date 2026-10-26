@@ -19,62 +19,55 @@ class _DetailsTabState extends State<DetailsTab> {
 
   @override
   Widget build(BuildContext context) {
-    List<Map<String, String>> fields = [];
+    final List<Map<String, String>> fields = [];
+    final seenLabels = <String>{};
+
+    // Brand/Model on aiAnalysis are themselves read from the attributes list,
+    // which is also additionalFields — so each label is added only once
+    // (case-insensitive, first one wins).
+    void addField(String label, String value) {
+      final l = label.trim();
+      final v = value.trim();
+      if (l.isEmpty || v.isEmpty) return;
+      if (seenLabels.add(l.toLowerCase())) {
+        fields.add({'label': l, 'value': v});
+      }
+    }
+
     final ai = widget.detailResponse?.data?.aiAnalysis;
 
     // 1. Core AI fields
     if (ai != null) {
-      if (ai.brand.isNotEmpty)
-        fields.add({'label': 'Brand', 'value': ai.brand});
-      if (ai.model.isNotEmpty)
-        fields.add({'label': 'Model', 'value': ai.model});
-      if (ai.year.isNotEmpty) fields.add({'label': 'Year', 'value': ai.year});
-      if (ai.processor.isNotEmpty)
-        fields.add({'label': 'Processor', 'value': ai.processor});
-      if (ai.memory.isNotEmpty)
-        fields.add({'label': 'Memory', 'value': ai.memory});
-      if (ai.storage.isNotEmpty)
-        fields.add({'label': 'Storage', 'value': ai.storage});
-      if (ai.detectedCondition.isNotEmpty)
-        fields.add({'label': 'Condition', 'value': ai.detectedCondition});
+      addField('Brand', ai.brand);
+      addField('Model', ai.model);
+      addField('Year', ai.year);
+      addField('Processor', ai.processor);
+      addField('Memory', ai.memory);
+      addField('Storage', ai.storage);
+      addField('Condition', ai.detectedCondition);
     } else {
       // Fallback: check widget.ad.attributes
-      if (widget.ad.attributes.isNotEmpty) {
-        for (var attr in widget.ad.attributes) {
-          if (attr is Map) {
-            final key = (attr['key'] ?? attr['label'])?.toString() ?? '';
-            final val = attr['value']?.toString() ?? '';
-            if (key.isNotEmpty && val.isNotEmpty) {
-              fields.add({'label': key, 'value': val});
-            }
-          }
+      for (final attr in widget.ad.attributes) {
+        if (attr is Map) {
+          addField(
+            (attr['key'] ?? attr['label'])?.toString() ?? '',
+            attr['value']?.toString() ?? '',
+          );
         }
       }
-      if (widget.ad.category.isNotEmpty &&
-          !fields.any((f) => f['label'] == 'Category'))
-        fields.add({'label': 'Category', 'value': widget.ad.category});
-      if (widget.ad.condition != null &&
-          widget.ad.condition!.isNotEmpty &&
-          !fields.any((f) => f['label'] == 'Condition')) {
-        fields.add({'label': 'Condition', 'value': widget.ad.condition!});
-      }
+      addField('Category', widget.ad.category);
+      addField('Condition', widget.ad.condition ?? '');
     }
 
     // 2. Additional Fields from response
-    if (widget.detailResponse?.data?.additionalFields != null) {
-      for (var f in widget.detailResponse!.data!.additionalFields) {
-        if (f is Map && f['label'] != null && f['value'] != null) {
-          final label = f['label'].toString();
-          final value = f['value'].toString();
-          if (label.isNotEmpty && value.isNotEmpty) {
-            fields.add({'label': label, 'value': value});
-          }
-        }
+    for (final f in widget.detailResponse?.data?.additionalFields ?? const []) {
+      if (f is Map) {
+        addField(f['label']?.toString() ?? '', f['value']?.toString() ?? '');
       }
     }
 
     // 3. Always include price
-    fields.add({'label': 'Price', 'value': widget.ad.price});
+    addField('Price', widget.ad.price);
 
     if (fields.isEmpty) {
       return Padding(

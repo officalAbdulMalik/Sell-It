@@ -1,13 +1,17 @@
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'edit_ad_event.dart';
-import 'edit_ad_state.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_event.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_state.dart';
+
+export 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_event.dart';
+export 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_state.dart';
 
 class EditAdBloc extends Bloc<EditAdEvent, EditAdState> {
   final MyAdsRepository repository;
 
   EditAdBloc({required this.repository}) : super(EditAdInitial()) {
     on<EditAdSubmitted>(_onEditAdSubmitted);
+    on<ResetEditAdState>((event, emit) => emit(EditAdInitial()));
   }
 
   Future<void> _onEditAdSubmitted(

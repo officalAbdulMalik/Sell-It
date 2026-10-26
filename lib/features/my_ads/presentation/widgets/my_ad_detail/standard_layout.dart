@@ -21,9 +21,13 @@ import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/detail
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/video_player_widget.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/photos_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/bottom_sheet_option.dart';
+import 'package:cell_it/core/utils/price_formatter.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_screen.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/promote_ad_screen.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class StandardLayout extends StatelessWidget {
   final MyAdModel ad;
@@ -73,6 +77,7 @@ class StandardLayout extends StatelessWidget {
   }
 
   void _showOptionsBottomSheet(BuildContext context) {
+    final parentContext = context;
     final bloc = context.read<MyAdDetailBloc>();
     final adId = ad.id;
     AppBottomSheet.show(
@@ -82,7 +87,7 @@ class StandardLayout extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
       ),
-      builder: (context) {
+      builder: (sheetContext) {
         return SafeArea(
           child: SingleChildScrollView(
             child: Padding(
@@ -105,7 +110,7 @@ class StandardLayout extends StatelessWidget {
                   Row(
                     children: [
                       GestureDetector(
-                        onTap: () => Navigator.pop(context),
+                        onTap: () => Navigator.pop(sheetContext),
                         child: Image.asset(
                           AppImages.arrowleft,
                           width: 24.sp,
@@ -120,26 +125,34 @@ class StandardLayout extends StatelessWidget {
                   BottomSheetOption(
                     imagePath: AppImages.editAd,
                     label: 'Edit Ad',
-                    onTap: () {
-                      Navigator.pop(context);
-                      Navigator.of(context, rootNavigator: true).push(
+                    onTap: () async {
+                      Navigator.pop(sheetContext);
+                      VideoPlayerWidget.pauseAll();
+                      final result = await Navigator.of(parentContext, rootNavigator: true).push<bool>(
                         MaterialPageRoute(
                           builder: (_) => EditAdScreen(adId: adId),
                         ),
                       );
+                      VideoPlayerWidget.resumeAll();
+                      if (result == true && parentContext.mounted) {
+                        bloc.add(FetchMyAdDetail(adId));
+                        parentContext.read<MyAdsBloc>().add(GetMyAdsRequested());
+                      }
                     },
                   ),
                   BottomSheetOption(
                     imagePath: AppImages.promoteAd,
                     label: 'Promote Ad',
-                    onTap: () {
+                    onTap: () async {
                       Navigator.pop(context);
-                      Navigator.push(
+                      VideoPlayerWidget.pauseAll();
+                      await Navigator.push(
                         context,
                         MaterialPageRoute(
                           builder: (_) => PromoteAdScreen(ad: ad),
                         ),
                       );
+                      VideoPlayerWidget.resumeAll();
                     },
                   ),
                   BottomSheetOption(
@@ -198,10 +211,30 @@ class StandardLayout extends StatelessWidget {
         backgroundColor: AppColors.bgColor,
         body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
           builder: (context, state) {
+            final double bottomInset = MediaQuery.paddingOf(context).bottom;
+            final double bottomBarHeight = Responsive.isTablet(context) ? 52.sp : 96.sp;
+            final double dynamicBottomPadding = bottomBarHeight + bottomInset + 24.sp;
+
             MyAdDetailResponseModel? detailResponse;
             if (state is MyAdDetailLoaded) {
               detailResponse = state.detail;
             }
+
+            final ai = detailResponse?.data?.aiAnalysis;
+            final displayedTitle =
+                (ai != null && ai.suggestedTitle.trim().isNotEmpty)
+                    ? ai.suggestedTitle.trim()
+                    : ad.title;
+
+            final displayedPrice = (ai != null && ai.estimatedMarketPrice > 0)
+                ? formatPrice(ai.estimatedMarketPrice)
+                : ad.price;
+
+            final displayedImageUrl =
+                (detailResponse?.data?.thumbnailUrl != null &&
+                        detailResponse!.data!.thumbnailUrl!.trim().isNotEmpty)
+                    ? detailResponse.data!.thumbnailUrl!
+                    : ad.imageUrl;
 
             return NestedScrollView(
               headerSliverBuilder: (context, innerBoxIsScrolled) => [
@@ -271,7 +304,7 @@ class StandardLayout extends StatelessWidget {
                         child: SizedBox(
                           height: 220.sp,
                           child: ImageHeader(
-                            imageUrl: ad.imageUrl,
+                            imageUrl: displayedImageUrl,
                             videoUrl: (detailResponse?.data?.videoUrl != null &&
                                     detailResponse!.data!.videoUrl!.trim().isNotEmpty)
                                 ? detailResponse.data!.videoUrl
@@ -295,7 +328,7 @@ class StandardLayout extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  ad.price,
+                                  displayedPrice,
                                   style: AppTextStyles.title.copyWith(
                                     fontSize: 26.sp,
                                     fontWeight: FontWeight.w700,
@@ -312,7 +345,7 @@ class StandardLayout extends StatelessWidget {
                           SizedBox(height: 4.sp),
                           // Title
                           Text(
-                            ad.title,
+                            displayedTitle,
                             style: AppTextStyles.title2.copyWith(
                               color: AppColors.titleTextColor,
                               fontWeight: FontWeight.w600,
@@ -420,7 +453,7 @@ class StandardLayout extends StatelessWidget {
                         children: [
                           SizedBox(height: 24.sp),
                           AdRecommendedSection(adId: ad.id),
-                          SizedBox(height: 40.sp),
+                          SizedBox(height: dynamicBottomPadding),
                         ],
                       ),
                     ),

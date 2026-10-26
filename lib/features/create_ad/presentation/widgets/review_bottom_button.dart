@@ -19,54 +19,60 @@ class ReviewBottomButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget content = Container(
-      padding: EdgeInsets.fromLTRB(
-        16.sp,
-        16.sp,
-        16.sp,
-        MediaQuery.of(context).padding.bottom + 16.sp,
-      ),
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.bottomCenter,
-          end: Alignment.topCenter,
-          colors: [
-            AppColors.bgColor,
-            AppColors.bgColor.withValues(alpha: 0.9),
-            AppColors.bgColor.withValues(alpha: 0.0),
-          ],
-          stops: const [0.0, 0.7, 1.0],
-        ),
-      ),
-      child: SizedBox(
-        width: double.infinity,
-        height: 50.sp,
-        child: ElevatedButton(
-          onPressed: onPressed,
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.stepperTextColor,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12.r),
-            ),
-            elevation: 0,
+    final button = SizedBox(
+      width: double.infinity,
+      height: 50.sp,
+      child: ElevatedButton(
+        onPressed: onPressed,
+        style: ElevatedButton.styleFrom(
+          backgroundColor: AppColors.stepperTextColor,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12.r),
           ),
-          child: isLoading
-              ? const _ThreeDotsLoading()
-              : Text(
-                  label,
-                  style: AppTextStyles.buttonText.copyWith(
-                    color: AppColors.whiteColor,
-                    fontSize: 16.sp,
-                  ),
-                ),
+          elevation: 0,
         ),
+        child: isLoading
+            ? const _ThreeDotsLoading()
+            : Text(
+                label,
+                style: AppTextStyles.buttonText.copyWith(
+                  color: AppColors.whiteColor,
+                  fontSize: 16.sp,
+                ),
+              ),
       ),
     );
 
-    if (isFixed) {
-      return Positioned(left: 0, right: 0, bottom: 0, child: content);
-    }
-    return content;
+    // Inline (in a scroll view) the parent already provides the side
+    // padding, so the button lines up with the cards above it.
+    if (!isFixed) return button;
+
+    return Positioned(
+      left: 0,
+      right: 0,
+      bottom: 0,
+      child: Container(
+        padding: EdgeInsets.fromLTRB(
+          16.sp,
+          16.sp,
+          16.sp,
+          MediaQuery.of(context).padding.bottom + 16.sp,
+        ),
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.bottomCenter,
+            end: Alignment.topCenter,
+            colors: [
+              AppColors.bgColor,
+              AppColors.bgColor.withValues(alpha: 0.9),
+              AppColors.bgColor.withValues(alpha: 0.0),
+            ],
+            stops: const [0.0, 0.7, 1.0],
+          ),
+        ),
+        child: button,
+      ),
+    );
   }
 }
 

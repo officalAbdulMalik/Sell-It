@@ -8,50 +8,53 @@ import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/core/utils/category_mapping.dart';
+import 'package:cell_it/core/utils/socket_payload.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 
 class HomeFeedBloc extends Bloc<HomeFeedEvent, HomeFeedState> {
   final HomeFeedRepository _repository;
-  Timer? _debounce;
-  String _currentQuery = '';
   int _fetchCounter = 0;
   io.Socket? _socket;
+  String? _socketToken;
 
   HomeFeedBloc({HomeFeedRepository? repository})
     : _repository = repository ?? HomeFeedRepository(),
       super(const HomeFeedInitial()) {
     on<HomeFeedFetchRequested>(_onFetchRequested);
-    on<HomeFeedSearchChanged>(_onSearchChanged);
     on<HomeFeedAdMetricsUpdated>(_onAdMetricsUpdated);
-    _initSocket();
+    _ensureSocket();
   }
 
-  void _initSocket() {
+  /// (Re)connects the socket when the auth token has changed since it was
+  /// opened, e.g. after logging in from the bottom sheet while Home stays alive.
+  void _ensureSocket() {
     final token = TokenManager.instance.getToken() ?? '';
+    if (_socket != null && token == _socketToken) return;
+
+    _socket?.dispose();
+    _socketToken = token;
     _socket = io.io(ApiUrl.chatSocketUrl, <String, dynamic>{
       'transports': ['websocket'],
       'autoConnect': false,
+      'forceNew': true,
       'extraHeaders': {'Authorization': 'Bearer $token'},
     });
-
-    _socket?.connect();
 
     _socket?.onConnect((_) {
       print('HOME SOCKET: Connected successfully');
     });
 
     _socket?.on('ad_metrics_updated', (data) {
-      if (data is Map<String, dynamic> && data.containsKey('adId')) {
-        final adId = data['adId'] as String;
-        // Check if there is a nested metrics object, or if fields are flat
-        final metrics = data.containsKey('metrics')
-            ? data['metrics'] as Map<String, dynamic>
-            : data;
-        add(HomeFeedAdMetricsUpdated(adId, metrics));
-      }
+      final map = socketPayloadAsMap(data);
+      final adId = map?['adId']?.toString();
+      if (map == null || adId == null) return;
+      // Metrics may be nested under 'metrics' or sent as flat fields.
+      add(HomeFeedAdMetricsUpdated(adId, socketPayloadAsMap(map['metrics']) ?? map));
     });
+
+    _socket?.connect();
   }
 
   void _onAdMetricsUpdated(
@@ -108,20 +111,8 @@ class HomeFeedBloc extends Bloc<HomeFeedEvent, HomeFeedState> {
     }
   }
 
-  void _onSearchChanged(
-    HomeFeedSearchChanged event,
-    Emitter<HomeFeedState> emit,
-  ) {
-    _currentQuery = event.query;
-    _debounce?.cancel();
-    _debounce = Timer(const Duration(milliseconds: 500), () {
-      add(HomeFeedFetchRequested(searchQuery: _currentQuery));
-    });
-  }
-
   @override
   Future<void> close() {
-    _debounce?.cancel();
     _socket?.disconnect();
     _socket?.dispose();
     return super.close();
@@ -132,7 +123,9 @@ class HomeFeedBloc extends Bloc<HomeFeedEvent, HomeFeedState> {
     Emitter<HomeFeedState> emit,
   ) async {
     final currentFetchId = ++_fetchCounter;
-    emit(const HomeFeedLoading());
+    _ensureSocket();
+    // On refresh keep the current feed on screen instead of the skeleton.
+    if (state is! HomeFeedLoaded) emit(const HomeFeedLoading());
     try {
       final prefs = await SharedPreferences.getInstance();
       final cachedLoc = prefs.getString('cached_user_location');
@@ -195,7 +188,9 @@ class HomeFeedBloc extends Bloc<HomeFeedEvent, HomeFeedState> {
         ),
       );
     } catch (e) {
-      emit(HomeFeedError(e.toString()));
+      if (currentFetchId == _fetchCounter) emit(HomeFeedError(e.toString()));
+    } finally {
+      event.completer?.complete();
     }
   }
 }

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cell_it/core/utils/app_snack_bar.dart';
 import 'package:cell_it/core/utils/share_helper.dart';
 import 'package:cell_it/core/widgets/dialogs/action_confirmation_dialog.dart';
 import 'package:cell_it/features/ad_details/presentation/bloc/recommended_ads_bloc/recommended_ads_bloc.dart';
@@ -52,17 +53,22 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
       context,
       rootNavigator: true,
     ).push(MaterialPageRoute(builder: (_) => EditAdScreen(adId: ad.id)));
+    VideoPlayerWidget.resumeAll();
     if (result == true && context.mounted) {
       context.read<MyAdDetailBloc>().add(FetchMyAdDetail(ad.id));
+      try {
+        context.read<MyAdsBloc>().add(GetMyAdsRequested());
+      } catch (_) {}
     }
   }
 
-  void _onPromote(BuildContext context, MyAdModel ad) {
+  Future<void> _onPromote(BuildContext context, MyAdModel ad) async {
     VideoPlayerWidget.pauseAll();
-    Navigator.push(
+    await Navigator.push(
       context,
       MaterialPageRoute(builder: (_) => PromoteAdScreen(ad: ad)),
     );
+    VideoPlayerWidget.resumeAll();
   }
 
   void _onShare(BuildContext context, MyAdModel ad) {
@@ -166,9 +172,10 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
       child: BlocListener<MyAdDetailBloc, MyAdDetailState>(
         listener: (context, state) {
           if (state is MyAdDetailActionSuccess) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.message)));
+            // Pause / reactivate are silent: the status badge already changes.
+            if (!state.isPaused && !state.isReactivated) {
+              AppSnackBar.showSuccess(context, state.message);
+            }
             if (state.isDeleted ||
                 state.message.toLowerCase().contains('delete')) {
               try {
@@ -180,11 +187,37 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
               } else if (Navigator.canPop(context)) {
                 Navigator.pop(context, true);
               }
+            } else if (state.isSold ||
+                state.message.toLowerCase().contains('sold')) {
+              try {
+                context.read<MyAdsBloc>().add(MarkAdSoldLocally(adId: ad.id));
+                context.read<MyAdsBloc>().add(GetMyAdsRequested());
+              } catch (_) {}
+
+              if (widget.onBackTap != null) {
+                widget.onBackTap!();
+              } else if (Navigator.canPop(context)) {
+                Navigator.pop(context, 'sold');
+              }
+            } else if (state.isPaused ||
+                state.message.toLowerCase().contains('pause')) {
+              try {
+                context.read<MyAdsBloc>().add(
+                      UpdateAdStatusLocally(adId: ad.id, status: 'paused'),
+                    );
+                context.read<MyAdsBloc>().add(GetMyAdsRequested());
+              } catch (_) {}
+            } else if (state.isReactivated ||
+                state.message.toLowerCase().contains('reactivat')) {
+              try {
+                context.read<MyAdsBloc>().add(
+                      UpdateAdStatusLocally(adId: ad.id, status: 'active'),
+                    );
+                context.read<MyAdsBloc>().add(GetMyAdsRequested());
+              } catch (_) {}
             }
           } else if (state is MyAdDetailActionError) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.message)));
+            AppSnackBar.showError(context, state.message);
           }
         },
         child: Responsive.isTablet(context)

@@ -5,6 +5,7 @@ import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cell_it/core/utils/image_cache_key.dart';
 
 import 'package:cell_it/core/utils/responsive.dart';
 
@@ -43,6 +44,7 @@ class PromoteAdProductCard extends StatelessWidget {
             child: ad.imageUrl.isNotEmpty
                 ? CachedNetworkImage(
                     imageUrl: ad.imageUrl,
+                    cacheKey: imageCacheKey(ad.imageUrl),
                     width: isTablet ? 72.sp : 62.sp,
                     height: isTablet ? 72.sp : 62.sp,
                     fit: BoxFit.cover,

@@ -35,11 +35,26 @@ class MyAdDetailActionLoading extends MyAdDetailState {}
 class MyAdDetailActionSuccess extends MyAdDetailState {
   final String message;
   final bool isDeleted;
+  final bool isSold;
+  final bool isPaused;
+  final bool isReactivated;
 
-  const MyAdDetailActionSuccess(this.message, {this.isDeleted = false});
+  const MyAdDetailActionSuccess(
+    this.message, {
+    this.isDeleted = false,
+    this.isSold = false,
+    this.isPaused = false,
+    this.isReactivated = false,
+  });
 
   @override
-  List<Object?> get props => [message, isDeleted];
+  List<Object?> get props => [
+        message,
+        isDeleted,
+        isSold,
+        isPaused,
+        isReactivated,
+      ];
 }
 
 class MyAdDetailActionError extends MyAdDetailState {

@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cell_it/core/utils/image_cache_key.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/video_player_widget.dart';
@@ -42,6 +43,7 @@ class ImageHeader extends StatelessWidget {
 
     return CachedNetworkImage(
       imageUrl: resolvedImageUrl,
+      cacheKey: imageCacheKey(resolvedImageUrl),
       fit: BoxFit.cover,
       placeholder: (_, __) => Container(
         color: const Color(0xFFF3F4F6),

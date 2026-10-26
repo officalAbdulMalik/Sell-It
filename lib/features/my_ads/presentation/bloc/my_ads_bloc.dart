@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
-import 'package:cell_it/features/my_ads/data/models/my_ads_response_model.dart';
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'my_ads_event.dart';
 import 'my_ads_state.dart';
@@ -13,6 +13,9 @@ class MyAdsBloc extends Bloc<MyAdsEvent, MyAdsState> {
     on<DuplicateAdRequested>(_onDuplicateAdRequested);
     on<DeleteAdRequested>(_onDeleteAdRequested);
     on<RemoveAdLocally>(_onRemoveAdLocally);
+    on<MarkAdSoldLocally>(_onMarkAdSoldLocally);
+    on<UpdateAdStatusLocally>(_onUpdateAdStatusLocally);
+    on<MarkAdSoldRequested>(_onMarkAdSoldRequested);
   }
 
   bool _isSuccessfulResponse(dynamic response) {
@@ -40,9 +43,17 @@ class MyAdsBloc extends Bloc<MyAdsEvent, MyAdsState> {
     GetMyAdsRequested event,
     Emitter<MyAdsState> emit,
   ) async {
+    // Guests have no ads; don't call the API (it would only fail with
+    // "no authorization token" and leave that error on screen).
+    if (!TokenManager.instance.hasToken()) {
+      emit(MyAdsInitial());
+      return;
+    }
+
+    // Show the loader unless a non-empty list is already on screen
+    // (e.g. a previous failure must not linger while refetching).
     final currentState = state;
-    if (currentState is MyAdsInitial ||
-        (currentState is MyAdsLoaded && currentState.ads.isEmpty)) {
+    if (currentState is! MyAdsLoaded || currentState.ads.isEmpty) {
       emit(MyAdsLoading());
     }
 
@@ -74,50 +85,58 @@ class MyAdsBloc extends Bloc<MyAdsEvent, MyAdsState> {
   Future<void> _onDeleteAdRequested(
     DeleteAdRequested event,
     Emitter<MyAdsState> emit,
-  ) async {
-    final currentState = state;
-    List<MyAdModel> previousAds = [];
-    MyAdsOverview? currentOverview;
+  ) {
+    return _runOptimisticAction(
+      emit,
+      applyLocally: (ads) => ads.where((ad) => ad.id != event.adId).toList(),
+      request: () => repository.deleteAd(event.adId),
+      fallbackError: 'Failed to delete ad',
+    );
+  }
 
-    if (currentState is MyAdsLoaded) {
-      previousAds = currentState.ads;
-      currentOverview = currentState.overview;
-      // Real-time optimistic update: immediately remove from current list
-      final updatedAds =
-          currentState.ads.where((ad) => ad.id != event.adId).toList();
-      emit(MyAdsLoaded(ads: updatedAds, overview: currentOverview));
+  /// Applies [applyLocally] to the list right away, then calls [request].
+  /// On success the list is re-synced from the server; on failure it is
+  /// rolled back and a [MyAdsActionFailure] keeps the list visible while the
+  /// UI shows the error.
+  Future<void> _runOptimisticAction(
+    Emitter<MyAdsState> emit, {
+    required List<MyAdModel> Function(List<MyAdModel> ads) applyLocally,
+    required Future<dynamic> Function() request,
+    required String fallbackError,
+  }) async {
+    final previous = state is MyAdsLoaded ? state as MyAdsLoaded : null;
+    if (previous != null) {
+      emit(MyAdsLoaded(
+        ads: applyLocally(previous.ads),
+        overview: previous.overview,
+      ));
     }
 
+    String message;
     try {
-      final response = await repository.deleteAd(event.adId);
-      final bool isSuccess = _isSuccessfulResponse(response);
-
-      if (isSuccess) {
-        // Sync with backend in background
-        final freshResponse = await repository.fetchMyAds();
-        if (freshResponse.success) {
-          emit(MyAdsLoaded(
-            ads: freshResponse.ads,
-            overview: freshResponse.overview,
-          ));
+      final response = await request();
+      if (_isSuccessfulResponse(response)) {
+        final fresh = await repository.fetchMyAds();
+        if (fresh.success) {
+          emit(MyAdsLoaded(ads: fresh.ads, overview: fresh.overview));
         }
-      } else {
-        // Rollback if server rejected
-        if (previousAds.isNotEmpty) {
-          emit(MyAdsLoaded(ads: previousAds, overview: currentOverview));
-        }
-        final message = (response is Map)
-            ? (response['message'] ?? response['msg'] ?? 'Failed to delete ad')
-            : 'Failed to delete ad';
-        emit(MyAdsFailure(message: message.toString()));
+        return;
       }
+      message = ((response is Map)
+              ? (response['message'] ?? response['msg'] ?? fallbackError)
+              : fallbackError)
+          .toString();
     } catch (e) {
-      // Rollback if network/server error
-      if (previousAds.isNotEmpty) {
-        emit(MyAdsLoaded(ads: previousAds, overview: currentOverview));
-      }
-      emit(MyAdsFailure(message: e.toString()));
+      message = e.toString();
     }
+
+    emit(previous != null
+        ? MyAdsActionFailure(
+            ads: previous.ads,
+            overview: previous.overview,
+            message: message,
+          )
+        : MyAdsFailure(message: message));
   }
 
   void _onRemoveAdLocally(
@@ -130,5 +149,51 @@ class MyAdsBloc extends Bloc<MyAdsEvent, MyAdsState> {
           current.ads.where((ad) => ad.id != event.adId).toList();
       emit(MyAdsLoaded(ads: updatedAds, overview: current.overview));
     }
+  }
+
+  void _onMarkAdSoldLocally(
+    MarkAdSoldLocally event,
+    Emitter<MyAdsState> emit,
+  ) {
+    if (state is MyAdsLoaded) {
+      final current = state as MyAdsLoaded;
+      final updatedAds = current.ads.map((ad) {
+        if (ad.id == event.adId) {
+          return ad.copyWith(status: 'sold');
+        }
+        return ad;
+      }).toList();
+      emit(MyAdsLoaded(ads: updatedAds, overview: current.overview));
+    }
+  }
+
+  void _onUpdateAdStatusLocally(
+    UpdateAdStatusLocally event,
+    Emitter<MyAdsState> emit,
+  ) {
+    if (state is MyAdsLoaded) {
+      final current = state as MyAdsLoaded;
+      final updatedAds = current.ads.map((ad) {
+        if (ad.id == event.adId) {
+          return ad.copyWith(status: event.status);
+        }
+        return ad;
+      }).toList();
+      emit(MyAdsLoaded(ads: updatedAds, overview: current.overview));
+    }
+  }
+
+  Future<void> _onMarkAdSoldRequested(
+    MarkAdSoldRequested event,
+    Emitter<MyAdsState> emit,
+  ) {
+    return _runOptimisticAction(
+      emit,
+      applyLocally: (ads) => ads
+          .map((ad) => ad.id == event.adId ? ad.copyWith(status: 'sold') : ad)
+          .toList(),
+      request: () => repository.markAdSold(event.adId),
+      fallbackError: 'Failed to mark ad as sold',
+    );
   }
 }

@@ -7,7 +7,7 @@ import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 import 'package:cell_it/features/home/data/repositories/home_feed_repository.dart';
 import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:cell_it/core/utils/image_cache_key.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:video_player/video_player.dart';
 
@@ -31,7 +31,8 @@ class VideoPlaybackMetrics {
     _initStartTime = DateTime.now();
   }
 
-  void onFirstFrameRendered() {
+  /// Returns true only on the first call that sets [ttffMs].
+  bool onFirstFrameRendered() {
     if (ttffMs == null && _initStartTime != null) {
       ttffMs = DateTime.now().difference(_initStartTime!).inMilliseconds;
       isStarted = true;
@@ -39,7 +40,9 @@ class VideoPlaybackMetrics {
       debugPrint(
         '📊 [VideoMetrics] Video #$index (Ad: $adId) -> TTFF: ${ttffMs}ms | Started',
       );
+      return true;
     }
+    return false;
   }
 
   void onBufferStateChanged(bool isBuffering) {
@@ -123,6 +126,9 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
   List<FeedItemModel> _videoItems = [];
   bool _isLoading = true;
   bool _isFetchingMore = false;
+
+  /// Set once a refetch returns no unseen videos; later appends loop locally.
+  bool _feedExhausted = false;
   String? _errorMessage;
 
   int _currentIndex = 0;
@@ -295,25 +301,33 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
     }
   }
 
-  /// Pagination: Fetch next feed batch before user reaches the end
+  /// Pagination: append more videos before the user reaches the end.
+  /// The feed endpoint has no paging, so once a refetch brings nothing new
+  /// the feed keeps going by looping the known videos locally instead of
+  /// re-downloading the whole home feed (and appending duplicates) each time.
   Future<void> _fetchMoreVideos() async {
     if (_isFetchingMore) return;
     _isFetchingMore = true;
 
     try {
-      final response = await _repository.getFeed();
-      final newAds = [...response.popularProducts, ...response.recentlyViewed];
-      final filteredNew = _filterVideoItems(newAds);
+      var batch = <FeedItemModel>[];
+      if (!_feedExhausted) {
+        final known = {for (final v in _videoItems) v.id};
+        final response = await _repository.getFeed();
+        batch = _filterVideoItems([
+          ...response.popularProducts,
+          ...response.recentlyViewed,
+        ]).where((v) => !known.contains(v.id)).toList();
+        if (batch.isEmpty) _feedExhausted = true;
+      }
+      if (batch.isEmpty) batch = _filterVideoItems(_videoItems);
 
-      if (filteredNew.isNotEmpty && mounted) {
+      if (batch.isNotEmpty && mounted) {
         setState(() {
-          _videoItems.addAll(filteredNew);
+          _videoItems.addAll(batch);
           _cachedVideoFeedItems = _videoItems;
         });
-        _precachePosters(
-          _videoItems.length - filteredNew.length,
-          filteredNew.length,
-        );
+        _precachePosters(_videoItems.length - batch.length, batch.length);
       }
     } catch (e) {
       debugPrint('VideoFeedScreen: Error fetching more video feed items: $e');
@@ -372,7 +386,10 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
         if (imgUrl.isNotEmpty) {
           final resolved = ApiUrl.resolveUrl(imgUrl);
           precacheImage(
-            CachedNetworkImageProvider(resolved),
+            CachedNetworkImageProvider(
+              resolved,
+              cacheKey: imageCacheKey(resolved),
+            ),
             context,
           ).catchError((_) {});
         }
@@ -423,57 +440,50 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
     metrics.onInitStarted();
 
     try {
-      final fileInfo = await DefaultCacheManager().getFileFromCache(fullUrl);
-      VideoPlayerController controller;
-
-      if (fileInfo != null && await fileInfo.file.exists()) {
-        // Cache Hit: Instant zero-network offline file playback
-        controller = VideoPlayerController.file(fileInfo.file);
-      } else {
-        // Cache Miss: Stream immediately from CDN
-        controller = VideoPlayerController.networkUrl(
-          Uri.parse(fullUrl),
-          videoPlayerOptions: VideoPlayerOptions(mixWithOthers: false),
-        );
-
-        // Background caching for subsequent views and seamless loops
-        DefaultCacheManager()
-            .downloadFile(fullUrl)
-            .then((_) {}, onError: (_) {});
-      }
+      // Stream only. This used to also download the whole file in the
+      // background for every preloaded video, so each video was fetched
+      // twice and up to 8 transfers competed with the one on screen (and
+      // the cache lookup missed anyway, since signed URLs change per fetch).
+      final controller = VideoPlayerController.networkUrl(
+        Uri.parse(fullUrl),
+        videoPlayerOptions: VideoPlayerOptions(mixWithOthers: false),
+      );
 
       await controller.initialize();
       controller.setLooping(true);
 
-      // Attach listener for playback metrics (TTFF, Buffering, Completion)
+      // Playback metrics (TTFF, buffering, loops). Tracks the last seen
+      // values so each event is counted once, not on every position tick.
+      var wasBuffering = false;
+      var lastPosition = Duration.zero;
       controller.addListener(() {
         final val = controller.value;
-        if (val.isInitialized && val.position > Duration.zero) {
-          metrics.onFirstFrameRendered();
-          if (metrics.ttffMs != null) {
-            NetworkPreloadManager.instance.recordTtff(metrics.ttffMs!);
-          }
+        if (val.isInitialized &&
+            val.position > Duration.zero &&
+            metrics.onFirstFrameRendered()) {
+          NetworkPreloadManager.instance.recordTtff(metrics.ttffMs!);
         }
-        metrics.onBufferStateChanged(val.isBuffering);
-
-        // Loop detection
-        if (val.duration.inMilliseconds > 0 &&
-            val.position.inMilliseconds >= val.duration.inMilliseconds - 100) {
-          metrics.onLoopCompleted();
+        if (val.isBuffering != wasBuffering) {
+          wasBuffering = val.isBuffering;
+          metrics.onBufferStateChanged(wasBuffering);
         }
+        // Looping wraps position back to the start.
+        if (val.position < lastPosition) metrics.onLoopCompleted();
+        lastPosition = val.position;
       });
 
-      if (!mounted) {
-        try {
-          await controller.pause();
-          await controller.setVolume(0.0);
-          await controller.dispose();
-        } catch (_) {}
-        return null;
-      }
-
-      final isCurrentRoute = ModalRoute.of(context)?.isCurrent ?? true;
-      if (_isExiting || !_isRouteActive || !isCurrentRoute) {
+      // No longer wanted (screen gone, covered, or swiped out of the
+      // window while loading): free the decoder and clear the in-flight
+      // entry, otherwise this index would stay stuck on a null future and
+      // never load again.
+      final isCurrentRoute =
+          mounted && (ModalRoute.of(context)?.isCurrent ?? true);
+      if (!mounted ||
+          _isExiting ||
+          !_isRouteActive ||
+          !isCurrentRoute ||
+          !_isInPreloadWindow(index)) {
+        _controllerFutures.remove(index);
         try {
           await controller.pause();
           await controller.setVolume(0.0);
@@ -509,40 +519,46 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
     }
   }
 
-  /// TikTok/Reels Style Sliding Window Manager:
-  /// Keeps: [N-1 (warm/paused), N (playing), N+1 (pre-warmed), N+2 (pre-warmed)]
-  /// Immediately disposes any controllers outside this active window.
+  /// How far ahead to preload: one video, or two on a fast connection.
+  int get _preloadAhead => NetworkPreloadManager.instance.isFastNetwork ? 2 : 1;
+
+  /// Indexes allowed to hold a decoder: [current-1 .. current+ahead].
+  bool _isInPreloadWindow(int index) =>
+      index >= _currentIndex - 1 && index <= _currentIndex + _preloadAhead;
+
+  /// Starts loading the next video(s) — only once the current one is ready,
+  /// so it never shares bandwidth with them while you're waiting for it.
+  void _preloadAfter(int index) {
+    if (index != _currentIndex || _isExiting || !_isRouteActive || !mounted) {
+      return;
+    }
+    for (var i = index + 1; i <= index + _preloadAhead; i++) {
+      if (i < _videoItems.length) _getInitializedController(i);
+    }
+  }
+
+  /// Sliding window, loaded in priority order:
+  /// 1. N (on screen) first, on its own;
+  /// 2. then N+1 (and N+2 on a fast connection) once N is ready;
+  /// N-1 is kept if already loaded (instant back-swipe) but never loaded
+  /// fresh. Anything outside the window is disposed to free decoders.
   void _syncControllersForIndex(int activeIndex) {
     if (_isExiting || !_isRouteActive) return;
 
-    // 1. Immediately play active controller if ready, or initialize it
     if (_controllers.containsKey(activeIndex)) {
       _controllers[activeIndex]!.setVolume(1.0);
       _controllers[activeIndex]!.play();
       _isPlayingMap[activeIndex] = true;
+      _preloadAfter(activeIndex);
     } else {
-      _getInitializedController(activeIndex);
+      _getInitializedController(
+        activeIndex,
+      ).then((_) => _preloadAfter(activeIndex));
     }
 
-    // 2. High Priority Pre-warming: N+1 (Immediate next video)
-    if (activeIndex + 1 < _videoItems.length) {
-      _getInitializedController(activeIndex + 1);
-    }
-
-    // 3. Medium Priority Pre-warming: N+2 (Two videos ahead)
-    if (activeIndex + 2 < _videoItems.length) {
-      _getInitializedController(activeIndex + 2);
-    }
-
-    // 4. Low Priority Pre-warming: N-1 (Previous video for instant back-swipe)
-    if (activeIndex - 1 >= 0) {
-      _getInitializedController(activeIndex - 1);
-    }
-
-    // 5. Sliding Window Cleanup: Evict controllers outside [N-1, N+2]
     final keysToRemove = <int>[];
     _controllers.forEach((idx, ctrl) {
-      if (idx < activeIndex - 1 || idx > activeIndex + 2) {
+      if (!_isInPreloadWindow(idx)) {
         try {
           ctrl.pause();
           ctrl.setVolume(0.0);
@@ -610,16 +626,23 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
     );
   }
 
-  void _navigateToDetail(FeedItemModel item) {
+  Future<void> _navigateToDetail(FeedItemModel item) async {
     _controllers[_currentIndex]?.pause();
     _isPlayingMap[_currentIndex] = false;
     setState(() {});
-    Navigator.push(
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => FeedAdDetailScreen(id: item.id, previewItem: item),
       ),
     );
+    // The feed lives in the Profile tab's own navigator, which the global
+    // routeObserver doesn't watch, so didPopNext never fires: resume here.
+    // Re-sync rather than just play(): preloads that finished while the
+    // detail page covered the feed were dropped and need loading again.
+    if (!mounted || _isExiting) return;
+    _syncControllersForIndex(_currentIndex);
+    setState(() {});
   }
 
   @override
@@ -818,6 +841,7 @@ class _VideoPlayerSurface extends StatelessWidget {
             if (thumbnailUrl.isNotEmpty)
               CachedNetworkImage(
                 imageUrl: thumbnailUrl,
+                cacheKey: imageCacheKey(thumbnailUrl),
                 fit: BoxFit.cover,
                 fadeInDuration: const Duration(milliseconds: 150),
                 fadeOutDuration: const Duration(milliseconds: 150),

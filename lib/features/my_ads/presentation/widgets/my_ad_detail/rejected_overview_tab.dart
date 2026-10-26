@@ -190,7 +190,7 @@ class RejectedOverviewTab extends StatelessWidget {
             ),
           ),
         ],
-        SizedBox(height: 40.sp),
+        SizedBox(height: 16.sp),
       ],
     );
   }

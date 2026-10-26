@@ -11,6 +11,7 @@ class InboxBloc extends Bloc<InboxEvent, InboxState> {
   InboxBloc() : super(InboxInitial()) {
     on<GetInboxRequested>(_onGetInboxRequested);
     on<DeleteInboxRoomRequested>(_onDeleteInboxRoom);
+    on<ClearInbox>((_, emit) => emit(InboxInitial()));
   }
 
   void _onDeleteInboxRoom(

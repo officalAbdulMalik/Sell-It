@@ -9,6 +9,7 @@ import 'package:socket_io_client/socket_io_client.dart' as io;
 import 'package:cell_it/core/constants/api_url.dart';
 
 import 'package:cell_it/core/constants/local/token_manager.dart';
+import 'package:cell_it/core/utils/socket_payload.dart';
 import 'package:cell_it/features/chat/data/models/chat_message_model.dart';
 import 'room_event.dart';
 import 'room_state.dart';
@@ -588,11 +589,14 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
             'roomId': currentState.roomId,
             'offerPrice': num.tryParse(event.amount) ?? event.amount,
           }),
-        );
+        ).timeout(_offerTimeout);
 
-        final jsonMap = jsonDecode(response.body);
         print('havemessage offer api ------------ ${response.body}');
         if (response.statusCode >= 200 && response.statusCode < 300) {
+          // The offer is placed and its optimistic bubble is already in the
+          // chat, so close the sheet now instead of after the second request.
+          event.onComplete?.call(true);
+
           // Send manual offer message to render the white container
           final msgResponse = await http.post(
             Uri.parse(ApiUrl.sendRoomMessage),
@@ -606,7 +610,7 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
                   '[Offer:${event.amount}:${event.originalPrice}:${event.percentage}]',
               'messageType': 'text',
             }),
-          );
+          ).timeout(_offerTimeout);
 
           print(
             'API RESPONSE [sendOfferMessage]: ${msgResponse.statusCode} - ${msgResponse.body}',
@@ -656,7 +660,6 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
           if (state is RoomLoaded) {
             emit((state as RoomLoaded).copyWith(isSending: false));
           }
-          event.onComplete?.call(true);
         } else {
           _setErrorForMessage(tempId, state is RoomLoaded ? (state as RoomLoaded) : currentState, emit);
           if (state is RoomLoaded) {
@@ -673,8 +676,13 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
         }
         event.onComplete?.call(false);
       }
+    } else {
+      // Chat not loaded yet: report back so the sheet's loader stops.
+      event.onComplete?.call(false);
     }
   }
+
+  static const _offerTimeout = Duration(seconds: 15);
 
   Future<void> _onDeleteRoom(
     DeleteRoomRequested event,
@@ -1046,12 +1054,10 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
       print('=== Socket received message data: $data ===');
 
       try {
-        if (data is Map<String, dynamic>) {
+        final map = socketPayloadAsMap(data);
+        if (map != null) {
           // If the payload contains the message object directly
-          final messageData =
-              data.containsKey('message') && data['message'] is Map
-              ? data['message']
-              : data;
+          final messageData = socketPayloadAsMap(map['message']) ?? map;
 
           final message = ChatMessageModel.fromJson(messageData);
           add(MessageReceived(message: message));
@@ -1075,24 +1081,27 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
 
     _socket?.on('message_blocked', (data) {
       print('=== SOCKET EVENT [message_blocked] Received: $data ===');
-      if (data is Map<String, dynamic>) {
-        final reason = data['reason']?.toString() ?? 'Message blocked';
+      final map = socketPayloadAsMap(data);
+      if (map != null) {
+        final reason = map['reason']?.toString() ?? 'Message blocked';
         add(MessageBlockedEvent(reason: reason));
       }
     });
 
     _socket?.on('user_blocked', (data) {
       print('=== SOCKET EVENT [user_blocked] Received: $data ===');
-      if (data is Map<String, dynamic>) {
-        final blockedBy = data['blockedBy']?.toString() ?? '';
+      final map = socketPayloadAsMap(data);
+      if (map != null) {
+        final blockedBy = map['blockedBy']?.toString() ?? '';
         add(UserBlockedEvent(blockedByUserId: blockedBy));
       }
     });
 
     _socket?.on('user_unblocked', (data) {
       print('=== SOCKET EVENT [user_unblocked] Received: $data ===');
-      if (data is Map<String, dynamic>) {
-        final unblockedBy = data['unblockedBy']?.toString() ?? '';
+      final map = socketPayloadAsMap(data);
+      if (map != null) {
+        final unblockedBy = map['unblockedBy']?.toString() ?? '';
         add(UserUnblockedEvent(unblockedByUserId: unblockedBy));
       }
     });
@@ -1105,6 +1114,8 @@ class RoomBloc extends Bloc<RoomEvent, RoomState> {
     _socket?.disconnect();
     _socket?.dispose();
     _socket = null;
+    _currentRoomId = null;
+    emit(RoomInitial());
   }
 
   void _onOnlineUsersListReceived(

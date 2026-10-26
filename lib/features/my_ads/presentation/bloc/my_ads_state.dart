@@ -21,6 +21,18 @@ class MyAdsFailure extends MyAdsState {
   MyAdsFailure({required this.message});
 }
 
+/// An action on an ad (delete, mark sold) failed. The list is still loaded
+/// (rolled back), so the UI keeps showing it and only surfaces [message].
+class MyAdsActionFailure extends MyAdsLoaded {
+  final String message;
+
+  MyAdsActionFailure({
+    required super.ads,
+    super.overview,
+    required this.message,
+  });
+}
+
 class DuplicateAdLoading extends MyAdsState {}
 
 class DuplicateAdSuccess extends MyAdsState {

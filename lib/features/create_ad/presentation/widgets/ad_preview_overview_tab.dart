@@ -39,7 +39,7 @@ class _AdPreviewOverviewTabState extends State<AdPreviewOverviewTab> {
           Text(
             _isExpanded || !isLong
                 ? description
-                : '${description.substring(0, _charLimit)}...',
+                : description.substring(0, _charLimit).trimRight(),
             style: AppTextStyles.bodyMedium19,
           ),
           if (isLong) ...[

@@ -1,4 +1,5 @@
 import 'package:cell_it/core/constants/api_url.dart';
+import 'package:cell_it/core/utils/app_snack_bar.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/core/widgets/dialogs/action_confirmation_dialog.dart';
 import 'package:cell_it/core/widgets/auto_play_video_preview.dart';
@@ -19,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cell_it/core/utils/image_cache_key.dart';
 import 'package:shimmer/shimmer.dart';
 
 class MyAdCard extends StatefulWidget {
@@ -53,6 +55,11 @@ class _MyAdCardState extends State<MyAdCard> {
   @override
   Widget build(BuildContext context) {
     final ad = widget.ad;
+    final thumbUrl = ApiUrl.resolveUrl(
+      (ad.thumbnailUrl != null && ad.thumbnailUrl!.isNotEmpty)
+          ? ad.thumbnailUrl!
+          : ad.imageUrl,
+    );
 
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
@@ -81,9 +88,18 @@ class _MyAdCardState extends State<MyAdCard> {
             ),
           ),
         );
-        if (result == true || result == ad.id) {
+        if (result == 'sold') {
+          myAdsBloc.add(MarkAdSoldLocally(adId: ad.id));
+          myAdsBloc.add(GetMyAdsRequested());
+          if (context.mounted) {
+            AppSnackBar.showSuccess(context, 'Ad marked as sold successfully!');
+          }
+        } else if (result == true || result == ad.id) {
           myAdsBloc.add(RemoveAdLocally(adId: ad.id));
           myAdsBloc.add(GetMyAdsRequested());
+          if (context.mounted) {
+            AppSnackBar.showSuccess(context, 'Ad deleted successfully!');
+          }
         }
       },
       child: Container(
@@ -135,15 +151,18 @@ class _MyAdCardState extends State<MyAdCard> {
                             await MyAdsRepository().resubmitAd(ad.id);
                             if (!mounted || !context.mounted) return;
                             context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                            AppSnackBar.showSuccess(
+                              context,
+                              'Ad resubmitted successfully!',
+                            );
                           } catch (e) {
                             if (!mounted || !context.mounted) return;
                             setState(() {
                               _isDeleting = false;
                             });
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text('Failed to resubmit ad: $e'),
-                              ),
+                            AppSnackBar.showError(
+                              context,
+                              'Failed to resubmit ad: $e',
                             );
                           }
                         },
@@ -159,6 +178,7 @@ class _MyAdCardState extends State<MyAdCard> {
                         _ActionButton(
                           width: 120.sp,
                           imagePath: AppImages.resubmit,
+                          textColor: AppColors.primaryColor,
                           label: 'Edit Submission',
                           onTap: () async {
                             final result =
@@ -206,17 +226,18 @@ class _MyAdCardState extends State<MyAdCard> {
                                     context.read<MyAdsBloc>().add(
                                       GetMyAdsRequested(),
                                     );
+                                    AppSnackBar.showSuccess(
+                                      context,
+                                      'Ad withdrawn successfully!',
+                                    );
                                   } catch (e) {
                                     if (!mounted || !context.mounted) return;
                                     setState(() {
                                       _isDeleting = false;
                                     });
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      SnackBar(
-                                        content: Text(
-                                          'Failed to withdraw ad: $e',
-                                        ),
-                                      ),
+                                    AppSnackBar.showError(
+                                      context,
+                                      'Failed to withdraw ad: $e',
                                     );
                                   }
                                 },
@@ -258,10 +279,9 @@ class _MyAdCardState extends State<MyAdCard> {
                               setState(() {
                                 _isDeleting = false;
                               });
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Failed to reactivate ad: $e'),
-                                ),
+                              AppSnackBar.showError(
+                                context,
+                                'Failed to reactivate ad: $e',
                               );
                             }
                           },
@@ -285,25 +305,22 @@ class _MyAdCardState extends State<MyAdCard> {
                                   .duplicateAd(ad.id);
 
                               if (!mounted || !context.mounted) return;
+                              setState(() {
+                                _isDeleting = false;
+                              });
                               if (response['success'] == true) {
-                                setState(() {
-                                  _isDeleting = false;
-                                });
-                                // Refresh the ads list
                                 context.read<MyAdsBloc>().add(
                                   GetMyAdsRequested(),
                                 );
+                                AppSnackBar.showSuccess(
+                                  context,
+                                  'Ad duplicated successfully!',
+                                );
                               } else {
-                                setState(() {
-                                  _isDeleting = false;
-                                });
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(
-                                    content: Text(
-                                      response['message'] ??
-                                          'Failed to duplicate ad',
-                                    ),
-                                  ),
+                                AppSnackBar.showError(
+                                  context,
+                                  response['message'] ??
+                                      'Failed to duplicate ad',
                                 );
                               }
                             } catch (e) {
@@ -311,10 +328,9 @@ class _MyAdCardState extends State<MyAdCard> {
                               setState(() {
                                 _isDeleting = false;
                               });
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                  content: Text('Error duplicating ad: $e'),
-                                ),
+                              AppSnackBar.showError(
+                                context,
+                                'Error duplicating ad: $e',
                               );
                             }
                           },
@@ -336,8 +352,23 @@ class _MyAdCardState extends State<MyAdCard> {
                                 subtitle:
                                     'Are you sure you want to delete this\nAd?',
                                 isDestructive: true,
-                                onYes: () {
-                                  myAdsBloc.add(DeleteAdRequested(adId: ad.id));
+                                onYes: () async {
+                                  try {
+                                    await MyAdsRepository().deleteAd(ad.id);
+                                    if (!context.mounted) return;
+                                    myAdsBloc.add(RemoveAdLocally(adId: ad.id));
+                                    myAdsBloc.add(GetMyAdsRequested());
+                                    AppSnackBar.showSuccess(
+                                      context,
+                                      'Ad deleted successfully!',
+                                    );
+                                  } catch (e) {
+                                    if (!context.mounted) return;
+                                    AppSnackBar.showError(
+                                      context,
+                                      'Failed to delete ad: $e',
+                                    );
+                                  }
                                 },
                               ),
                             );
@@ -553,12 +584,10 @@ class _MyAdCardState extends State<MyAdCard> {
                                   fit: StackFit.expand,
                                   children: [
                                     CachedNetworkImage(
-                                      imageUrl: ApiUrl.resolveUrl(
-                                        (ad.thumbnailUrl != null &&
-                                                ad.thumbnailUrl!.isNotEmpty)
-                                            ? ad.thumbnailUrl!
-                                            : ad.imageUrl,
-                                      ),
+                                      imageUrl: thumbUrl,
+                                      // Stable across re-signed URLs, so
+                                      // reopening the tab doesn't reload it.
+                                      cacheKey: imageCacheKey(thumbUrl),
                                       fit: BoxFit.cover,
                                       placeholder: (context, url) =>
                                           Shimmer.fromColors(

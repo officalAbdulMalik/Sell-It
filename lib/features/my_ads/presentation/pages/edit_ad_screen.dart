@@ -3,21 +3,22 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cell_it/core/utils/image_cache_key.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/configs/components/custom_app_bar.dart';
-import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/constants/local/token_manager.dart';
+import 'package:cell_it/core/utils/app_snack_bar.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_bloc.dart';
-import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_event.dart';
-import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_state.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_event.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_state.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/city_search_bottom_sheet.dart';
+import 'package:cell_it/features/create_ad/presentation/widgets/dialogs/add_field_dialog.dart';
+import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -51,6 +52,11 @@ class _EditAdScreenState extends State<EditAdScreen> {
   String _memory = '';
   String _storage = '';
   String _location = '';
+
+  /// Set only when the user picks a new location; sent on save the same way
+  /// the create-ad publish does (top-level `city` / `address`).
+  String? _city;
+  String? _address;
   List<dynamic> _additionalFields = [];
   List<String> _images = [];
   String? _thumbnailUrl;
@@ -58,6 +64,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
 
   bool _initialized = false;
   bool _isUploadingThumbnail = false;
+  bool _isSubmitting = false;
 
   /// `/marketplace/my-ads/:id` and `/listing/:adId/...` are different ID
   /// spaces — `widget.adId` (the `/marketplace` document id) 404s against
@@ -65,14 +72,53 @@ class _EditAdScreenState extends State<EditAdScreen> {
   /// separately as `adId`; that's what the thumbnail sign call needs.
   String? _listingAdId;
 
+  /// Whatever the global MyAdDetailBloc held when this screen opened. The
+  /// first build runs before our own fetch starts, and that state can be the
+  /// pre-edit copy of this same ad (e.g. after editing from the My Ads card,
+  /// which only refreshes the list), so it must never seed the form.
+  MyAdDetailState? _staleState;
+
+  String? _originalThumbnailUrl;
+
+  /// Evicts by the same signature-free key the image widgets cache under.
+  Future<void> _evictImage(String? url) async {
+    if (url == null || url.isEmpty) return;
+    final resolved = ApiUrl.resolveUrl(url);
+    await CachedNetworkImage.evictFromCache(
+      resolved,
+      cacheKey: imageCacheKey(resolved),
+    );
+  }
+
+  /// Core detail rows, in display order. Saved together with
+  /// [_additionalFields] as the listing's `attributes`.
+  Map<String, String> get _coreFields => {
+    'Brand': _brand,
+    'Model': _model,
+    'Year': _year,
+    'Processor': _processor,
+    'Memory': _memory,
+    'Storage': _storage,
+  };
+
   @override
   void initState() {
     super.initState();
+    _staleState = context.read<MyAdDetailBloc>().state;
+    context.read<EditAdBloc>().add(const ResetEditAdState());
     context.read<MyAdDetailBloc>().add(FetchMyAdDetail(widget.adId));
   }
 
+  @override
+  void dispose() {
+    try {
+      context.read<EditAdBloc>().add(const ResetEditAdState());
+    } catch (_) {}
+    super.dispose();
+  }
+
   void _initializeData(MyAdDetailLoaded state) {
-    if (_initialized) return;
+    if (_initialized || identical(state, _staleState)) return;
     final data = state.detail.data;
     if (data == null) return;
 
@@ -96,10 +142,24 @@ class _EditAdScreenState extends State<EditAdScreen> {
     _processor = data.aiAnalysis.processor;
     _memory = data.aiAnalysis.memory;
     _storage = data.aiAnalysis.storage;
-    _additionalFields = List.from(data.additionalFields);
+    // Brand/Model (and the other core fields) are themselves read from the
+    // attributes list that additionalFields is built from — skip those
+    // labels here so they aren't listed twice.
+    final seen = {
+      for (final e in _coreFields.entries)
+        if (e.value.isNotEmpty) e.key.toLowerCase(),
+    };
+    _additionalFields = [
+      for (final f in data.additionalFields)
+        if (f is Map &&
+            (f['value']?.toString() ?? '').isNotEmpty &&
+            seen.add(f['label']?.toString().trim().toLowerCase() ?? ''))
+          Map<String, dynamic>.from(f),
+    ];
     _images = List<String>.from(data.extractedImages);
     _location = data.location;
     _thumbnailUrl = data.thumbnailUrl;
+    _originalThumbnailUrl = data.thumbnailUrl;
     _listingAdId = data.adId ?? data.id;
     debugPrint(
       '=== EDIT_AD_IDS === widget.adId: ${widget.adId}, data.id: ${data.id}, '
@@ -114,28 +174,25 @@ class _EditAdScreenState extends State<EditAdScreen> {
   }
 
   void _saveEdit() {
+    if (_isSubmitting) return;
+
     if (_isUploadingThumbnail) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please wait, image is still uploading...'),
-          duration: Duration(seconds: 2),
-        ),
-      );
+      AppSnackBar.showInfo(context, 'Please wait, image is still uploading...');
       return;
     }
 
-    // Guards against a fast double-tap firing EditAdSubmitted twice before
-    // the BlocBuilder-driven button disable takes effect — two identical
-    // success SnackBars (SnackBar wraps its content in a Hero keyed by that
-    // content) mounted at once crashes with a duplicate Hero tag.
     if (context.read<EditAdBloc>().state is EditAdLoading) return;
+
+    setState(() {
+      _isSubmitting = true;
+    });
 
     // Same PATCH /listing/:adId body shape the create-ad flow sends on
     // publish (AnalyzeVideoBloc._onPublishListingRequested) — nested
     // title/description/price/category, plus the thumbnail key from the
     // sign+upload script run when the thumbnail was picked.
 
-print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
+    print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
 
     final updateBody = <String, dynamic>{
       'title': {'en': _title},
@@ -143,6 +200,22 @@ print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
       'condition': _condition,
       'price': {'amount': _price},
       'category': {'id': _category},
+      if (_city != null) 'city': _city,
+      if (_address != null) 'address': _address,
+      // Same {key, value} shape the API returns attributes in. A row the
+      // user deleted (blank value) is left out, so it's removed on save.
+      'attributes': [
+        for (final e in _coreFields.entries)
+          if (e.value.trim().isNotEmpty)
+            {'key': e.key, 'value': e.value.trim()},
+        for (final f in _additionalFields)
+          if ((f['label']?.toString().trim() ?? '').isNotEmpty &&
+              (f['value']?.toString().trim() ?? '').isNotEmpty)
+            {
+              'key': f['label'].toString().trim(),
+              'value': f['value'].toString().trim(),
+            },
+      ],
       // Only sent when a new thumbnail was actually picked this session
       // (_localThumbnailFile is only ever set by _pickThumbnail) — not just
       // because _thumbnailUrl holds the ad's existing one. Sending it on
@@ -172,10 +245,7 @@ print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
 
   Future<void> _pickThumbnail(ImageSource source) async {
     final picker = ImagePicker();
-    final picked = await picker.pickImage(
-      source: source,
-      imageQuality: 85,
-    );
+    final picked = await picker.pickImage(source: source, imageQuality: 85);
     if (picked == null || !mounted) return;
 
     setState(() {
@@ -191,7 +261,7 @@ print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
       // URL — CachedNetworkImage (used everywhere this thumbnail is shown:
       // MyAdCard, ImageHeader, etc.) keeps serving the stale bytes it
       // already cached under that URL unless evicted explicitly.
-      await CachedNetworkImage.evictFromCache(ApiUrl.resolveUrl(key));
+      await _evictImage(key);
 
       if (!mounted) return;
       setState(() {
@@ -206,9 +276,7 @@ print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
       setState(() {
         _isUploadingThumbnail = false;
       });
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Upload failed: ${e.toString()}')));
+      AppSnackBar.showError(context, 'Upload failed: ${e.toString()}');
     }
   }
 
@@ -278,20 +346,28 @@ print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
     return key;
   }
 
+  /// Same dialog as the create-ad review step: category-based suggested
+  /// fields (with predefined values) or a custom field.
   void _addNewField() async {
-    final result = await showDialog<Map<String, String>>(
+    final existingLabels = {
+      for (final e in _coreFields.entries)
+        if (e.value.isNotEmpty) e.key.toLowerCase(),
+      for (final f in _additionalFields)
+        if (f['label'] != null) f['label'].toString().trim().toLowerCase(),
+    };
+
+    final result = await showDialog<AnalyzeVideoAdditionalField>(
       context: context,
-      builder: (context) => const _AddDetailDialog(),
+      builder: (context) => AddFieldDialog(
+        category: _category,
+        existingFieldLabels: existingLabels,
+      ),
     );
 
-    if (result != null) {
-      final label = result['label'] ?? '';
-      final value = result['value'] ?? '';
-      if (label.isNotEmpty && value.isNotEmpty) {
-        setState(() {
-          _additionalFields.add({'label': label, 'value': value});
-        });
-      }
+    if (result != null && result.label.isNotEmpty && result.value.isNotEmpty) {
+      setState(() {
+        _additionalFields.add({'label': result.label, 'value': result.value});
+      });
     }
   }
 
@@ -396,33 +472,43 @@ print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
                         fit: BoxFit.cover,
                       )
                     : (_thumbnailUrl != null && _thumbnailUrl!.isNotEmpty)
-                        ? Image.network(
-                            ApiUrl.resolveUrl(_thumbnailUrl),
-                            width: double.infinity,
-                            height: isTablet ? 300.sp : 200.sp,
-                            fit: BoxFit.cover,
-                            errorBuilder: (context, error, stackTrace) =>
-                                Container(
-                              width: double.infinity,
-                              height: isTablet ? 300.sp : 200.sp,
-                              color: Colors.grey.shade200,
-                              child: Icon(
-                                Icons.image,
-                                size: isTablet ? 50.sp : 40.sp,
-                                color: Colors.grey.shade400,
-                              ),
-                            ),
-                          )
-                        : Container(
-                            width: double.infinity,
-                            height: isTablet ? 300.sp : 200.sp,
-                            color: Colors.grey.shade200,
-                            child: Icon(
-                              Icons.image,
-                              size: isTablet ? 50.sp : 40.sp,
-                              color: Colors.grey.shade400,
-                            ),
+                    // Cached: My Ads / ad detail already loaded this exact
+                    // URL, so it shows instantly instead of re-downloading.
+                    ? CachedNetworkImage(
+                        imageUrl: ApiUrl.resolveUrl(_thumbnailUrl),
+                        cacheKey: imageCacheKey(
+                          ApiUrl.resolveUrl(_thumbnailUrl),
+                        ),
+                        width: double.infinity,
+                        height: isTablet ? 300.sp : 200.sp,
+                        fit: BoxFit.cover,
+                        fadeInDuration: Duration.zero,
+                        placeholder: (context, url) => Container(
+                          width: double.infinity,
+                          height: isTablet ? 300.sp : 200.sp,
+                          color: Colors.grey.shade200,
+                        ),
+                        errorWidget: (context, url, error) => Container(
+                          width: double.infinity,
+                          height: isTablet ? 300.sp : 200.sp,
+                          color: Colors.grey.shade200,
+                          child: Icon(
+                            Icons.image,
+                            size: isTablet ? 50.sp : 40.sp,
+                            color: Colors.grey.shade400,
                           ),
+                        ),
+                      )
+                    : Container(
+                        width: double.infinity,
+                        height: isTablet ? 300.sp : 200.sp,
+                        color: Colors.grey.shade200,
+                        child: Icon(
+                          Icons.image,
+                          size: isTablet ? 50.sp : 40.sp,
+                          color: Colors.grey.shade400,
+                        ),
+                      ),
               ),
               Positioned(
                 top: 10.sp,
@@ -464,28 +550,20 @@ print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
       child: BlocListener<EditAdBloc, EditAdState>(
         listener: (context, state) {
           if (state is EditAdSuccess) {
-            // Defensive re-evict — the URL may have been re-cached (another
-            // screen rendering this ad) in the gap between the thumbnail
-            // upload and this save actually landing.
-            if (_thumbnailUrl != null && _thumbnailUrl!.isNotEmpty) {
-              CachedNetworkImage.evictFromCache(
-                ApiUrl.resolveUrl(_thumbnailUrl),
-              );
+            _isSubmitting = false;
+            if (_localThumbnailFile != null) {
+              _evictImage(_thumbnailUrl);
+              // The new upload reuses the same storage path, so the cached
+              // copy of the image this screen opened with is now stale.
+              _evictImage(_originalThumbnailUrl);
             }
-            final messenger = ScaffoldMessenger.of(context);
-            messenger.clearSnackBars();
-            messenger.showSnackBar(
-              const SnackBar(content: Text('Ad updated successfully!')),
-            );
-            // Pop with `true` instead of resetting the whole nav stack — the
-            // callers (MyAdCard, MyAdDetailScreen) already await this result
-            // and call the my-ads API themselves to refresh, but that only
-            // fires if this screen actually returns to them.
+            // Pop with `true` to notify the caller to refresh data and show confirmation
             Navigator.of(context).pop(true);
           } else if (state is EditAdFailure) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.error)));
+            setState(() {
+              _isSubmitting = false;
+            });
+            AppSnackBar.showError(context, state.error);
           }
         },
         child: Scaffold(
@@ -504,6 +582,10 @@ print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
                 );
               } else if (state is MyAdDetailLoaded) {
                 _initializeData(state);
+                // Stale / other-ad data was skipped: keep the shimmer until
+                // the fresh response fills the form (TextFormField only
+                // reads initialValue once, so building it empty would stick).
+                if (!_initialized) return const _EditAdShimmerLoading();
                 final isTablet = Responsive.isTablet(context);
 
                 Widget titleCard = _ReviewCard(
@@ -550,9 +632,10 @@ print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
                               initialValue: _price == 0
                                   ? ''
                                   : _price.toStringAsFixed(0),
-                              keyboardType: const TextInputType.numberWithOptions(
-                                decimal: true,
-                              ),
+                              keyboardType:
+                                  const TextInputType.numberWithOptions(
+                                    decimal: true,
+                                  ),
                               inputFormatters: [
                                 FilteringTextInputFormatter.allow(
                                   RegExp(r'^\d*\.?\d{0,2}'),
@@ -607,9 +690,7 @@ print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
                                 borderRadius: BorderRadius.circular(20.r),
                               ),
                               child: Text(
-                                _condition.isNotEmpty
-                                    ? _condition
-                                    : 'New',
+                                _condition.isNotEmpty ? _condition : 'New',
                                 style: TextStyle(
                                   fontFamily: 'PlusJakartaSans',
                                   color: AppColors.primaryColor,
@@ -700,10 +781,12 @@ print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
 
                     if (result != null && mounted) {
                       setState(() {
-                        _location =
-                            result['address'] ??
-                            result['city'] ??
-                            'Unknown Location';
+                        _city = result['city']?.toString();
+                        _address = result['address']?.toString();
+                        _location = [_address, _city].firstWhere(
+                          (v) => v != null && v.isNotEmpty,
+                          orElse: () => 'Unknown Location',
+                        )!;
                       });
                     }
                   },
@@ -787,7 +870,8 @@ print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
 
                 Widget saveButton = BlocBuilder<EditAdBloc, EditAdState>(
                   builder: (context, editState) {
-                    final isSubmitting = editState is EditAdLoading;
+                    final isSubmitting =
+                        _isSubmitting || editState is EditAdLoading;
                     return ReviewBottomButton(
                       label: 'Update',
                       isLoading: isSubmitting,
@@ -804,10 +888,7 @@ print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // Left Column: Thumbnail card
-                        Expanded(
-                          flex: 5,
-                          child: _buildThumbnailCard(true),
-                        ),
+                        Expanded(flex: 5, child: _buildThumbnailCard(true)),
                         SizedBox(width: 20.sp),
                         // Right Column: All form cards
                         Expanded(
@@ -857,8 +938,6 @@ print('=== EDIT_AD_SAVE === : thumbnailUrl: $_thumbnailUrl');
     );
   }
 }
-
-
 
 // ── Private helper widgets ────────────
 
@@ -988,152 +1067,6 @@ class _ReviewDetailRow extends StatelessWidget {
   }
 }
 
-class _AddDetailDialog extends StatefulWidget {
-  const _AddDetailDialog();
-
-  @override
-  State<_AddDetailDialog> createState() => _AddDetailDialogState();
-}
-
-class _AddDetailDialogState extends State<_AddDetailDialog> {
-  final _labelController = TextEditingController();
-  final _valueController = TextEditingController();
-  final _formKey = GlobalKey<FormState>();
-
-  @override
-  void dispose() {
-    _labelController.dispose();
-    _valueController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final isTablet = Responsive.isTablet(context);
-    return Dialog(
-      backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-      child: Container(
-        width: isTablet ? 440.sp : 327.sp,
-        padding: EdgeInsets.all(isTablet ? 20.sp : 16.sp),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                'Add New Field',
-                style: AppTextStyles.headerText.copyWith(
-                  fontSize: isTablet ? 18.sp : 18.sp,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              SizedBox(height: 16.sp),
-              Text(
-                'Field Name',
-                style: AppTextStyles.labelText.copyWith(
-                  fontSize: isTablet ? 13.sp : 12.sp,
-                ),
-              ),
-              SizedBox(height: 6.sp),
-              CustomTextField(
-                controller: _labelController,
-                hintText: 'e.g. Warranty',
-                validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
-                    return 'Please enter field name';
-                  }
-                  return null;
-                },
-              ),
-              SizedBox(height: 16.sp),
-              Text(
-                'Value',
-                style: AppTextStyles.labelText.copyWith(
-                  fontSize: isTablet ? 13.sp : 12.sp,
-                ),
-              ),
-              SizedBox(height: 6.sp),
-              CustomTextField(
-                controller: _valueController,
-                hintText: 'e.g. 1 Year Apple Care',
-                validator: (val) {
-                  if (val == null || val.trim().isEmpty) {
-                    return 'Please enter value';
-                  }
-                  return null;
-                },
-              ),
-              SizedBox(height: 24.sp),
-              Row(
-                children: [
-                  Expanded(
-                    child: SizedBox(
-                      height: isTablet ? 48.sp : 44.sp,
-                      child: TextButton(
-                        onPressed: () => Navigator.of(context).pop(),
-                        style: TextButton.styleFrom(
-                          backgroundColor: AppColors.stepperTextColor
-                              .withValues(alpha: 0.1),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10.r),
-                          ),
-                        ),
-                        child: Text(
-                          'Cancel',
-                          style: TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontWeight: FontWeight.w600,
-                            fontSize: isTablet ? 15.sp : 14.sp,
-                            color: AppColors.stepperTextColor,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 12.sp),
-                  Expanded(
-                    child: SizedBox(
-                      height: isTablet ? 48.sp : 44.sp,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          if (_formKey.currentState!.validate()) {
-                            Navigator.of(context).pop({
-                              'label': _labelController.text.trim(),
-                              'value': _valueController.text.trim(),
-                            });
-                          }
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.stepperTextColor,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10.r),
-                          ),
-                          elevation: 0,
-                        ),
-                        child: Text(
-                          'Add',
-                          style: TextStyle(
-                            fontFamily: 'Plus Jakarta Sans',
-                            fontWeight: FontWeight.w600,
-                            fontSize: isTablet ? 15.sp : 14.sp,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _EditAdShimmerLoading extends StatelessWidget {
   const _EditAdShimmerLoading();
 
@@ -1155,9 +1088,7 @@ class _EditAdShimmerLoading extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Thumbnail Shimmer Card
-            _buildShimmerCard(
-              height: isTablet ? 300.sp : 200.sp,
-            ),
+            _buildShimmerCard(height: isTablet ? 300.sp : 200.sp),
             SizedBox(height: 12.sp),
             // Title Shimmer Card
             _buildShimmerCard(height: 65.sp),

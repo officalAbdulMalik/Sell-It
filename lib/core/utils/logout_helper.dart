@@ -10,12 +10,21 @@ import 'package:cell_it/features/profile/presentation/bloc/address/address_event
 import 'package:cell_it/features/auth/presentation/services/social_auth_service.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
+import 'package:cell_it/features/notifications/presentation/bloc/notification_bloc.dart';
+import 'package:cell_it/features/notifications/presentation/bloc/notification_event.dart';
+import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_bloc.dart';
+import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_event.dart';
+import 'package:cell_it/features/chat/presentation/bloc/room_bloc/room_bloc.dart';
+import 'package:cell_it/features/chat/presentation/bloc/room_bloc/room_event.dart';
 
 class LogoutHelper {
   static Future<void> logout(BuildContext context) async {
     context.read<ProfileBloc>().add(ClearProfileEvent());
     context.read<AddressBloc>().add(ClearAddresses());
     context.read<FavoriteBloc>().add(ClearFavorites());
+    context.read<NotificationBloc>().add(ClearNotifications());
+    context.read<InboxBloc>().add(ClearInbox());
+    context.read<RoomBloc>().add(CloseRoom());
 
     try {
       await SocialAuthService().signOut();

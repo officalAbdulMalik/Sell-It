@@ -107,7 +107,7 @@ class _DescriptionCardState extends State<_DescriptionCard> {
           Text(
             _isExpanded || !isLong
                 ? widget.description
-                : '${widget.description.substring(0, _charLimit)}...',
+                : widget.description.substring(0, _charLimit).trimRight(),
             style: AppTextStyles.descriptions.copyWith(
               color: AppColors.subtitleTextColor,
               height: 1.6,

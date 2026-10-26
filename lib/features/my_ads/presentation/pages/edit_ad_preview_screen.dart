@@ -9,10 +9,9 @@ import 'package:cell_it/features/create_ad/data/models/analyze_video_response_mo
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/app_snack_bar.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_bloc.dart';
-import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_event.dart';
-import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_state.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 class EditAdPreviewScreen extends StatefulWidget {
   final BuybackAnalyzeResponseModel data;
@@ -38,14 +37,9 @@ class _EditAdPreviewScreenState extends State<EditAdPreviewScreen> {
     return BlocListener<EditAdBloc, EditAdState>(
       listener: (context, state) {
         if (state is EditAdSuccess) {
-          final messenger = ScaffoldMessenger.of(context);
-          messenger.clearSnackBars();
-          messenger.showSnackBar(SnackBar(content: Text(state.message)));
           Navigator.of(context).pop(true);
         } else if (state is EditAdFailure) {
-          ScaffoldMessenger.of(
-            context,
-          ).showSnackBar(SnackBar(content: Text(state.error)));
+          AppSnackBar.showError(context, state.error);
         }
       },
       child: Scaffold(

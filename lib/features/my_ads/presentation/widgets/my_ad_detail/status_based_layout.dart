@@ -7,8 +7,13 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_bloc.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_event.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_state.dart';
+import 'package:cell_it/core/utils/price_formatter.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_recommended_section.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
+import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
+import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_screen.dart';
 
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/image_header.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/app_bar_action.dart';
@@ -17,6 +22,7 @@ import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/reject
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/details_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/photos_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/video_player_widget.dart';
+import 'package:cell_it/core/utils/responsive.dart';
 
 class StatusBasedLayout extends StatelessWidget {
   final MyAdModel ad;
@@ -67,7 +73,17 @@ class StatusBasedLayout extends StatelessWidget {
 
               bg: AppColors.containercolor, // #D5E9FF
               isBgSolid: true,
-              onTap: () {},
+              onTap: () async {
+                VideoPlayerWidget.pauseAll();
+                final result = await Navigator.of(context).push<bool>(
+                  MaterialPageRoute(builder: (_) => EditAdScreen(adId: ad.id)),
+                );
+                VideoPlayerWidget.resumeAll();
+                if (result == true && context.mounted) {
+                  context.read<MyAdDetailBloc>().add(FetchMyAdDetail(ad.id));
+                  context.read<MyAdsBloc>().add(GetMyAdsRequested());
+                }
+              },
             ),
             if (ad.status == 'pending') ...[
               SizedBox(width: 8.sp),
@@ -84,10 +100,30 @@ class StatusBasedLayout extends StatelessWidget {
         ),
         body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
           builder: (context, state) {
+            final double bottomInset = MediaQuery.paddingOf(context).bottom;
+            final double bottomBarHeight = Responsive.isTablet(context) ? 52.sp : 96.sp;
+            final double dynamicBottomPadding = bottomBarHeight + bottomInset + 24.sp;
+
             MyAdDetailResponseModel? detailResponse;
             if (state is MyAdDetailLoaded) {
               detailResponse = state.detail;
             }
+
+            final ai = detailResponse?.data?.aiAnalysis;
+            final displayedTitle =
+                (ai != null && ai.suggestedTitle.trim().isNotEmpty)
+                    ? ai.suggestedTitle.trim()
+                    : ad.title;
+
+            final displayedPrice = (ai != null && ai.estimatedMarketPrice > 0)
+                ? formatPrice(ai.estimatedMarketPrice)
+                : ad.price;
+
+            final displayedImageUrl =
+                (detailResponse?.data?.thumbnailUrl != null &&
+                        detailResponse!.data!.thumbnailUrl!.trim().isNotEmpty)
+                    ? detailResponse.data!.thumbnailUrl!
+                    : ad.imageUrl;
 
             return ListView(
               padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 8.sp),
@@ -98,7 +134,7 @@ class StatusBasedLayout extends StatelessWidget {
                   child: SizedBox(
                     height: 220.sp,
                     child: ImageHeader(
-                      imageUrl: ad.imageUrl,
+                      imageUrl: displayedImageUrl,
                       videoUrl: (detailResponse?.data?.videoUrl != null &&
                               detailResponse!.data!.videoUrl!.trim().isNotEmpty)
                           ? detailResponse.data!.videoUrl
@@ -123,7 +159,7 @@ class StatusBasedLayout extends StatelessWidget {
                         children: [
                           Expanded(
                             child: Text(
-                              ad.price,
+                              displayedPrice,
                               style: AppTextStyles.title.copyWith(
                                 fontSize: 24.sp,
                                 fontWeight: FontWeight.w700,
@@ -139,7 +175,7 @@ class StatusBasedLayout extends StatelessWidget {
                       ),
                       SizedBox(height: 4.sp),
                       Text(
-                        ad.title,
+                        displayedTitle,
                         style: AppTextStyles.title2.copyWith(
                           color: AppColors.titleTextColor,
                           fontWeight: FontWeight.w600,
@@ -291,7 +327,7 @@ class StatusBasedLayout extends StatelessWidget {
                 ),
                 SizedBox(height: 24.sp),
                 AdRecommendedSection(adId: ad.id),
-                SizedBox(height: 40.sp),
+                SizedBox(height: dynamicBottomPadding),
               ],
             );
           },

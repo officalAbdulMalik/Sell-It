@@ -1,5 +1,4 @@
 import 'dart:developer';
-import 'dart:math' as math;
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
@@ -295,15 +294,21 @@ class _ThreeDotsLoadingState extends State<ThreeDotsLoading>
           animation: _controller,
           builder: (_, __) {
             final offset = (_controller.value + i / 3) % 1.0;
-            final dy = math.sin(offset * 2 * math.pi) * 3;
-            return Container(
-              margin: EdgeInsets.symmetric(horizontal: 1.5.sp),
-              transform: Matrix4.translationValues(0, dy * 2, 0),
-              width: 6.sp,
-              height: 6.sp,
-              decoration: const BoxDecoration(
-                color: Colors.white,
-                shape: BoxShape.circle,
+            // Dots stay in place and pulse opacity 0.3 -> 1.0 (no bounce),
+            // matching the app's other button loaders.
+            final opacity = offset < 0.5
+                ? 0.3 + (offset * 2) * 0.7
+                : 1.0 - ((offset - 0.5) * 2) * 0.7;
+            return Opacity(
+              opacity: opacity,
+              child: Container(
+                margin: EdgeInsets.symmetric(horizontal: 3.sp),
+                width: 7.sp,
+                height: 7.sp,
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                ),
               ),
             );
           },

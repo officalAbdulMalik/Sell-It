@@ -184,9 +184,11 @@ class _TabletMyAdDetailViewState extends State<TabletMyAdDetailView> {
     final ad = widget.ad;
     final isRejectedOrPending =
         ad.status == 'rejected' || ad.status == 'pending';
+    final double bottomInset = MediaQuery.paddingOf(context).bottom;
+    final double dynamicBottomPadding = 52.sp + bottomInset + 24.sp;
 
     return SingleChildScrollView(
-      padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 10.sp),
+      padding: EdgeInsets.fromLTRB(10.sp, 10.sp, 10.sp, dynamicBottomPadding),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -203,7 +205,10 @@ class _TabletMyAdDetailViewState extends State<TabletMyAdDetailView> {
                     width: double.infinity,
                     child: ImageHeader(
                       key: ValueKey(_resolvedVideoUrl),
-                      imageUrl: ad.imageUrl,
+                      imageUrl: (currentDetail?.data?.thumbnailUrl != null &&
+                              currentDetail!.data!.thumbnailUrl!.trim().isNotEmpty)
+                          ? currentDetail.data!.thumbnailUrl!
+                          : ad.imageUrl,
                       videoUrl: _resolvedVideoUrl.isNotEmpty
                           ? _resolvedVideoUrl
                           : null,

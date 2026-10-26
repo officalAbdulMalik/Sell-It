@@ -9,6 +9,9 @@ abstract class NotificationEvent extends Equatable {
 
 class FetchNotifications extends NotificationEvent {}
 
+/// Drops all loaded notifications, e.g. on logout.
+class ClearNotifications extends NotificationEvent {}
+
 class DeleteNotification extends NotificationEvent {
   final String id;
   const DeleteNotification(this.id);

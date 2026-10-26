@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 import 'package:equatable/equatable.dart';
 
@@ -12,18 +14,15 @@ abstract class HomeFeedEvent extends Equatable {
 
 class HomeFeedFetchRequested extends HomeFeedEvent {
   final String? searchQuery;
-  const HomeFeedFetchRequested({this.searchQuery});
+
+  /// Completed when this fetch finishes (success or error), so
+  /// pull-to-refresh can keep its spinner up until then.
+  final Completer<void>? completer;
+
+  const HomeFeedFetchRequested({this.searchQuery, this.completer});
 
   @override
   List<Object?> get props => [searchQuery];
-}
-
-class HomeFeedSearchChanged extends HomeFeedEvent {
-  final String query;
-  const HomeFeedSearchChanged(this.query);
-
-  @override
-  List<Object?> get props => [query];
 }
 
 class HomeFeedAdMetricsUpdated extends HomeFeedEvent {

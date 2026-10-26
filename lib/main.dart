@@ -34,6 +34,9 @@ import 'package:cell_it/core/services/notification_service.dart';
 import 'package:cell_it/core/services/deep_link_service.dart';
 import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/utils/app_snack_bar.dart';
+import 'package:cell_it/core/utils/logout_helper.dart';
+import 'package:cell_it/data/network/network_api_services.dart';
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -59,6 +62,14 @@ void main() async {
 
   // Initialize DeepLinkService so it starts listening for URIs
   DeepLinkService().init(navigatorKey);
+
+  // Expired/revoked token on any authorized request -> log out to login.
+  NetworkApiServices.onSessionExpired = () {
+    final context = navigatorKey.currentContext;
+    if (context == null) return;
+    AppSnackBar.showError(context, 'Session expired. Please log in again.');
+    LogoutHelper.logout(context);
+  };
 
   runApp(const MyApp());
 }

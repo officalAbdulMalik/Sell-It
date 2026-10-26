@@ -49,7 +49,7 @@ class NetworkApiServices implements BaseApiService {
           .get(Uri.parse(url), headers: _authorizedHeaders(token))
           .timeout(const Duration(seconds: 20));
       if (kDebugMode) print('[RESPONSE] ${response.body}');
-      return _convertResponse(response);
+      return _convertResponse(response, token: token);
     } on SocketException {
       throw NoInternetException('No Internet Connection');
     } on TimeoutException {
@@ -69,7 +69,7 @@ class NetworkApiServices implements BaseApiService {
           .get(Uri.parse(url), headers: headers)
           .timeout(const Duration(seconds: 20));
       if (kDebugMode) print('[RESPONSE] ${response.body}');
-      return _convertResponse(response);
+      return _convertResponse(response, token: token);
     } on SocketException {
       throw NoInternetException('No Internet Connection');
     } on TimeoutException {
@@ -134,7 +134,7 @@ class NetworkApiServices implements BaseApiService {
           )
           .timeout(const Duration(seconds: 10));
       if (kDebugMode) print('[RESPONSE] ${response.body}');
-      return _convertResponse(response);
+      return _convertResponse(response, token: token);
     } on SocketException {
       throw NoInternetException('No Internet Connection');
     } on TimeoutException {
@@ -159,7 +159,7 @@ class NetworkApiServices implements BaseApiService {
           )
           .timeout(const Duration(seconds: 10));
       if (kDebugMode) print('[RESPONSE] ${response.body}');
-      return _convertResponse(response);
+      return _convertResponse(response, token: token);
     } on SocketException {
       throw NoInternetException('No Internet Connection');
     } on TimeoutException {
@@ -186,7 +186,7 @@ class NetworkApiServices implements BaseApiService {
           )
           .timeout(const Duration(seconds: 10));
       if (kDebugMode) print('[RESPONSE] ${response.body}');
-      return _convertResponse(response);
+      return _convertResponse(response, token: token);
     } on SocketException {
       throw NoInternetException('No Internet Connection');
     } on TimeoutException {
@@ -211,7 +211,7 @@ class NetworkApiServices implements BaseApiService {
           .timeout(const Duration(seconds: 10));
 
       if (kDebugMode) print('[RESPONSE] ${response.body}');
-      return _convertResponse(response);
+      return _convertResponse(response, token: token);
     } on SocketException {
       throw NoInternetException('No Internet Connection');
     } on TimeoutException {
@@ -236,7 +236,7 @@ class NetworkApiServices implements BaseApiService {
           .timeout(const Duration(seconds: 10));
 
       if (kDebugMode) print('[RESPONSE] ${response.body}');
-      return _convertResponse(response);
+      return _convertResponse(response, token: token);
     } on SocketException {
       throw NoInternetException('No Internet Connection');
     } on TimeoutException {
@@ -253,7 +253,7 @@ class NetworkApiServices implements BaseApiService {
           .timeout(const Duration(seconds: 10));
 
       if (kDebugMode) print('[RESPONSE] ${response.body}');
-      return _convertResponse(response);
+      return _convertResponse(response, token: token);
     } on SocketException {
       throw NoInternetException('No Internet Connection');
     } on TimeoutException {
@@ -318,36 +318,53 @@ class NetworkApiServices implements BaseApiService {
 
   // ─── Response Converter ────────────────────────────────────────────────────
 
-  dynamic _convertResponse(http.Response response) {
-    if (kDebugMode) print('[STATUS] ${response.statusCode}');
-    try {
-      final dynamic responseJson = jsonDecode(response.body);
-      switch (response.statusCode) {
-        case 200:
-        case 201:
-          return responseJson;
-        case 400:
-          throw BadRequestException(
-            _extractErrorMessage(responseJson, 'Bad Request'),
-          );
-        case 401:
-        case 403:
-          throw UnauthorizedException(
-            _extractErrorMessage(responseJson, 'Unauthorized'),
-          );
-        case 404:
-          throw FetchDataException('Not Found');
-        default:
-          if (response.statusCode >= 500) {
-            throw FetchDataException('Server Error: ${response.statusCode}');
-          }
-          return responseJson;
+  /// Called when an authorized request is rejected with 401, i.e. the stored
+  /// token expired or was revoked. Set once at startup (see main.dart).
+  static void Function()? onSessionExpired;
+  static String? _expiredToken;
+
+  /// [token] is the bearer token the request was sent with, if any.
+  dynamic _convertResponse(http.Response response, {String? token}) {
+    final status = response.statusCode;
+    if (kDebugMode) print('[STATUS] $status');
+
+    final body = response.body.trim();
+    dynamic json;
+    if (body.isNotEmpty) {
+      try {
+        json = jsonDecode(body);
+      } on FormatException {
+        // Plain-text body (e.g. "Not authorized, token failed").
       }
-    } on FormatException {
-      // Server returned plain text (e.g. "Not authorized, token failed")
-      // Wrap it in a standard map so BLoC can handle it gracefully
-      return {'status': false, 'msg': response.body};
     }
+
+    if (status >= 200 && status < 300) {
+      // An empty (204) or plain-text body on a 2xx is still a success.
+      return json ?? {'success': true, if (body.isNotEmpty) 'msg': body};
+    }
+
+    final serverMessage = json is Map<String, dynamic>
+        ? _extractErrorMessage(json, '')
+        : body;
+    String message(String fallback) =>
+        serverMessage.isNotEmpty ? serverMessage : fallback;
+
+    if (status == 401 && token != null && token.isNotEmpty) {
+      // Fire once per token, even if several requests fail together.
+      if (_expiredToken != token) {
+        _expiredToken = token;
+        onSessionExpired?.call();
+      }
+    }
+
+    if (status == 401 || status == 403) {
+      throw UnauthorizedException(message('Unauthorized'));
+    }
+    if (status == 404) throw FetchDataException(message('Not Found'));
+    if (status >= 500) throw FetchDataException('Server Error: $status');
+    throw BadRequestException(
+      message(status == 400 ? 'Bad Request' : 'Request failed ($status)'),
+    );
   }
 
   dynamic convertResponse(http.Response response) {

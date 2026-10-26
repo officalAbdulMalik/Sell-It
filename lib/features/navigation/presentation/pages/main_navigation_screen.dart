@@ -118,31 +118,39 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
   Widget build(BuildContext context) {
     final isTablet = Responsive.isTablet(context);
 
-    return SafeArea(
-      child: BlocProvider.value(
-        value: _myAdsBloc,
-        child: PersistentTabView.custom(
-          context,
-          controller: _controller,
-          screens: _screens,
-          itemCount: 5,
-          stateManagement: true,
-          handleAndroidBackButtonPress: true,
-          resizeToAvoidBottomInset: false,
-          hideNavigationBarWhenKeyboardAppears: true,
-          navBarHeight: isTablet ? 0 : 98,
-          confineToSafeArea: false,
-          backgroundColor: Colors.transparent,
-          customWidget: isTablet
-              ? const SizedBox()
-              : Material(
-                  color: Colors.transparent,
-                  child: AppBottomBar(
-                    currentIndex: _controller.index,
-                    onItemSelected: _handleTabSelection,
-                    onSellTap: _handleSellTap,
+    // The outer Scaffold makes every tab's Scaffold a non-root one, so a
+    // SnackBar is rendered once here instead of once per kept-alive tab
+    // (duplicates share a Hero tag and crash on the next route push:
+    // "There are multiple heroes that share the same tag").
+    return Scaffold(
+      backgroundColor: Colors.transparent,
+      resizeToAvoidBottomInset: false,
+      body: SafeArea(
+        child: BlocProvider.value(
+          value: _myAdsBloc,
+          child: PersistentTabView.custom(
+            context,
+            controller: _controller,
+            screens: _screens,
+            itemCount: 5,
+            stateManagement: true,
+            handleAndroidBackButtonPress: true,
+            resizeToAvoidBottomInset: false,
+            hideNavigationBarWhenKeyboardAppears: true,
+            navBarHeight: isTablet ? 0 : 98,
+            confineToSafeArea: false,
+            backgroundColor: Colors.transparent,
+            customWidget: isTablet
+                ? const SizedBox()
+                : Material(
+                    color: Colors.transparent,
+                    child: AppBottomBar(
+                      currentIndex: _controller.index,
+                      onItemSelected: _handleTabSelection,
+                      onSellTap: _handleSellTap,
+                    ),
                   ),
-                ),
+          ),
         ),
       ),
     );

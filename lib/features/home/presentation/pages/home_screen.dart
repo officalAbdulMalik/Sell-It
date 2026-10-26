@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 
@@ -46,9 +48,6 @@ class _HomeScreenState extends State<HomeScreen>
   void initState() {
     super.initState();
     _bloc = HomeFeedBloc()..add(const HomeFeedFetchRequested());
-    _searchController.addListener(() {
-      _bloc.add(HomeFeedSearchChanged(_searchController.text));
-    });
   }
 
   @override
@@ -84,8 +83,10 @@ class _HomeScreenState extends State<HomeScreen>
         ),
         body: RefreshIndicator(
           color: AppColors.stepperTextColor,
-          onRefresh: () async {
-            _bloc.add(const HomeFeedFetchRequested());
+          onRefresh: () {
+            final completer = Completer<void>();
+            _bloc.add(HomeFeedFetchRequested(completer: completer));
+            return completer.future;
           },
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),

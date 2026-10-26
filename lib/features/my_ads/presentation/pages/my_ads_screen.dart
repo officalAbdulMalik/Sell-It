@@ -1,3 +1,6 @@
+import 'dart:developer';
+
+import 'package:cell_it/core/utils/app_snack_bar.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ads_barrel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -19,6 +22,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
       TextEditingController();
   String _searchQuery = '';
   MyAdModel? _selectedAd;
+  String greeting = '';
 
   final List<String> _tabs = [
     'All',
@@ -27,12 +31,24 @@ class _MyAdsScreenState extends State<MyAdsScreen>
     'Rejected',
     'Inactive',
   ];
+  String getGreeting() {
+    final hour = DateTime.now().hour;
+
+    if (hour < 12) {
+      return 'Good Morning';
+    } else if (hour < 17) {
+      return 'Good Afternoon';
+    } else {
+      return 'Good Evening';
+    }
+  }
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: _tabs.length, vsync: this);
     _tabController.addListener(() => setState(() {}));
+    greeting = getGreeting();
   }
 
   @override
@@ -80,36 +96,46 @@ class _MyAdsScreenState extends State<MyAdsScreen>
       resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.bgColor,
       body: SafeArea(
-        child: BlocBuilder<MyAdsBloc, MyAdsState>(
-          builder: (context, state) {
-            final filteredAds = state is MyAdsLoaded
-                ? _filterAds(state.ads)
-                : <MyAdModel>[];
+        child: BlocListener<MyAdsBloc, MyAdsState>(
+          listener: (context, state) {
+            if (state is MyAdsFailure) {
+              AppSnackBar.showError(context, state.message);
+            } else if (state is MyAdsActionFailure) {
+              AppSnackBar.showError(context, state.message);
+            }
+          },
+          child: BlocBuilder<MyAdsBloc, MyAdsState>(
+            builder: (context, state) {
+              final filteredAds = state is MyAdsLoaded
+                  ? _filterAds(state.ads)
+                  : <MyAdModel>[];
 
-            if (isTablet) {
-              return TabletMyAdsView(
+              if (isTablet) {
+                return TabletMyAdsView(
+                  tabController: _tabController,
+                  searchController: _searchController,
+                  tabletGlobalSearchController: _tabletGlobalSearchController,
+                  onSearchChanged: (v) => setState(() => _searchQuery = v),
+                  tabs: _tabs,
+                  state: state,
+                  filteredAds: filteredAds,
+                  selectedAd: _selectedAd,
+                  onAdSelected: (ad) => setState(() => _selectedAd = ad),
+                  onNavigateTab: widget.onNavigateTab,
+                );
+              }
+
+              return MobileMyAdsView(
                 tabController: _tabController,
                 searchController: _searchController,
-                tabletGlobalSearchController: _tabletGlobalSearchController,
                 onSearchChanged: (v) => setState(() => _searchQuery = v),
                 tabs: _tabs,
                 state: state,
+                greeting: greeting,
                 filteredAds: filteredAds,
-                selectedAd: _selectedAd,
-                onAdSelected: (ad) => setState(() => _selectedAd = ad),
-                onNavigateTab: widget.onNavigateTab,
               );
-            }
-
-            return MobileMyAdsView(
-              tabController: _tabController,
-              searchController: _searchController,
-              onSearchChanged: (v) => setState(() => _searchQuery = v),
-              tabs: _tabs,
-              state: state,
-              filteredAds: filteredAds,
-            );
-          },
+            },
+          ),
         ),
       ),
     );

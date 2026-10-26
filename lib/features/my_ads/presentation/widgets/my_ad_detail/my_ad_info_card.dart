@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/utils/price_formatter.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/condition_badge.dart';
@@ -20,6 +21,15 @@ class MyAdInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final ai = detailResponse?.data?.aiAnalysis;
+    final displayedTitle = (ai != null && ai.suggestedTitle.trim().isNotEmpty)
+        ? ai.suggestedTitle.trim()
+        : ad.title;
+
+    final displayedPrice = (ai != null && ai.estimatedMarketPrice > 0)
+        ? formatPrice(ai.estimatedMarketPrice)
+        : ad.price;
+
     return Container(
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
@@ -35,7 +45,7 @@ class MyAdInfoCard extends StatelessWidget {
             children: [
               Expanded(
                 child: Text(
-                  ad.price,
+                  displayedPrice,
                   style: AppTextStyles.title.copyWith(
                     fontSize: isTablet ? 20.sp : 24.sp,
                     fontWeight: FontWeight.w700,
@@ -50,7 +60,7 @@ class MyAdInfoCard extends StatelessWidget {
           ),
           SizedBox(height: 4.sp),
           Text(
-            ad.title,
+            displayedTitle,
             style: AppTextStyles.title2.copyWith(
               color: AppColors.titleTextColor,
               fontWeight: FontWeight.w600,

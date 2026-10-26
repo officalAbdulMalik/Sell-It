@@ -1,4 +1,5 @@
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:cell_it/core/utils/image_cache_key.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/services/video_cache_manager.dart';
@@ -21,10 +22,19 @@ class VideoPlayerWidget extends StatefulWidget {
 
   static final Set<VideoPlayerWidgetState> _activeInstances = {};
 
-  /// Immediately pauses all active VideoPlayerWidget instances across the app.
+  /// Pauses every player while something covers it (edit / promote page…).
+  /// Unlike the user tapping pause, this is a temporary hold: [resumeAll]
+  /// restarts the players that were playing when it was called.
   static void pauseAll() {
     for (final state in _activeInstances) {
-      state.pause();
+      state._hold();
+    }
+  }
+
+  /// Releases a [pauseAll] hold; players the user paused stay paused.
+  static void resumeAll() {
+    for (final state in _activeInstances) {
+      state._release();
     }
   }
 
@@ -77,6 +87,34 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
     if (mounted) setState(() {});
   }
 
+  /// Set by [VideoPlayerWidget.pauseAll]; blocks autoplay until released.
+  bool _isHeld = false;
+  bool _playOnRelease = false;
+
+  void _hold() {
+    if (_isHeld) return;
+    _isHeld = true;
+    final c = _controller;
+    // Not initialized yet: it would have autoplayed, so resume to that.
+    _playOnRelease = c != null
+        ? c.value.isPlaying
+        : (widget.autoPlay && !_isUserPaused);
+    try {
+      if (c != null && c.value.isPlaying) c.pause();
+    } catch (_) {}
+  }
+
+  void _release() {
+    if (!_isHeld) return;
+    _isHeld = false;
+    if (_playOnRelease && !_isUserPaused && _isRouteActive && mounted) {
+      try {
+        _controller?.play();
+      } catch (_) {}
+    }
+    _playOnRelease = false;
+  }
+
   void play() {
     _isUserPaused = false;
     try {
@@ -123,6 +161,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
     _isRouteActive = true;
     if (widget.autoPlay &&
         !_isUserPaused &&
+        !_isHeld &&
         _controller != null &&
         !_controller!.value.isPlaying) {
       try {
@@ -149,6 +188,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
     } else if (state == AppLifecycleState.resumed &&
         _isRouteActive &&
         !_isUserPaused &&
+        !_isHeld &&
         widget.autoPlay) {
       try {
         if (_controller != null && !_controller!.value.isPlaying) {
@@ -229,7 +269,11 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
       _controller!.setLooping(true);
       _controller!.addListener(_listener);
       final isTopRoute = ModalRoute.of(context)?.isCurrent ?? true;
-      if (widget.autoPlay && !_isUserPaused && _isRouteActive && isTopRoute) {
+      if (widget.autoPlay &&
+          !_isUserPaused &&
+          !_isHeld &&
+          _isRouteActive &&
+          isTopRoute) {
         await _controller!.play();
       }
       if (mounted) {
@@ -282,6 +326,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
               if (resolvedThumb.isNotEmpty)
                 CachedNetworkImage(
                   imageUrl: resolvedThumb,
+                  cacheKey: imageCacheKey(resolvedThumb),
                   fit: BoxFit.cover,
                   errorWidget: (_, __, ___) => Container(
                     color: AppColors.bgColor,
@@ -322,6 +367,7 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
         child: resolvedThumb.isNotEmpty
             ? CachedNetworkImage(
                 imageUrl: resolvedThumb,
+                cacheKey: imageCacheKey(resolvedThumb),
                 fit: BoxFit.cover,
                 errorWidget: (_, __, ___) => Container(
                   color: AppColors.bgColor,
@@ -406,41 +452,46 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
           ),
 
           // ── Centre Play / Buffering icon ──────────────────────────────
-          ValueListenableBuilder<VideoPlayerValue>(
-            valueListenable: controller,
-            builder: (_, value, __) {
-              if (value.isBuffering) {
-                return Center(
-                  child: SizedBox(
-                    width: 36.sp,
-                    height: 36.sp,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      valueColor: AlwaysStoppedAnimation(
-                        Colors.white.withValues(alpha: 0.85),
+          // Display only: taps fall through to the background toggle above.
+          // Without IgnorePointer the icon's circle swallowed the tap, so
+          // tapping the centre play button did nothing.
+          IgnorePointer(
+            child: ValueListenableBuilder<VideoPlayerValue>(
+              valueListenable: controller,
+              builder: (_, value, __) {
+                if (value.isBuffering) {
+                  return Center(
+                    child: SizedBox(
+                      width: 36.sp,
+                      height: 36.sp,
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2.5,
+                        valueColor: AlwaysStoppedAnimation(
+                          Colors.white.withValues(alpha: 0.85),
+                        ),
                       ),
                     ),
-                  ),
-                );
-              }
-              if (!value.isPlaying) {
-                return Center(
-                  child: Container(
-                    padding: EdgeInsets.all(12.sp),
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.blackColor.withValues(alpha: 0.45),
+                  );
+                }
+                if (!value.isPlaying) {
+                  return Center(
+                    child: Container(
+                      padding: EdgeInsets.all(12.sp),
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: AppColors.blackColor.withValues(alpha: 0.45),
+                      ),
+                      child: Icon(
+                        Icons.play_arrow,
+                        color: AppColors.whiteColor,
+                        size: 30.sp,
+                      ),
                     ),
-                    child: Icon(
-                      Icons.play_arrow,
-                      color: AppColors.whiteColor,
-                      size: 30.sp,
-                    ),
-                  ),
-                );
-              }
-              return const SizedBox.shrink();
-            },
+                  );
+                }
+                return const SizedBox.shrink();
+              },
+            ),
           ),
 
           // ── Controls bar ───────────────────────────────────────────────
@@ -450,7 +501,8 @@ class VideoPlayerWidgetState extends State<VideoPlayerWidget>
             right: 10.sp,
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () {}, // Prevent taps in controls area from triggering video play/pause
+              onTap:
+                  () {}, // Prevent taps in controls area from triggering video play/pause
               child: ValueListenableBuilder<VideoPlayerValue>(
                 valueListenable: controller,
                 builder: (context, value, _) {
@@ -815,43 +867,45 @@ class _FullscreenVideoPageState extends State<_FullscreenVideoPage> {
                 ),
               ),
 
-            // Centre Play / Buffering icon
+            // Centre Play / Buffering icon (display only, taps fall through)
             if (_isInitialized && controller != null)
-              ValueListenableBuilder<VideoPlayerValue>(
-                valueListenable: controller,
-                builder: (_, value, __) {
-                  if (value.isBuffering) {
-                    return Center(
-                      child: SizedBox(
-                        width: 36.sp,
-                        height: 36.sp,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          valueColor: AlwaysStoppedAnimation(
-                            Colors.white.withValues(alpha: 0.85),
+              IgnorePointer(
+                child: ValueListenableBuilder<VideoPlayerValue>(
+                  valueListenable: controller,
+                  builder: (_, value, __) {
+                    if (value.isBuffering) {
+                      return Center(
+                        child: SizedBox(
+                          width: 36.sp,
+                          height: 36.sp,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2.5,
+                            valueColor: AlwaysStoppedAnimation(
+                              Colors.white.withValues(alpha: 0.85),
+                            ),
                           ),
                         ),
-                      ),
-                    );
-                  }
-                  if (!value.isPlaying) {
-                    return Center(
-                      child: Container(
-                        padding: EdgeInsets.all(12.sp),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.blackColor.withValues(alpha: 0.45),
+                      );
+                    }
+                    if (!value.isPlaying) {
+                      return Center(
+                        child: Container(
+                          padding: EdgeInsets.all(12.sp),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.blackColor.withValues(alpha: 0.45),
+                          ),
+                          child: Icon(
+                            Icons.play_arrow,
+                            color: AppColors.whiteColor,
+                            size: 30.sp,
+                          ),
                         ),
-                        child: Icon(
-                          Icons.play_arrow,
-                          color: AppColors.whiteColor,
-                          size: 30.sp,
-                        ),
-                      ),
-                    );
-                  }
-                  return const SizedBox.shrink();
-                },
+                      );
+                    }
+                    return const SizedBox.shrink();
+                  },
+                ),
               ),
 
             // Controls bar at the bottom

@@ -16,3 +16,12 @@ class EditAdSubmitted extends EditAdEvent {
   @override
   List<Object> get props => [adId, data];
 }
+
+class ResetEditAdState extends EditAdEvent {
+  const ResetEditAdState();
+
+  @override
+  List<Object> get props => [];
+}
+
+typedef ResetEditAdEvent = ResetEditAdState;
