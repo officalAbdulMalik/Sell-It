@@ -2,9 +2,11 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
+import 'package:cell_it/core/utils/gender_l10n.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/components/button_component.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class GenderBottomSheet {
   static void show({
@@ -53,12 +55,16 @@ class GenderBottomSheet {
                               onTap: () => Navigator.pop(context),
                               child: Image.asset(
                                 AppImages.arrowleft,
+                                matchTextDirection: true,
                                 height: 24.sp,
                                 width: 24.sp,
                               ),
                             ),
                             SizedBox(width: 25.sp),
-                            Text('Select Gender', style: AppTextStyles.labelText1),
+                            Text(
+                              context.l10n.selectGender,
+                              style: AppTextStyles.labelText1,
+                            ),
                           ],
                         ),
                       ],
@@ -66,12 +72,15 @@ class GenderBottomSheet {
                   ),
                   // List of Genders
                   Padding(
-                    padding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 16.sp),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 24.sp,
+                      vertical: 16.sp,
+                    ),
                     child: Column(
                       children: List.generate(genders.length, (index) {
                         final gender = genders[index];
                         final isSelected = currentGender == gender;
-                        
+
                         return GestureDetector(
                           onTap: () {
                             setModalState(() {
@@ -80,10 +89,15 @@ class GenderBottomSheet {
                           },
                           child: Container(
                             margin: EdgeInsets.only(bottom: 12.sp),
-                            padding: EdgeInsets.symmetric(horizontal: 18.sp, vertical: 11.sp),
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 18.sp,
+                              vertical: 11.sp,
+                            ),
                             decoration: BoxDecoration(
                               color: isSelected
-                                  ? AppColors.stepperTextColor.withValues(alpha: 0.07)
+                                  ? AppColors.stepperTextColor.withValues(
+                                      alpha: 0.07,
+                                    )
                                   : Colors.transparent,
                               borderRadius: BorderRadius.circular(10.r),
                             ),
@@ -97,7 +111,9 @@ class GenderBottomSheet {
                                     border: Border.all(
                                       color: isSelected
                                           ? AppColors.stepperTextColor
-                                          : const Color(0xFF8B8E97).withValues(alpha: 0.60),
+                                          : const Color(
+                                              0xFF8B8E97,
+                                            ).withValues(alpha: 0.60),
                                       width: isSelected ? 6.sp : 2.sp,
                                     ),
                                   ),
@@ -105,7 +121,7 @@ class GenderBottomSheet {
                                 SizedBox(width: 11.sp),
                                 Expanded(
                                   child: Text(
-                                    gender,
+                                    GenderL10n.label(context.l10n, gender),
                                     style: TextStyle(
                                       fontFamily: 'DMSans',
                                       fontSize: 12.sp,
@@ -125,7 +141,7 @@ class GenderBottomSheet {
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 24.sp),
                     child: ButtonComponent(
-                      text: 'Continue',
+                      text: context.l10n.continueButton,
                       showIconLeft: false,
                       showIcon: false,
                       backgroundColor: AppColors.stepperTextColor,
@@ -135,7 +151,9 @@ class GenderBottomSheet {
                       },
                     ),
                   ),
-                  SizedBox(height: MediaQuery.of(context).padding.bottom + 20.sp),
+                  SizedBox(
+                    height: MediaQuery.of(context).padding.bottom + 20.sp,
+                  ),
                 ],
               ),
             );

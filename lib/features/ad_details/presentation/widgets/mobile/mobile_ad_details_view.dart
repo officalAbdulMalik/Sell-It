@@ -20,6 +20,7 @@ import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_event.dart';
 import 'package:cell_it/features/profile/presentation/screens/public_profile_screen.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MobileAdDetailsView extends StatelessWidget {
   final HomeProductData product;
@@ -52,10 +53,9 @@ class MobileAdDetailsView extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             AdMediaCarousel(
-              imageUrl:
-                  data.extractedImages.isNotEmpty
-                      ? data.extractedImages[0]
-                      : product.imageUrl,
+              imageUrl: data.extractedImages.isNotEmpty
+                  ? data.extractedImages[0]
+                  : product.imageUrl,
             ),
             SizedBox(height: 16.sp),
             AdInfoHeader(
@@ -64,19 +64,15 @@ class MobileAdDetailsView extends StatelessWidget {
                   context: context,
                   isScrollControlled: true,
                   backgroundColor: Colors.transparent,
-                  builder:
-                      (context) =>
-                          MapActionBottomSheet(location: product.location),
+                  builder: (context) =>
+                      MapActionBottomSheet(location: product.location),
                 );
               },
               product: product,
               data: data,
             ),
             SizedBox(height: 16.sp),
-            AdTabs(
-              selectedIndex: selectedTabIndex,
-              onTabChanged: onTabChanged,
-            ),
+            AdTabs(selectedIndex: selectedTabIndex, onTabChanged: onTabChanged),
             SizedBox(height: 10.sp),
             selectedTabIndex == 1
                 ? AdDetailsSection(data: data)
@@ -84,7 +80,7 @@ class MobileAdDetailsView extends StatelessWidget {
             if (selectedTabIndex == 0) ...[
               SizedBox(height: 10.sp),
               SellerProfileCard(
-                userName: data?.seller?.name ?? "Seller",
+                userName: data?.seller?.name ?? context.l10n.seller,
                 memberSince: data?.seller?.memberSince ?? '',
                 listingCount: data?.seller?.totalListings ?? 0,
                 isLive: data?.status == 'active',
@@ -95,13 +91,12 @@ class MobileAdDetailsView extends StatelessWidget {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder:
-                              (_) => BlocProvider(
-                                create:
-                                    (context) => di.sl<PublicProfileBloc>()
-                                      ..add(FetchPublicProfileEvent(sellerId)),
-                                child: const PublicProfileScreen(),
-                              ),
+                          builder: (_) => BlocProvider(
+                            create: (context) =>
+                                di.sl<PublicProfileBloc>()
+                                  ..add(FetchPublicProfileEvent(sellerId)),
+                            child: const PublicProfileScreen(),
+                          ),
                         ),
                       );
                     }

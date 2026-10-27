@@ -10,6 +10,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class HelpCenterBottomSheet extends StatefulWidget {
   const HelpCenterBottomSheet({super.key});
@@ -38,36 +39,30 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
     super.dispose();
   }
 
-  static final List<Map<String, String>> _faqs = [
+  List<Map<String, String>> get _faqs => [
     {
-      'question': 'How fast can I start selling on the platform?',
-      'answer':
-          'Most sellers can set up their AI marketplace profile and list their first products within an hour. Larger AI tools or custom integrations may take a couple of days depending on setup complexity and verification requirements.',
+      'question': context.l10n.helpFaq1Question,
+      'answer': context.l10n.helpFaq1Answer,
     },
     {
-      'question': 'What support do I get as a seller?',
-      'answer':
-          'We offer 24/7 dedicated support via chat and email for all sellers, along with a comprehensive knowledge base.',
+      'question': context.l10n.helpFaq2Question,
+      'answer': context.l10n.helpFaq2Answer,
     },
     {
-      'question': 'Can I track my sales and customer activity?',
-      'answer':
-          'Yes, you have access to a complete dashboard with analytics covering sales, views, and customer interactions.',
+      'question': context.l10n.helpFaq3Question,
+      'answer': context.l10n.helpFaq3Answer,
     },
     {
-      'question': 'What happens if my AI product is not approved?',
-      'answer':
-          'You will receive detailed feedback on what needs to be changed. Once updated, you can resubmit for review.',
+      'question': context.l10n.helpFaq4Question,
+      'answer': context.l10n.helpFaq4Answer,
     },
     {
-      'question': 'What types of AI products can I sell?',
-      'answer':
-          'You can sell AI models, prompts, datasets, custom APIs, and AI-powered plugins or software.',
+      'question': context.l10n.helpFaq5Question,
+      'answer': context.l10n.helpFaq5Answer,
     },
     {
-      'question': 'Do you support secure payments and digital delivery?',
-      'answer':
-          'Yes, we use industry-standard encryption for payments and automatically handle digital delivery securely.',
+      'question': context.l10n.helpFaq6Question,
+      'answer': context.l10n.helpFaq6Answer,
     },
   ];
 
@@ -129,7 +124,10 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
     if (isTablet) {
       final screenSize = MediaQuery.of(context).size;
       final double dialogWidth = (screenSize.width * 0.78).clamp(480.0, 750.0);
-      final double dialogHeight = (screenSize.height * 0.84).clamp(580.0, 850.0);
+      final double dialogHeight = (screenSize.height * 0.84).clamp(
+        580.0,
+        850.0,
+      );
 
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -185,7 +183,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Help Center',
+                  context.l10n.helpCenter,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 18.sp,
@@ -240,7 +238,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
                         isDense: true,
                         contentPadding: EdgeInsets.zero,
                         border: InputBorder.none,
-                        hintText: 'Search topics',
+                        hintText: context.l10n.searchTopics,
                         hintStyle: TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 14.sp,
@@ -280,7 +278,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
             children: [
               const BackIconWidget(),
               SizedBox(width: 12.sp),
-              Text('Help Center', style: AppTextStyles.labelText1),
+              Text(context.l10n.helpCenter, style: AppTextStyles.labelText1),
             ],
           ),
           SizedBox(height: 27.sp),
@@ -292,7 +290,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
               imagePath: AppImages.searchIcon,
               searchController: _searchController,
               fillColor: AppColors.bgColor,
-              hintText: "Search topics",
+              hintText: context.l10n.searchTopics,
             ),
           ),
           SizedBox(height: 25.sp),
@@ -335,7 +333,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
                 ),
                 SizedBox(height: 18.sp),
                 Text(
-                  'No Result Found',
+                  context.l10n.noResultFound,
                   style: AppTextStyles.headerText.copyWith(
                     fontWeight: FontWeight.w700,
                     fontSize: isTablet ? 18.sp : null,
@@ -343,7 +341,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
                 ),
                 SizedBox(height: 8.sp),
                 Text(
-                  'We couldn\'t find any articles matching "$_searchQuery". Try a different term or get in touch with us.',
+                  context.l10n.noFaqMatchQuery(_searchQuery),
                   textAlign: TextAlign.center,
                   style: AppTextStyles.bodyMedium18.copyWith(
                     fontSize: isTablet ? 13.sp : 14.sp,
@@ -370,7 +368,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
       ),
       children: [
         Text(
-          'FAQs',
+          context.l10n.faqs,
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: isTablet ? 22.sp : 24.sp,
@@ -422,7 +420,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
             ),
             icon: Image.asset(AppImages.sss, height: 18.sp, width: 18.sp),
             label: Text(
-              'Contact Support',
+              context.l10n.contactSupport,
               style: AppTextStyles.buttonText.copyWith(
                 color: AppColors.whiteColor,
                 fontSize: 15.sp,
@@ -460,7 +458,7 @@ class _HelpCenterBottomSheetState extends State<HelpCenterBottomSheet> {
               color: AppColors.titleTextColor,
             ),
             label: Text(
-              'Chat with our Bot',
+              context.l10n.chatWithBot,
               style: AppTextStyles.buttonText.copyWith(
                 color: AppColors.titleTextColor,
                 fontSize: 15.sp,
@@ -580,7 +578,12 @@ class BackIconWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return GestureDetector(
       onTap: () => Navigator.pop(context),
-      child: Image.asset(AppImages.arrowleft, height: 24.sp, width: 24.sp),
+      child: Image.asset(
+        AppImages.arrowleft,
+        matchTextDirection: true,
+        height: 24.sp,
+        width: 24.sp,
+      ),
     );
   }
 }

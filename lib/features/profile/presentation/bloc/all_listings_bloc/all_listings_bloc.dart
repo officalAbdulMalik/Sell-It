@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/profile/data/repository/profile_repository.dart';
 import 'all_listings_event.dart';
 import 'all_listings_state.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AllListingsBloc extends Bloc<AllListingsEvent, AllListingsState> {
   final ProfileRepository _profileRepository;
@@ -13,8 +14,8 @@ class AllListingsBloc extends Bloc<AllListingsEvent, AllListingsState> {
     required this.userId,
     required this.listType,
     required AllListingsLoaded initialState,
-  })  : _profileRepository = profileRepository,
-        super(initialState) {
+  }) : _profileRepository = profileRepository,
+       super(initialState) {
     on<FetchNextPage>(_onFetchNextPage);
   }
 
@@ -37,14 +38,14 @@ class AllListingsBloc extends Bloc<AllListingsEvent, AllListingsState> {
 
       if (response.success == true && response.data != null) {
         final data = response.data!;
-        
+
         final targetList = listType == 'published'
             ? data.publishedListings
             : data.soldAds;
 
         final newItems = targetList?.data ?? [];
         final totalPages = targetList?.totalPages ?? currentState.totalPages;
-        
+
         final hasReachedMax = nextPage >= totalPages || newItems.isEmpty;
 
         emit(
@@ -60,7 +61,7 @@ class AllListingsBloc extends Bloc<AllListingsEvent, AllListingsState> {
         emit(
           currentState.copyWith(
             isFetchingMore: false,
-            errorMessage: 'Failed to fetch more listings',
+            errorMessage: AppLocale.tr.failedToFetchMoreListings,
           ),
         );
       }

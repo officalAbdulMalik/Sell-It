@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletHelpSupportCard extends StatefulWidget {
   final ValueChanged<int>? onSubModeChanged;
@@ -33,32 +34,12 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
   XFile? _supportAttachment;
   bool _isSubmittingSupport = false;
 
-  static final List<Map<String, String>> _supportFaqs = [
-    {
-      'question': 'How fast can I start selling on the platform?',
-      'answer':
-          'Most sellers can set up their profile and list their first products within an hour. Custom setups or verification may take a little longer.',
-    },
-    {
-      'question': 'What support do I get as a seller?',
-      'answer':
-          'We offer 24/7 dedicated support via chat and email for all sellers, along with a comprehensive knowledge base.',
-    },
-    {
-      'question': 'Can I track my sales and customer activity?',
-      'answer':
-          'Yes, you have access to a complete dashboard with analytics covering sales, views, and customer interactions.',
-    },
-    {
-      'question': 'What happens if my ad is not approved?',
-      'answer':
-          'You will receive detailed feedback on what needs to be changed. Once updated, you can resubmit for review.',
-    },
-    {
-      'question': 'Do you support secure payments and delivery?',
-      'answer':
-          'Yes, we use industry-standard encryption for payments and automatically handle delivery and escrow securely.',
-    },
+  List<Map<String, String>> get _supportFaqs => [
+    {'question': context.l10n.faq1Question, 'answer': context.l10n.faq1Answer},
+    {'question': context.l10n.faq2Question, 'answer': context.l10n.faq2Answer},
+    {'question': context.l10n.faq3Question, 'answer': context.l10n.faq3Answer},
+    {'question': context.l10n.faq4Question, 'answer': context.l10n.faq4Answer},
+    {'question': context.l10n.faq5Question, 'answer': context.l10n.faq5Answer},
   ];
 
   @override
@@ -85,8 +66,8 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
       if (sizeInBytes > 5 * 1024 * 1024) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Attachment must be under 5MB.'),
+            SnackBar(
+              content: Text(context.l10n.attachmentTooLarge),
               backgroundColor: Color(0xFFEF4444),
             ),
           );
@@ -103,8 +84,8 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
 
     if (subject.isEmpty || message.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fill in both subject and message.'),
+        SnackBar(
+          content: Text(context.l10n.fillSubjectMessageBoth),
           backgroundColor: Color(0xFFEF4444),
         ),
       );
@@ -126,16 +107,18 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
       }
 
       final repository = ContactSupportRepository();
-      await repository.submitSupportRequest(
-        subject: subject,
-        message: message,
-        attachmentUrl: attachmentUrl,
-      ).timeout(
-        const Duration(seconds: 15),
-        onTimeout: () {
-          throw Exception('Request timed out. Please try again.');
-        },
-      );
+      await repository
+          .submitSupportRequest(
+            subject: subject,
+            message: message,
+            attachmentUrl: attachmentUrl,
+          )
+          .timeout(
+            const Duration(seconds: 15),
+            onTimeout: () {
+              throw Exception(AppLocale.tr.requestTimedOutTryAgain);
+            },
+          );
 
       if (!mounted) return;
       setState(() {
@@ -147,8 +130,8 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Support request submitted successfully!'),
+        SnackBar(
+          content: Text(context.l10n.supportRequestSubmitted),
           backgroundColor: Color(0xFF10B981),
         ),
       );
@@ -161,7 +144,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
           content: Text(
             errorText.isNotEmpty
                 ? errorText
-                : 'Failed to submit support request. Please try again.',
+                : context.l10n.failedToSubmitSupport,
           ),
           backgroundColor: const Color(0xFFEF4444),
         ),
@@ -204,7 +187,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'FAQs',
+          context.l10n.faqs,
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 16.sp,
@@ -272,7 +255,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
             ),
             SizedBox(height: 18.sp),
             Text(
-              'No Result Found',
+              context.l10n.noResultFound,
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 18.sp,
@@ -283,7 +266,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
             ),
             SizedBox(height: 8.sp),
             Text(
-              'We couldn\'t find any articles matching "$searchQuery". Try a different term or get in touch with us.',
+              context.l10n.noFaqMatchQuery(searchQuery),
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
@@ -317,7 +300,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
                   color: Colors.white,
                 ),
                 label: Text(
-                  'Contact Support',
+                  context.l10n.contactSupport,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 14.sp,
@@ -352,7 +335,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
                   color: const Color(0xFF1E293B),
                 ),
                 label: Text(
-                  'Chat with our Bot',
+                  context.l10n.chatWithBot,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 14.sp,
@@ -373,7 +356,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Search Results (${faqs.length})',
+          context.l10n.searchResultsCount(faqs.length),
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 15.sp,
@@ -401,7 +384,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Contact Support',
+              context.l10n.contactSupport,
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 16.sp,
@@ -414,8 +397,10 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
                 GestureDetector(
                   onTap: () => _updateSubMode(0),
                   child: Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 10.sp, vertical: 6.sp),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.sp,
+                      vertical: 6.sp,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF1F5F9),
                       borderRadius: BorderRadius.circular(8.r),
@@ -430,7 +415,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
                         ),
                         SizedBox(width: 4.sp),
                         Text(
-                          'FAQs',
+                          context.l10n.faqs,
                           style: TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: 12.sp,
@@ -446,8 +431,10 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
                 GestureDetector(
                   onTap: () => _updateSubMode(2),
                   child: Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 10.sp, vertical: 6.sp),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.sp,
+                      vertical: 6.sp,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFF4C6FFF),
                       borderRadius: BorderRadius.circular(8.r),
@@ -462,7 +449,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
                         ),
                         SizedBox(width: 4.sp),
                         Text(
-                          'Chatbot',
+                          context.l10n.chatbot,
                           style: TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: 12.sp,
@@ -480,7 +467,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
         ),
         SizedBox(height: 16.sp),
         Text(
-          'Subject',
+          context.l10n.subjectLabel,
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 13.sp,
@@ -503,7 +490,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
               color: const Color(0xFF1E293B),
             ),
             decoration: InputDecoration(
-              hintText: 'Describe your issue',
+              hintText: context.l10n.describeIssueHint,
               hintStyle: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 13.sp,
@@ -519,7 +506,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
         ),
         SizedBox(height: 16.sp),
         Text(
-          'Message',
+          context.l10n.messageLabel,
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 13.sp,
@@ -543,7 +530,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
               color: const Color(0xFF1E293B),
             ),
             decoration: InputDecoration(
-              hintText: 'Please describe your issue in detail...',
+              hintText: context.l10n.issueDetailHint,
               hintStyle: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 13.sp,
@@ -565,10 +552,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
             decoration: BoxDecoration(
               color: Colors.white,
               borderRadius: BorderRadius.circular(8.r),
-              border: Border.all(
-                color: const Color(0xFFCBD5E1),
-                width: 1,
-              ),
+              border: Border.all(color: const Color(0xFFCBD5E1), width: 1),
             ),
             child: _supportAttachment != null
                 ? Stack(
@@ -617,7 +601,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
                       ),
                       SizedBox(height: 4.sp),
                       Text(
-                        'Add',
+                        context.l10n.addButton,
                         style: TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 12.sp,
@@ -652,7 +636,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
                     ),
                   )
                 : Text(
-                    'Submit Request',
+                    context.l10n.submitRequest,
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 14.sp,
@@ -728,9 +712,9 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const TabletRightHeader(
-          title: 'Help & Support',
-          subtitle: 'Help center and legal terms',
+        TabletRightHeader(
+          title: context.l10n.helpAndSupport,
+          subtitle: context.l10n.helpSupportSubtitle,
         ),
         SizedBox(height: 16.sp),
         const Divider(height: 1, color: Color(0xFFF1F5F9)),
@@ -740,13 +724,13 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
           scrollDirection: Axis.horizontal,
           child: Row(
             children: [
-              _buildHelpTabItem(0, 'Support'),
+              _buildHelpTabItem(0, context.l10n.support),
               SizedBox(width: 8.sp),
-              _buildHelpTabItem(1, 'Privacy Policy'),
+              _buildHelpTabItem(1, context.l10n.privacyPolicy),
               SizedBox(width: 8.sp),
-              _buildHelpTabItem(2, 'Terms of Use'),
+              _buildHelpTabItem(2, context.l10n.termsOfUse),
               SizedBox(width: 8.sp),
-              _buildHelpTabItem(3, 'Disclaimer'),
+              _buildHelpTabItem(3, context.l10n.disclaimer),
             ],
           ),
         ),
@@ -787,7 +771,7 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
                           },
                         )
                       : null,
-                  hintText: 'Search topics or FAQs...',
+                  hintText: context.l10n.searchTopicsOrFaqs,
                   hintStyle: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 13.sp,
@@ -805,7 +789,9 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
             if (isSearching)
               filteredFaqs.isEmpty
                   ? _buildNoResultFoundView(
-                      context, _helpSearchController.text.trim())
+                      context,
+                      _helpSearchController.text.trim(),
+                    )
                   : _buildFaqSearchResults(filteredFaqs)
             else
               _buildFaqDefaultList(context),
@@ -826,24 +812,21 @@ class _TabletHelpSupportCardState extends State<TabletHelpSupportCard> {
             ),
         ] else if (_selectedHelpTabIndex == 1)
           _buildLegalTextContent(
-            title: 'Privacy Policy',
-            lastUpdated: 'Last updated: January 2026',
-            content:
-                'We respect your privacy and are committed to protecting your personal data. This privacy policy explains how we look after your personal data when you visit our application and tell you about your privacy rights and how the law protects you.\n\n1. Information We Collect\nWe may collect, use, store and transfer different kinds of personal data including Identity Data, Contact Data, Financial Data, and Transaction Data.\n\n2. How We Use Your Data\nWe only use your personal data when the law allows us to, such as to perform the contract with you, comply with legal obligations, or pursue our legitimate interests.',
+            title: context.l10n.privacyPolicy,
+            lastUpdated: context.l10n.lastUpdatedJan2026,
+            content: context.l10n.privacyPolicyBody,
           )
         else if (_selectedHelpTabIndex == 2)
           _buildLegalTextContent(
-            title: 'Terms of Use',
-            lastUpdated: 'Last updated: January 2026',
-            content:
-                'By accessing or using Sell It, you agree to be bound by these terms. If you disagree with any part of the terms, you may not access the service.\n\n1. Use License\nPermission is granted to temporarily use the materials for personal, non-commercial transitory viewing only.\n\n2. User Responsibilities\nYou are responsible for safeguarding your account details and for all activities that occur under your account.',
+            title: context.l10n.termsOfUse,
+            lastUpdated: context.l10n.lastUpdatedJan2026,
+            content: context.l10n.termsOfUseBody,
           )
         else
           _buildLegalTextContent(
-            title: 'Disclaimer',
-            lastUpdated: 'Last updated: January 2026',
-            content:
-                'The information provided by Sell It is for general guidance and marketplace interaction only. While we endeavor to keep the platform secure and verified, all transactions and agreements between buyers and sellers are conducted at their own discretion.\n\nSell It does not guarantee the quality, safety, or legality of items advertised.',
+            title: context.l10n.disclaimer,
+            lastUpdated: context.l10n.lastUpdatedJan2026,
+            content: context.l10n.disclaimerBody,
           ),
       ],
     );

@@ -25,9 +25,9 @@ import 'package:cell_it/core/utils/price_formatter.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_screen.dart';
-import 'package:cell_it/features/my_ads/presentation/pages/promote_ad_screen.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class StandardLayout extends StatelessWidget {
   final MyAdModel ad;
@@ -113,51 +113,52 @@ class StandardLayout extends StatelessWidget {
                         onTap: () => Navigator.pop(sheetContext),
                         child: Image.asset(
                           AppImages.arrowleft,
+                          matchTextDirection: true,
                           width: 24.sp,
                           height: 24.sp,
                         ),
                       ),
                       SizedBox(width: 16.sp),
-                      Text('Options', style: AppTextStyles.headerText),
+                      Text(
+                        context.l10n.options,
+                        style: AppTextStyles.headerText,
+                      ),
                     ],
                   ),
                   SizedBox(height: 24.sp),
                   BottomSheetOption(
                     imagePath: AppImages.editAd,
-                    label: 'Edit Ad',
+                    label: context.l10n.editAd,
                     onTap: () async {
                       Navigator.pop(sheetContext);
                       VideoPlayerWidget.pauseAll();
-                      final result = await Navigator.of(parentContext, rootNavigator: true).push<bool>(
-                        MaterialPageRoute(
-                          builder: (_) => EditAdScreen(adId: adId),
-                        ),
-                      );
+                      final result =
+                          await Navigator.of(
+                            parentContext,
+                            rootNavigator: true,
+                          ).push<bool>(
+                            MaterialPageRoute(
+                              builder: (_) => EditAdScreen(adId: adId),
+                            ),
+                          );
                       VideoPlayerWidget.resumeAll();
                       if (result == true && parentContext.mounted) {
                         bloc.add(FetchMyAdDetail(adId));
-                        parentContext.read<MyAdsBloc>().add(GetMyAdsRequested());
+                        parentContext.read<MyAdsBloc>().add(
+                          GetMyAdsRequested(),
+                        );
                       }
                     },
                   ),
                   BottomSheetOption(
                     imagePath: AppImages.promoteAd,
-                    label: 'Promote Ad',
-                    onTap: () async {
-                      Navigator.pop(context);
-                      VideoPlayerWidget.pauseAll();
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => PromoteAdScreen(ad: ad),
-                        ),
-                      );
-                      VideoPlayerWidget.resumeAll();
-                    },
+                    label: context.l10n.promoteAd,
+                    // Promote screen is static for now — no navigation.
+                    onTap: () => Navigator.pop(context),
                   ),
                   BottomSheetOption(
                     imagePath: AppImages.pauseAd,
-                    label: 'Pause Ad',
+                    label: context.l10n.pauseAd,
                     onTap: () {
                       Navigator.pop(context);
                       bloc.add(PauseAdEvent(adId));
@@ -165,7 +166,7 @@ class StandardLayout extends StatelessWidget {
                   ),
                   BottomSheetOption(
                     imagePath: AppImages.reactive,
-                    label: 'Reactivate Ad',
+                    label: context.l10n.reactivateAd,
                     onTap: () {
                       Navigator.pop(context);
                       bloc.add(ReactivateAdEvent(adId));
@@ -173,7 +174,7 @@ class StandardLayout extends StatelessWidget {
                   ),
                   BottomSheetOption(
                     imagePath: AppImages.markasSold,
-                    label: 'Mark as Sold',
+                    label: context.l10n.markAsSold,
                     onTap: () {
                       Navigator.pop(context);
                       bloc.add(MarkAdSoldEvent(adId));
@@ -181,7 +182,7 @@ class StandardLayout extends StatelessWidget {
                   ),
                   BottomSheetOption(
                     imagePath: AppImages.deleteIcon,
-                    label: 'Delete Ad',
+                    label: context.l10n.deleteAd,
                     isDestructive: true,
                     onTap: () {
                       Navigator.pop(context);
@@ -212,8 +213,11 @@ class StandardLayout extends StatelessWidget {
         body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
           builder: (context, state) {
             final double bottomInset = MediaQuery.paddingOf(context).bottom;
-            final double bottomBarHeight = Responsive.isTablet(context) ? 52.sp : 96.sp;
-            final double dynamicBottomPadding = bottomBarHeight + bottomInset + 24.sp;
+            final double bottomBarHeight = Responsive.isTablet(context)
+                ? 52.sp
+                : 96.sp;
+            final double dynamicBottomPadding =
+                bottomBarHeight + bottomInset + 24.sp;
 
             MyAdDetailResponseModel? detailResponse;
             if (state is MyAdDetailLoaded) {
@@ -223,8 +227,8 @@ class StandardLayout extends StatelessWidget {
             final ai = detailResponse?.data?.aiAnalysis;
             final displayedTitle =
                 (ai != null && ai.suggestedTitle.trim().isNotEmpty)
-                    ? ai.suggestedTitle.trim()
-                    : ad.title;
+                ? ai.suggestedTitle.trim()
+                : ad.title;
 
             final displayedPrice = (ai != null && ai.estimatedMarketPrice > 0)
                 ? formatPrice(ai.estimatedMarketPrice)
@@ -232,9 +236,9 @@ class StandardLayout extends StatelessWidget {
 
             final displayedImageUrl =
                 (detailResponse?.data?.thumbnailUrl != null &&
-                        detailResponse!.data!.thumbnailUrl!.trim().isNotEmpty)
-                    ? detailResponse.data!.thumbnailUrl!
-                    : ad.imageUrl;
+                    detailResponse!.data!.thumbnailUrl!.trim().isNotEmpty)
+                ? detailResponse.data!.thumbnailUrl!
+                : ad.imageUrl;
 
             return NestedScrollView(
               headerSliverBuilder: (context, innerBoxIsScrolled) => [
@@ -305,8 +309,11 @@ class StandardLayout extends StatelessWidget {
                           height: 220.sp,
                           child: ImageHeader(
                             imageUrl: displayedImageUrl,
-                            videoUrl: (detailResponse?.data?.videoUrl != null &&
-                                    detailResponse!.data!.videoUrl!.trim().isNotEmpty)
+                            videoUrl:
+                                (detailResponse?.data?.videoUrl != null &&
+                                    detailResponse!.data!.videoUrl!
+                                        .trim()
+                                        .isNotEmpty)
                                 ? detailResponse.data!.videoUrl
                                 : ad.videoUrl,
                           ),

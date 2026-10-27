@@ -23,6 +23,7 @@ import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/detail
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/photos_tab.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/video_player_widget.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class StatusBasedLayout extends StatelessWidget {
   final MyAdModel ad;
@@ -101,8 +102,11 @@ class StatusBasedLayout extends StatelessWidget {
         body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
           builder: (context, state) {
             final double bottomInset = MediaQuery.paddingOf(context).bottom;
-            final double bottomBarHeight = Responsive.isTablet(context) ? 52.sp : 96.sp;
-            final double dynamicBottomPadding = bottomBarHeight + bottomInset + 24.sp;
+            final double bottomBarHeight = Responsive.isTablet(context)
+                ? 52.sp
+                : 96.sp;
+            final double dynamicBottomPadding =
+                bottomBarHeight + bottomInset + 24.sp;
 
             MyAdDetailResponseModel? detailResponse;
             if (state is MyAdDetailLoaded) {
@@ -112,8 +116,8 @@ class StatusBasedLayout extends StatelessWidget {
             final ai = detailResponse?.data?.aiAnalysis;
             final displayedTitle =
                 (ai != null && ai.suggestedTitle.trim().isNotEmpty)
-                    ? ai.suggestedTitle.trim()
-                    : ad.title;
+                ? ai.suggestedTitle.trim()
+                : ad.title;
 
             final displayedPrice = (ai != null && ai.estimatedMarketPrice > 0)
                 ? formatPrice(ai.estimatedMarketPrice)
@@ -121,9 +125,9 @@ class StatusBasedLayout extends StatelessWidget {
 
             final displayedImageUrl =
                 (detailResponse?.data?.thumbnailUrl != null &&
-                        detailResponse!.data!.thumbnailUrl!.trim().isNotEmpty)
-                    ? detailResponse.data!.thumbnailUrl!
-                    : ad.imageUrl;
+                    detailResponse!.data!.thumbnailUrl!.trim().isNotEmpty)
+                ? detailResponse.data!.thumbnailUrl!
+                : ad.imageUrl;
 
             return ListView(
               padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 8.sp),
@@ -135,7 +139,8 @@ class StatusBasedLayout extends StatelessWidget {
                     height: 220.sp,
                     child: ImageHeader(
                       imageUrl: displayedImageUrl,
-                      videoUrl: (detailResponse?.data?.videoUrl != null &&
+                      videoUrl:
+                          (detailResponse?.data?.videoUrl != null &&
                               detailResponse!.data!.videoUrl!.trim().isNotEmpty)
                           ? detailResponse.data!.videoUrl
                           : ad.videoUrl,
@@ -249,7 +254,8 @@ class StatusBasedLayout extends StatelessWidget {
                           children: [
                             if (ad.status == 'rejected') ...[
                               Text(
-                                ad.rejectionTitle ?? 'Policy Violation',
+                                ad.rejectionTitle ??
+                                    context.l10n.policyViolation,
                                 style: AppTextStyles.title2.copyWith(
                                   color: AppColors.redColor1,
                                   fontSize: 13.sp,
@@ -260,9 +266,9 @@ class StatusBasedLayout extends StatelessWidget {
                             ],
                             Text(
                               ad.status == 'pending'
-                                  ? 'Ads are reviewed within 2–6 hours. You\'ll get a notification when approved.'
+                                  ? context.l10n.adsReviewedNotice
                                   : (ad.rejectionReason ??
-                                        'Prohibited item — firearms accessories not allowed'),
+                                        context.l10n.prohibitedItemFirearms),
                               style: AppTextStyles.descriptions.copyWith(
                                 color: ad.status == 'pending'
                                     ? AppColors.orangeColor
@@ -311,10 +317,10 @@ class StatusBasedLayout extends StatelessWidget {
                       fontSize: 13.sp,
                     ),
                     dividerColor: Colors.transparent,
-                    tabs: const [
-                      Tab(text: 'Overview', height: 44),
-                      Tab(text: 'Details', height: 44),
-                      Tab(text: 'Photos', height: 44),
+                    tabs: [
+                      Tab(text: context.l10n.overview, height: 44),
+                      Tab(text: context.l10n.details, height: 44),
+                      Tab(text: context.l10n.photos, height: 44),
                     ],
                   ),
                 ),

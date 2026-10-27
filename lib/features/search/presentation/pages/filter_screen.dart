@@ -9,6 +9,7 @@ import 'package:cell_it/features/search/presentation/bloc/search_bloc.dart';
 import 'package:cell_it/features/search/presentation/bloc/search_event.dart';
 import 'package:cell_it/features/search/presentation/bloc/search_state.dart';
 import 'package:cell_it/features/search/presentation/widgets/filter/filter_barrel.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FilterScreen extends StatefulWidget {
   const FilterScreen({super.key});
@@ -179,11 +180,16 @@ class _FilterScreenState extends State<FilterScreen> {
         backgroundColor: AppColors.whiteColor,
         elevation: 0,
         leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, width: 24.sp, height: 24.sp),
+          icon: Image.asset(
+            AppImages.arrowleft,
+            matchTextDirection: true,
+            width: 24.sp,
+            height: 24.sp,
+          ),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          'Filters',
+          context.l10n.filters,
           style: AppTextStyles.labelText1.copyWith(
             color: AppColors.blackTextColor,
             fontWeight: FontWeight.w500,
@@ -193,7 +199,7 @@ class _FilterScreenState extends State<FilterScreen> {
           TextButton(
             onPressed: _onReset,
             child: Text(
-              'Reset',
+              context.l10n.reset,
               style: AppTextStyles.bodyMedium17.copyWith(
                 color: AppColors.stepperTextColor,
               ),
@@ -238,7 +244,7 @@ class _FilterScreenState extends State<FilterScreen> {
                   setState(() => _selectedDistance = val),
             ),
             SizedBox(height: 20.sp),
-            const FilterSectionTitle('CONDITION'),
+            FilterSectionTitle(context.l10n.conditionSection),
             SizedBox(height: 10.sp),
             FilterSegmentedControl(
               options: const ['Any', 'New', 'Used'],
@@ -246,7 +252,7 @@ class _FilterScreenState extends State<FilterScreen> {
               onChanged: (val) => setState(() => _selectedCondition = val),
             ),
             SizedBox(height: 20.sp),
-            const FilterSectionTitle('POSTED'),
+            FilterSectionTitle(context.l10n.postedSection),
             SizedBox(height: 10.sp),
             FilterSegmentedControl(
               options: const ['Today', 'This week', 'This month', 'Any'],
@@ -255,13 +261,13 @@ class _FilterScreenState extends State<FilterScreen> {
             ),
             SizedBox(height: 20.sp),
             FilterSwitchTile(
-              title: 'Featured listings',
+              title: context.l10n.featuredListings,
               value: _featuredListings,
               onChanged: (val) => setState(() => _featuredListings = val),
             ),
             SizedBox(height: 16.sp),
             FilterSwitchTile(
-              title: 'Trending listings',
+              title: context.l10n.trendingListings,
               value: _trendingListings,
               onChanged: (val) => setState(() => _trendingListings = val),
             ),

@@ -13,6 +13,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/l10n/app_localizations.dart';
+import 'package:cell_it/core/utils/condition_l10n.dart';
 import 'package:cell_it/core/services/marketplace_analytics_service.dart';
 
 class UniversalProductCard extends StatelessWidget {
@@ -179,15 +180,7 @@ class UniversalProductCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(999.r),
                       ),
                       child: Text(
-                        tag.toUpperCase() == 'NEW'
-                            ? AppLocalizations.of(context)!.conditionNew
-                            : (tag.toUpperCase() == 'USED'
-                                  ? AppLocalizations.of(context)!.conditionUsed
-                                  : (tag.isEmpty
-                                        ? AppLocalizations.of(
-                                            context,
-                                          )!.conditionUsed
-                                        : tag.toUpperCase())),
+                        conditionLabel(AppLocalizations.of(context)!, tag),
                         style: AppTextStyles.title1.copyWith(
                           fontSize: isTablet ? 9.sp : 8.sp,
                           color: AppColors.whiteColor,

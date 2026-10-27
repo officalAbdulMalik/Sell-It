@@ -63,12 +63,4 @@ const List<StatData> analyticsStats = [
 
 const List<double> weeklyData = [120, 200, 170, 340, 500, 280, 150];
 
-const List<String> weekDays = [
-  'Mon',
-  'Tue',
-  'Wed',
-  'Thu',
-  'Fri',
-  'Sat',
-  'Sun',
-];
+const List<String> weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];

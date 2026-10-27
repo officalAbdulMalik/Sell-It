@@ -1,8 +1,6 @@
 class ApiUrl {
   static const String baseUrl =
-//   "https://wicked-friends-drum.loca.lt/api";
-      // "https://moody-ties-read.loca.lt/api";
-      //'https://ccd1-182-184-222-71.ngrok-free.app/api';
+//   
     'https://sell-it-dgfjhrbyahf3bshh.centralindia-01.azurewebsites.net/api';
   static const String storageBaseUrl =
       'https://f005.backblazeb2.com/file/techwow/';

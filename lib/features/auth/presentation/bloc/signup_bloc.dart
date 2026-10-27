@@ -5,6 +5,7 @@ import 'package:cell_it/features/auth/data/repositories/login_repository.dart';
 import 'package:cell_it/features/auth/presentation/services/social_auth_service.dart';
 import 'package:cell_it/core/utils/auth_error_mapper.dart';
 import 'package:cell_it/features/auth/data/models/signup_response_model.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 part 'signup_event.dart';
 part 'signup_state.dart';
@@ -28,7 +29,7 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
         event.email.trim().isEmpty ||
         event.password.trim().isEmpty ||
         event.phoneNumber.trim().isEmpty) {
-      emit(const SignupError(error: 'Please fill in all required fields'));
+      emit(SignupError(error: AppLocale.tr.fillRequiredFields));
       return;
     }
 
@@ -37,14 +38,12 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
       r"^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?)*$",
     );
     if (!emailRegex.hasMatch(event.email.trim())) {
-      emit(const SignupError(error: 'Please enter a valid email address'));
+      emit(SignupError(error: AppLocale.tr.enterValidEmail));
       return;
     }
 
     if (event.password.trim().length < 6) {
-      emit(
-        const SignupError(error: 'Password must be at least 6 characters long'),
-      );
+      emit(SignupError(error: AppLocale.tr.passwordLength6));
       return;
     }
 
@@ -66,7 +65,7 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
       emit(
         SignupError(
           error: AuthErrorMapper.mapError(
-            response.message ?? 'Signup failed. Please try again.',
+            response.message ?? AppLocale.tr.signupFailed,
           ),
         ),
       );
@@ -101,7 +100,7 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
           emit(
             SignupError(
               error: AuthErrorMapper.mapError(
-                response.msg ?? 'Social login failed. Please try again.',
+                response.msg ?? AppLocale.tr.socialLoginFailed,
               ),
             ),
           );

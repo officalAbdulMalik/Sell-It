@@ -3,6 +3,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// A centered, animated success dialog shown immediately after an ad is
 /// published. Both action buttons clear the create-ad stack and land the user
@@ -108,7 +109,9 @@ class _AdPublishedSuccessDialogState extends State<AdPublishedSuccessDialog>
                       width: 56.sp,
                       height: 56.sp,
                       decoration: BoxDecoration(
-                        color: AppColors.greenCheckColor.withValues(alpha: 0.20),
+                        color: AppColors.greenCheckColor.withValues(
+                          alpha: 0.20,
+                        ),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
@@ -125,7 +128,7 @@ class _AdPublishedSuccessDialogState extends State<AdPublishedSuccessDialog>
 
               // ── Headline ────────────────────────────────────────────────────
               Text(
-                'Your ad has been published',
+                context.l10n.adPublishedTitle,
                 textAlign: TextAlign.center,
                 style: AppTextStyles.headerText.copyWith(
                   fontSize: 20.sp,
@@ -138,7 +141,7 @@ class _AdPublishedSuccessDialogState extends State<AdPublishedSuccessDialog>
 
               // ── Subtitle ────────────────────────────────────────────────────
               Text(
-                'Your listing is now live and visible\nto buyers across the app.',
+                context.l10n.adPublishedBody,
                 textAlign: TextAlign.center,
                 style: AppTextStyles.descriptions.copyWith(
                   fontSize: 13.sp,
@@ -164,7 +167,7 @@ class _AdPublishedSuccessDialogState extends State<AdPublishedSuccessDialog>
                     ),
                   ),
                   child: Text(
-                    'My Ads',
+                    context.l10n.myAds,
                     style: AppTextStyles.buttonText4.copyWith(
                       color: AppColors.whiteColor,
                       fontSize: 14.sp,
@@ -192,7 +195,7 @@ class _AdPublishedSuccessDialogState extends State<AdPublishedSuccessDialog>
                     ),
                   ),
                   child: Text(
-                    'Back to Home',
+                    context.l10n.backToHome,
                     style: AppTextStyles.buttonText4.copyWith(
                       color: AppColors.stepperTextColor,
                       fontSize: 14.sp,

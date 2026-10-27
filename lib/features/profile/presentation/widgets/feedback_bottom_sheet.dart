@@ -5,6 +5,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/configs/components/button_component.dart';
 import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:cell_it/features/profile/data/repository/profile_repository.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FeedbackBottomSheet extends StatefulWidget {
   const FeedbackBottomSheet({super.key});
@@ -60,12 +61,12 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Help Us Improve!',
+                      context.l10n.helpUsImprove,
                       style: AppTextStyles.title2.copyWith(fontSize: 20.sp),
                     ),
                     SizedBox(height: 12.sp),
                     Text(
-                      'Your opinion matters. Share your feedback to\nhelp us improve.',
+                      context.l10n.feedbackSubtitle,
                       textAlign: TextAlign.center,
                       style: AppTextStyles.description.copyWith(
                         fontSize: 12.sp, // Match design subtitle size
@@ -106,7 +107,7 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                     SizedBox(height: 24.sp),
                     CustomTextField(
                       controller: _feedbackController,
-                      hintText: 'Share your experience',
+                      hintText: context.l10n.shareExperienceHint,
                       maxLines: 5,
                     ),
                     SizedBox(height: 24.sp),
@@ -117,9 +118,13 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
 
             // Fixed Submit Button
             Padding(
-              padding: EdgeInsets.only(left: 24.sp, right: 24.sp, bottom: 24.sp),
+              padding: EdgeInsets.only(
+                left: 24.sp,
+                right: 24.sp,
+                bottom: 24.sp,
+              ),
               child: ButtonComponent(
-                text: 'Submit',
+                text: context.l10n.submit,
                 showIconLeft: false,
                 showIcon: false,
                 backgroundColor:
@@ -128,7 +133,7 @@ class _FeedbackBottomSheetState extends State<FeedbackBottomSheet> {
                 onPressed: () async {
                   if (_rating == 0) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Please select a rating')),
+                      SnackBar(content: Text(context.l10n.pleaseSelectRating)),
                     );
                     return;
                   }

@@ -16,6 +16,7 @@ import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.
 import 'package:cell_it/features/auth/presentation/widgets/auth_or_divider.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_footer_link.dart';
 import 'package:cell_it/core/utils/validation_helper.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -86,10 +87,10 @@ class _LoginScreenState extends State<LoginScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Welcome Back', style: AppTextStyles.title),
+                  Text(context.l10n.welcomeBack, style: AppTextStyles.title),
                   SizedBox(height: 8.sp),
                   Text(
-                    'Please enter your details to sign in.',
+                    context.l10n.signInDescription,
                     style: AppTextStyles.bodyMedium16,
                   ),
                   SizedBox(height: 32.sp),
@@ -99,12 +100,15 @@ class _LoginScreenState extends State<LoginScreen> {
                   /// Email
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 4.sp),
-                    child: Text('Email', style: AppTextStyles.labelText),
+                    child: Text(
+                      context.l10n.email,
+                      style: AppTextStyles.labelText,
+                    ),
                   ),
                   SizedBox(height: 10.sp),
                   CustomTextField(
                     controller: emailController,
-                    hintText: 'alex@example.com',
+                    hintText: context.l10n.emailHint,
                     keyboardType: TextInputType.emailAddress,
                     prefixIcon: Image.asset(
                       AppImages.emailIcon,
@@ -123,7 +127,10 @@ class _LoginScreenState extends State<LoginScreen> {
                   /// Password
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 4.sp),
-                    child: Text('Password', style: AppTextStyles.labelText),
+                    child: Text(
+                      context.l10n.password,
+                      style: AppTextStyles.labelText,
+                    ),
                   ),
                   SizedBox(height: 10.sp),
                   CustomTextField(
@@ -151,7 +158,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Navigator.pushNamed(context, RoutesName.resetPassword);
                       },
                       child: Text(
-                        'Forgot password?',
+                        context.l10n.forgotPasswordQuestion,
                         style: AppTextStyles.buttonText1,
                       ),
                     ),
@@ -178,7 +185,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       final isLoading =
                           state is LoginLoading && state.provider == 'email';
                       return ButtonComponent(
-                        text: 'Sign in',
+                        text: context.l10n.signInButton,
                         width: double.infinity,
                         showIconLeft: false,
                         isLoading: isLoading,
@@ -214,7 +221,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     builder: (context, state) {
                       return SocialButtonComponent(
                         image: AppImages.googleIcon,
-                        text: 'Continue with google',
+                        text: context.l10n.continueWithGoogle,
                         isLoading:
                             state is LoginLoading && state.provider == 'google',
                         onTap: () {
@@ -234,7 +241,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       builder: (context, state) {
                         return SocialButtonComponent(
                           image: AppImages.appleIcon,
-                          text: 'Continue with Apple',
+                          text: context.l10n.continueWithApple,
                           isLoading:
                               state is LoginLoading &&
                               state.provider == 'apple',
@@ -252,8 +259,8 @@ class _LoginScreenState extends State<LoginScreen> {
                   SizedBox(height: 24.sp),
 
                   AuthFooterLink(
-                    leadingText: "Don't have an account? ",
-                    linkText: 'Sign Up',
+                    leadingText: context.l10n.dontHaveAnAccount,
+                    linkText: context.l10n.signUp,
                     onTap: () => Navigator.pushReplacementNamed(
                       context,
                       RoutesName.signUp,

@@ -8,6 +8,7 @@ import 'package:cell_it/core/constants/api_url.dart';
 
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class CitySearchBottomSheet extends StatefulWidget {
   const CitySearchBottomSheet({super.key});
@@ -112,7 +113,7 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
           ),
           SizedBox(height: 20.sp),
           Text(
-            'Select City',
+            context.l10n.selectCity,
             style: AppTextStyles.headerText.copyWith(
               fontWeight: FontWeight.bold,
             ),
@@ -124,7 +125,7 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
               controller: _searchController,
               onChanged: _onSearchChanged,
               decoration: InputDecoration(
-                hintText: 'Search city...',
+                hintText: context.l10n.searchCityHint,
                 prefixIcon: const Icon(Icons.search),
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -147,7 +148,7 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
             child: _isLoading
                 ? const Center(child: CircularProgressIndicator())
                 : _results.isEmpty && _searchController.text.isNotEmpty
-                ? const Center(child: Text('Region not supported'))
+                ? Center(child: Text(context.l10n.regionNotSupported))
                 : ListView.builder(
                     itemCount: _results.length,
                     itemBuilder: (context, index) {

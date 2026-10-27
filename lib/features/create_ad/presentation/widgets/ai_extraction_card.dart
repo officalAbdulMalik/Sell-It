@@ -2,6 +2,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/extraction_status_item.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AiExtractionCard extends StatelessWidget {
   final int percent;
@@ -74,7 +75,7 @@ class AiExtractionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'AI is extracting details',
+                      context.l10n.aiExtractingDetails,
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 16.sp,
@@ -85,8 +86,10 @@ class AiExtractionCard extends StatelessWidget {
                     SizedBox(height: 3.sp),
                     Text(
                       percent >= 100
-                          ? 'Extraction completed'
-                          : 'About ${((100 - percent) * 0.2).clamp(1, 20).toInt()} seconds remaining',
+                          ? context.l10n.extractionCompleted
+                          : context.l10n.secondsRemaining(
+                              ((100 - percent) * 0.2).clamp(1, 20).toInt(),
+                            ),
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 12.sp,
@@ -122,37 +125,37 @@ class AiExtractionCard extends StatelessWidget {
           SizedBox(height: 12.sp),
           // Status Items
           ExtractionStatusItem(
-            title: 'Title',
+            title: context.l10n.fieldTitle,
             status: getStatus('title'),
             showDivider: true,
           ),
           ExtractionStatusItem(
-            title: 'Category',
+            title: context.l10n.fieldCategory,
             status: getStatus('category'),
             showDivider: true,
           ),
           ExtractionStatusItem(
-            title: 'Condition',
+            title: context.l10n.fieldCondition,
             status: getStatus('condition'),
             showDivider: true,
           ),
           ExtractionStatusItem(
-            title: 'Price',
+            title: context.l10n.fieldPrice,
             status: getStatus('price'),
             showDivider: true,
           ),
           ExtractionStatusItem(
-            title: 'Description',
+            title: context.l10n.description,
             status: getStatus('description'),
             showDivider: true,
           ),
           ExtractionStatusItem(
-            title: 'Details',
+            title: context.l10n.details,
             status: getStatus('details'),
             showDivider: true,
           ),
           ExtractionStatusItem(
-            title: 'Photos',
+            title: context.l10n.photos,
             status: getStatus('photos'),
             showDivider: false,
           ),

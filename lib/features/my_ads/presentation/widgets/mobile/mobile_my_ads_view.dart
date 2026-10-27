@@ -16,6 +16,7 @@ import 'package:cell_it/features/my_ads/presentation/widgets/tab_info_banner.dar
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MobileMyAdsView extends StatelessWidget {
   final TabController tabController;
@@ -62,7 +63,11 @@ class MobileMyAdsView extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
                     Text(
-                      'My Ads (${state is MyAdsLoaded ? (state as MyAdsLoaded).ads.length : 0})',
+                      context.l10n.myAdsCount(
+                        state is MyAdsLoaded
+                            ? (state as MyAdsLoaded).ads.length
+                            : 0,
+                      ),
                       style: AppTextStyles.title.copyWith(
                         fontSize: isLandscape ? 16.sp : 20.sp,
                       ),
@@ -136,11 +141,10 @@ class MobileMyAdsView extends StatelessWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(20.sp, 0, 20.sp, 14.sp),
-              child: const TabInfoBanner(
+              child: TabInfoBanner(
                 imagePath: AppImages.authinfo,
                 imageColor: AppColors.orangeColor,
-                message:
-                    'Ads are reviewed within 2–6 hours. You\'ll get a notification when approved.',
+                message: context.l10n.adsReviewedNotice,
                 bgColor: AppColors.bannerColor,
                 textColor: AppColors.orangeColor,
               ),
@@ -150,10 +154,9 @@ class MobileMyAdsView extends StatelessWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: EdgeInsets.fromLTRB(20.sp, 0, 20.sp, 14.sp),
-              child: const TabInfoBanner(
+              child: TabInfoBanner(
                 imagePath: AppImages.violation,
-                message:
-                    'Fix the issues below and resubmit. Ads not resubmitted within 30 days will be archived.',
+                message: context.l10n.fixIssuesArchiveNotice,
                 bgColor: AppColors.bannerColor1,
                 textColor: AppColors.redColor1,
               ),

@@ -12,6 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AnalyzingVideoScreen extends StatelessWidget {
   /// Id of the ad the sign/upload step already created in storage.
@@ -76,7 +77,7 @@ class AnalyzingVideoScreen extends StatelessWidget {
           } else if (state is AnalyzeVideoFailure) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
-                content: Text('Failed to analyze video: ${state.message}'),
+                content: Text(context.l10n.failedToAnalyzeVideo(state.message)),
               ),
             );
           }
@@ -98,7 +99,7 @@ class AnalyzingVideoScreen extends StatelessWidget {
         child: Column(
           children: [
             CustomTabletStepHeader(
-              title: 'Analyze Video',
+              title: context.l10n.analyzeVideo,
               currentStep: 2,
               totalSteps: 4,
             ),
@@ -146,8 +147,8 @@ class AnalyzingVideoScreen extends StatelessWidget {
   Widget _buildMobileLayout(BuildContext context, AnalyzeVideoState state) {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
-      appBar: const CustomStepAppBar(
-        title: 'Analyze Video',
+      appBar: CustomStepAppBar(
+        title: context.l10n.analyzeVideo,
         currentStep: 2,
         totalSteps: 4,
       ),
@@ -173,4 +174,3 @@ class AnalyzingVideoScreen extends StatelessWidget {
     );
   }
 }
-

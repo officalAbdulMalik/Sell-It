@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AddressCard extends StatelessWidget {
   final String title;
@@ -63,7 +64,7 @@ class AddressCard extends StatelessWidget {
                           borderRadius: BorderRadius.circular(6.r),
                         ),
                         child: Text(
-                          'Default',
+                          context.l10n.defaultLabel,
                           style: TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: 11.sp,
@@ -171,4 +172,3 @@ class AddressCard extends StatelessWidget {
     );
   }
 }
-

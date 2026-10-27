@@ -9,6 +9,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ChangePasswordScreen extends StatefulWidget {
   const ChangePasswordScreen({super.key});
@@ -41,7 +42,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
         return Scaffold(
           backgroundColor: AppColors.bgColor,
           appBar: CustomAppBar(
-            title: "Change Password",
+            title: context.l10n.changePasswordTitle,
             titleStyle: AppTextStyles.headerTextstyle,
           ),
           body: SingleChildScrollView(
@@ -50,18 +51,18 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildTextField(
-                  'Old Password',
-                  'Enter old password',
+                  context.l10n.oldPassword,
+                  context.l10n.enterOldPassword,
                   _oldPasswordController,
                 ),
                 _buildTextField(
-                  'New Password',
-                  'Enter new password',
+                  context.l10n.newPassword,
+                  context.l10n.enterNewPassword,
                   _newPasswordController,
                 ),
                 _buildTextField(
-                  'Confirm Password',
-                  'Enter new password again',
+                  context.l10n.confirmPassword,
+                  context.l10n.enterNewPasswordAgain,
                   _confirmPasswordController,
                 ),
 
@@ -75,12 +76,10 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      _buildRequirementItem('Must have at least 8 characters'),
-                      _buildRequirementItem('Must have at least 1 number'),
-                      _buildRequirementItem('Must have at least 1 letter'),
-                      _buildRequirementItem(
-                        'Must have at least 1 special character (@,#,\$,%,etc)',
-                      ),
+                      _buildRequirementItem(context.l10n.pwdReq1),
+                      _buildRequirementItem(context.l10n.pwdReq2),
+                      _buildRequirementItem(context.l10n.pwdReq3),
+                      _buildRequirementItem(context.l10n.pwdReq4),
                     ],
                   ),
                 ),
@@ -96,7 +95,7 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                 bottom: 10.sp,
               ),
               child: ButtonComponent(
-                text: 'Save',
+                text: context.l10n.saveButton,
                 showIconLeft: false,
                 showIcon: false,
                 borderRadius: 12.r,
@@ -107,14 +106,14 @@ class _ChangePasswordScreenState extends State<ChangePasswordScreen> {
                       _oldPasswordController.text.isEmpty ||
                       _confirmPasswordController.text.isEmpty) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Please fill all fields')),
+                      SnackBar(content: Text(context.l10n.fillAllFieldsError)),
                     );
                     return;
                   }
                   if (_newPasswordController.text !=
                       _confirmPasswordController.text) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(content: Text('Passwords do not match')),
+                      SnackBar(content: Text(context.l10n.passwordsDoNotMatch)),
                     );
                     return;
                   }

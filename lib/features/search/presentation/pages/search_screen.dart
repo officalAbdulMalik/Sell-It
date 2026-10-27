@@ -21,6 +21,7 @@ import 'package:cell_it/features/home/presentation/widgets/tablet_navigation_bar
 import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class SearchScreen extends StatefulWidget {
   final String? initialCategory;
@@ -42,17 +43,8 @@ class _SearchScreenState extends State<SearchScreen> {
   Timer? _debounceTimer;
   String _lastDispatchedQuery = '';
 
-  String _getSortLabel(String sortKey) {
-    const Map<String, String> sortMap = {
-      'newest': 'Newest first',
-      'price_low': 'Price: Low to High',
-      'price_high': 'Price: High to Low',
-      'nearest': 'Nearest to me',
-      'most_viewed': 'Most viewed',
-      'trending': 'Trending',
-    };
-    return sortMap[sortKey] ?? sortKey;
-  }
+  String _getSortLabel(String sortKey) =>
+      sortOptionLabel(context.l10n, sortKey);
 
   @override
   void initState() {
@@ -140,6 +132,7 @@ class _SearchScreenState extends State<SearchScreen> {
               padding: EdgeInsets.only(left: 32.sp),
               icon: Image.asset(
                 AppImages.arrowleft,
+                matchTextDirection: true,
                 width: 24.sp,
                 height: 24.sp,
                 color: AppColors.titleTextColor,
@@ -149,7 +142,7 @@ class _SearchScreenState extends State<SearchScreen> {
             title: Padding(
               padding: EdgeInsets.only(left: 10.sp),
               child: Text(
-                'Search',
+                context.l10n.search,
                 style: AppTextStyles.labelText1.copyWith(
                   color: AppColors.blackTextColor,
                   fontWeight: FontWeight.w500,
@@ -369,7 +362,7 @@ class _SearchScreenState extends State<SearchScreen> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'RECENT SEARCH',
+                  context.l10n.recentSearch,
                   style: AppTextStyles.descriptions2.copyWith(
                     color: AppColors.recentSearchTextColor,
                     fontWeight: FontWeight.w700,
@@ -379,7 +372,7 @@ class _SearchScreenState extends State<SearchScreen> {
                   onTap: () =>
                       context.read<SearchBloc>().add(const SearchClearRecent()),
                   child: Text(
-                    'Clear',
+                    context.l10n.clear,
                     style: AppTextStyles.bodyMedium17.copyWith(
                       color: AppColors.stepperTextColor,
                       fontSize: 13.sp,
@@ -437,7 +430,7 @@ class _SearchScreenState extends State<SearchScreen> {
             SizedBox(height: 20.sp),
           ],
           Text(
-            'BROWSE CATEGORIES',
+            context.l10n.browseCategories,
             style: AppTextStyles.descriptions2.copyWith(
               color: AppColors.recentSearchTextColor,
               fontWeight: FontWeight.w700,
@@ -729,7 +722,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Sort: ',
+                              context.l10n.sortPrefix,
                               style: TextStyle(
                                 fontFamily: 'PlusJakartaSans',
                                 color: const Color(0xFF64748B),
@@ -884,7 +877,7 @@ class _SearchScreenState extends State<SearchScreen> {
               ),
               SizedBox(height: isTablet ? 16.sp : 12.sp),
               Text(
-                'No results found',
+                context.l10n.noResultsFound,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: isTablet ? 20.sp : 18.sp,
@@ -905,7 +898,7 @@ class _SearchScreenState extends State<SearchScreen> {
                       height: 1.4,
                     ),
                     children: [
-                      const TextSpan(text: 'No results found for '),
+                      TextSpan(text: context.l10n.noResultsFoundFor),
                       TextSpan(
                         text: query,
                         style: TextStyle(
@@ -913,10 +906,7 @@ class _SearchScreenState extends State<SearchScreen> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      const TextSpan(
-                        text:
-                            ', try clearing the filters or changing the search term',
-                      ),
+                      TextSpan(text: context.l10n.tryClearingFilters),
                     ],
                   ),
                 ),
@@ -945,7 +935,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     elevation: 0,
                   ),
                   child: Text(
-                    'Filters',
+                    context.l10n.filters,
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       color: AppColors.whiteColor,
@@ -973,7 +963,7 @@ class _SearchScreenState extends State<SearchScreen> {
                     elevation: 0,
                   ),
                   child: Text(
-                    'Search',
+                    context.l10n.search,
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       color: AppColors.stepperTextColor,
@@ -990,15 +980,5 @@ class _SearchScreenState extends State<SearchScreen> {
     );
   }
 
-  String _getSortDisplayName(String key) {
-    switch (key) {
-      case 'newest': return 'Newest first';
-      case 'priceLow': return 'Price: Low to High';
-      case 'priceHigh': return 'Price: High to Low';
-      case 'nearest': return 'Nearest to me';
-      case 'mostViewed': return 'Most viewed';
-      case 'trending': return 'Trending';
-      default: return 'Newest first';
-    }
-  }
+  String _getSortDisplayName(String key) => sortOptionLabel(context.l10n, key);
 }

@@ -9,6 +9,7 @@ import 'package:cell_it/features/profile/presentation/widgets/tablet/tablet_righ
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletAddAddressCard extends StatefulWidget {
   final VoidCallback onBack;
@@ -68,33 +69,33 @@ class _TabletAddAddressCardState extends State<TabletAddAddressCard> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TabletRightHeader(
-          title: 'Add New Address',
-          subtitle: 'Enter your address and contact details',
+          title: context.l10n.addNewAddress,
+          subtitle: context.l10n.enterAddressDetails,
           onBack: widget.onBack,
         ),
         SizedBox(height: 24.sp),
-        const TabletFieldLabel('Name'),
+        TabletFieldLabel(context.l10n.nameLabel),
         CustomTextField(
           controller: _addressNameController,
-          hintText: 'Enter your name (e.g. Home, Office)',
+          hintText: context.l10n.enterNameHomeOffice,
         ),
         SizedBox(height: 16.sp),
-        const TabletFieldLabel('Phone No.'),
+        TabletFieldLabel(context.l10n.phoneNoLabel),
         PhoneField(
           phoneController: _addressPhoneController,
           initialCountryCode: 'PK',
         ),
         SizedBox(height: 16.sp),
-        const TabletFieldLabel('Address'),
+        TabletFieldLabel(context.l10n.addressLabel),
         CustomTextField(
           controller: _addressStreetController,
-          hintText: 'Enter street / building address',
+          hintText: context.l10n.enterStreetAddress,
         ),
         SizedBox(height: 16.sp),
-        const TabletFieldLabel('City / Area'),
+        TabletFieldLabel(context.l10n.cityAreaSpaced),
         CustomTextField(
           controller: _addressCityController,
-          hintText: 'Select city / area',
+          hintText: context.l10n.selectCityAreaSpaced,
           readOnly: true,
           onTap: () {
             CitySearchBottomSheet.show(
@@ -124,7 +125,7 @@ class _TabletAddAddressCardState extends State<TabletAddAddressCard> {
               activeColor: AppColors.primaryColor,
             ),
             Text(
-              'Set as default address',
+              context.l10n.setAsDefaultAddress,
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 13.sp,
@@ -149,7 +150,7 @@ class _TabletAddAddressCardState extends State<TabletAddAddressCard> {
                 elevation: 0,
               ),
               child: Text(
-                'Save Address',
+                context.l10n.saveAddress,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   color: Colors.white,

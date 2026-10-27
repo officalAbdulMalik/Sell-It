@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:http/http.dart' as http;
 
 import 'models/media_pipeline_result.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// Uploads the on-device pipeline's output straight to storage using the
 /// pre-signed PUT URLs from `POST /api/listing/upload/sign`.
@@ -38,8 +39,11 @@ class ListingUploadService {
 
     final uploadVideo = includeVideo && sign.videoUrl.isNotEmpty;
 
-    final totalTasks = media.frames.length +
-        ((sign.audioUrl != null && sign.audioUrl!.isNotEmpty && media.audio != null)
+    final totalTasks =
+        media.frames.length +
+        ((sign.audioUrl != null &&
+                sign.audioUrl!.isNotEmpty &&
+                media.audio != null)
             ? 1
             : 0) +
         (uploadVideo ? 1 : 0);
@@ -51,7 +55,7 @@ class ListingUploadService {
       final progress = totalTasks > 0 ? (completedTasks / totalTasks) : 1.0;
       onProgress?.call(
         progress,
-        'Uploading media files (${(progress * 100).toInt()}%)',
+        AppLocale.tr.uploadingMediaPercent((progress * 100).toInt()),
       );
     }
 
@@ -61,7 +65,9 @@ class ListingUploadService {
     for (var i = 0; i < media.frames.length; i++) {
       final url = sign.frameUrls['$i'];
       if (url == null || url.isEmpty) {
-        debugPrint('=== LISTING_UPLOAD === Frame $i: no presigned URL, skipped');
+        debugPrint(
+          '=== LISTING_UPLOAD === Frame $i: no presigned URL, skipped',
+        );
         continue;
       }
       final framePath = media.frames[i].path;
@@ -105,7 +111,9 @@ class ListingUploadService {
 
     // Await all parallel uploads concurrently
     await Future.wait(futures);
-    debugPrint('=== LISTING_UPLOAD === All media uploads completed concurrently');
+    debugPrint(
+      '=== LISTING_UPLOAD === All media uploads completed concurrently',
+    );
   }
 
   Future<void> _putFile(
@@ -156,7 +164,7 @@ class ListingUploadService {
   void _checkStatus(int statusCode, String label, String body) {
     if (statusCode < 200 || statusCode >= 300) {
       throw MediaProcessingException(
-        'Upload failed for $label ($statusCode)',
+        AppLocale.tr.uploadFailedFor(label, '$statusCode'),
         details: body.isEmpty ? null : body,
       );
     }

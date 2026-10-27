@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:cell_it/core/utils/image_cache_key.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:video_player/video_player.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 // ── Lightweight Playback Metrics Collector ───────────────────────────────────
 
@@ -275,7 +276,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
       if (mounted) {
         setState(() {
           _isLoading = false;
-          _errorMessage = 'Could not load video feed';
+          _errorMessage = context.l10n.couldNotLoadVideoFeed;
         });
       }
     }
@@ -622,7 +623,7 @@ class _VideoFeedScreenState extends State<VideoFeedScreen>
     ShareHelper.shareAd(
       context: context,
       imageUrl: imageUrl,
-      text: 'Check out this item on Cell-It: $title for $price\n$deepLink',
+      text: context.l10n.shareItemText('$title', '$price', deepLink),
     );
   }
 
@@ -955,7 +956,7 @@ class _VideoFeedTopBar extends StatelessWidget {
             ),
             SizedBox(width: 8.w),
             Text(
-              'Video Feed',
+              context.l10n.videoFeed,
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 18.sp,
@@ -1086,13 +1087,13 @@ class _VideoFeedSidebar extends StatelessWidget {
       children: [
         _VideoFeedActionButton(
           icon: Icons.open_in_new_rounded,
-          label: 'View Ad',
+          label: context.l10n.viewAd,
           onTap: onViewAd,
         ),
         SizedBox(height: 20.h),
         _VideoFeedActionButton(
           icon: Icons.share_outlined,
-          label: 'Share',
+          label: context.l10n.share,
           onTap: onShare,
         ),
       ],
@@ -1164,7 +1165,7 @@ class _VideoFeedEmptyView extends StatelessWidget {
             ),
             SizedBox(height: 16.h),
             Text(
-              'No Video Ads Found',
+              context.l10n.noVideoAdsFound,
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 18.sp,
@@ -1173,7 +1174,7 @@ class _VideoFeedEmptyView extends StatelessWidget {
             ),
             SizedBox(height: 8.h),
             Text(
-              'There are currently no ads with video demonstrations available.',
+              context.l10n.noVideoAdsBody,
               textAlign: TextAlign.center,
               style: TextStyle(color: Colors.white60, fontSize: 14.sp),
             ),
@@ -1213,7 +1214,7 @@ class _VideoFeedErrorView extends StatelessWidget {
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.stepperTextColor,
             ),
-            child: const Text('Try Again'),
+            child: Text(context.l10n.tryAgain),
           ),
         ],
       ),

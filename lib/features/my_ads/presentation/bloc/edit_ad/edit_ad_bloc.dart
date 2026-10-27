@@ -2,6 +2,7 @@ import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_event.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_state.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 export 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_event.dart';
 export 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_state.dart';
@@ -33,16 +34,18 @@ class EditAdBloc extends Bloc<EditAdEvent, EditAdState> {
       // is a huge nested map and logcat/IDE consoles cut it off well before
       // reaching media/thumbnail, which is exactly the field we need to see.
       if (response is Map) {
-        print('=== EDIT_AD_SUBMIT_RESPONSE_THUMBNAIL === '
-            'thumbnail: ${response['thumbnail']}, '
-            'media: ${response['media']}');
+        print(
+          '=== EDIT_AD_SUBMIT_RESPONSE_THUMBNAIL === '
+          'thumbnail: ${response['thumbnail']}, '
+          'media: ${response['media']}',
+        );
       } else {
         print(
           '=== EDIT_AD_SUBMIT_RESPONSE === response is not a Map: $response',
         );
       }
 
-      emit(EditAdSuccess('Ad updated successfully'));
+      emit(EditAdSuccess(AppLocale.tr.adUpdatedSuccess));
     } catch (e) {
       print('=== EDIT_AD_SUBMIT_EXCEPTION === $e');
       emit(EditAdFailure(e.toString()));

@@ -15,13 +15,14 @@ import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_bloc.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/my_ad_detail_screen.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_screen.dart';
-import 'package:cell_it/features/my_ads/presentation/pages/promote_ad_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/core/utils/image_cache_key.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:cell_it/features/my_ads/presentation/utils/my_ads_l10n.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MyAdCard extends StatefulWidget {
   final MyAdModel ad;
@@ -88,18 +89,13 @@ class _MyAdCardState extends State<MyAdCard> {
             ),
           ),
         );
+        // The detail screen already shows the success snackbar.
         if (result == 'sold') {
           myAdsBloc.add(MarkAdSoldLocally(adId: ad.id));
           myAdsBloc.add(GetMyAdsRequested());
-          if (context.mounted) {
-            AppSnackBar.showSuccess(context, 'Ad marked as sold successfully!');
-          }
         } else if (result == true || result == ad.id) {
           myAdsBloc.add(RemoveAdLocally(adId: ad.id));
           myAdsBloc.add(GetMyAdsRequested());
-          if (context.mounted) {
-            AppSnackBar.showSuccess(context, 'Ad deleted successfully!');
-          }
         }
       },
       child: Container(
@@ -133,9 +129,9 @@ class _MyAdCardState extends State<MyAdCard> {
                   if (_isRejected) ...[
                     SizedBox(height: 10.sp),
                     _PolicyViolationBox(
-                      title: ad.rejectionTitle ?? 'Policy Violation',
+                      title: ad.rejectionTitle ?? context.l10n.policyViolation,
                       reason:
-                          ad.rejectionReason ?? 'Fix the issues and resubmit.',
+                          ad.rejectionReason ?? context.l10n.fixIssuesResubmit,
                     ),
                     SizedBox(height: 10.sp),
                     Align(
@@ -153,7 +149,7 @@ class _MyAdCardState extends State<MyAdCard> {
                             context.read<MyAdsBloc>().add(GetMyAdsRequested());
                             AppSnackBar.showSuccess(
                               context,
-                              'Ad resubmitted successfully!',
+                              context.l10n.adResubmitted,
                             );
                           } catch (e) {
                             if (!mounted || !context.mounted) return;
@@ -162,7 +158,7 @@ class _MyAdCardState extends State<MyAdCard> {
                             });
                             AppSnackBar.showError(
                               context,
-                              'Failed to resubmit ad: $e',
+                              context.l10n.failedToResubmitAd('$e'),
                             );
                           }
                         },
@@ -179,7 +175,7 @@ class _MyAdCardState extends State<MyAdCard> {
                           width: 120.sp,
                           imagePath: AppImages.resubmit,
                           textColor: AppColors.primaryColor,
-                          label: 'Edit Submission',
+                          label: context.l10n.editSubmission,
                           onTap: () async {
                             final result =
                                 await Navigator.of(
@@ -207,41 +203,45 @@ class _MyAdCardState extends State<MyAdCard> {
                             if (_isDeleting) return;
                             showDialog(
                               context: context,
-                              builder: (dialogContext) => ActionConfirmationDialog(
-                                title: 'Withdraw Ad',
-                                subtitle:
-                                    'Are you sure you want to withdraw from\nthis Ad?',
-                                isDestructive: true,
-                                onYes: () async {
-                                  setState(() {
-                                    _isDeleting = true;
-                                  });
+                              builder: (dialogContext) =>
+                                  ActionConfirmationDialog(
+                                    title: context.l10n.withdrawAd,
+                                    subtitle: context.l10n.withdrawAdConfirm,
+                                    isDestructive: true,
+                                    onYes: () async {
+                                      setState(() {
+                                        _isDeleting = true;
+                                      });
 
-                                  try {
-                                    await MyAdsRepository().withdrawAd(ad.id);
-                                    if (!mounted || !context.mounted) return;
-                                    setState(() {
-                                      _isDeleting = false;
-                                    });
-                                    context.read<MyAdsBloc>().add(
-                                      GetMyAdsRequested(),
-                                    );
-                                    AppSnackBar.showSuccess(
-                                      context,
-                                      'Ad withdrawn successfully!',
-                                    );
-                                  } catch (e) {
-                                    if (!mounted || !context.mounted) return;
-                                    setState(() {
-                                      _isDeleting = false;
-                                    });
-                                    AppSnackBar.showError(
-                                      context,
-                                      'Failed to withdraw ad: $e',
-                                    );
-                                  }
-                                },
-                              ),
+                                      try {
+                                        await MyAdsRepository().withdrawAd(
+                                          ad.id,
+                                        );
+                                        if (!mounted || !context.mounted)
+                                          return;
+                                        setState(() {
+                                          _isDeleting = false;
+                                        });
+                                        context.read<MyAdsBloc>().add(
+                                          GetMyAdsRequested(),
+                                        );
+                                        AppSnackBar.showSuccess(
+                                          context,
+                                          context.l10n.adWithdrawn,
+                                        );
+                                      } catch (e) {
+                                        if (!mounted || !context.mounted)
+                                          return;
+                                        setState(() {
+                                          _isDeleting = false;
+                                        });
+                                        AppSnackBar.showError(
+                                          context,
+                                          context.l10n.failedToWithdrawAd('$e'),
+                                        );
+                                      }
+                                    },
+                                  ),
                             );
                           },
                         ),
@@ -256,7 +256,7 @@ class _MyAdCardState extends State<MyAdCard> {
                         _InactiveButton(
                           width: 95.sp,
                           imagePath: AppImages.reactive,
-                          label: 'Reactivate',
+                          label: context.l10n.reactivate,
                           containercolor: const Color(0xFFCDFAD8),
                           color: const Color(0xFF22C55E),
                           onTap: () async {
@@ -281,7 +281,7 @@ class _MyAdCardState extends State<MyAdCard> {
                               });
                               AppSnackBar.showError(
                                 context,
-                                'Failed to reactivate ad: $e',
+                                context.l10n.failedToReactivateAdError('$e'),
                               );
                             }
                           },
@@ -290,7 +290,7 @@ class _MyAdCardState extends State<MyAdCard> {
                         _InactiveButton(
                           width: 95.sp,
                           imagePath: AppImages.dublicate,
-                          label: 'Duplicate',
+                          label: context.l10n.duplicate,
                           color: AppColors.stepperTextColor,
                           containercolor: AppColors.containercolor,
                           isOutlined: true,
@@ -314,13 +314,13 @@ class _MyAdCardState extends State<MyAdCard> {
                                 );
                                 AppSnackBar.showSuccess(
                                   context,
-                                  'Ad duplicated successfully!',
+                                  context.l10n.adDuplicated,
                                 );
                               } else {
                                 AppSnackBar.showError(
                                   context,
                                   response['message'] ??
-                                      'Failed to duplicate ad',
+                                      context.l10n.failedToDuplicateAd,
                                 );
                               }
                             } catch (e) {
@@ -330,7 +330,7 @@ class _MyAdCardState extends State<MyAdCard> {
                               });
                               AppSnackBar.showError(
                                 context,
-                                'Error duplicating ad: $e',
+                                context.l10n.errorDuplicatingAd('$e'),
                               );
                             }
                           },
@@ -339,7 +339,7 @@ class _MyAdCardState extends State<MyAdCard> {
                         _InactiveButton(
                           width: 95.sp,
                           imagePath: AppImages.deleteAd,
-                          label: 'Delete',
+                          label: context.l10n.delete,
                           color: AppColors.redColor1,
                           containercolor: AppColors.bannerColor1,
                           onTap: () {
@@ -347,30 +347,34 @@ class _MyAdCardState extends State<MyAdCard> {
                             final myAdsBloc = context.read<MyAdsBloc>();
                             showDialog(
                               context: context,
-                              builder: (dialogContext) => ActionConfirmationDialog(
-                                title: 'Delete Ad',
-                                subtitle:
-                                    'Are you sure you want to delete this\nAd?',
-                                isDestructive: true,
-                                onYes: () async {
-                                  try {
-                                    await MyAdsRepository().deleteAd(ad.id);
-                                    if (!context.mounted) return;
-                                    myAdsBloc.add(RemoveAdLocally(adId: ad.id));
-                                    myAdsBloc.add(GetMyAdsRequested());
-                                    AppSnackBar.showSuccess(
-                                      context,
-                                      'Ad deleted successfully!',
-                                    );
-                                  } catch (e) {
-                                    if (!context.mounted) return;
-                                    AppSnackBar.showError(
-                                      context,
-                                      'Failed to delete ad: $e',
-                                    );
-                                  }
-                                },
-                              ),
+                              builder: (dialogContext) =>
+                                  ActionConfirmationDialog(
+                                    title: context.l10n.deleteAd,
+                                    subtitle: context.l10n.deleteAdConfirm,
+                                    isDestructive: true,
+                                    onYes: () async {
+                                      try {
+                                        await MyAdsRepository().deleteAd(ad.id);
+                                        if (!context.mounted) return;
+                                        myAdsBloc.add(
+                                          RemoveAdLocally(adId: ad.id),
+                                        );
+                                        myAdsBloc.add(GetMyAdsRequested());
+                                        AppSnackBar.showSuccess(
+                                          context,
+                                          context.l10n.adDeletedSuccess,
+                                        );
+                                      } catch (e) {
+                                        if (!context.mounted) return;
+                                        AppSnackBar.showError(
+                                          context,
+                                          context.l10n.failedToDeleteAdError(
+                                            '$e',
+                                          ),
+                                        );
+                                      }
+                                    },
+                                  ),
                             );
                           },
                         ),
@@ -413,7 +417,7 @@ class _MyAdCardState extends State<MyAdCard> {
                             _ActionButton(
                               width: 85.sp,
                               imagePath: AppImages.resubmit,
-                              label: 'Edit',
+                              label: context.l10n.edit,
                               containerColor: const Color(0xFFD5E9FF),
                               textColor: const Color(0xFF4C6FFF),
                               onTap: () async {
@@ -442,15 +446,9 @@ class _MyAdCardState extends State<MyAdCard> {
                               imagePath: AppImages.boster,
                               containerColor: const Color(0xFFFFE4CA),
                               textColor: const Color(0xFFED6F21),
-                              label: 'Promote',
-                              onTap: () {
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (_) => PromoteAdScreen(ad: ad),
-                                  ),
-                                );
-                              },
+                              label: context.l10n.promote,
+                              // Promote screen is static for now — no navigation.
+                              onTap: () {},
                               isOutlined: false,
                             ),
                           ],
@@ -741,7 +739,7 @@ class _ResubmitButton extends StatelessWidget {
             ),
             SizedBox(width: 5.sp),
             Text(
-              'Resubmit',
+              context.l10n.resubmit,
               style: AppTextStyles.bodyMedium20.copyWith(
                 color: AppColors.stepperTextColor,
                 fontSize: isTablet ? 13.sp : null,
@@ -849,7 +847,7 @@ class _StatusBadge extends StatelessWidget {
         borderRadius: BorderRadius.circular(999.r),
       ),
       child: Text(
-        status.toUpperCase(),
+        MyAdsL10n.status(context.l10n, status),
         style: AppTextStyles.cardText1.copyWith(
           color: text,
           fontSize: isTablet ? 10.sp : 8.sp,
@@ -999,7 +997,7 @@ class _WithdrawButton extends StatelessWidget {
             ),
             SizedBox(width: 5.sp),
             Text(
-              'Withdraw',
+              context.l10n.withdraw,
               maxLines: 1,
               style: AppTextStyles.bodyMedium19.copyWith(
                 fontSize: isLandscape ? 11.sp : null,

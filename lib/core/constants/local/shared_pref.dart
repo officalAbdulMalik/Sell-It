@@ -51,6 +51,14 @@ class SharedPref {
     return _prefs.getString('themeMode');
   }
 
+  Future<void> saveLanguageCode(String languageCode) async {
+    await _prefs.setString('languageCode', languageCode);
+  }
+
+  String? getLanguageCode() {
+    return _prefs.getString('languageCode');
+  }
+
   Future<void> clearAuth() async {
     await _prefs.remove('token');
     await _prefs.remove('user');

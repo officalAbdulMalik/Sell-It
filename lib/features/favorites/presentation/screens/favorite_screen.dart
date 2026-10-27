@@ -11,6 +11,7 @@ import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart'
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FavoriteScreen extends StatefulWidget {
   const FavoriteScreen({super.key});
@@ -53,7 +54,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
       resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.bgColor,
       appBar: CustomAppBar(
-        title: 'Favourite',
+        title: context.l10n.favourite,
         titleStyle: AppTextStyles.labelText1.copyWith(
           color: AppColors.blackTextColor,
           fontWeight: FontWeight.w500,
@@ -67,7 +68,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
             CustomSearchTextField(
               imagePath: AppImages.searchIcon,
               searchController: searchController,
-              hintText: 'Search Ad',
+              hintText: context.l10n.searchAd,
             ),
             SizedBox(height: 9.sp),
             Expanded(
@@ -84,7 +85,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                   } else if (state.favorites.isEmpty) {
                     return Center(
                       child: Text(
-                        'No favorites yet',
+                        context.l10n.noFavoritesYet,
                         style: AppTextStyles.descriptions2,
                       ),
                     );
@@ -98,7 +99,7 @@ class _FavoriteScreenState extends State<FavoriteScreen> {
                   if (activeFavorites.isEmpty) {
                     return Center(
                       child: Text(
-                        'No favorites yet',
+                        context.l10n.noFavoritesYet,
                         style: AppTextStyles.descriptions2,
                       ),
                     );

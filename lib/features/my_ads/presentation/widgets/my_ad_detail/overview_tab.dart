@@ -6,6 +6,8 @@ import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/seller_profile_card.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/safety_tips_card.dart';
+import 'package:intl/intl.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class OverviewTab extends StatelessWidget {
   final MyAdModel ad;
@@ -13,26 +15,12 @@ class OverviewTab extends StatelessWidget {
   const OverviewTab({super.key, required this.ad, this.detailResponse});
 
   String _formatDate(String? isoString) {
-    if (isoString == null || isoString.isEmpty) return 'Jan 2022';
+    if (isoString == null || isoString.isEmpty)
+      return DateFormat('MMM yyyy').format(DateTime(2022));
     try {
-      final date = DateTime.parse(isoString);
-      const months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ];
-      return '${months[date.month - 1]} ${date.year}';
+      return DateFormat('MMM yyyy').format(DateTime.parse(isoString));
     } catch (_) {
-      return 'Jan 2022';
+      return DateFormat('MMM yyyy').format(DateTime(2022));
     }
   }
 
@@ -48,12 +36,13 @@ class OverviewTab extends StatelessWidget {
           _DescriptionCard(
             description: description.isNotEmpty
                 ? description
-                : 'No description provided.',
+                : context.l10n.noDescriptionProvided,
           ),
           ...[
             SizedBox(height: 16.sp),
             SellerProfileCard(
-              userName: detailResponse?.data?.user?.name ?? 'Unknown User',
+              userName:
+                  detailResponse?.data?.user?.name ?? context.l10n.unknownUser,
               memberSince: _formatDate(detailResponse?.data?.user?.createdAt),
               listingCount: detailResponse?.data?.user?.adsCount ?? 0,
             ),
@@ -96,7 +85,7 @@ class _DescriptionCardState extends State<_DescriptionCard> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Description',
+            context.l10n.description,
             style: AppTextStyles.title2.copyWith(
               fontSize: 16.sp,
               fontWeight: FontWeight.w700,
@@ -125,7 +114,7 @@ class _DescriptionCardState extends State<_DescriptionCard> {
               child: Row(
                 children: [
                   Text(
-                    _isExpanded ? 'Read less' : 'Read more',
+                    _isExpanded ? context.l10n.readLess : context.l10n.readMore,
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 14.sp,
@@ -134,7 +123,9 @@ class _DescriptionCardState extends State<_DescriptionCard> {
                     ),
                   ),
                   Icon(
-                    _isExpanded ? Icons.expand_less_rounded : Icons.chevron_right_rounded,
+                    _isExpanded
+                        ? Icons.expand_less_rounded
+                        : Icons.chevron_right_rounded,
                     color: AppColors.stepperTextColor,
                     size: 19.sp,
                   ),

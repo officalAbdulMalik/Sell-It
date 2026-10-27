@@ -15,6 +15,7 @@ import 'package:cell_it/features/profile/presentation/bloc/address/address_state
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MyAddressesScreen extends StatefulWidget {
   const MyAddressesScreen({super.key});
@@ -54,8 +55,8 @@ class _MyAddressesScreenState extends State<MyAddressesScreen> {
       context: context,
       builder: (dialogContext) {
         return ActionConfirmationDialog(
-          title: 'Delete Address',
-          subtitle: 'Are you sure you want to delete this\naddress?',
+          title: context.l10n.deleteAddressTitle,
+          subtitle: context.l10n.deleteAddressSubtitle,
           isDestructive: true,
           onYes: () {
             context.read<AddressBloc>().add(DeleteAddress(addressId));
@@ -70,7 +71,7 @@ class _MyAddressesScreenState extends State<MyAddressesScreen> {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
       appBar: CustomAppBar(
-        title: 'My Addresses',
+        title: context.l10n.myAddresses,
         titleStyle: AppTextStyles.headerTextstyle,
       ),
       body: Padding(
@@ -81,7 +82,7 @@ class _MyAddressesScreenState extends State<MyAddressesScreen> {
             CustomSearchTextField(
               imagePath: AppImages.searchIcon,
               searchController: searchController,
-              hintText: 'Search Address',
+              hintText: context.l10n.searchAddress,
             ),
             SizedBox(height: 10.sp),
             Expanded(
@@ -91,7 +92,7 @@ class _MyAddressesScreenState extends State<MyAddressesScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          state.errorMessage ?? 'An error occurred',
+                          state.errorMessage ?? context.l10n.anErrorOccurred,
                         ),
                       ),
                     );
@@ -106,9 +107,7 @@ class _MyAddressesScreenState extends State<MyAddressesScreen> {
                   }
 
                   if (state.addresses.isEmpty) {
-                    return const Center(
-                      child: Text('No addresses found. Add a new one!'),
-                    );
+                    return Center(child: Text(context.l10n.noAddressesFound));
                   }
 
                   int defaultIndex = state.addresses.lastIndexWhere(
@@ -148,7 +147,7 @@ class _MyAddressesScreenState extends State<MyAddressesScreen> {
               child: Padding(
                 padding: EdgeInsets.only(bottom: 100.sp, top: 8.sp),
                 child: ButtonComponent(
-                  text: 'Add New Address',
+                  text: context.l10n.addNewAddress,
                   showIconLeft: false,
                   showIcon: false,
                   borderRadius: 12.r,

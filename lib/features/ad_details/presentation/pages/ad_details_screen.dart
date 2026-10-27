@@ -10,6 +10,7 @@ import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_barrel.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/app_video_player.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class SpecificAdsScreen extends StatefulWidget {
   final HomeProductData product;
@@ -45,9 +46,7 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
           sellerId.isNotEmpty &&
           currentUserId == sellerId) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('You cannot start a chat on your own listing.'),
-          ),
+          SnackBar(content: Text(context.l10n.cannotChatOwnListing)),
         );
         return;
       }
@@ -111,13 +110,14 @@ class _SpecificAdsScreenState extends State<SpecificAdsScreen> {
         listener: (context, state) {
           if (state is CreateRoomSuccess) {
             final adDetailsState = context.read<AdDetailsBloc>().state;
-            String sellerName = "Seller";
+            String sellerName = context.l10n.seller;
             String? otherUserId = widget.product.sellerId.isNotEmpty
                 ? widget.product.sellerId
                 : null;
 
             if (adDetailsState is AdDetailsLoaded) {
-              sellerName = adDetailsState.data.seller?.name ?? "Seller";
+              sellerName =
+                  adDetailsState.data.seller?.name ?? context.l10n.seller;
               otherUserId = adDetailsState.data.seller?.id ?? otherUserId;
             }
 

@@ -18,6 +18,7 @@ import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/features/profile/presentation/screens/profile_screen.dart';
 
 import 'package:cell_it/features/home/presentation/widgets/home_location_row.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
   final VoidCallback? onAvatarTap;
@@ -25,9 +26,8 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
   const HomeTopBar({super.key, this.onAvatarTap});
 
   @override
-  Size get preferredSize => Size.fromHeight(
-        ScreenUtil().screenWidth >= 600 ? 72.0 : 76.0,
-      );
+  Size get preferredSize =>
+      Size.fromHeight(ScreenUtil().screenWidth >= 600 ? 72.0 : 76.0);
 
   @override
   Widget build(BuildContext context) {
@@ -38,10 +38,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
       child: Container(
         color: AppColors.whiteColor,
         alignment: Alignment.center,
-        padding: EdgeInsets.symmetric(
-          horizontal: 16.w,
-          vertical: 8.h,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -60,146 +57,140 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                      SizedBox(height: isTablet ? 2.sp : 2.sp),
-                      BlocBuilder<ProfileBloc, ProfileState>(
-                        builder: (context, state) {
-                          String name = 'User';
-                          if (state is ProfileLoaded &&
-                              state.profileData.name != null) {
-                            name = state.profileData.name!
-                                .split(' ')
-                                .first; // Use first name
-                          }
-                          return Text(
-                            'Welcome back, $name',
-                            style: AppTextStyles.bodyMedium16.copyWith(
-                              fontSize: isTablet ? 13.sp : 12.sp,
-                              height: 1.2,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          );
-                        },
-                      ),
-                    ],
-                  ),
-                ),
-                if (isTablet) ...[
-                  const HomeLocationRow(),
-                  SizedBox(width: 14.sp),
-                ],
-                GestureDetector(
-                  onTap: () {
-                    AppBottomSheet.show(
-                      context: context,
-                      useRootNavigator: true,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      builder: (context) => const HelpCenterBottomSheet(),
-                    );
-                  },
-                  child: const _HeaderActionButton(imagePath: AppImages.info),
-                ),
-                SizedBox(width: isTablet ? 12.sp : 14.sp),
-                GestureDetector(
-                  onTap: () {
-                    context.read<NotificationBloc>().add(FetchNotifications());
-                    AppBottomSheet.show(
-                      context: context,
-                      isScrollControlled: true,
-                      backgroundColor: Colors.transparent,
-                      useRootNavigator: true,
-                      builder: (context) => const NotificationsBottomSheet(),
-                    );
-                  },
-                  child: BlocBuilder<NotificationBloc, NotificationState>(
+                  SizedBox(height: isTablet ? 2.sp : 2.sp),
+                  BlocBuilder<ProfileBloc, ProfileState>(
                     builder: (context, state) {
-                      return _HeaderActionButton(
-                        imagePath: AppImages.notificationIcon,
-                        badgeCount: state.unreadCount > 0
-                            ? state.unreadCount
-                            : null,
+                      String name = context.l10n.user;
+                      if (state is ProfileLoaded &&
+                          state.profileData.name != null) {
+                        name = state.profileData.name!
+                            .split(' ')
+                            .first; // Use first name
+                      }
+                      return Text(
+                        context.l10n.welcomeBackName(name),
+                        style: AppTextStyles.bodyMedium16.copyWith(
+                          fontSize: isTablet ? 13.sp : 12.sp,
+                          height: 1.2,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                       );
                     },
                   ),
-                ),
-                if (isTablet) ...[
-                  SizedBox(width: 12.sp),
-                  GestureDetector(
-                    onTap: () {
-                      AuthGate.check(context, () {
-                        if (onAvatarTap != null) {
-                          onAvatarTap!();
-                        } else {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const ProfileScreen(),
-                            ),
-                          );
-                        }
-                      });
-                    },
-                    child: BlocBuilder<ProfileBloc, ProfileState>(
-                      builder: (context, state) {
-                        String initials = 'U';
-                        if (state is ProfileLoaded &&
-                            state.profileData.name != null &&
-                            state.profileData.name!.isNotEmpty) {
-                          final parts = state.profileData.name!.trim().split(
-                            ' ',
-                          );
-                          if (parts.length > 1 && parts[1].isNotEmpty) {
-                            initials = '${parts[0][0]}${parts[1][0]}'
-                                .toUpperCase();
-                          } else {
-                            initials = parts[0][0].toUpperCase();
-                          }
-                        }
-                        return Stack(
-                          clipBehavior: Clip.none,
-                          children: [
-                            Container(
-                              height: 42.r,
-                              width: 42.r,
-                              decoration: const BoxDecoration(
-                                color: AppColors.primaryColor,
-                                shape: BoxShape.circle,
-                              ),
-                              alignment: Alignment.center,
-                              child: Text(
-                                initials,
-                                style: TextStyle(
-                                  color: AppColors.whiteColor,
-                                  fontWeight: FontWeight.w600,
-                                  fontSize: 14.sp,
-                                ),
-                              ),
-                            ),
-                            Positioned(
-                              right: 0,
-                              bottom: 2.r,
-                              child: Container(
-                                height: 10.r,
-                                width: 10.r,
-                                decoration: BoxDecoration(
-                                  color: AppColors.liveColor,
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: AppColors.whiteColor,
-                                    width: 1.5,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        );
-                      },
-                    ),
-                  ),
                 ],
-              ],
+              ),
             ),
+            if (isTablet) ...[const HomeLocationRow(), SizedBox(width: 14.sp)],
+            GestureDetector(
+              onTap: () {
+                AppBottomSheet.show(
+                  context: context,
+                  useRootNavigator: true,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  builder: (context) => const HelpCenterBottomSheet(),
+                );
+              },
+              child: const _HeaderActionButton(imagePath: AppImages.info),
+            ),
+            SizedBox(width: isTablet ? 12.sp : 14.sp),
+            GestureDetector(
+              onTap: () {
+                context.read<NotificationBloc>().add(FetchNotifications());
+                AppBottomSheet.show(
+                  context: context,
+                  isScrollControlled: true,
+                  backgroundColor: Colors.transparent,
+                  useRootNavigator: true,
+                  builder: (context) => const NotificationsBottomSheet(),
+                );
+              },
+              child: BlocBuilder<NotificationBloc, NotificationState>(
+                builder: (context, state) {
+                  return _HeaderActionButton(
+                    imagePath: AppImages.notificationIcon,
+                    badgeCount: state.unreadCount > 0
+                        ? state.unreadCount
+                        : null,
+                  );
+                },
+              ),
+            ),
+            if (isTablet) ...[
+              SizedBox(width: 12.sp),
+              GestureDetector(
+                onTap: () {
+                  AuthGate.check(context, () {
+                    if (onAvatarTap != null) {
+                      onAvatarTap!();
+                    } else {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ProfileScreen(),
+                        ),
+                      );
+                    }
+                  });
+                },
+                child: BlocBuilder<ProfileBloc, ProfileState>(
+                  builder: (context, state) {
+                    String initials = 'U';
+                    if (state is ProfileLoaded &&
+                        state.profileData.name != null &&
+                        state.profileData.name!.isNotEmpty) {
+                      final parts = state.profileData.name!.trim().split(' ');
+                      if (parts.length > 1 && parts[1].isNotEmpty) {
+                        initials = '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+                      } else {
+                        initials = parts[0][0].toUpperCase();
+                      }
+                    }
+                    return Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        Container(
+                          height: 42.r,
+                          width: 42.r,
+                          decoration: const BoxDecoration(
+                            color: AppColors.primaryColor,
+                            shape: BoxShape.circle,
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            initials,
+                            style: TextStyle(
+                              color: AppColors.whiteColor,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 14.sp,
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          right: 0,
+                          bottom: 2.r,
+                          child: Container(
+                            height: 10.r,
+                            width: 10.r,
+                            decoration: BoxDecoration(
+                              color: AppColors.liveColor,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: AppColors.whiteColor,
+                                width: 1.5,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }

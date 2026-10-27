@@ -10,6 +10,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
+
 class ContactSupportBottomSheet extends StatelessWidget {
   const ContactSupportBottomSheet({super.key});
 
@@ -53,14 +55,14 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
       final sizeInBytes = await file.length();
       if (sizeInBytes > 5 * 1024 * 1024) {
         if (mounted) {
-          _showTopSnackBar(context, 'Attachment must be under 5MB.');
+          _showTopSnackBar(context, context.l10n.attachmentTooLarge);
         }
         return;
       }
       final extension = picked.path.split('.').last.toLowerCase();
       if (!['jpg', 'jpeg', 'png'].contains(extension)) {
         if (mounted) {
-          _showTopSnackBar(context, 'Only JPG and PNG formats are allowed.');
+          _showTopSnackBar(context, context.l10n.onlyJpgPng);
         }
         return;
       }
@@ -90,7 +92,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
     final message = _messageController.text.trim();
 
     if (subject.isEmpty || message.isEmpty) {
-      _showTopSnackBar(context, 'Please fill in subject and message.');
+      _showTopSnackBar(context, context.l10n.fillSubjectMessageError);
       return;
     }
 
@@ -151,21 +153,21 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                   vertical: 10.sp,
                 ),
                 children: [
-                  _buildLabel('Subject'),
+                  _buildLabel(context.l10n.subjectLabel),
                   SizedBox(height: 10.sp),
                   _buildTextField(
                     controller: _subjectController,
-                    hint: 'Describe your issue',
+                    hint: context.l10n.describeIssueHint,
                     maxLength: 100,
                     hasShadow: true,
                     borderColor: AppColors.borderOutlineColor,
                   ),
                   SizedBox(height: 18.sp),
-                  _buildLabel('Message'),
+                  _buildLabel(context.l10n.messageLabel),
                   SizedBox(height: 8.sp),
                   _buildTextField(
                     controller: _messageController,
-                    hint: 'Please describe your issue in detail...',
+                    hint: context.l10n.issueDetailHint,
                     maxLines: 6,
                     maxLength: 1000,
                     hasShadow: false,
@@ -177,10 +179,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                 ],
               ),
             ),
-            Divider(
-              color: AppColors.borderOutlineColor,
-              thickness: 1.sp,
-            ),
+            Divider(color: AppColors.borderOutlineColor, thickness: 1.sp),
             _buildBottomButton(context),
           ],
         ),
@@ -191,11 +190,11 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
       listener: (context, state) {
         if (state.status == ContactSupportStatus.success) {
           Navigator.pop(context);
-          _showTopSnackBar(context, 'Request sent successfully!');
+          _showTopSnackBar(context, context.l10n.requestSentSuccess);
         } else if (state.status == ContactSupportStatus.failure) {
           _showTopSnackBar(
             context,
-            state.errorMessage ?? 'Something went wrong.',
+            state.errorMessage ?? context.l10n.somethingWentWrong,
           );
           context.read<ContactSupportBloc>().add(const ResetSupportState());
         }
@@ -204,8 +203,14 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
           ? Builder(
               builder: (context) {
                 final screenSize = MediaQuery.of(context).size;
-                final double dialogWidth = (screenSize.width * 0.78).clamp(480.0, 750.0);
-                final double dialogHeight = (screenSize.height * 0.84).clamp(580.0, 850.0);
+                final double dialogWidth = (screenSize.width * 0.78).clamp(
+                  480.0,
+                  750.0,
+                );
+                final double dialogHeight = (screenSize.height * 0.84).clamp(
+                  580.0,
+                  850.0,
+                );
 
                 return GestureDetector(
                   behavior: HitTestBehavior.opaque,
@@ -215,7 +220,8 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                     child: Center(
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: () => FocusManager.instance.primaryFocus?.unfocus(),
+                        onTap: () =>
+                            FocusManager.instance.primaryFocus?.unfocus(),
                         child: Container(
                           width: dialogWidth,
                           height: dialogHeight,
@@ -261,12 +267,16 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                 onTap: () => Navigator.pop(context),
                 child: Image.asset(
                   AppImages.arrowleft,
+                  matchTextDirection: true,
                   width: 24.sp,
                   height: 24.sp,
                 ),
               ),
               SizedBox(width: 9.sp),
-              Text('Contact Support', style: AppTextStyles.headerText),
+              Text(
+                context.l10n.contactSupport,
+                style: AppTextStyles.headerText,
+              ),
             ],
           ),
         ],
@@ -391,7 +401,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                 Image.asset(AppImages.attach, width: 20.sp, height: 20.sp),
                 SizedBox(height: 4.sp),
                 Text(
-                  'Add',
+                  context.l10n.addButton,
                   style: AppTextStyles.bodyMedium16.copyWith(
                     fontSize: 14.sp,
                     color: AppColors.attachColor,
@@ -439,7 +449,7 @@ class _ContactSupportViewState extends State<_ContactSupportView> {
                       ),
                     )
                   : Text(
-                      'Send Request',
+                      context.l10n.sendRequest,
                       style: AppTextStyles.description1.copyWith(
                         color: AppColors.whiteColor,
                         fontWeight: FontWeight.w600,

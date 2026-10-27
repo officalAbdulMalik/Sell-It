@@ -11,6 +11,7 @@ import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.
 import 'package:cell_it/features/auth/presentation/widgets/otp_box.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class VerificationCodeScreen extends StatefulWidget {
   final String email;
@@ -52,20 +53,17 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Check your Email', style: AppTextStyles.title),
+                  Text(context.l10n.checkYourEmail, style: AppTextStyles.title),
                   SizedBox(height: 8.sp),
                   Text(
-                    'We sent a code to ${widget.email.trim()}',
+                    context.l10n.sentCodeToEmail(widget.email.trim()),
                     style: AppTextStyles.description,
                   ),
                   SizedBox(height: 32.sp),
                   AuthErrorContainer(errorMessage: _errorMessage),
 
                   /// OTP Input
-                  OtpBox(
-                    controller: _otpController,
-                    focusNode: _otpFocusNode,
-                  ),
+                  OtpBox(controller: _otpController, focusNode: _otpFocusNode),
 
                   SizedBox(height: 16.sp),
 
@@ -95,14 +93,15 @@ class _VerificationCodeScreenState extends State<VerificationCodeScreen> {
                     },
                     builder: (context, state) {
                       return ButtonComponent(
-                        text: 'Verify Code',
+                        text: context.l10n.verifyCode,
                         showIconLeft: false,
                         isLoading: state is LoginLoading,
                         onPressed: () {
                           final otp = _otpController.text.trim();
                           if (otp.length < 6) {
                             setState(
-                              () => _errorMessage = 'Code must be 6 digits',
+                              () => _errorMessage =
+                                  context.l10n.codeMustBe6Digits,
                             );
                             return;
                           }

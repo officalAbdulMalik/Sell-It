@@ -1,6 +1,7 @@
 import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/utils/localized_text.dart';
 import 'package:cell_it/core/utils/price_formatter.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ChatInboxModel {
   final String id;
@@ -42,16 +43,21 @@ class ChatInboxModel {
     final dynamic rawAd = json['adId'] ?? json['ad'] ?? json['listing'];
     final adData = rawAd is Map<String, dynamic>
         ? rawAd
-        : (rawAd is Map ? Map<String, dynamic>.from(rawAd) : <String, dynamic>{});
+        : (rawAd is Map
+              ? Map<String, dynamic>.from(rawAd)
+              : <String, dynamic>{});
 
     final dynamic rawAi = adData['aiAnalysis'] ?? json['aiAnalysis'];
     final aiAnalysis = rawAi is Map<String, dynamic>
         ? rawAi
-        : (rawAi is Map ? Map<String, dynamic>.from(rawAi) : <String, dynamic>{});
+        : (rawAi is Map
+              ? Map<String, dynamic>.from(rawAi)
+              : <String, dynamic>{});
 
     // ── 1. Title Extraction ───────────────────────────────────────────────────
     String title = '';
-    final rawTitle = adData['title'] ??
+    final rawTitle =
+        adData['title'] ??
         aiAnalysis['suggestedTitle'] ??
         aiAnalysis['title'] ??
         adData['suggestedTitle'] ??
@@ -64,20 +70,21 @@ class ChatInboxModel {
       title = rawTitle.toString().trim();
     }
     if (title.isEmpty || title.toLowerCase() == 'advertisement') {
-      final fallback = aiAnalysis['suggestedTitle']?.toString() ??
+      final fallback =
+          aiAnalysis['suggestedTitle']?.toString() ??
           adData['name']?.toString() ??
           '';
-      title = fallback.isNotEmpty ? fallback : 'Item';
+      title = fallback.isNotEmpty ? fallback : AppLocale.tr.itemFallback;
     }
 
     // ── 2. Category Extraction ────────────────────────────────────────────────
     String category = '';
-    final rawCategory = adData['category'] ??
-        aiAnalysis['category'] ??
-        json['category'];
+    final rawCategory =
+        adData['category'] ?? aiAnalysis['category'] ?? json['category'];
 
     if (rawCategory is Map) {
-      category = rawCategory['name']?.toString() ??
+      category =
+          rawCategory['name']?.toString() ??
           rawCategory['path']?.toString() ??
           rawCategory['id']?.toString() ??
           '';
@@ -96,7 +103,8 @@ class ChatInboxModel {
 
     // ── 3. Price Extraction ───────────────────────────────────────────────────
     String priceStr = '';
-    final rawPrice = adData['price'] ??
+    final rawPrice =
+        adData['price'] ??
         aiAnalysis['price'] ??
         aiAnalysis['estimatedMarketPrice'] ??
         adData['estimatedMarketPrice'] ??
@@ -104,7 +112,8 @@ class ChatInboxModel {
 
     double? numericPrice;
     if (rawPrice is Map) {
-      numericPrice = (rawPrice['amount'] as num?)?.toDouble() ??
+      numericPrice =
+          (rawPrice['amount'] as num?)?.toDouble() ??
           (rawPrice['value'] as num?)?.toDouble();
     } else if (rawPrice is num) {
       numericPrice = rawPrice.toDouble();
@@ -156,19 +165,27 @@ class ChatInboxModel {
       } else if (adData['images'] is List &&
           (adData['images'] as List).isNotEmpty) {
         final first = (adData['images'] as List).first;
-        adImg = first is Map ? (first['url']?.toString() ?? '') : first.toString();
+        adImg = first is Map
+            ? (first['url']?.toString() ?? '')
+            : first.toString();
       } else if (adData['extractedImages'] is List &&
           (adData['extractedImages'] as List).isNotEmpty) {
         final first = (adData['extractedImages'] as List).first;
-        adImg = first is Map ? (first['url']?.toString() ?? '') : first.toString();
+        adImg = first is Map
+            ? (first['url']?.toString() ?? '')
+            : first.toString();
       } else if (aiAnalysis['extractedImages'] is List &&
           (aiAnalysis['extractedImages'] as List).isNotEmpty) {
         final first = (aiAnalysis['extractedImages'] as List).first;
-        adImg = first is Map ? (first['url']?.toString() ?? '') : first.toString();
+        adImg = first is Map
+            ? (first['url']?.toString() ?? '')
+            : first.toString();
       } else if (adData['media'] is List &&
           (adData['media'] as List).isNotEmpty) {
         final first = (adData['media'] as List).first;
-        adImg = first is Map ? (first['url']?.toString() ?? '') : first.toString();
+        adImg = first is Map
+            ? (first['url']?.toString() ?? '')
+            : first.toString();
       } else if (json['thumbnail'] != null &&
           json['thumbnail'].toString().isNotEmpty) {
         adImg = json['thumbnail'].toString();
@@ -186,10 +203,14 @@ class ChatInboxModel {
     // ── 5. Seller & Buyer Extraction ──────────────────────────────────────────
     final sData = json['sellerId'] is Map<String, dynamic>
         ? json['sellerId']
-        : (json['sellerId'] is Map ? Map<String, dynamic>.from(json['sellerId']) : <String, dynamic>{});
+        : (json['sellerId'] is Map
+              ? Map<String, dynamic>.from(json['sellerId'])
+              : <String, dynamic>{});
     final bData = json['buyerId'] is Map<String, dynamic>
         ? json['buyerId']
-        : (json['buyerId'] is Map ? Map<String, dynamic>.from(json['buyerId']) : <String, dynamic>{});
+        : (json['buyerId'] is Map
+              ? Map<String, dynamic>.from(json['buyerId'])
+              : <String, dynamic>{});
 
     final sId = sData['_id'] ?? json['sellerId']?.toString() ?? '';
     final sName = sData['name'] ?? sData['fullName'] ?? sData['username'] ?? '';
@@ -217,9 +238,9 @@ class ChatInboxModel {
               rawMsg.endsWith(']') ? rawMsg.length - 1 : rawMsg.length,
             );
             final parts = content.split(':');
-            return 'Offer: Rs ${parts.isNotEmpty ? parts[0] : ''}';
+            return AppLocale.tr.offerRs(parts.isNotEmpty ? parts[0] : '');
           } else if (rawMsg.startsWith('[Audio:')) {
-            return 'Voice note';
+            return AppLocale.tr.voiceNote;
           }
           return rawMsg;
         }

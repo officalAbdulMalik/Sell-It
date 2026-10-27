@@ -9,6 +9,7 @@ import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart'
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/home/presentation/pages/feed_ad_detail_screen.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FavoriteAdCard extends StatelessWidget {
   final FeedItemModel item;
@@ -147,7 +148,9 @@ class FavoriteAdCard extends StatelessWidget {
                       SizedBox(width: 4.sp),
                       Expanded(
                         child: Text(
-                          item.category.isNotEmpty ? item.category : 'General',
+                          item.category.isNotEmpty
+                              ? item.category
+                              : context.l10n.general,
                           style: AppTextStyles.bodyMedium20.copyWith(
                             fontSize: 11.6.sp,
                             color: AppColors.cardLightTextColor,

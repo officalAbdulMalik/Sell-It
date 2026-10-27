@@ -5,6 +5,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/bottom_sheet_option.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MyAdOptionsBottomSheet {
   static void show({
@@ -50,12 +51,13 @@ class MyAdOptionsBottomSheet {
                       onTap: () => Navigator.pop(sheetContext),
                       child: Image.asset(
                         AppImages.arrowleft,
+                        matchTextDirection: true,
                         width: 24.sp,
                         height: 24.sp,
                       ),
                     ),
                     SizedBox(width: 28.sp),
-                    Text('Options', style: AppTextStyles.headerText),
+                    Text(context.l10n.options, style: AppTextStyles.headerText),
                   ],
                 ),
               ),
@@ -66,7 +68,7 @@ class MyAdOptionsBottomSheet {
                   children: [
                     BottomSheetOption(
                       imagePath: AppImages.editAd,
-                      label: 'Edit Ad',
+                      label: context.l10n.editAd,
                       onTap: () {
                         Navigator.pop(sheetContext);
                         onEdit();
@@ -74,7 +76,7 @@ class MyAdOptionsBottomSheet {
                     ),
                     BottomSheetOption(
                       imagePath: AppImages.promoteAd,
-                      label: 'Promote Ad',
+                      label: context.l10n.promoteAd,
                       onTap: () {
                         Navigator.pop(sheetContext);
                         onPromote();
@@ -82,7 +84,7 @@ class MyAdOptionsBottomSheet {
                     ),
                     BottomSheetOption(
                       imagePath: AppImages.pauseAd,
-                      label: 'Pause Ad',
+                      label: context.l10n.pauseAd,
                       onTap: () {
                         Navigator.pop(sheetContext);
                         onPause();
@@ -91,7 +93,7 @@ class MyAdOptionsBottomSheet {
 
                     BottomSheetOption(
                       imagePath: AppImages.markasSold,
-                      label: 'Mark as Sold',
+                      label: context.l10n.markAsSold,
                       onTap: () {
                         Navigator.pop(sheetContext);
                         onMarkSold();
@@ -99,7 +101,7 @@ class MyAdOptionsBottomSheet {
                     ),
                     BottomSheetOption(
                       imagePath: AppImages.deleteIcon,
-                      label: 'Delete Ad',
+                      label: context.l10n.deleteAd,
                       isDestructive: true,
                       onTap: () {
                         Navigator.pop(sheetContext);

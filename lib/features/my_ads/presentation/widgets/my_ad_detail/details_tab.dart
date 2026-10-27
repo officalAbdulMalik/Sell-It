@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
+import 'package:cell_it/core/utils/condition_l10n.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class DetailsTab extends StatefulWidget {
   final MyAdModel ad;
@@ -38,13 +40,18 @@ class _DetailsTabState extends State<DetailsTab> {
 
     // 1. Core AI fields
     if (ai != null) {
-      addField('Brand', ai.brand);
-      addField('Model', ai.model);
-      addField('Year', ai.year);
-      addField('Processor', ai.processor);
-      addField('Memory', ai.memory);
-      addField('Storage', ai.storage);
-      addField('Condition', ai.detectedCondition);
+      addField(context.l10n.fieldBrand, ai.brand);
+      addField(context.l10n.fieldModel, ai.model);
+      addField(context.l10n.fieldYear, ai.year);
+      addField(context.l10n.fieldProcessor, ai.processor);
+      addField(context.l10n.fieldMemory, ai.memory);
+      addField(context.l10n.fieldStorage, ai.storage);
+      addField(
+        context.l10n.fieldCondition,
+        ai.detectedCondition.isEmpty
+            ? ''
+            : conditionLabel(context.l10n, ai.detectedCondition),
+      );
     } else {
       // Fallback: check widget.ad.attributes
       for (final attr in widget.ad.attributes) {
@@ -55,8 +62,13 @@ class _DetailsTabState extends State<DetailsTab> {
           );
         }
       }
-      addField('Category', widget.ad.category);
-      addField('Condition', widget.ad.condition ?? '');
+      addField(context.l10n.fieldCategory, widget.ad.category);
+      addField(
+        context.l10n.fieldCondition,
+        (widget.ad.condition ?? '').isEmpty
+            ? ''
+            : conditionLabel(context.l10n, widget.ad.condition!),
+      );
     }
 
     // 2. Additional Fields from response
@@ -67,12 +79,12 @@ class _DetailsTabState extends State<DetailsTab> {
     }
 
     // 3. Always include price
-    addField('Price', widget.ad.price);
+    addField(context.l10n.fieldPrice, widget.ad.price);
 
     if (fields.isEmpty) {
       return Padding(
         padding: EdgeInsets.all(16.sp),
-        child: const Center(child: Text('No details available')),
+        child: Center(child: Text(context.l10n.noDetailsAvailable)),
       );
     }
 
@@ -113,8 +125,8 @@ class _DetailsTabState extends State<DetailsTab> {
                     children: [
                       Text(
                         _isExpanded
-                            ? 'Show less'
-                            : 'Show all ${fields.length} fields',
+                            ? context.l10n.showLess
+                            : context.l10n.showAllFields(fields.length),
                         style: TextStyle(
                           fontSize: 13.sp,
                           fontWeight: FontWeight.w600,

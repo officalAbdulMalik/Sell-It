@@ -1,7 +1,9 @@
+import 'package:cell_it/core/utils/date_formatter.dart';
 import 'package:cell_it/core/utils/localized_text.dart';
 import 'package:cell_it/core/utils/price_formatter.dart';
 import 'package:cell_it/core/utils/thumbnail_resolver.dart';
 import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AiAnalysis {
   final String suggestedTitle;
@@ -34,11 +36,11 @@ class AiAnalysis {
   factory AiAnalysis.fromJson(Map<String, dynamic> json) {
     final priceJson = json['price'];
     final categoryJson = json['category'];
-    final attributes = ((json['attributes'] ?? json['additionalFields'])
-            as List?)
-        ?.whereType<Map>()
-        .map((e) => Map<String, dynamic>.from(e))
-        .toList() ??
+    final attributes =
+        ((json['attributes'] ?? json['additionalFields']) as List?)
+            ?.whereType<Map>()
+            .map((e) => Map<String, dynamic>.from(e))
+            .toList() ??
         const <Map<String, dynamic>>[];
 
     String attributeValue(String key) {
@@ -98,7 +100,8 @@ class FeedItemUser {
     id: json['_id'] as String? ?? json['id'] as String? ?? '',
     name: json['name'] as String? ?? '',
     email: json['email'] as String? ?? '',
-    phone: json['phone']?.toString() ??
+    phone:
+        json['phone']?.toString() ??
         json['phoneNumber']?.toString() ??
         json['mobile']?.toString(),
   );
@@ -146,12 +149,13 @@ class FeedItemModel {
     return extractedImages.isNotEmpty ? extractedImages.first : '';
   }
 
-  String get displayTitle =>
-      aiAnalysis.suggestedTitle.isNotEmpty ? aiAnalysis.suggestedTitle : 'Item';
+  String get displayTitle => aiAnalysis.suggestedTitle.isNotEmpty
+      ? aiAnalysis.suggestedTitle
+      : AppLocale.tr.itemFallback;
 
   String get displayPrice => aiAnalysis.estimatedMarketPrice > 0
       ? formatPrice(aiAnalysis.estimatedMarketPrice)
-      : 'Price on Request';
+      : AppLocale.tr.priceOnRequest;
 
   String get category => aiAnalysis.category;
 
@@ -164,30 +168,16 @@ class FeedItemModel {
     }
     if (city.isNotEmpty) return city;
     if (address.isNotEmpty) return address;
-    return 'Pakistan';
+    return AppLocale.tr.pakistan;
   }
 
-  String get timeAgo {
-    if (createdAt.isEmpty) return '';
-    try {
-      final date = DateTime.parse(createdAt).toLocal();
-      final diff = DateTime.now().difference(date);
-      if (diff.inDays > 365) return '${(diff.inDays / 365).floor()}y ago';
-      if (diff.inDays > 30) return '${(diff.inDays / 30).floor()}mo ago';
-      if (diff.inDays > 0) return '${diff.inDays}d ago';
-      if (diff.inHours > 0) return '${diff.inHours}h ago';
-      if (diff.inMinutes > 0) return '${diff.inMinutes}m ago';
-      return 'Just now';
-    } catch (e) {
-      return '';
-    }
-  }
+  String get timeAgo => DateFormatter.formatTimeAgo(createdAt);
 
   factory FeedItemModel.fromJson(Map<String, dynamic> json) {
     final userId = json['userId'];
     final FeedItemUser user = userId is Map<String, dynamic>
         ? FeedItemUser.fromJson(userId)
-        : const FeedItemUser(id: '', name: 'Unknown', email: '');
+        : FeedItemUser(id: '', name: AppLocale.tr.unknown, email: '');
 
     // The listing schema has no `aiAnalysis` wrapper — title/description/
     // condition/price/category/attributes sit directly on the ad object.
@@ -200,7 +190,9 @@ class FeedItemModel {
         (mediaJson is Map ? mediaJson['video']?.toString() : null) ??
         json['videoUrl']?.toString();
     final thumbnailUrl =
-        (mediaJson is Map ? resolveThumbnailField(mediaJson['thumbnail']) : null) ??
+        (mediaJson is Map
+            ? resolveThumbnailField(mediaJson['thumbnail'])
+            : null) ??
         resolveThumbnailField(json['thumbnailUrl']);
 
     return FeedItemModel(

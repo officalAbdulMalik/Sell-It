@@ -8,6 +8,29 @@ import 'package:cell_it/features/search/presentation/bloc/search_bloc.dart';
 import 'package:cell_it/features/search/presentation/bloc/search_event.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
+
+/// Display text for a sort key (both `price_low` and `priceLow` spellings).
+String sortOptionLabel(AppLocalizations l10n, String key) {
+  switch (key) {
+    case 'price_low':
+    case 'priceLow':
+      return l10n.sortPriceLow;
+    case 'price_high':
+    case 'priceHigh':
+      return l10n.sortPriceHigh;
+    case 'nearest':
+      return l10n.sortNearest;
+    case 'most_viewed':
+    case 'mostViewed':
+      return l10n.sortMostViewed;
+    case 'trending':
+      return l10n.sortTrending;
+    default:
+      return l10n.sortNewest;
+  }
+}
 
 class SortByBottomSheet extends StatelessWidget {
   final String currentSort;
@@ -44,8 +67,9 @@ class SortByBottomSheet extends StatelessWidget {
       }
 
       final screenSize = MediaQuery.of(context).size;
-      final double top =
-          offset.dy > 0 ? (offset.dy + size.height + 6.0) : 130.0;
+      final double top = offset.dy > 0
+          ? (offset.dy + size.height + 6.0)
+          : 130.0;
       final double right = offset.dx > 0
           ? (screenSize.width - (offset.dx + size.width))
           : 20.0;
@@ -96,12 +120,15 @@ class SortByBottomSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final Map<String, String> sortOptions = {
-      'newest': 'Newest first',
-      'priceLow': 'Price: Low to High',
-      'priceHigh': 'Price: High to Low',
-      'nearest': 'Nearest to me',
-      'mostViewed': 'Most viewed',
-      'trending': 'Trending',
+      for (final key in const [
+        'newest',
+        'priceLow',
+        'priceHigh',
+        'nearest',
+        'mostViewed',
+        'trending',
+      ])
+        key: sortOptionLabel(context.l10n, key),
     };
 
     return Padding(
@@ -127,12 +154,13 @@ class SortByBottomSheet extends StatelessWidget {
                   onTap: () => Navigator.pop(context),
                   child: Image.asset(
                     AppImages.arrowleft,
+                    matchTextDirection: true,
                     width: 24.sp,
                     height: 24.sp,
                   ),
                 ),
                 SizedBox(width: 9.sp),
-                Text('Sort by', style: AppTextStyles.headerText),
+                Text(context.l10n.sortBy, style: AppTextStyles.headerText),
               ],
             ),
           ),
@@ -147,8 +175,8 @@ class SortByBottomSheet extends StatelessWidget {
                 return InkWell(
                   onTap: () {
                     context.read<SearchBloc>().add(
-                          SearchSortChanged(entry.key),
-                        );
+                      SearchSortChanged(entry.key),
+                    );
                     Navigator.pop(context);
                   },
                   child: Container(
@@ -300,8 +328,9 @@ class _TabletSortPopover extends StatelessWidget {
                             ? const Color(0xFF1E293B)
                             : const Color(0xFF334155),
                         fontSize: 13.sp,
-                        fontWeight:
-                            isSelected ? FontWeight.w600 : FontWeight.w500,
+                        fontWeight: isSelected
+                            ? FontWeight.w600
+                            : FontWeight.w500,
                       ),
                     ),
                   ),

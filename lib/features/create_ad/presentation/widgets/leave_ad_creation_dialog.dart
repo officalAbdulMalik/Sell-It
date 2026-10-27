@@ -2,6 +2,7 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class LeaveAdCreationDialog extends StatelessWidget {
   const LeaveAdCreationDialog({super.key});
@@ -29,7 +30,7 @@ class LeaveAdCreationDialog extends StatelessWidget {
 
             // Title
             Text(
-              'Leave ad creation?',
+              context.l10n.leaveAdCreation,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
@@ -44,7 +45,7 @@ class LeaveAdCreationDialog extends StatelessWidget {
 
             // Subtitle
             Text(
-              "You'll lose everything you've added to this\nad so far.",
+              context.l10n.loseEverythingAddedBreak,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontFamily: 'Plus Jakarta Sans',
@@ -76,7 +77,7 @@ class LeaveAdCreationDialog extends StatelessWidget {
                   elevation: 0,
                 ),
                 child: Text(
-                  'Yes',
+                  context.l10n.yes,
                   style: TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
                     fontWeight: FontWeight.w600,
@@ -106,7 +107,7 @@ class LeaveAdCreationDialog extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'No',
+                  context.l10n.noBtn,
                   style: TextStyle(
                     fontFamily: 'Plus Jakarta Sans',
                     fontWeight: FontWeight.w600,

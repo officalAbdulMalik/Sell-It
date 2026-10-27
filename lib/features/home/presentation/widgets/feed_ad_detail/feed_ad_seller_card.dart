@@ -11,6 +11,7 @@ import 'package:cell_it/features/home/presentation/bloc/feed_ad_state.dart';
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_event.dart';
 import 'package:cell_it/features/profile/presentation/screens/public_profile_screen.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FeedAdSellerCard extends StatelessWidget {
   final FeedAdSeller seller;
@@ -36,12 +37,15 @@ class FeedAdSellerCard extends StatelessWidget {
       try {
         final date = DateTime.parse(seller.createdAt).toLocal();
         final formattedDate = DateFormat('MMM yyyy').format(date);
-        return 'Member since $formattedDate • ${seller.listingsCount} listings';
+        return AppLocale.tr.memberSinceListings(
+          formattedDate,
+          seller.listingsCount,
+        );
       } catch (e) {
         // Fallback
       }
     }
-    return 'Member since Jan 2022 • 47 listings';
+    return '';
   }
 
   @override

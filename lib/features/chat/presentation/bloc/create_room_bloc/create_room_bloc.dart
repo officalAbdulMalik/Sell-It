@@ -4,6 +4,7 @@ import 'package:cell_it/data/network/network_api_services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'create_room_event.dart';
 import 'create_room_state.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class CreateRoomBloc extends Bloc<CreateRoomEvent, CreateRoomState> {
   CreateRoomBloc() : super(CreateRoomInitial()) {
@@ -17,15 +18,19 @@ class CreateRoomBloc extends Bloc<CreateRoomEvent, CreateRoomState> {
     emit(CreateRoomLoading());
     try {
       final token = TokenManager.instance.getToken();
-      if (token == null || token.isEmpty || TokenManager.instance.isTokenExpired()) {
+      if (token == null ||
+          token.isEmpty ||
+          TokenManager.instance.isTokenExpired()) {
         await TokenManager.instance.clearToken();
-        emit(const CreateRoomFailure(
-          message: 'Please sign in to start a chat.',
-          isUnauthorized: true,
-        ));
+        emit(
+          CreateRoomFailure(
+            message: AppLocale.tr.signInToStartChat,
+            isUnauthorized: true,
+          ),
+        );
         return;
       }
-      
+
       final api = NetworkApiServices();
       final response = await api.postApiAuthorizedWithBody(
         ApiUrl.createRoom,
@@ -40,11 +45,13 @@ class CreateRoomBloc extends Bloc<CreateRoomEvent, CreateRoomState> {
         final data = jsonMap['data'] as Map<String, dynamic>;
         final roomId = data['_id'] as String;
         final adId = data['adId'] as String;
-        
+
         emit(CreateRoomSuccess(roomId: roomId, adId: adId));
       } else {
-        final errorMsg = jsonMap['message']?.toString() ?? 'Failed to create room';
-        final isAuthErr = errorMsg.toLowerCase().contains('not authorized') ||
+        final errorMsg =
+            jsonMap['message']?.toString() ?? 'Failed to create room';
+        final isAuthErr =
+            errorMsg.toLowerCase().contains('not authorized') ||
             errorMsg.toLowerCase().contains('token failed');
         if (isAuthErr) {
           await TokenManager.instance.clearToken();
@@ -53,19 +60,21 @@ class CreateRoomBloc extends Bloc<CreateRoomEvent, CreateRoomState> {
       }
     } catch (e) {
       final errorMsg = e.toString();
-      final isAuthErr = errorMsg.toLowerCase().contains('not authorized') ||
+      final isAuthErr =
+          errorMsg.toLowerCase().contains('not authorized') ||
           errorMsg.toLowerCase().contains('token failed') ||
           errorMsg.toLowerCase().contains('unauthorized');
       if (isAuthErr) {
         await TokenManager.instance.clearToken();
-        emit(const CreateRoomFailure(
-          message: 'Your session has expired. Please sign in to chat.',
-          isUnauthorized: true,
-        ));
+        emit(
+          CreateRoomFailure(
+            message: AppLocale.tr.sessionExpiredSignInToChat,
+            isUnauthorized: true,
+          ),
+        );
       } else {
         emit(CreateRoomFailure(message: errorMsg));
       }
     }
   }
 }
-

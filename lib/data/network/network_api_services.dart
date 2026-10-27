@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:cell_it/core/localization/app_locale.dart';
 import 'package:cell_it/data/exception/app_exceptions.dart';
 import 'package:cell_it/data/network/base_api_services.dart';
 
@@ -13,11 +14,13 @@ class NetworkApiServices implements BaseApiService {
   Map<String, String> _jsonHeaders() => {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
+    'Accept-Language': AppLocale.languageCode,
   };
 
   Map<String, String> _authorizedHeaders(String token) => {
     'Content-Type': 'application/json',
     'Accept': 'application/json',
+    'Accept-Language': AppLocale.languageCode,
     'Authorization': 'Bearer $token',
   };
 
@@ -34,9 +37,9 @@ class NetworkApiServices implements BaseApiService {
       if (kDebugMode) print('[RESPONSE] ${response.body}');
       return _convertResponse(response);
     } on SocketException {
-      throw NoInternetException('No Internet Connection');
+      throw NoInternetException(AppLocale.tr.noInternetConnection);
     } on TimeoutException {
-      throw FetchDataException('Network Request timed out');
+      throw FetchDataException(AppLocale.tr.requestTimedOut);
     }
   }
 
@@ -51,9 +54,9 @@ class NetworkApiServices implements BaseApiService {
       if (kDebugMode) print('[RESPONSE] ${response.body}');
       return _convertResponse(response, token: token);
     } on SocketException {
-      throw NoInternetException('No Internet Connection');
+      throw NoInternetException(AppLocale.tr.noInternetConnection);
     } on TimeoutException {
-      throw FetchDataException('Network Request timed out');
+      throw FetchDataException(AppLocale.tr.requestTimedOut);
     }
   }
 
@@ -71,9 +74,9 @@ class NetworkApiServices implements BaseApiService {
       if (kDebugMode) print('[RESPONSE] ${response.body}');
       return _convertResponse(response, token: token);
     } on SocketException {
-      throw NoInternetException('No Internet Connection');
+      throw NoInternetException(AppLocale.tr.noInternetConnection);
     } on TimeoutException {
-      throw FetchDataException('Network Request timed out');
+      throw FetchDataException(AppLocale.tr.requestTimedOut);
     }
   }
 
@@ -94,9 +97,9 @@ class NetworkApiServices implements BaseApiService {
       if (kDebugMode) print('[RESPONSE] ${response.body}');
       return _convertResponse(response);
     } on SocketException {
-      throw NoInternetException('No Internet Connection');
+      throw NoInternetException(AppLocale.tr.noInternetConnection);
     } on TimeoutException {
-      throw FetchDataException('Network Request timed out');
+      throw FetchDataException(AppLocale.tr.requestTimedOut);
     }
   }
 
@@ -111,9 +114,9 @@ class NetworkApiServices implements BaseApiService {
       if (kDebugMode) print('[RESPONSE] ${response.body}');
       return _convertResponse(response);
     } on SocketException {
-      throw NoInternetException('No Internet Connection');
+      throw NoInternetException(AppLocale.tr.noInternetConnection);
     } on TimeoutException {
-      throw FetchDataException('Network Request timed out');
+      throw FetchDataException(AppLocale.tr.requestTimedOut);
     }
   }
 
@@ -136,9 +139,9 @@ class NetworkApiServices implements BaseApiService {
       if (kDebugMode) print('[RESPONSE] ${response.body}');
       return _convertResponse(response, token: token);
     } on SocketException {
-      throw NoInternetException('No Internet Connection');
+      throw NoInternetException(AppLocale.tr.noInternetConnection);
     } on TimeoutException {
-      throw FetchDataException('Network Request timed out');
+      throw FetchDataException(AppLocale.tr.requestTimedOut);
     }
   }
 
@@ -161,9 +164,9 @@ class NetworkApiServices implements BaseApiService {
       if (kDebugMode) print('[RESPONSE] ${response.body}');
       return _convertResponse(response, token: token);
     } on SocketException {
-      throw NoInternetException('No Internet Connection');
+      throw NoInternetException(AppLocale.tr.noInternetConnection);
     } on TimeoutException {
-      throw FetchDataException('Network Request timed out');
+      throw FetchDataException(AppLocale.tr.requestTimedOut);
     }
   }
 
@@ -188,9 +191,9 @@ class NetworkApiServices implements BaseApiService {
       if (kDebugMode) print('[RESPONSE] ${response.body}');
       return _convertResponse(response, token: token);
     } on SocketException {
-      throw NoInternetException('No Internet Connection');
+      throw NoInternetException(AppLocale.tr.noInternetConnection);
     } on TimeoutException {
-      throw FetchDataException('Network Request timed out');
+      throw FetchDataException(AppLocale.tr.requestTimedOut);
     }
   }
 
@@ -213,9 +216,9 @@ class NetworkApiServices implements BaseApiService {
       if (kDebugMode) print('[RESPONSE] ${response.body}');
       return _convertResponse(response, token: token);
     } on SocketException {
-      throw NoInternetException('No Internet Connection');
+      throw NoInternetException(AppLocale.tr.noInternetConnection);
     } on TimeoutException {
-      throw FetchDataException('Network Request timed out');
+      throw FetchDataException(AppLocale.tr.requestTimedOut);
     }
   }
 
@@ -238,9 +241,9 @@ class NetworkApiServices implements BaseApiService {
       if (kDebugMode) print('[RESPONSE] ${response.body}');
       return _convertResponse(response, token: token);
     } on SocketException {
-      throw NoInternetException('No Internet Connection');
+      throw NoInternetException(AppLocale.tr.noInternetConnection);
     } on TimeoutException {
-      throw FetchDataException('Network Request timed out');
+      throw FetchDataException(AppLocale.tr.requestTimedOut);
     }
   }
 
@@ -255,9 +258,9 @@ class NetworkApiServices implements BaseApiService {
       if (kDebugMode) print('[RESPONSE] ${response.body}');
       return _convertResponse(response, token: token);
     } on SocketException {
-      throw NoInternetException('No Internet Connection');
+      throw NoInternetException(AppLocale.tr.noInternetConnection);
     } on TimeoutException {
-      throw FetchDataException('Network Request timed out');
+      throw FetchDataException(AppLocale.tr.requestTimedOut);
     }
   }
 
@@ -358,12 +361,17 @@ class NetworkApiServices implements BaseApiService {
     }
 
     if (status == 401 || status == 403) {
-      throw UnauthorizedException(message('Unauthorized'));
+      throw UnauthorizedException(message(AppLocale.tr.unauthorized));
     }
-    if (status == 404) throw FetchDataException(message('Not Found'));
-    if (status >= 500) throw FetchDataException('Server Error: $status');
+    if (status == 404) throw FetchDataException(message(AppLocale.tr.notFound));
+    if (status >= 500)
+      throw FetchDataException(AppLocale.tr.serverErrorCode(status));
     throw BadRequestException(
-      message(status == 400 ? 'Bad Request' : 'Request failed ($status)'),
+      message(
+        status == 400
+            ? AppLocale.tr.badRequest
+            : AppLocale.tr.requestFailedCode(status),
+      ),
     );
   }
 
@@ -398,9 +406,9 @@ class NetworkApiServices implements BaseApiService {
       if (kDebugMode) print('[RESPONSE] ${response.body}');
       responseJson = _convertResponse(response);
     } on SocketException {
-      throw NoInternetException('No Internet Connection');
+      throw NoInternetException(AppLocale.tr.noInternetConnection);
     } on TimeoutException {
-      throw FetchDataException('Network Request timed out');
+      throw FetchDataException(AppLocale.tr.requestTimedOut);
     }
 
     return responseJson;

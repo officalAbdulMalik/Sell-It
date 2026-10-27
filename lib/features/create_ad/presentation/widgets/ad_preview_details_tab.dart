@@ -3,6 +3,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AdPreviewDetailsTab extends StatefulWidget {
   final BuybackAnalyzeResponseModel data;
@@ -21,28 +22,40 @@ class _AdPreviewDetailsTabState extends State<AdPreviewDetailsTab> {
     final d = widget.data.details;
 
     if (d.brand.isNotEmpty) {
-      list.add(_DetailRow(label: 'Brand', value: d.brand));
+      list.add(_DetailRow(label: context.l10n.fieldBrand, value: d.brand));
     }
     if (d.model.isNotEmpty) {
-      list.add(_DetailRow(label: 'Model', value: d.model));
+      list.add(_DetailRow(label: context.l10n.fieldModel, value: d.model));
     }
     if (d.year.isNotEmpty) {
-      list.add(_DetailRow(label: 'Year', value: d.year));
+      list.add(_DetailRow(label: context.l10n.fieldYear, value: d.year));
     }
     if (d.processor.isNotEmpty) {
-      list.add(_DetailRow(label: 'Processor', value: d.processor));
+      list.add(
+        _DetailRow(label: context.l10n.fieldProcessor, value: d.processor),
+      );
     }
     if (d.memory.isNotEmpty) {
-      list.add(_DetailRow(label: 'Memory', value: d.memory));
+      list.add(_DetailRow(label: context.l10n.fieldMemory, value: d.memory));
     }
     if (d.storage.isNotEmpty) {
-      list.add(_DetailRow(label: 'Storage', value: d.storage));
+      list.add(_DetailRow(label: context.l10n.fieldStorage, value: d.storage));
     }
     if (d.screenCondition.isNotEmpty) {
-      list.add(_DetailRow(label: 'Screen Condition', value: d.screenCondition));
+      list.add(
+        _DetailRow(
+          label: context.l10n.fieldScreenCondition,
+          value: d.screenCondition,
+        ),
+      );
     }
     if (d.bodyCondition.isNotEmpty) {
-      list.add(_DetailRow(label: 'Body Condition', value: d.bodyCondition));
+      list.add(
+        _DetailRow(
+          label: context.l10n.fieldBodyCondition,
+          value: d.bodyCondition,
+        ),
+      );
     }
 
     for (final field in widget.data.additionalFields) {
@@ -53,8 +66,8 @@ class _AdPreviewDetailsTabState extends State<AdPreviewDetailsTab> {
 
     list.add(
       _DetailRow(
-        label: 'Suggested Price',
-        value: 'Rs ${widget.data.suggestedPrice}',
+        label: context.l10n.suggestedPrice,
+        value: context.l10n.priceRs('${widget.data.suggestedPrice}'),
       ),
     );
     return list;
@@ -64,8 +77,10 @@ class _AdPreviewDetailsTabState extends State<AdPreviewDetailsTab> {
   Widget build(BuildContext context) {
     final rawFields = _getRawFields();
     final totalCount = rawFields.length;
-    
-    final List<Widget> visibleList = _showAll ? rawFields : rawFields.take(5).toList();
+
+    final List<Widget> visibleList = _showAll
+        ? rawFields
+        : rawFields.take(5).toList();
 
     final List<Widget> fields = [];
     for (int i = 0; i < visibleList.length; i++) {
@@ -105,7 +120,9 @@ class _AdPreviewDetailsTabState extends State<AdPreviewDetailsTab> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      _showAll ? 'Show less' : 'Show all $totalCount fields',
+                      _showAll
+                          ? context.l10n.showLess
+                          : context.l10n.showAllFields(totalCount),
                       style: AppTextStyles.buttonText2.copyWith(
                         color: AppColors.stepperTextColor,
                         fontSize: 12.sp,

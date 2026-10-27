@@ -8,6 +8,7 @@ import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 // -----------------------------------------------------------------------------
 // 1. Delete Confirmation Dialog (Matching Screenshot Dialogs)
@@ -28,9 +29,7 @@ class DeleteConfirmationCustomDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24.r),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
       insetPadding: EdgeInsets.symmetric(horizontal: 24.sp),
       child: Container(
         width: 320.sp,
@@ -95,7 +94,7 @@ class DeleteConfirmationCustomDialog extends StatelessWidget {
                   elevation: 0,
                 ),
                 child: Text(
-                  'Yes',
+                  context.l10n.yes,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 15.sp,
@@ -120,7 +119,7 @@ class DeleteConfirmationCustomDialog extends StatelessWidget {
                   elevation: 0,
                 ),
                 child: Text(
-                  'No',
+                  context.l10n.noBtn,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 15.sp,
@@ -145,8 +144,8 @@ class DeleteAddressConfirmationDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DeleteConfirmationCustomDialog(
-      title: 'Delete Address',
-      subtitle: 'Are you sure you want to block this\naddress?',
+      title: context.l10n.deleteAddressTitle,
+      subtitle: context.l10n.deleteAddressBlockConfirm,
       onYes: onYes,
     );
   }
@@ -176,10 +175,12 @@ class _AddressFormModalDialogState extends State<AddressFormModalDialog> {
     super.initState();
     _nameController = TextEditingController(text: widget.address?.name ?? '');
     _phoneController = TextEditingController(text: widget.address?.phone ?? '');
-    _streetController =
-        TextEditingController(text: widget.address?.streetAddress ?? '');
-    _cityController =
-        TextEditingController(text: widget.address?.cityArea ?? '');
+    _streetController = TextEditingController(
+      text: widget.address?.streetAddress ?? '',
+    );
+    _cityController = TextEditingController(
+      text: widget.address?.cityArea ?? '',
+    );
     _isDefault = widget.address?.isDefault ?? false;
 
     if (widget.address == null) {
@@ -220,8 +221,8 @@ class _AddressFormModalDialogState extends State<AddressFormModalDialog> {
         _streetController.text.trim().isEmpty ||
         _cityController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fill all fields'),
+        SnackBar(
+          content: Text(context.l10n.fillAllFieldsError),
           backgroundColor: Color(0xFFEF4444),
         ),
       );
@@ -251,9 +252,7 @@ class _AddressFormModalDialogState extends State<AddressFormModalDialog> {
 
     return Dialog(
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.r),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
       insetPadding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 24.sp),
       child: Container(
         width: 440.sp,
@@ -268,7 +267,9 @@ class _AddressFormModalDialogState extends State<AddressFormModalDialog> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    isEditing ? 'Edit Address' : 'Add New Address',
+                    isEditing
+                        ? context.l10n.editAddressTitle
+                        : context.l10n.addNewAddress,
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 16.sp,
@@ -298,7 +299,7 @@ class _AddressFormModalDialogState extends State<AddressFormModalDialog> {
               SizedBox(height: 18.sp),
               // Name
               Text(
-                'Name',
+                context.l10n.nameLabel,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13.sp,
@@ -309,12 +310,12 @@ class _AddressFormModalDialogState extends State<AddressFormModalDialog> {
               SizedBox(height: 8.sp),
               CustomTextField(
                 controller: _nameController,
-                hintText: 'Enter your name',
+                hintText: context.l10n.enterNameHint,
               ),
               SizedBox(height: 16.sp),
               // Phone No.
               Text(
-                'Phone No.',
+                context.l10n.phoneNoLabel,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13.sp,
@@ -330,7 +331,7 @@ class _AddressFormModalDialogState extends State<AddressFormModalDialog> {
               SizedBox(height: 16.sp),
               // Address
               Text(
-                'Address',
+                context.l10n.addressLabel,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13.sp,
@@ -341,12 +342,12 @@ class _AddressFormModalDialogState extends State<AddressFormModalDialog> {
               SizedBox(height: 8.sp),
               CustomTextField(
                 controller: _streetController,
-                hintText: 'Enter your address',
+                hintText: context.l10n.enterAddressHint,
               ),
               SizedBox(height: 16.sp),
               // City/Area
               Text(
-                'City/Area',
+                context.l10n.cityAreaLabel,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13.sp,
@@ -375,7 +376,7 @@ class _AddressFormModalDialogState extends State<AddressFormModalDialog> {
                       Text(
                         _cityController.text.isNotEmpty
                             ? _cityController.text
-                            : 'Select city/area',
+                            : context.l10n.selectCityAreaHint,
                         style: TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 13.sp,
@@ -421,16 +422,12 @@ class _AddressFormModalDialogState extends State<AddressFormModalDialog> {
                       ),
                       alignment: Alignment.center,
                       child: _isDefault
-                          ? Icon(
-                              Icons.check,
-                              size: 13.sp,
-                              color: Colors.white,
-                            )
+                          ? Icon(Icons.check, size: 13.sp, color: Colors.white)
                           : null,
                     ),
                     SizedBox(width: 8.sp),
                     Text(
-                      'Set as default address',
+                      context.l10n.setAsDefaultAddress,
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 13.sp,
@@ -457,7 +454,7 @@ class _AddressFormModalDialogState extends State<AddressFormModalDialog> {
                       elevation: 0,
                     ),
                     child: Text(
-                      'Save',
+                      context.l10n.saveButton,
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 14.sp,
@@ -523,9 +520,7 @@ class _CityAreaCustomDialogState extends State<CityAreaCustomDialog> {
 
     return Dialog(
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.r),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
       insetPadding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 24.sp),
       child: Container(
         width: 440.sp,
@@ -552,7 +547,7 @@ class _CityAreaCustomDialogState extends State<CityAreaCustomDialog> {
                   ),
                   SizedBox(width: 8.sp),
                   Text(
-                    'City/Area',
+                    context.l10n.cityAreaLabel,
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 16.sp,
@@ -630,7 +625,7 @@ class _CityAreaCustomDialogState extends State<CityAreaCustomDialog> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Use my current location',
+                              context.l10n.useMyCurrentLocation,
                               style: TextStyle(
                                 fontFamily: 'PlusJakartaSans',
                                 fontSize: 13.sp,
@@ -640,7 +635,7 @@ class _CityAreaCustomDialogState extends State<CityAreaCustomDialog> {
                             ),
                             SizedBox(height: 2.sp),
                             Text(
-                              'Detected: Brooklyn, New York',
+                              context.l10n.detectedBrooklyn,
                               style: TextStyle(
                                 fontFamily: 'PlusJakartaSans',
                                 fontSize: 11.sp,
@@ -662,7 +657,7 @@ class _CityAreaCustomDialogState extends State<CityAreaCustomDialog> {
               SizedBox(height: 14.sp),
               // RESULTS Header
               Text(
-                'RESULTS',
+                context.l10n.resultsHeader,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 11.sp,
@@ -685,10 +680,7 @@ class _CityAreaCustomDialogState extends State<CityAreaCustomDialog> {
                     padding: EdgeInsets.symmetric(vertical: 10.sp),
                     decoration: const BoxDecoration(
                       border: Border(
-                        bottom: BorderSide(
-                          color: Color(0xFFF1F5F9),
-                          width: 1,
-                        ),
+                        bottom: BorderSide(color: Color(0xFFF1F5F9), width: 1),
                       ),
                     ),
                     child: Row(

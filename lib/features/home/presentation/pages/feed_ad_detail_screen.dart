@@ -22,6 +22,8 @@ import 'package:cell_it/features/home/presentation/bloc/feed_ad_event.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_state.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/app_video_player.dart';
 import 'package:cell_it/features/home/presentation/widgets/feed_ad_detail/feed_ad_detail_barrel.dart';
+import 'package:cell_it/core/utils/condition_l10n.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FeedAdDetailScreen extends StatelessWidget {
   final String id;
@@ -90,7 +92,7 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
       listener: (context, state) {
         if (state is CreateRoomSuccess) {
           final feedState = context.read<FeedAdBloc>().state;
-          String sellerName = 'Seller';
+          String sellerName = context.l10n.seller;
           String? otherUserId;
           if (feedState is FeedAdLoaded) {
             sellerName = feedState.ad.user.name;
@@ -117,9 +119,9 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
             if (state.isUnauthorized) {
               AuthLoginBottomSheet.show(context);
             }
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.message)));
           });
         }
       },
@@ -132,8 +134,8 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
               onCallTapped: _onCallTapped,
               onChatTapped: () => _onChatTapped(context),
               onRetry: () => context.read<FeedAdBloc>().add(
-                    FeedAdFetchRequested(widget.id),
-                  ),
+                FeedAdFetchRequested(widget.id),
+              ),
               buildTabContent: _buildTabContent,
               toAdDetailsModel: _toAdDetailsModel,
             )
@@ -148,8 +150,8 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
               onCallTapped: _onCallTapped,
               onChatTapped: () => _onChatTapped(context),
               onRetry: () => context.read<FeedAdBloc>().add(
-                    FeedAdFetchRequested(widget.id),
-                  ),
+                FeedAdFetchRequested(widget.id),
+              ),
               buildTabContent: _buildTabContent,
               toAdDetailsModel: _toAdDetailsModel,
             ),
@@ -169,18 +171,19 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
         : 'Used';
 
     final deepLink = 'https://cell-it-7ba63.web.app/ad/${ad.id}';
-    final text =
-        '📱 Check out this listing on Sell It!\n\n'
-        '🔥 Item: ${ad.displayTitle}\n'
-        '💰 Price: ${ad.displayPrice}\n'
-        '✨ Condition: $condition\n\n'
-        'Tap the link below to view it in the app:\n'
-        '$deepLink\n\n'
-        'Or download the Sell It app from the App Store or Google Play to view more details and contact the seller!';
+    final text = context.l10n.shareListingText(
+      ad.displayTitle,
+      ad.displayPrice,
+      conditionLabel(context.l10n, condition),
+      deepLink,
+    );
 
     final box = context.findRenderObject() as RenderBox?;
     Rect? origin;
-    if (box != null && box.hasSize && box.size.width > 0 && box.size.height > 0) {
+    if (box != null &&
+        box.hasSize &&
+        box.size.width > 0 &&
+        box.size.height > 0) {
       origin = box.localToGlobal(Offset.zero) & box.size;
     }
 
@@ -227,9 +230,7 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
           sellerId.isNotEmpty &&
           currentUserId == sellerId) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('You cannot start a chat on your own listing.'),
-          ),
+          SnackBar(content: Text(context.l10n.cannotChatOwnListing)),
         );
         return;
       }
@@ -278,28 +279,28 @@ class _FeedAdDetailViewState extends State<FeedAdDetailView> {
   }
 
   AdDetailsModel _toAdDetailsModel(FeedItemModel ad) => AdDetailsModel(
-        assessmentId: ad.id,
-        suggestedTitle: ad.aiAnalysis.suggestedTitle,
-        brand: ad.aiAnalysis.brand,
-        model: ad.aiAnalysis.model,
-        detectedCondition: ad.aiAnalysis.detectedCondition,
-        estimatedMarketPrice: ad.aiAnalysis.estimatedMarketPrice,
-        category: ad.aiAnalysis.category,
-        description: ad.aiAnalysis.description,
-        year: '',
-        processor: '',
-        memory: '',
-        storage: '',
-        additionalFields: ad.additionalFields
-            .where(
-              (f) =>
-                  f.label.toLowerCase() != 'brand' &&
-                  f.label.toLowerCase() != 'model',
-            )
-            .toList(),
-        extractedImages: ad.extractedImages,
-        status: ad.status,
-        createdAt: ad.createdAt,
-        updatedAt: ad.createdAt,
-      );
+    assessmentId: ad.id,
+    suggestedTitle: ad.aiAnalysis.suggestedTitle,
+    brand: ad.aiAnalysis.brand,
+    model: ad.aiAnalysis.model,
+    detectedCondition: ad.aiAnalysis.detectedCondition,
+    estimatedMarketPrice: ad.aiAnalysis.estimatedMarketPrice,
+    category: ad.aiAnalysis.category,
+    description: ad.aiAnalysis.description,
+    year: '',
+    processor: '',
+    memory: '',
+    storage: '',
+    additionalFields: ad.additionalFields
+        .where(
+          (f) =>
+              f.label.toLowerCase() != 'brand' &&
+              f.label.toLowerCase() != 'model',
+        )
+        .toList(),
+    extractedImages: ad.extractedImages,
+    status: ad.status,
+    createdAt: ad.createdAt,
+    updatedAt: ad.createdAt,
+  );
 }

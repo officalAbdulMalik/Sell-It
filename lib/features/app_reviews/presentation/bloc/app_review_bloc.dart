@@ -2,6 +2,7 @@ import 'package:bloc/bloc.dart';
 import 'package:cell_it/features/app_reviews/data/repository/app_review_repository.dart';
 import 'app_review_event.dart';
 import 'app_review_state.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AppReviewBloc extends Bloc<AppReviewEvent, AppReviewState> {
   final AppReviewRepository _appReviewRepository;
@@ -24,7 +25,11 @@ class AppReviewBloc extends Bloc<AppReviewEvent, AppReviewState> {
       if (response.success == true && response.data != null) {
         emit(AppReviewLoaded(response.data!));
       } else {
-        emit(AppReviewError(response.message ?? 'Failed to load app reviews'));
+        emit(
+          AppReviewError(
+            response.message ?? AppLocale.tr.failedToLoadAppReviews,
+          ),
+        );
       }
     } catch (e) {
       emit(AppReviewError(e.toString()));
@@ -43,13 +48,15 @@ class AppReviewBloc extends Bloc<AppReviewEvent, AppReviewState> {
         platform: event.platform,
       );
       if (response['success'] == true) {
-        emit(AppReviewPostSuccess(
-          response['message'] ?? 'Review submitted successfully.',
-        ));
+        emit(
+          AppReviewPostSuccess(
+            response['message'] ?? 'Review submitted successfully.',
+          ),
+        );
       } else {
-        emit(AppReviewPostError(
-          response['message'] ?? 'Failed to submit review',
-        ));
+        emit(
+          AppReviewPostError(response['message'] ?? 'Failed to submit review'),
+        );
       }
     } catch (e) {
       emit(AppReviewPostError(e.toString()));

@@ -13,6 +13,7 @@ import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/features/auth/presentation/pages/login_page/login_page.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ManageAccountScreen extends StatefulWidget {
   const ManageAccountScreen({super.key});
@@ -47,7 +48,7 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
         return Scaffold(
           backgroundColor: AppColors.bgColor,
           appBar: CustomAppBar(
-            title: "Manage Account",
+            title: context.l10n.manageAccount,
             titleStyle: AppTextStyles.headerTextstyle,
           ),
           body: SingleChildScrollView(
@@ -69,13 +70,13 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
                           vertical: 8.sp,
                         ),
                         title: Text(
-                          'Show phone number in ads',
+                          context.l10n.showPhoneInAds,
                           style: AppTextStyles.buttonText1.copyWith(
                             color: AppColors.titleTextColor,
                           ),
                         ),
                         subtitle: Text(
-                          'Hide or show your phone number in ads',
+                          context.l10n.showPhoneInAdsSubtitle,
                           style: AppTextStyles.bodyMedium20.copyWith(
                             color: AppColors.profileSubtitleColor,
                           ),
@@ -93,13 +94,13 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
                           vertical: 8.sp,
                         ),
                         title: Text(
-                          'Change password',
+                          context.l10n.changePassword,
                           style: AppTextStyles.buttonText1.copyWith(
                             color: AppColors.titleTextColor,
                           ),
                         ),
                         subtitle: Text(
-                          'Set new unique password',
+                          context.l10n.changePasswordSubtitle,
                           style: AppTextStyles.bodyMedium20.copyWith(
                             color: AppColors.profileSubtitleColor,
                           ),
@@ -137,7 +138,7 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
                       color: AppColors.redColor1,
                     ),
                     title: Text(
-                      'Delete Account',
+                      context.l10n.deleteAccount,
                       style: AppTextStyles.description1.copyWith(
                         color: AppColors.redColor1,
                       ),
@@ -149,9 +150,8 @@ class _ManageAccountScreenState extends State<ManageAccountScreen> {
                             BlocBuilder<ProfileBloc, ProfileState>(
                               builder: (context, state) {
                                 return ActionConfirmationDialog(
-                                  title: 'Delete Account',
-                                  subtitle:
-                                      'Are you sure you want to delete your\naccount?',
+                                  title: context.l10n.deleteAccount,
+                                  subtitle: context.l10n.deleteAccountConfirm,
                                   isDestructive: true,
                                   isLoading:
                                       state is ProfileDeleteAccountLoading,

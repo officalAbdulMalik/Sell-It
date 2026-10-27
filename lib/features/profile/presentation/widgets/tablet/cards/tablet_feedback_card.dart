@@ -2,6 +2,7 @@ import 'package:cell_it/features/profile/data/repository/profile_repository.dart
 import 'package:cell_it/features/profile/presentation/widgets/tablet/tablet_right_header.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletFeedbackCard extends StatefulWidget {
   const TabletFeedbackCard({super.key});
@@ -24,8 +25,8 @@ class _TabletFeedbackCardState extends State<TabletFeedbackCard> {
   Future<void> _submitFeedback() async {
     if (_feedbackController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please enter your feedback'),
+        SnackBar(
+          content: Text(context.l10n.enterYourFeedback),
           backgroundColor: Color(0xFFEF4444),
         ),
       );
@@ -43,8 +44,8 @@ class _TabletFeedbackCardState extends State<TabletFeedbackCard> {
         _feedbackController.clear();
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Thank you! Your feedback has been submitted.'),
+        SnackBar(
+          content: Text(context.l10n.feedbackThanks),
           backgroundColor: Color(0xFF10B981),
         ),
       );
@@ -53,7 +54,7 @@ class _TabletFeedbackCardState extends State<TabletFeedbackCard> {
       setState(() => _isSubmittingFeedback = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Failed to submit feedback: $e'),
+          content: Text(context.l10n.failedToSubmitFeedback('$e')),
           backgroundColor: const Color(0xFFEF4444),
         ),
       );
@@ -65,10 +66,9 @@ class _TabletFeedbackCardState extends State<TabletFeedbackCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const TabletRightHeader(
-          title: 'Help Us Improve!',
-          subtitle:
-              'Your opinion matters. Share your feedback to help us improve',
+        TabletRightHeader(
+          title: context.l10n.helpUsImprove,
+          subtitle: context.l10n.feedbackSubtitleTablet,
         ),
         SizedBox(height: 16.sp),
         const Divider(height: 1, color: Color(0xFFF1F5F9)),
@@ -88,7 +88,7 @@ class _TabletFeedbackCardState extends State<TabletFeedbackCard> {
               color: const Color(0xFF1E293B),
             ),
             decoration: InputDecoration(
-              hintText: 'Share your experience',
+              hintText: context.l10n.shareExperienceHint,
               hintStyle: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 14.sp,
@@ -123,7 +123,7 @@ class _TabletFeedbackCardState extends State<TabletFeedbackCard> {
                       ),
                     )
                   : Text(
-                      'Submit',
+                      context.l10n.submit,
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         color: Colors.white,

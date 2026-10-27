@@ -19,6 +19,7 @@ import 'package:cell_it/core/utils/validation_helper.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/auth_signup_bottom_sheet.dart';
 import 'package:cell_it/core/di/injection_container.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AuthLoginBottomSheet extends StatefulWidget {
   const AuthLoginBottomSheet({super.key});
@@ -115,7 +116,7 @@ class _AuthLoginBottomSheetState extends State<AuthLoginBottomSheet> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Login',
+                    context.l10n.login,
                     style: AppTextStyles.title2.copyWith(
                       fontSize: 18.sp,
                       fontWeight: FontWeight.w700,
@@ -140,10 +141,10 @@ class _AuthLoginBottomSheetState extends State<AuthLoginBottomSheet> {
               ),
               SizedBox(height: 24.sp),
 
-              Text('Login', style: AppTextStyles.title),
+              Text(context.l10n.login, style: AppTextStyles.title),
               SizedBox(height: 8.sp),
               Text(
-                'Login or sign up to access full app',
+                context.l10n.loginOrSignUp,
                 style: AppTextStyles.bodyMedium16,
               ),
               SizedBox(height: 24.sp),
@@ -153,12 +154,12 @@ class _AuthLoginBottomSheetState extends State<AuthLoginBottomSheet> {
               /// Email
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4.sp),
-                child: Text('Email', style: AppTextStyles.labelText),
+                child: Text(context.l10n.email, style: AppTextStyles.labelText),
               ),
               SizedBox(height: 10.sp),
               CustomTextField(
                 controller: emailController,
-                hintText: 'alex@example.com',
+                hintText: context.l10n.emailHint,
                 keyboardType: TextInputType.emailAddress,
                 prefixIcon: Image.asset(AppImages.emailIcon, scale: 4.sp),
                 onChanged: (value) {
@@ -173,7 +174,10 @@ class _AuthLoginBottomSheetState extends State<AuthLoginBottomSheet> {
               /// Password
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4.sp),
-                child: Text('Password', style: AppTextStyles.labelText),
+                child: Text(
+                  context.l10n.password,
+                  style: AppTextStyles.labelText,
+                ),
               ),
               SizedBox(height: 10.sp),
               CustomTextField(
@@ -197,7 +201,7 @@ class _AuthLoginBottomSheetState extends State<AuthLoginBottomSheet> {
                     Navigator.pushNamed(context, RoutesName.resetPassword);
                   },
                   child: Text(
-                    'Forgot password?',
+                    context.l10n.forgotPasswordQuestion,
                     style: AppTextStyles.buttonText1.copyWith(
                       color: AppColors.profileSubtitleColor,
                       fontWeight: FontWeight.w500,
@@ -222,7 +226,7 @@ class _AuthLoginBottomSheetState extends State<AuthLoginBottomSheet> {
                   final isLoading =
                       state is LoginLoading && state.provider == 'email';
                   return ButtonComponent(
-                    text: 'Sign in',
+                    text: context.l10n.signInButton,
                     width: double.infinity,
                     showIconLeft: false,
                     isLoading: isLoading,
@@ -254,7 +258,7 @@ class _AuthLoginBottomSheetState extends State<AuthLoginBottomSheet> {
                 builder: (context, state) {
                   return SocialButtonComponent(
                     image: AppImages.googleIcon,
-                    text: 'Continue with Google',
+                    text: context.l10n.continueWithGoogleCap,
                     isLoading:
                         state is LoginLoading && state.provider == 'google',
                     onTap: () {
@@ -272,7 +276,7 @@ class _AuthLoginBottomSheetState extends State<AuthLoginBottomSheet> {
                   builder: (context, state) {
                     return SocialButtonComponent(
                       image: AppImages.appleIcon,
-                      text: 'Continue with Apple',
+                      text: context.l10n.continueWithApple,
                       isLoading:
                           state is LoginLoading && state.provider == 'apple',
                       onTap: () {
@@ -288,8 +292,8 @@ class _AuthLoginBottomSheetState extends State<AuthLoginBottomSheet> {
               SizedBox(height: 24.sp),
 
               AuthFooterLink(
-                leadingText: "Don't have an account? ",
-                linkText: 'Sign Up',
+                leadingText: context.l10n.dontHaveAnAccount,
+                linkText: context.l10n.signUp,
                 onTap: () {
                   Navigator.pop(context);
                   AuthSignupBottomSheet.show(context);

@@ -4,6 +4,7 @@ import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'my_ads_event.dart';
 import 'my_ads_state.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MyAdsBloc extends Bloc<MyAdsEvent, MyAdsState> {
   final MyAdsRepository repository;
@@ -62,7 +63,7 @@ class MyAdsBloc extends Bloc<MyAdsEvent, MyAdsState> {
       if (response.success) {
         emit(MyAdsLoaded(ads: response.ads, overview: response.overview));
       } else {
-        emit(MyAdsFailure(message: 'Failed to fetch ads'));
+        emit(MyAdsFailure(message: AppLocale.tr.failedToFetchAds));
       }
     } catch (e) {
       emit(MyAdsFailure(message: e.toString()));
@@ -90,7 +91,7 @@ class MyAdsBloc extends Bloc<MyAdsEvent, MyAdsState> {
       emit,
       applyLocally: (ads) => ads.where((ad) => ad.id != event.adId).toList(),
       request: () => repository.deleteAd(event.adId),
-      fallbackError: 'Failed to delete ad',
+      fallbackError: AppLocale.tr.failedToDeleteAd,
     );
   }
 
@@ -106,10 +107,12 @@ class MyAdsBloc extends Bloc<MyAdsEvent, MyAdsState> {
   }) async {
     final previous = state is MyAdsLoaded ? state as MyAdsLoaded : null;
     if (previous != null) {
-      emit(MyAdsLoaded(
-        ads: applyLocally(previous.ads),
-        overview: previous.overview,
-      ));
+      emit(
+        MyAdsLoaded(
+          ads: applyLocally(previous.ads),
+          overview: previous.overview,
+        ),
+      );
     }
 
     String message;
@@ -122,39 +125,37 @@ class MyAdsBloc extends Bloc<MyAdsEvent, MyAdsState> {
         }
         return;
       }
-      message = ((response is Map)
-              ? (response['message'] ?? response['msg'] ?? fallbackError)
-              : fallbackError)
-          .toString();
+      message =
+          ((response is Map)
+                  ? (response['message'] ?? response['msg'] ?? fallbackError)
+                  : fallbackError)
+              .toString();
     } catch (e) {
       message = e.toString();
     }
 
-    emit(previous != null
-        ? MyAdsActionFailure(
-            ads: previous.ads,
-            overview: previous.overview,
-            message: message,
-          )
-        : MyAdsFailure(message: message));
+    emit(
+      previous != null
+          ? MyAdsActionFailure(
+              ads: previous.ads,
+              overview: previous.overview,
+              message: message,
+            )
+          : MyAdsFailure(message: message),
+    );
   }
 
-  void _onRemoveAdLocally(
-    RemoveAdLocally event,
-    Emitter<MyAdsState> emit,
-  ) {
+  void _onRemoveAdLocally(RemoveAdLocally event, Emitter<MyAdsState> emit) {
     if (state is MyAdsLoaded) {
       final current = state as MyAdsLoaded;
-      final updatedAds =
-          current.ads.where((ad) => ad.id != event.adId).toList();
+      final updatedAds = current.ads
+          .where((ad) => ad.id != event.adId)
+          .toList();
       emit(MyAdsLoaded(ads: updatedAds, overview: current.overview));
     }
   }
 
-  void _onMarkAdSoldLocally(
-    MarkAdSoldLocally event,
-    Emitter<MyAdsState> emit,
-  ) {
+  void _onMarkAdSoldLocally(MarkAdSoldLocally event, Emitter<MyAdsState> emit) {
     if (state is MyAdsLoaded) {
       final current = state as MyAdsLoaded;
       final updatedAds = current.ads.map((ad) {
@@ -193,7 +194,7 @@ class MyAdsBloc extends Bloc<MyAdsEvent, MyAdsState> {
           .map((ad) => ad.id == event.adId ? ad.copyWith(status: 'sold') : ad)
           .toList(),
       request: () => repository.markAdSold(event.adId),
-      fallbackError: 'Failed to mark ad as sold',
+      fallbackError: AppLocale.tr.failedToMarkSold,
     );
   }
 }

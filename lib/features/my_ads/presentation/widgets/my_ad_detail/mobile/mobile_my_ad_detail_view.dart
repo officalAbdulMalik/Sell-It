@@ -16,6 +16,8 @@ import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/my_ad_
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/my_ad_options_bottom_sheet.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/tab_bar_delegate.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/features/my_ads/presentation/utils/my_ads_l10n.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MobileMyAdDetailView extends StatefulWidget {
   final MyAdModel ad;
@@ -32,7 +34,8 @@ class MobileMyAdDetailView extends StatefulWidget {
     int index,
     MyAdModel ad,
     MyAdDetailResponseModel? detailResponse,
-  ) buildTabBody;
+  )
+  buildTabBody;
   final Widget Function(int index, MyAdModel ad) buildRejectedTabBody;
 
   const MobileMyAdDetailView({
@@ -98,8 +101,9 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
   @override
   Widget build(BuildContext context) {
     final blocState = context.watch<MyAdDetailBloc>().state;
-    final currentDetail =
-        blocState is MyAdDetailLoaded ? blocState.detail : _detailResponse;
+    final currentDetail = blocState is MyAdDetailLoaded
+        ? blocState.detail
+        : _detailResponse;
 
     if (widget.ad.status == 'rejected' || widget.ad.status == 'pending') {
       return _buildStatusBasedLayout(context, currentDetail);
@@ -141,6 +145,7 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
                     padding: const EdgeInsets.all(16.0),
                     child: Image.asset(
                       AppImages.arrowleft,
+                      matchTextDirection: true,
                       height: 24.sp,
                       width: 24.sp,
                     ),
@@ -202,8 +207,11 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
                         width: double.infinity,
                         child: ImageHeader(
                           key: ValueKey(_resolvedVideoUrl),
-                          imageUrl: (currentDetail?.data?.thumbnailUrl != null &&
-                                  currentDetail!.data!.thumbnailUrl!.trim().isNotEmpty)
+                          imageUrl:
+                              (currentDetail?.data?.thumbnailUrl != null &&
+                                  currentDetail!.data!.thumbnailUrl!
+                                      .trim()
+                                      .isNotEmpty)
                               ? currentDetail.data!.thumbnailUrl!
                               : widget.ad.imageUrl,
                           videoUrl: _resolvedVideoUrl.isNotEmpty
@@ -257,7 +265,12 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
                         dividerColor: AppColors.borderOutlineColor,
                         dividerHeight: 1,
                         tabs: widget.tabs
-                            .map((t) => Tab(text: t, height: 40.sp))
+                            .map(
+                              (t) => Tab(
+                                text: MyAdsL10n.tab(context.l10n, t),
+                                height: 40.sp,
+                              ),
+                            )
                             .toList(),
                       ),
                     ),
@@ -344,8 +357,11 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
                   height: 220.sp,
                   child: ImageHeader(
                     key: ValueKey(_resolvedVideoUrl),
-                    imageUrl: (currentDetail?.data?.thumbnailUrl != null &&
-                            currentDetail!.data!.thumbnailUrl!.trim().isNotEmpty)
+                    imageUrl:
+                        (currentDetail?.data?.thumbnailUrl != null &&
+                            currentDetail!.data!.thumbnailUrl!
+                                .trim()
+                                .isNotEmpty)
                         ? currentDetail.data!.thumbnailUrl!
                         : widget.ad.imageUrl,
                     videoUrl: _resolvedVideoUrl.isNotEmpty
@@ -387,7 +403,8 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
                         children: [
                           if (widget.ad.status == 'rejected') ...[
                             Text(
-                              widget.ad.rejectionTitle ?? 'Policy Violation',
+                              widget.ad.rejectionTitle ??
+                                  context.l10n.policyViolation,
                               style: AppTextStyles.title2.copyWith(
                                 color: AppColors.redColor1,
                                 fontSize: 13.sp,
@@ -398,9 +415,9 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
                           ],
                           Text(
                             widget.ad.status == 'pending'
-                                ? 'Ads are reviewed within 2-6 hours. You will get a notification when approved.'
+                                ? context.l10n.adsReviewedNotice
                                 : (widget.ad.rejectionReason ??
-                                    'Prohibited item - firearms accessories not allowed'),
+                                      context.l10n.prohibitedItemFirearms),
                             style: AppTextStyles.descriptions.copyWith(
                               color: widget.ad.status == 'pending'
                                   ? AppColors.orangeColor
@@ -450,9 +467,9 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
                     fontSize: 13.sp,
                   ),
                   dividerColor: Colors.transparent,
-                  tabs: const [
-                    Tab(text: 'Overview', height: 44),
-                    Tab(text: 'Details', height: 44),
+                  tabs: [
+                    Tab(text: context.l10n.overview, height: 44),
+                    Tab(text: context.l10n.details, height: 44),
                   ],
                 ),
               ),
@@ -460,7 +477,9 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 250),
                 child: widget.buildRejectedTabBody(
-                    widget.tabController.index, widget.ad),
+                  widget.tabController.index,
+                  widget.ad,
+                ),
               ),
               SizedBox(height: dynamicBottomPadding),
             ],

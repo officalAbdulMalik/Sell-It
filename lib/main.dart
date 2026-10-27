@@ -28,7 +28,13 @@ import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_det
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_bloc.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:cell_it/l10n/app_localizations.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
+import 'package:cell_it/features/localization/data/shared_pref_locale_storage.dart';
+import 'package:cell_it/features/localization/presentation/bloc/locale_bloc.dart';
+import 'package:cell_it/features/localization/presentation/bloc/locale_event.dart';
+import 'package:cell_it/features/localization/presentation/bloc/locale_state.dart';
 
 import 'package:cell_it/core/services/notification_service.dart';
 import 'package:cell_it/core/services/deep_link_service.dart';
@@ -57,6 +63,10 @@ void main() async {
   await NotificationService().init();
 
   await SharedPref.instance.init();
+  await initializeDateFormatting();
+  // Apply the saved language before the first frame so nothing flashes in
+  // the wrong language.
+  AppLocale.current = Locale(SharedPref.instance.getLanguageCode() ?? 'en');
   await TokenManager.instance.init();
   await LocationService.resetToDefaultLocation();
 
@@ -67,7 +77,7 @@ void main() async {
   NetworkApiServices.onSessionExpired = () {
     final context = navigatorKey.currentContext;
     if (context == null) return;
-    AppSnackBar.showError(context, 'Session expired. Please log in again.');
+    AppSnackBar.showError(context, AppLocale.tr.sessionExpired);
     LogoutHelper.logout(context);
   };
 
@@ -90,6 +100,11 @@ class MyApp extends StatelessWidget {
       builder: (context, child) {
         return MultiBlocProvider(
           providers: [
+            BlocProvider(
+              create: (_) =>
+                  LocaleBloc(storage: SharedPrefLocaleStorage())
+                    ..add(const LoadSavedLocale()),
+            ),
             BlocProvider(
               create: (_) => di.sl<FavoriteBloc>()..add(const LoadFavorites()),
             ),
@@ -117,34 +132,37 @@ class MyApp extends StatelessWidget {
               create: (_) => EditAdBloc(repository: MyAdsRepository()),
             ),
           ],
-          child: MaterialApp(
-            navigatorKey: navigatorKey,
-            navigatorObservers: [routeObserver],
-            title: 'Sell It',
-            debugShowCheckedModeBanner: false,
-            theme: ThemeData(
-              colorScheme: ColorScheme.fromSeed(
-                seedColor: const Color(0xFF007BFF),
+          child: BlocBuilder<LocaleBloc, LocaleState>(
+            builder: (context, localeState) => MaterialApp(
+              navigatorKey: navigatorKey,
+              navigatorObservers: [routeObserver],
+              onGenerateTitle: (context) => context.l10n.appTitle,
+              debugShowCheckedModeBanner: false,
+              theme: ThemeData(
+                colorScheme: ColorScheme.fromSeed(
+                  seedColor: const Color(0xFF007BFF),
+                ),
+                useMaterial3: true,
               ),
-              useMaterial3: true,
+              builder: (context, child) {
+                return GestureDetector(
+                  onTap: () {
+                    FocusManager.instance.primaryFocus?.unfocus();
+                  },
+                  child: child!,
+                );
+              },
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              locale: localeState.locale,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: const SplashScreen(),
+              onGenerateRoute: Routes.generateRoute,
             ),
-            builder: (context, child) {
-              return GestureDetector(
-                onTap: () {
-                  FocusManager.instance.primaryFocus?.unfocus();
-                },
-                child: child!,
-              );
-            },
-            localizationsDelegates: const [
-              AppLocalizations.delegate,
-              GlobalMaterialLocalizations.delegate,
-              GlobalWidgetsLocalizations.delegate,
-              GlobalCupertinoLocalizations.delegate,
-            ],
-            supportedLocales: const [Locale('en', '')],
-            home: const SplashScreen(),
-            onGenerateRoute: Routes.generateRoute,
           ),
         );
       },

@@ -6,6 +6,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_details_bottom_bar.dart';
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_bloc.dart';
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_state.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FeedAdTabletActionButtons extends StatelessWidget {
   final VoidCallback onCallTapped;
@@ -34,7 +35,7 @@ class FeedAdTabletActionButtons extends StatelessWidget {
             ),
             icon: Icon(Icons.phone_outlined, color: Colors.white, size: 18.sp),
             label: Text(
-              'Show phone number',
+              context.l10n.showPhoneNumber,
               style: AppTextStyles.buttonText4.copyWith(
                 color: Colors.white,
                 fontSize: 14.sp,
@@ -66,7 +67,7 @@ class FeedAdTabletActionButtons extends StatelessWidget {
                         size: 18.sp,
                       ),
                 label: Text(
-                  'Chat',
+                  context.l10n.chat,
                   style: AppTextStyles.buttonText4.copyWith(
                     color: Colors.white,
                     fontSize: 14.sp,

@@ -14,6 +14,7 @@ import 'package:cell_it/features/profile/presentation/bloc/address/address_bloc.
 import 'package:cell_it/features/profile/presentation/bloc/address/address_event.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
@@ -26,10 +27,10 @@ class AccountScreen extends StatelessWidget {
     await TokenManager.instance.clearToken();
     await SharedPref.instance.clearAuth();
     if (context.mounted) {
-      Navigator.of(context, rootNavigator: true).pushNamedAndRemoveUntil(
-        RoutesName.login,
-        (route) => false,
-      );
+      Navigator.of(
+        context,
+        rootNavigator: true,
+      ).pushNamedAndRemoveUntil(RoutesName.login, (route) => false);
     }
   }
 
@@ -40,10 +41,10 @@ class AccountScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Account', style: AppTextStyles.bodyMedium10),
+          Text(context.l10n.account, style: AppTextStyles.bodyMedium10),
           SizedBox(height: 8.sp),
           Text(
-            'Profile and settings will appear here.',
+            context.l10n.profileSettingsPlaceholder,
             style: AppTextStyles.description,
           ),
           SizedBox(height: 28.sp),
@@ -59,7 +60,7 @@ class AccountScreen extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   ButtonComponent(
-                    text: 'Logout',
+                    text: context.l10n.logout,
                     showIconLeft: false,
                     showIcon: false,
                     backgroundColor: AppColors.redColor,

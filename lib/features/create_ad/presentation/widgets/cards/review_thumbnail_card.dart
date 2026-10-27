@@ -5,6 +5,7 @@ import 'package:dotted_border/dotted_border.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_card.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_section_label.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// Card for previewing, uploading, and editing the ad's thumbnail image.
 class ReviewThumbnailCard extends StatelessWidget {
@@ -32,7 +33,7 @@ class ReviewThumbnailCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const ReviewSectionLabel('THUMBNAIL IMAGE'),
+          ReviewSectionLabel(context.l10n.thumbnailImageSection),
           SizedBox(height: 10.sp),
           if (hasThumbnail)
             Stack(
@@ -53,12 +54,11 @@ class ReviewThumbnailCard extends StatelessWidget {
                       child: Container(
                         color: Colors.black.withValues(alpha: 0.3),
                         alignment: Alignment.center,
-                        child:
-                            isUploading
-                                ? const CircularProgressIndicator(
-                                  color: Colors.white,
-                                )
-                                : null,
+                        child: isUploading
+                            ? const CircularProgressIndicator(
+                                color: Colors.white,
+                              )
+                            : null,
                       ),
                     ),
                   ),
@@ -117,11 +117,15 @@ class ReviewThumbnailCard extends StatelessWidget {
                           color: AppColors.stepperTextColor,
                           shape: BoxShape.circle,
                         ),
-                        child: Icon(Icons.add, color: Colors.white, size: 30.sp),
+                        child: Icon(
+                          Icons.add,
+                          color: Colors.white,
+                          size: 30.sp,
+                        ),
                       ),
                       SizedBox(height: 10.sp),
                       Text(
-                        'Add Thumbnail Image',
+                        context.l10n.addThumbnailImage,
                         style: TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           color: AppColors.stepperTextColor,

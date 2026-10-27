@@ -6,6 +6,7 @@ import 'package:cell_it/features/profile/presentation/screens/payment_success_sc
 import 'package:cell_it/features/profile/presentation/screens/payment_failed_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class WebPaymentCard extends StatelessWidget {
   const WebPaymentCard({super.key});
@@ -33,7 +34,7 @@ class WebPaymentCard extends StatelessWidget {
                 Icon(Icons.check, color: AppColors.whiteColor, size: 14.sp),
                 SizedBox(width: 5.sp),
                 Text(
-                  'RECOMMENDED · SAVE 20%',
+                  context.l10n.recommendedSave20,
                   style: AppTextStyles.bodyMedium15.copyWith(
                     fontSize: 11.sp,
                     color: AppColors.whiteColor,
@@ -49,14 +50,14 @@ class WebPaymentCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Pay via website',
+                  context.l10n.payViaWebsite,
                   style: AppTextStyles.title8.copyWith(
                     color: AppColors.blackColor,
                   ),
                 ),
                 SizedBox(height: 5.sp),
                 Text(
-                  'Complete your payment on our secure web page — no extra charges.',
+                  context.l10n.payViaWebsiteBody,
                   style: AppTextStyles.profileSubtitle.copyWith(
                     fontSize: 12.sp,
                     color: AppColors.profileSubtitleColor,
@@ -118,7 +119,7 @@ class WebPaymentCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(20.r),
                       ),
                       child: Text(
-                        'No extra fees',
+                        context.l10n.noExtraFees,
                         style: AppTextStyles.bodyMedium15.copyWith(
                           fontSize: 11.sp,
                           color: AppColors.greenColor,
@@ -151,7 +152,7 @@ class WebPaymentCard extends StatelessWidget {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          'Open Payment Page',
+                          context.l10n.openPaymentPage,
                           style: AppTextStyles.bodyMedium15.copyWith(
                             color: AppColors.whiteColor,
                           ),
@@ -177,7 +178,7 @@ class WebPaymentCard extends StatelessWidget {
                     ),
                     SizedBox(width: 4.sp),
                     Text(
-                      'Opens in your browser · SSL encrypted',
+                      context.l10n.opensInBrowser,
                       style: AppTextStyles.profileSubtitle.copyWith(
                         fontSize: 11.sp,
                         color: AppColors.blackColor,
@@ -212,7 +213,7 @@ class InAppPaymentCard extends StatelessWidget {
           Row(
             children: [
               Text(
-                'Pay In-App',
+                context.l10n.payInApp,
                 style: AppTextStyles.profileTitle.copyWith(
                   fontSize: 16.sp,
                   fontWeight: FontWeight.w700,
@@ -221,13 +222,18 @@ class InAppPaymentCard extends StatelessWidget {
               ),
               const Spacer(),
               Container(
-                padding: EdgeInsets.symmetric(horizontal: 10.sp, vertical: 4.sp),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 10.sp,
+                  vertical: 4.sp,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.paymentBorderColor,
                   borderRadius: BorderRadius.circular(20.r),
                 ),
                 child: Text(
-                  Platform.isAndroid ? '+20% GOOGLE FEE' : '+20% APPLE FEE',
+                  Platform.isAndroid
+                      ? context.l10n.googleFee
+                      : context.l10n.appleFee,
                   style: AppTextStyles.title9.copyWith(
                     fontSize: 10.sp,
                     color: AppColors.blackColor,
@@ -239,8 +245,8 @@ class InAppPaymentCard extends StatelessWidget {
           SizedBox(height: 8.sp),
           Text(
             Platform.isAndroid
-                ? 'Google requires a 20% fee on all in-app purchases - this is added to your total'
-                : 'Apple requires a 20% fee on all in-app purchases - this is added to your total',
+                ? context.l10n.googleFeeNote
+                : context.l10n.appleFeeNote,
             style: AppTextStyles.profileSubtitle.copyWith(fontSize: 12.sp),
           ),
           SizedBox(height: 13.sp),
@@ -256,7 +262,7 @@ class InAppPaymentCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Base Price',
+                      context.l10n.basePrice,
                       style: AppTextStyles.profileSubtitle.copyWith(
                         fontSize: 12.sp,
                         color: AppColors.blackColor,
@@ -277,8 +283,8 @@ class InAppPaymentCard extends StatelessWidget {
                   children: [
                     Text(
                       Platform.isAndroid
-                          ? 'Google service fee (20%)'
-                          : 'Apple service fee (20%)',
+                          ? context.l10n.googleServiceFee
+                          : context.l10n.appleServiceFee,
                       style: AppTextStyles.profileSubtitle.copyWith(
                         fontSize: 12.sp,
                         color: AppColors.blackColor,
@@ -298,7 +304,7 @@ class InAppPaymentCard extends StatelessWidget {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Total',
+                      context.l10n.total,
                       style: AppTextStyles.title8.copyWith(
                         fontSize: 13.sp,
                         color: AppColors.blackColor,
@@ -353,7 +359,7 @@ class InAppPaymentCard extends StatelessWidget {
                       : Icon(Icons.apple, color: Colors.white, size: 20.sp),
                   SizedBox(width: 8.sp),
                   Text(
-                    'Pay PKR 658', // As seen in screenshot
+                    context.l10n.payAmount('PKR 658'), // As seen in screenshot
                     style: AppTextStyles.bodyMedium15.copyWith(
                       color: Platform.isAndroid
                           ? Colors.black
@@ -372,8 +378,8 @@ class InAppPaymentCard extends StatelessWidget {
               SizedBox(width: 4.sp),
               Text(
                 Platform.isAndroid
-                    ? 'Processed securely by Google Play'
-                    : 'Processed securely by Apple',
+                    ? context.l10n.processedByGoogle
+                    : context.l10n.processedByApple,
                 style: AppTextStyles.profileSubtitle.copyWith(
                   fontSize: 11.sp,
                   color: AppColors.subtitleTextColor,

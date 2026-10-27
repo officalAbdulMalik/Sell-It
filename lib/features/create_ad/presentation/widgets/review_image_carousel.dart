@@ -5,6 +5,7 @@ import 'package:cell_it/core/services/image_upload_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ReviewImageCarousel extends StatefulWidget {
   /// Initial network URLs coming from the AI analysis.
@@ -63,15 +64,23 @@ class _ReviewImageCarouselState extends State<ReviewImageCarousel> {
     if (picked.name.contains('.')) {
       ext = picked.name.split('.').last.toLowerCase();
     }
-    
+
     // Check extension only if it exists, since ImagePicker already restricts to images.
     // Allow HEIC/HEIF which are common on modern devices.
-    if (ext != null && !['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'heic', 'heif'].contains(ext)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Invalid file format. Only image files are supported.'),
-        ),
-      );
+    if (ext != null &&
+        ![
+          'jpg',
+          'jpeg',
+          'png',
+          'gif',
+          'webp',
+          'bmp',
+          'heic',
+          'heif',
+        ].contains(ext)) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.l10n.invalidImageFormat)));
       return;
     }
 
@@ -89,9 +98,9 @@ class _ReviewImageCarouselState extends State<ReviewImageCarousel> {
     } catch (e) {
       if (!mounted) return;
       setState(() => slot.failed = true);
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Upload failed: ${e.toString()}')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(context.l10n.uploadFailed(e.toString()))),
+      );
     }
 
     _notifyParent();
@@ -110,8 +119,6 @@ class _ReviewImageCarouselState extends State<ReviewImageCarousel> {
 
   @override
   Widget build(BuildContext context) {
-    
-
     return SizedBox(
       height: 120.sp,
       child: ListView.builder(

@@ -4,6 +4,7 @@ import 'package:cell_it/features/search/presentation/bloc/search_event.dart';
 import 'package:cell_it/features/search/presentation/bloc/search_state.dart';
 import 'package:cell_it/features/search/data/repository/search_repository.dart';
 import 'package:cell_it/features/search/data/models/recent_search_model.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class SearchBloc extends Bloc<SearchEvent, SearchState> {
   final SearchRepository repository;
@@ -104,9 +105,12 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     }
 
     // Save the recent search query to the server in background without blocking UI
-    repository.saveRecentSearch(_currentQuery).then((_) async {
-      _recentSearches = await repository.getRecentSearches();
-    }).catchError((_) {});
+    repository
+        .saveRecentSearch(_currentQuery)
+        .then((_) async {
+          _recentSearches = await repository.getRecentSearches();
+        })
+        .catchError((_) {});
 
     _currentPage = 1;
     emit(SearchLoading());
@@ -120,24 +124,25 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
     _isSubmitted = true;
     _searchSessionId++;
 
-    if (event.sortOption == 'nearest' && (_currentFilters['lat'] == null || _currentFilters['lng'] == null)) {
+    if (event.sortOption == 'nearest' &&
+        (_currentFilters['lat'] == null || _currentFilters['lng'] == null)) {
       emit(SearchLoading());
       try {
         bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
         if (!serviceEnabled) {
-          emit(const SearchError('Location services are disabled. Cannot sort by nearest.'));
+          emit(SearchError(AppLocale.tr.locationServicesDisabledSort));
           return;
         }
         LocationPermission permission = await Geolocator.checkPermission();
         if (permission == LocationPermission.denied) {
           permission = await Geolocator.requestPermission();
           if (permission == LocationPermission.denied) {
-            emit(const SearchError('Location permissions are denied. Cannot sort by nearest.'));
+            emit(SearchError(AppLocale.tr.locationPermsDeniedSort));
             return;
           }
         }
         if (permission == LocationPermission.deniedForever) {
-          emit(const SearchError('Location permissions are permanently denied. Cannot sort by nearest.'));
+          emit(SearchError(AppLocale.tr.locationPermsPermDeniedSort));
           return;
         }
         Position position = await Geolocator.getCurrentPosition(
@@ -149,7 +154,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
         _currentFilters['lat'] = position.latitude;
         _currentFilters['lng'] = position.longitude;
       } catch (e) {
-        emit(SearchError('Failed to get location: $e'));
+        emit(SearchError(AppLocale.tr.failedToGetLocation('$e')));
         return;
       }
     }
@@ -298,7 +303,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
           );
         }
       } else {
-        emit(const SearchError("Failed to load search results"));
+        emit(SearchError(AppLocale.tr.failedToLoadSearchResults));
       }
     } catch (e) {
       emit(SearchError(e.toString()));

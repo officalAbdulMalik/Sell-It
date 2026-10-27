@@ -32,7 +32,12 @@ class CustomTabletStepHeader extends StatelessWidget {
             child: GestureDetector(
               onTap: onBackPressed ?? () => Navigator.pop(context),
               behavior: HitTestBehavior.opaque,
-              child: Image.asset(AppImages.arrowleft, height: 30.sp, width: 30.sp),
+              child: Image.asset(
+                AppImages.arrowleft,
+                matchTextDirection: true,
+                height: 30.sp,
+                width: 30.sp,
+              ),
             ),
           ),
           Text(

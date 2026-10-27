@@ -1,3 +1,5 @@
+import 'package:cell_it/core/localization/app_locale.dart';
+
 class ServerException implements Exception {
   final String message;
   ServerException(this.message);
@@ -23,5 +25,5 @@ class MediaProcessingCancelledException implements Exception {
   const MediaProcessingCancelledException();
 
   @override
-  String toString() => 'Media processing was cancelled.';
+  String toString() => AppLocale.tr.mediaProcessingCancelled;
 }

@@ -2,7 +2,9 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/features/profile/presentation/widgets/tablet/tablet_right_header.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:cell_it/core/utils/notification_setting_l10n.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletNotificationSettingsCard extends StatefulWidget {
   final VoidCallback? onBack;
@@ -32,8 +34,8 @@ class _TabletNotificationSettingsCardState
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TabletRightHeader(
-          title: 'Notifications Settings',
-          subtitle: 'Manage what notifications you receive',
+          title: context.l10n.notificationsSettingsTitle,
+          subtitle: context.l10n.manageNotifications,
           onBack: widget.onBack,
         ),
         SizedBox(height: 24.sp),
@@ -47,7 +49,7 @@ class _TabletNotificationSettingsCardState
             children: _notificationSettings.entries.map((entry) {
               return ListTile(
                 title: Text(
-                  entry.key,
+                  notificationSettingLabel(context.l10n, entry.key),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 14.sp,

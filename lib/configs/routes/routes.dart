@@ -13,6 +13,7 @@ import '../../features/auth/presentation/bloc/signup_bloc.dart';
 import '../../features/navigation/presentation/pages/main_navigation_screen.dart';
 import '../../features/search/presentation/pages/search_screen.dart';
 import '../../features/search/presentation/pages/filter_screen.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class Routes {
   static Route<dynamic> generateRoute(RouteSettings settings) {
@@ -76,15 +77,16 @@ class Routes {
         final homeArgs = settings.arguments as Map<String, dynamic>? ?? {};
         final initialIndex = homeArgs['initialIndex'] as int? ?? 0;
         return MaterialPageRoute(
-          builder: (context) => MainNavigationScreen(initialIndex: initialIndex),
+          builder: (context) =>
+              MainNavigationScreen(initialIndex: initialIndex),
           settings: settings,
         );
       case RoutesName.onboarding:
         return MaterialPageRoute(
-          builder: (context) => const Scaffold(
+          builder: (context) => Scaffold(
             body: Center(
               child: Text(
-                'Onboarding Screen (Coming Soon)',
+                context.l10n.onboardingComingSoon,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ),
@@ -93,10 +95,10 @@ class Routes {
         );
       case RoutesName.profile:
         return MaterialPageRoute(
-          builder: (context) => const Scaffold(
+          builder: (context) => Scaffold(
             body: Center(
               child: Text(
-                'Profile Screen (Coming Soon)',
+                context.l10n.profileComingSoon,
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
             ),
@@ -115,9 +117,8 @@ class Routes {
         );
       default:
         return MaterialPageRoute(
-          builder: (context) => const Scaffold(
-            body: Center(child: Text('Route not found')),
-          ),
+          builder: (context) =>
+              Scaffold(body: Center(child: Text(context.l10n.routeNotFound))),
           settings: settings,
         );
     }

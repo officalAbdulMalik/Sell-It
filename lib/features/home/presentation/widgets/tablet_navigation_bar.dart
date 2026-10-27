@@ -3,6 +3,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletNavigationBar extends StatelessWidget {
   final VoidCallback onHomeTap;
@@ -26,7 +27,7 @@ class TabletNavigationBar extends StatelessWidget {
       children: [
         // Home
         _buildNavItem(
-          label: 'Home',
+          label: context.l10n.home,
           imagePath: AppImages.homeicon,
           isActive: activeIndex == 0,
           onTap: onHomeTap,
@@ -34,7 +35,7 @@ class TabletNavigationBar extends StatelessWidget {
         SizedBox(width: 12.sp),
         // Chat
         _buildNavItem(
-          label: 'Chat',
+          label: context.l10n.chat,
           imagePath: AppImages.chatIcon,
           isActive: activeIndex == 1,
           onTap: onChatTap,
@@ -42,7 +43,7 @@ class TabletNavigationBar extends StatelessWidget {
         SizedBox(width: 12.sp),
         // My Ads
         _buildNavItem(
-          label: 'My Ads',
+          label: context.l10n.myAds,
           imagePath: AppImages.adsIcon,
           activeImagePath: AppImages.selectmyads,
           color: Colors.transparent,
@@ -66,7 +67,7 @@ class TabletNavigationBar extends StatelessWidget {
                 Icon(Icons.add, color: AppColors.whiteColor, size: 16.sp),
                 SizedBox(width: 4.sp),
                 Text(
-                  'Sell',
+                  context.l10n.sell,
                   style: AppTextStyles.bodyMedium10.copyWith(
                     color: AppColors.whiteColor,
                     fontWeight: FontWeight.w600,

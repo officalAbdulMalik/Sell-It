@@ -9,6 +9,7 @@ import 'package:cell_it/features/create_ad/presentation/widgets/app_video_player
 import 'package:cell_it/features/create_ad/presentation/widgets/create_listing_continue_button.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/media_processing_bar.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletCreateListingView extends StatelessWidget {
   final int currentStep;
@@ -44,7 +45,7 @@ class TabletCreateListingView extends StatelessWidget {
         child: Column(
           children: [
             CustomTabletStepHeader(
-              title: 'Create Listing',
+              title: context.l10n.createListing,
               currentStep: currentStep,
               totalSteps: totalSteps,
             ),
@@ -133,7 +134,7 @@ class TabletCreateListingView extends StatelessWidget {
                                       ),
                                       SizedBox(height: 18.sp),
                                       Text(
-                                        'Drag & drop your video here',
+                                        context.l10n.dragDropVideo,
                                         style: AppTextStyles.title1.copyWith(
                                           fontSize: 18.sp,
                                           fontWeight: FontWeight.w700,
@@ -142,7 +143,7 @@ class TabletCreateListingView extends StatelessWidget {
                                       ),
                                       SizedBox(height: 12.sp),
                                       Text(
-                                        'Add one video up to 60 seconds and up to 10 photos—\nyou can select multiple files at once',
+                                        context.l10n.addVideoPhotosHint,
                                         textAlign: TextAlign.center,
                                         style: AppTextStyles.bodyMedium17
                                             .copyWith(
@@ -153,10 +154,9 @@ class TabletCreateListingView extends StatelessWidget {
                                       ),
                                       SizedBox(height: 20.sp),
                                       ElevatedButton(
-                                        onPressed:
-                                            isProcessing
-                                                ? null
-                                                : onPickFromLibrary,
+                                        onPressed: isProcessing
+                                            ? null
+                                            : onPickFromLibrary,
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor:
                                               AppColors.stepperTextColor,
@@ -172,7 +172,7 @@ class TabletCreateListingView extends StatelessWidget {
                                           elevation: 0,
                                         ),
                                         child: Text(
-                                          'Browse files',
+                                          context.l10n.browseFiles,
                                           style: AppTextStyles.buttonText4
                                               .copyWith(
                                                 color: Colors.white,
@@ -209,7 +209,7 @@ class TabletCreateListingView extends StatelessWidget {
                                       horizontal: 16.sp,
                                     ),
                                     child: Text(
-                                      'OR',
+                                      context.l10n.orDivider,
                                       style: AppTextStyles.bodyMedium18
                                           .copyWith(
                                             fontSize: 13.sp,
@@ -235,7 +235,7 @@ class TabletCreateListingView extends StatelessWidget {
                                   size: 20.sp,
                                 ),
                                 label: Text(
-                                  'Record with webcam',
+                                  context.l10n.recordWithWebcam,
                                   style: AppTextStyles.buttonText4.copyWith(
                                     color: AppColors.black17191F,
                                     fontSize: 14.sp,
@@ -270,8 +270,8 @@ class TabletCreateListingView extends StatelessWidget {
                                 ),
 
                               if (uploadState is ListingUploadSigning)
-                                const MediaProcessingBar(
-                                  label: 'Preparing secure upload',
+                                MediaProcessingBar(
+                                  label: context.l10n.preparingSecureUpload,
                                   percent: 10,
                                 ),
                               if (uploadState is ListingUploadInProgress)

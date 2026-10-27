@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'my_ad_detail_event.dart';
 import 'my_ad_detail_state.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MyAdDetailBloc extends Bloc<MyAdDetailEvent, MyAdDetailState> {
   final MyAdsRepository repository;
@@ -28,7 +29,7 @@ class MyAdDetailBloc extends Bloc<MyAdDetailEvent, MyAdDetailState> {
               response.weeklyData.isNotEmpty)) {
         emit(MyAdDetailLoaded(detail: response));
       } else {
-        emit(const MyAdDetailError(message: 'Failed to fetch ad details.'));
+        emit(MyAdDetailError(message: AppLocale.tr.failedToFetchAdDetails));
       }
     } catch (e) {
       emit(MyAdDetailError(message: e.toString()));
@@ -65,17 +66,19 @@ class MyAdDetailBloc extends Bloc<MyAdDetailEvent, MyAdDetailState> {
       final response = await repository.markAdSold(event.adId);
       if (_isSuccessfulResponse(response)) {
         final message = (response is Map)
-            ? (response['message'] ?? response['msg'] ?? 'Ad marked as sold')
-            : 'Ad marked as sold';
+            ? (response['message'] ??
+                  response['msg'] ??
+                  AppLocale.tr.adMarkedSold)
+            : AppLocale.tr.adMarkedSold;
         emit(MyAdDetailActionSuccess(message.toString(), isSold: true));
         add(FetchMyAdDetail(event.adId)); // refresh data
       } else {
         final errorMsg = (response is Map)
             ? (response['message'] ??
-                response['msg'] ??
-                response['error'] ??
-                'Failed to mark ad as sold')
-            : 'Failed to mark ad as sold';
+                  response['msg'] ??
+                  response['error'] ??
+                  AppLocale.tr.failedToMarkSold)
+            : AppLocale.tr.failedToMarkSold;
         emit(MyAdDetailActionError(errorMsg.toString()));
       }
     } catch (e) {
@@ -92,17 +95,17 @@ class MyAdDetailBloc extends Bloc<MyAdDetailEvent, MyAdDetailState> {
       final response = await repository.pauseAd(event.adId);
       if (_isSuccessfulResponse(response)) {
         final message = (response is Map)
-            ? (response['message'] ?? response['msg'] ?? 'Ad paused')
-            : 'Ad paused';
+            ? (response['message'] ?? response['msg'] ?? AppLocale.tr.adPaused)
+            : AppLocale.tr.adPaused;
         emit(MyAdDetailActionSuccess(message.toString(), isPaused: true));
         add(FetchMyAdDetail(event.adId));
       } else {
         final errorMsg = (response is Map)
             ? (response['message'] ??
-                response['msg'] ??
-                response['error'] ??
-                'Failed to pause ad')
-            : 'Failed to pause ad';
+                  response['msg'] ??
+                  response['error'] ??
+                  AppLocale.tr.failedToPauseAd)
+            : AppLocale.tr.failedToPauseAd;
         emit(MyAdDetailActionError(errorMsg.toString()));
       }
     } catch (e) {
@@ -119,17 +122,19 @@ class MyAdDetailBloc extends Bloc<MyAdDetailEvent, MyAdDetailState> {
       final response = await repository.reactivateAd(event.adId);
       if (_isSuccessfulResponse(response)) {
         final message = (response is Map)
-            ? (response['message'] ?? response['msg'] ?? 'Ad reactivated')
-            : 'Ad reactivated';
+            ? (response['message'] ??
+                  response['msg'] ??
+                  AppLocale.tr.adReactivated)
+            : AppLocale.tr.adReactivated;
         emit(MyAdDetailActionSuccess(message.toString(), isReactivated: true));
         add(FetchMyAdDetail(event.adId));
       } else {
         final errorMsg = (response is Map)
             ? (response['message'] ??
-                response['msg'] ??
-                response['error'] ??
-                'Failed to reactivate ad')
-            : 'Failed to reactivate ad';
+                  response['msg'] ??
+                  response['error'] ??
+                  AppLocale.tr.failedToReactivateAd)
+            : AppLocale.tr.failedToReactivateAd;
         emit(MyAdDetailActionError(errorMsg.toString()));
       }
     } catch (e) {
@@ -146,16 +151,16 @@ class MyAdDetailBloc extends Bloc<MyAdDetailEvent, MyAdDetailState> {
       final response = await repository.deleteAd(event.adId);
       if (_isSuccessfulResponse(response)) {
         final message = (response is Map)
-            ? (response['message'] ?? response['msg'] ?? 'Ad deleted')
-            : 'Ad deleted';
+            ? (response['message'] ?? response['msg'] ?? AppLocale.tr.adDeleted)
+            : AppLocale.tr.adDeleted;
         emit(MyAdDetailActionSuccess(message.toString(), isDeleted: true));
       } else {
         final errorMsg = (response is Map)
             ? (response['message'] ??
-                response['msg'] ??
-                response['error'] ??
-                'Failed to delete ad')
-            : 'Failed to delete ad';
+                  response['msg'] ??
+                  response['error'] ??
+                  AppLocale.tr.failedToDeleteAd)
+            : AppLocale.tr.failedToDeleteAd;
         emit(MyAdDetailActionError(errorMsg.toString()));
       }
     } catch (e) {

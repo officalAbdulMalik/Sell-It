@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class DatePickerBottomSheet {
   static void show({
@@ -33,7 +34,7 @@ class DatePickerBottomSheet {
                     Navigator.pop(context);
                   },
                   child: Text(
-                    'Done',
+                    context.l10n.done,
                     style: TextStyle(
                       color: const Color(0xFF4C6FFF),
                       fontSize: 16.sp,

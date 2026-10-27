@@ -2,6 +2,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// Confirmation dialog shown when the user attempts to exit the ad creation flow.
 class DiscardAdDialog extends StatelessWidget {
@@ -72,7 +73,7 @@ class DiscardAdDialog extends StatelessWidget {
 
             // ── Title ────────────────────────────────────────────────────────
             Text(
-              'Are you sure you want to discard this new ad you are creating?',
+              context.l10n.discardAdConfirm,
               textAlign: TextAlign.center,
               style: AppTextStyles.headerText.copyWith(
                 fontSize: 16.sp,
@@ -86,7 +87,7 @@ class DiscardAdDialog extends StatelessWidget {
 
             // ── Subtitle ─────────────────────────────────────────────────────
             Text(
-              "You'll lose everything you've added to this ad so far.",
+              context.l10n.loseEverythingAdded,
               textAlign: TextAlign.center,
               style: AppTextStyles.descriptions.copyWith(
                 fontSize: 12.sp,
@@ -112,7 +113,7 @@ class DiscardAdDialog extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'Yes',
+                  context.l10n.yes,
                   style: AppTextStyles.buttonText.copyWith(
                     color: Colors.white,
                     fontSize: 15.sp,
@@ -139,7 +140,7 @@ class DiscardAdDialog extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'No',
+                  context.l10n.noBtn,
                   style: AppTextStyles.buttonText.copyWith(
                     color: redColor,
                     fontSize: 15.sp,

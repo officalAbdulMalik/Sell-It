@@ -5,6 +5,7 @@ import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 import 'dart:convert';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// Reusable service to upload a single image file to the backend.
 ///
@@ -24,7 +25,7 @@ class ImageUploadService {
 
     String mimeType = 'image/jpeg';
     String finalFilename = filename ?? imageFile.path.split('/').last;
-    
+
     // Ensure the filename has an extension so the backend doesn't reject it
     if (!finalFilename.contains('.')) {
       finalFilename += '.jpg';
@@ -60,7 +61,7 @@ class ImageUploadService {
         json['success'] == true) {
       final url = json['url'] as String?;
       if (url == null || url.isEmpty) {
-        throw Exception('Server returned no URL.');
+        throw Exception(AppLocale.tr.serverReturnedNoUrl);
       }
       return url;
     }

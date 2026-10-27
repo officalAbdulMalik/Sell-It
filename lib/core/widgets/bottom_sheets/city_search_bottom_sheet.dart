@@ -5,6 +5,8 @@ import 'package:cell_it/features/home/presentation/widgets/custom_search_text_fi
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
+
 class CitySearchBottomSheet extends StatefulWidget {
   final ValueChanged<String> onCitySelected;
 
@@ -55,6 +57,7 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
                 child: IconButton(
                   icon: Image.asset(
                     AppImages.arrowleft,
+                    matchTextDirection: true,
                     width: 24.sp,
                     height: 24.sp,
                   ),
@@ -62,7 +65,7 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
                 ),
               ),
               Text(
-                'City/Area',
+                context.l10n.cityAreaLabel,
                 style: AppTextStyles.labelText1.copyWith(
                   color: AppColors.blackTextColor,
                   fontWeight: FontWeight.w500,
@@ -96,11 +99,11 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
                 ),
               ),
               title: Text(
-                'Use my current location',
+                context.l10n.useMyCurrentLocation,
                 style: AppTextStyles.labelText,
               ),
               subtitle: Text(
-                'Detected: Brooklyn, New York',
+                context.l10n.detectedBrooklyn,
                 style: AppTextStyles.descriptions,
               ),
               trailing: Icon(
@@ -116,7 +119,10 @@ class _CitySearchBottomSheetState extends State<CitySearchBottomSheet> {
           SizedBox(height: 24.sp),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16.0),
-            child: Text('RESULTS', style: AppTextStyles.descriptions),
+            child: Text(
+              context.l10n.resultsHeader,
+              style: AppTextStyles.descriptions,
+            ),
           ),
           SizedBox(height: 16.sp),
           Expanded(

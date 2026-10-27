@@ -1,3 +1,5 @@
+import 'package:cell_it/core/localization/app_locale.dart';
+
 class HomeProductData {
   final String id;
   final String title;
@@ -32,6 +34,6 @@ class HomeProductData {
     }
     if (location.isNotEmpty) return location;
     if (address.isNotEmpty) return address;
-    return 'Pakistan';
+    return AppLocale.tr.pakistan;
   }
 }

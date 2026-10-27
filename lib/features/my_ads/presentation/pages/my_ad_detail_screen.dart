@@ -10,8 +10,9 @@ import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_det
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_event.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/my_ad_detail/my_ad_detail_state.dart';
 import 'package:cell_it/features/my_ads/presentation/pages/edit_ad_screen.dart';
-import 'package:cell_it/features/my_ads/presentation/pages/promote_ad_screen.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ads_barrel.dart';
+import 'package:intl/intl.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MyAdDetailScreen extends StatefulWidget {
   final MyAdModel ad;
@@ -62,21 +63,18 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
     }
   }
 
-  Future<void> _onPromote(BuildContext context, MyAdModel ad) async {
-    VideoPlayerWidget.pauseAll();
-    await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (_) => PromoteAdScreen(ad: ad)),
-    );
-    VideoPlayerWidget.resumeAll();
-  }
+  // Promote screen is static for now — no navigation.
+  void _onPromote(BuildContext context, MyAdModel ad) {}
 
   void _onShare(BuildContext context, MyAdModel ad) {
     ShareHelper.shareAd(
       context: context,
       imageUrl: ad.imageUrl,
-      text:
-          'Check out this amazing product: ${ad.title} for ${ad.price} on Sell It!\n\nTap the link below to view it in the app:\nhttps://cell-it-7ba63.web.app/ad/${ad.id}',
+      text: context.l10n.shareProductText(
+        ad.title,
+        '${ad.price}',
+        'https://cell-it-7ba63.web.app/ad/${ad.id}',
+      ),
     );
   }
 
@@ -85,8 +83,8 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
     showDialog(
       context: context,
       builder: (dialogContext) => ActionConfirmationDialog(
-        title: 'Delete Ad',
-        subtitle: 'Are you sure you want to delete this\nAd?',
+        title: context.l10n.deleteAd,
+        subtitle: context.l10n.deleteAdConfirm,
         isDestructive: true,
         onYes: () {
           detailBloc.add(DeleteAdEvent(adId));
@@ -96,26 +94,12 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
   }
 
   String _formatDate(String? isoString) {
-    if (isoString == null || isoString.isEmpty) return 'Jan 2022';
+    if (isoString == null || isoString.isEmpty)
+      return DateFormat('MMM yyyy').format(DateTime(2022));
     try {
-      final date = DateTime.parse(isoString);
-      const months = [
-        'Jan',
-        'Feb',
-        'Mar',
-        'Apr',
-        'May',
-        'Jun',
-        'Jul',
-        'Aug',
-        'Sep',
-        'Oct',
-        'Nov',
-        'Dec',
-      ];
-      return '${months[date.month - 1]} ${date.year}';
+      return DateFormat('MMM yyyy').format(DateTime.parse(isoString));
     } catch (_) {
-      return 'Jan 2022';
+      return DateFormat('MMM yyyy').format(DateTime(2022));
     }
   }
 
@@ -127,7 +111,9 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
     switch (index) {
       case 0:
         return AnalyticsTab(
-          key: ValueKey('analytics_${detailResponse != null ? detailResponse.weeklyData.length : "empty"}'),
+          key: ValueKey(
+            'analytics_${detailResponse != null ? detailResponse.weeklyData.length : "empty"}',
+          ),
           ad: ad,
           detailResponse: detailResponse,
         );
@@ -203,16 +189,16 @@ class _MyAdDetailScreenState extends State<MyAdDetailScreen>
                 state.message.toLowerCase().contains('pause')) {
               try {
                 context.read<MyAdsBloc>().add(
-                      UpdateAdStatusLocally(adId: ad.id, status: 'paused'),
-                    );
+                  UpdateAdStatusLocally(adId: ad.id, status: 'paused'),
+                );
                 context.read<MyAdsBloc>().add(GetMyAdsRequested());
               } catch (_) {}
             } else if (state.isReactivated ||
                 state.message.toLowerCase().contains('reactivat')) {
               try {
                 context.read<MyAdsBloc>().add(
-                      UpdateAdStatusLocally(adId: ad.id, status: 'active'),
-                    );
+                  UpdateAdStatusLocally(adId: ad.id, status: 'active'),
+                );
                 context.read<MyAdsBloc>().add(GetMyAdsRequested());
               } catch (_) {}
             }

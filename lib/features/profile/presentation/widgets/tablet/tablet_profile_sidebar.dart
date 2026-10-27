@@ -14,6 +14,7 @@ import 'package:cell_it/features/profile/presentation/widgets/tablet/profile_tab
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletProfileSidebar extends StatelessWidget {
   final ProfileTabletSection selectedSection;
@@ -46,7 +47,7 @@ class TabletProfileSidebar extends StatelessWidget {
               child: BlocBuilder<ProfileBloc, ProfileState>(
                 builder: (context, state) {
                   String? imageUrl;
-                  String name = 'User';
+                  String name = context.l10n.user;
                   String email = 'user@example.com';
                   if (state is ProfileLoaded) {
                     imageUrl = state.profileData.profileImage;
@@ -104,10 +105,10 @@ class TabletProfileSidebar extends StatelessWidget {
                 children: [
                   ProfileItemWidget(
                     iconPath: AppImages.usercircle,
-                    title: 'Profile',
-                    subtitle: 'See how others view your profile',
-                    isSelected: selectedSection ==
-                            ProfileTabletSection.editProfile ||
+                    title: context.l10n.profile,
+                    subtitle: context.l10n.profileSeeOthersView,
+                    isSelected:
+                        selectedSection == ProfileTabletSection.editProfile ||
                         selectedSection == ProfileTabletSection.publicProfile,
                     onTap: () {
                       onSectionSelected(ProfileTabletSection.editProfile);
@@ -115,23 +116,21 @@ class TabletProfileSidebar extends StatelessWidget {
                   ),
                   ProfileItemWidget(
                     iconPath: AppImages.favourite,
-                    title: 'Favourite',
-                    subtitle: 'Manage your favourite items',
+                    title: context.l10n.favourite,
+                    subtitle: context.l10n.favouriteSubtitle,
                     isSelected:
                         selectedSection == ProfileTabletSection.favourite,
                     onTap: () {
-                      context
-                          .read<FavoriteBloc>()
-                          .add(const LoadFavorites());
+                      context.read<FavoriteBloc>().add(const LoadFavorites());
                       onSectionSelected(ProfileTabletSection.favourite);
                     },
                   ),
                   ProfileItemWidget(
                     iconPath: AppImages.mappin,
-                    title: 'Addresses',
-                    subtitle: 'Address and billing info',
-                    isSelected: selectedSection ==
-                            ProfileTabletSection.addresses ||
+                    title: context.l10n.addresses,
+                    subtitle: context.l10n.addressesSubtitle,
+                    isSelected:
+                        selectedSection == ProfileTabletSection.addresses ||
                         selectedSection == ProfileTabletSection.addAddress ||
                         selectedSection == ProfileTabletSection.editAddress,
                     onTap: () {
@@ -141,25 +140,22 @@ class TabletProfileSidebar extends StatelessWidget {
                   ),
                   ProfileItemWidget(
                     iconPath: AppImages.setting,
-                    title: 'Settings',
-                    subtitle: 'Privacy and manage account',
-                    isSelected: selectedSection ==
-                            ProfileTabletSection.settings ||
+                    title: context.l10n.settings,
+                    subtitle: context.l10n.settingsSubtitle,
+                    isSelected:
+                        selectedSection == ProfileTabletSection.settings ||
                         selectedSection ==
                             ProfileTabletSection.notificationSettings ||
-                        selectedSection ==
-                            ProfileTabletSection.manageAccount ||
-                        selectedSection ==
-                            ProfileTabletSection.changePassword,
+                        selectedSection == ProfileTabletSection.manageAccount ||
+                        selectedSection == ProfileTabletSection.changePassword,
                     onTap: () {
                       onSectionSelected(ProfileTabletSection.settings);
                     },
                   ),
                   ProfileItemWidget(
                     iconPath: AppImages.userheart,
-                    title: 'Feedback',
-                    subtitle:
-                        'Take a moment to let us know how we\'re doing',
+                    title: context.l10n.feedback,
+                    subtitle: context.l10n.feedbackSubtitleShort,
                     isSelected:
                         selectedSection == ProfileTabletSection.feedback,
                     onTap: () {
@@ -168,8 +164,8 @@ class TabletProfileSidebar extends StatelessWidget {
                   ),
                   ProfileItemWidget(
                     iconPath: AppImages.helpsupport,
-                    title: 'Help & Support',
-                    subtitle: 'Help center and legal terms',
+                    title: context.l10n.helpAndSupport,
+                    subtitle: context.l10n.helpSupportSubtitle,
                     showBottomBorder: false,
                     isSelected:
                         selectedSection == ProfileTabletSection.helpAndSupport,
@@ -196,14 +192,10 @@ class TabletProfileSidebar extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Image.asset(
-                      AppImages.logout,
-                      width: 22.sp,
-                      height: 22.sp,
-                    ),
+                    Image.asset(AppImages.logout, width: 22.sp, height: 22.sp),
                     SizedBox(width: 14.sp),
                     Text(
-                      'Logout',
+                      context.l10n.logout,
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         color: AppColors.redColor1,

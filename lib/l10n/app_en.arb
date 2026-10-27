@@ -69,7 +69,7 @@
   "account": "Account",
   "sell": "Sell",
   "adsLeft": "Ads left",
-  "increaseAdLimit": "Increase ad limit",
+  "increaseAdLimit": "Increase Ad Limit",
   "favourites": "Favourites",
   "paymentOptions": "Payment options",
   "addresses": "Addresses",
@@ -87,7 +87,7 @@
   "feedbackSubtitle": "Your opinion matters. Share your feedback to\nhelp us improve.",
   "shareExperienceHint": "Share your experience",
   "submit": "Submit",
-  "buyMoreAdsButton": "Buy 10 More Ads - $1000",
+  "buyMoreAdsButton": "Buy More Ads",
   "searchAd": "Search Ad",
   "noFavoritesYet": "No favorites yet",
   "payment": "Payment",
@@ -143,9 +143,7 @@
   "changePasswordSubtitle": "Set new unique password",
   "deleteAccountConfirmSubtitle": "Are you sure you want to delete your\naccount?",
   "currentPassword": "Current Password",
-  "newPassword": "New Password",
   "confirmPassword": "Confirm Password",
-  "passwordsDoNotMatch": "Passwords do not match",
   "passwordChangedSuccess": "Password changed successfully",
   "enterOldPassword": "Enter old password",
   "enterNewPassword": "Enter new password",
@@ -178,11 +176,23 @@
   "searchCity": "Search City",
   "useMyCurrentLocation": "Use my current location",
   "detectedLocation": "Detected: {city}",
-  "@detectedLocation": { "placeholders": { "city": { "type": "String" } } },
+  "@detectedLocation": {
+    "placeholders": {
+      "city": {
+        "type": "String"
+      }
+    }
+  },
   "recent": "RECENT",
   "popularCities": "POPULAR CITIES",
   "welcomeBackName": "Welcome back, {name}",
-  "@welcomeBackName": { "placeholders": { "name": { "type": "String" } } },
+  "@welcomeBackName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "startNow": "Start now",
   "advertiseYourCompany": "Advertise Your\nCompany\nOn Sell It",
   "categories": "Categories",
@@ -192,10 +202,22 @@
   "popularProducts": "Popular Products",
   "otherCategories": "Other Categories",
   "noProductsFoundFor": "No products found for \"{query}\"",
-  "@noProductsFoundFor": { "placeholders": { "query": { "type": "String" } } },
+  "@noProductsFoundFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
   "noProductsAvailable": "No products available at the moment",
   "itemsCount": "{count} items",
-  "@itemsCount": { "placeholders": { "count": { "type": "int" } } },
+  "@itemsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "failedToLoadAd": "Failed to load ad",
   "couldNotLaunchPhoneDialer": "Could not launch phone dialer",
   "chatsTitle": "Chats",
@@ -330,14 +352,11 @@
   "readMore": "Read more",
   "safetyTipsTitle": "SAFETY TIPS",
   "noTitle": "No Title",
-  "increaseAdLimit": "Increase Ad Limit",
-  "buyMoreAdsButton": "Buy More Ads",
   "adUsageTitle": "Your ad usage",
   "limitReached": "Limit reached",
   "outOfTenAdsUsed": " / 10 ads used",
   "zeroAdsRemaining": "0 ads remaining",
   "extraAdPack": "Extra Ad Pack",
-  "addMoreAdsSubtitle": "Add 10 more ads to your account",
   "oneTime": "One-time",
   "lifetimeValidity": "Lifetime validity · no recurring charges",
   "additionalAdsCheck1": "+10 Additional Ads",
@@ -363,5 +382,1121 @@
   "verifiedMarketplace": "Verified marketplace",
   "noBtn": "No",
   "deleteAccountTitle": "Delete Account",
-  "deleteAccountConfirm": "Are you sure you want to delete your\naccount?"
+  "deleteAccountConfirm": "Are you sure you want to delete your\naccount?",
+  "sessionExpired": "Session expired. Please log in again.",
+  "noInternetConnection": "No Internet Connection",
+  "requestTimedOut": "Network Request timed out",
+  "unauthorized": "Unauthorized",
+  "notFound": "Not Found",
+  "serverErrorCode": "Server Error: {code}",
+  "@serverErrorCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "badRequest": "Bad Request",
+  "requestFailedCode": "Request failed ({code})",
+  "@requestFailedCode": {
+    "placeholders": {
+      "code": {
+        "type": "int"
+      }
+    }
+  },
+  "errorDuringCommunication": "Error During Communication",
+  "invalidRequest": "Invalid Request",
+  "unauthorizedRequest": "Unauthorized Request",
+  "invalidInput": "Invalid Input",
+  "authNoInternet": "No internet connection. Please check your network.",
+  "authTimedOut": "Connection timed out. Please try again.",
+  "authInvalidCredentials": "Invalid email or password. Please try again.",
+  "authAccountNotFound": "No account found with this email.",
+  "authEmailAlreadyRegistered": "This email is already registered. Please login instead.",
+  "authPasswordFormat": "The password format is incorrect or too short.",
+  "authFailedGeneric": "Authentication failed. Please try again later.",
+  "loginFailed": "Login failed. Please try again.",
+  "requestFailedTryAgain": "Request failed. Please try again.",
+  "verificationFailed": "Verification failed. Please try again.",
+  "invalidResetOtp": "Invalid or expired password reset OTP",
+  "resetFailed": "Reset failed. Please try again.",
+  "socialLoginFailed": "Social login failed. Please try again.",
+  "deleteAccountFailed": "Failed to delete account. Please try again.",
+  "fillRequiredFields": "Please fill in all required fields",
+  "passwordLength6": "Password must be at least 6 characters long",
+  "signupFailed": "Signup failed. Please try again.",
+  "otpWithMessage": "OTP: {otp} - {message}",
+  "@otpWithMessage": {
+    "placeholders": {
+      "otp": {
+        "type": "String"
+      },
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "messageWithOtp": "{message}. OTP: {otp}",
+  "@messageWithOtp": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      },
+      "otp": {
+        "type": "String"
+      }
+    }
+  },
+  "sentCodeToEmail": "We sent a code to {email}",
+  "@sentCodeToEmail": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "signInButton": "Sign in",
+  "fillAllPasswordFields": "Please fill all password fields",
+  "newPasswordMismatch": "New password and confirm password do not match",
+  "accountSettings": "Account Settings",
+  "notificationSettingsSubtitleTablet": "Recommendations and Special Communication.",
+  "accountSettingsSubtitle": "Take action on account security and privacy.",
+  "notificationTab": "Notification",
+  "changePasswordTitle": "Change Password",
+  "oldPassword": "Old Password",
+  "deleteAccountPermanentConfirm": "Are you sure you want to delete your\naccount permanently?",
+  "createListingFromAction": "Create a new listing from this action.",
+  "profileSettingsPlaceholder": "Profile and settings will appear here.",
+  "favourite": "Favourite",
+  "general": "General",
+  "unknown": "Unknown",
+  "failedToLoadNotifications": "Failed to load notifications",
+  "failedToMarkNotificationRead": "Failed to mark notification as read",
+  "failedToMarkAllNotificationsRead": "Failed to mark all notifications as read",
+  "chatHistoryTimeout": "Connection timed out while loading chat history.",
+  "aiTooSlow": "The AI is taking too long to respond. Please try again later.",
+  "aiEmptyResponse": "I received an empty response. Could you try rephrasing that?",
+  "failedToLoadAppReviews": "Failed to load app reviews",
+  "supportRequestTimeout": "Request timed out due to slow internet connection.",
+  "onboardingComingSoon": "Onboarding Screen (Coming Soon)",
+  "profileComingSoon": "Profile Screen (Coming Soon)",
+  "routeNotFound": "Route not found",
+  "mediaProcessingCancelled": "Media processing was cancelled.",
+  "conditionLikeNew": "LIKE NEW",
+  "conditionRefurbished": "REFURBISHED",
+  "conditionOpenBox": "OPEN BOX",
+  "conditionForParts": "FOR PARTS",
+  "timeYearsAgo": "{n}y ago",
+  "@timeYearsAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeMonthsAgo": "{n}mo ago",
+  "@timeMonthsAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDaysAgo": "{n}d ago",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{n}h ago",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "timeMinutesAgo": "{n}m ago",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "allLocations": "All Locations",
+  "locationDisabled": "Location Disabled",
+  "selectLocation": "Select Location",
+  "permissionDenied": "Permission Denied",
+  "permissionDeniedForever": "Permission Denied Forever",
+  "locationNotAvailable": "Location Not Available",
+  "unknownLocation": "Unknown Location",
+  "detectingLocation": "Detecting location...",
+  "fetchingLocation": "Fetching location...",
+  "itemFallback": "Item",
+  "priceOnRequest": "Price on Request",
+  "pakistan": "Pakistan",
+  "noItemsInCategory": "No items in \"{category}\"",
+  "@noItemsInCategory": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "checkBackLater": "Check back later for new listings.",
+  "seller": "Seller",
+  "shareListingText": "📱 Check out this listing on Sell It!\n\n🔥 Item: {title}\n💰 Price: {price}\n✨ Condition: {condition}\n\nTap the link below to view it in the app:\n{link}\n\nOr download the Sell It app from the App Store or Google Play to view more details and contact the seller!",
+  "@shareListingText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "condition": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "shareListingShortText": "📱 Check out this listing on Sell It!\n\n🔥 Item: {title}\n💰 Price: {price}\n✨ Condition: {condition}\n\nTap the link to view: {link}",
+  "@shareListingShortText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "condition": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "shareListingEmailSubject": "Check out this listing on Sell It: {title}",
+  "@shareListingEmailSubject": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      }
+    }
+  },
+  "cannotChatOwnListing": "You cannot start a chat on your own listing.",
+  "searchForProducts": "Search for products",
+  "advertiseYourCompanyOnSellIt": "Advertise Your\nCompany On Sell It",
+  "user": "User",
+  "resetAll": "Reset All",
+  "noPlacesFound": "No places found",
+  "seeAll": "See All",
+  "memberSinceListings": "Member since {date} • {count} listings",
+  "@memberSinceListings": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "showPhoneNumber": "Show phone number",
+  "linkCopied": "Link copied to clipboard!",
+  "filterAny": "Any",
+  "filterNew": "New",
+  "filterUsed": "Used",
+  "filterToday": "Today",
+  "filterThisWeek": "This week",
+  "filterThisMonth": "This month",
+  "filterAnywhere": "Anywhere",
+  "distanceKm": "{km} km",
+  "@distanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "int"
+      }
+    }
+  },
+  "sortNewest": "Newest first",
+  "sortPriceLow": "Price: Low to High",
+  "sortPriceHigh": "Price: High to Low",
+  "sortNearest": "Nearest to me",
+  "sortMostViewed": "Most viewed",
+  "sortTrending": "Trending",
+  "sortBy": "Sort by",
+  "sortPrefix": "Sort: ",
+  "locationServicesDisabledSort": "Location services are disabled. Cannot sort by nearest.",
+  "locationPermsDeniedSort": "Location permissions are denied. Cannot sort by nearest.",
+  "locationPermsPermDeniedSort": "Location permissions are permanently denied. Cannot sort by nearest.",
+  "failedToGetLocation": "Failed to get location: {error}",
+  "@failedToGetLocation": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToLoadSearchResults": "Failed to load search results",
+  "filters": "Filters",
+  "reset": "Reset",
+  "conditionSection": "CONDITION",
+  "postedSection": "POSTED",
+  "locationSection": "LOCATION",
+  "priceRangeSection": "PRICE RANGE",
+  "featuredListings": "Featured listings",
+  "trendingListings": "Trending listings",
+  "search": "Search",
+  "recentSearch": "RECENT SEARCH",
+  "clear": "Clear",
+  "browseCategories": "BROWSE CATEGORIES",
+  "noResultsFound": "No results found",
+  "noResultsFoundFor": "No results found for ",
+  "tryClearingFilters": ", try clearing the filters or changing the search term",
+  "currencyRsPrefix": "Rs ",
+  "setPrice": "Set Price",
+  "applyFilters": "Apply Filters",
+  "minRs": "Min - Rs",
+  "maxRs": "Max - Rs",
+  "maxDash": "Max - ",
+  "description": "Description",
+  "shareProductText": "Check out this amazing product: {title} for {price} on Sell It!\n\nTap the link below to view it in the app:\n{link}",
+  "@shareProductText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "shareListingNoConditionText": "📱 Check out this listing on Sell It!\n\n🔥 Item: {title}\n💰 Price: {price}\n\nTap the link to view: {link}",
+  "@shareListingNoConditionText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldBrand": "Brand",
+  "fieldModel": "Model",
+  "fieldCategory": "Category",
+  "fieldYear": "Year",
+  "fieldProcessor": "Processor",
+  "fieldMemory": "Memory",
+  "fieldStorage": "Storage",
+  "fieldCondition": "Condition",
+  "showLess": "Show less",
+  "showAllFields": "Show all {count} fields",
+  "@showAllFields": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorWithMessage": "Error: {message}",
+  "@errorWithMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "noRecommendedAds": "No recommended ads",
+  "recommendedForYou": "Recommended for you",
+  "reportAd": "Report Ad",
+  "memberSinceDotListings": "Member since {date} · {count} listings",
+  "@memberSinceDotListings": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "offerRs": "Offer: Rs {amount}",
+  "@offerRs": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "voiceNote": "Voice note",
+  "signInToStartChat": "Please sign in to start a chat.",
+  "sessionExpiredSignInToChat": "Your session has expired. Please sign in to chat.",
+  "cannotReplyConversation": "You cannot reply to this conversation",
+  "youBlockedUser": "You blocked this user",
+  "unblock": "Unblock",
+  "failedToDeleteMessage": "Failed to delete message.",
+  "failedToDeleteChat": "Failed to delete chat.",
+  "onlineNow": "Online now",
+  "offline": "Offline",
+  "lastSeenAt": "Last seen at {time}",
+  "@lastSeenAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "lastSeenRaw": "Last seen {time}",
+  "@lastSeenRaw": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "quickReplyAvailable": "Is this still available? 👋",
+  "quickReplyLowerPrice": "Can you lower the price?",
+  "quickReplyPickUpToday": "I can pick it up today",
+  "camera": "Camera",
+  "location": "Location",
+  "errorGettingLocation": "Error getting location: {error}",
+  "@errorGettingLocation": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "yourOffer": "Your Offer",
+  "offerReceived": "Offer Received",
+  "askingPrice": "Asking Price",
+  "listedAt": "Listed at {price}",
+  "@listedAt": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "ofAsking": " · {percentage} of asking",
+  "@ofAsking": {
+    "placeholders": {
+      "percentage": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotLaunchMapsShort": "Could not launch Maps.",
+  "reportInappropriatePicture": "Inappropriate profile picture",
+  "reportThreatening": "This user is threatening me",
+  "reportInsulting": "This user is insulting me",
+  "reportSpam": "Spam",
+  "reportFraud": "Fraud",
+  "reportPossibleScam": "Possible scam",
+  "reportOther": "Other",
+  "failedToSubmitReport": "Failed to submit report.",
+  "reportThisAd": "Report this Ad",
+  "submitReport": "Submit Report",
+  "openInMaps": "Open in Maps",
+  "openInGoogleMaps": "Open in Google Maps",
+  "continueButton": "Continue",
+  "selectChatToView": "Select a chat to view\nconversation",
+  "yesterday": "Yesterday",
+  "chatTimeNow": "now",
+  "chatTimeMinutes": "{n}m",
+  "@chatTimeMinutes": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chatTimeHours": "{n}h",
+  "@chatTimeHours": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chatTimeDays": "{n}d",
+  "@chatTimeDays": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "chatsCount": "{count} chats",
+  "@chatsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noConversationsYet": "No conversations yet.",
+  "locationPermissionDeniedOrDisabled": "Location permission denied or services disabled.",
+  "shareLocation": "Share Location",
+  "bestChance": "Best Chance",
+  "fairOffer": "Fair Offer",
+  "lowOffer": "Low Offer",
+  "makeAnOffer": "Make an Offer",
+  "advertisement": "Advertisement",
+  "contactForPrice": "Contact for Price",
+  "viewAd": "View Ad",
+  "tabActive": "Active",
+  "tabPending": "Pending",
+  "tabRejected": "Rejected",
+  "tabInactive": "Inactive",
+  "tabAnalytics": "Analytics",
+  "statusActive": "ACTIVE",
+  "statusPending": "PENDING",
+  "statusRejected": "REJECTED",
+  "statusInactive": "INACTIVE",
+  "statusPaused": "PAUSED",
+  "statusSold": "SOLD",
+  "statusDraft": "DRAFT",
+  "dayMon": "Mon",
+  "dayTue": "Tue",
+  "dayWed": "Wed",
+  "dayThu": "Thu",
+  "dayFri": "Fri",
+  "daySat": "Sat",
+  "daySun": "Sun",
+  "noLocations": "No locations",
+  "noLocationShort": "No location",
+  "uncategorized": "Uncategorized",
+  "adNotFound": "Ad not found",
+  "failedToFetchAds": "Failed to fetch ads",
+  "failedToDeleteAd": "Failed to delete ad",
+  "failedToMarkSold": "Failed to mark ad as sold",
+  "adUpdatedSuccess": "Ad updated successfully",
+  "failedToFetchAdDetails": "Failed to fetch ad details.",
+  "adMarkedSold": "Ad marked as sold",
+  "adPaused": "Ad paused",
+  "failedToPauseAd": "Failed to pause ad",
+  "adReactivated": "Ad reactivated",
+  "failedToReactivateAd": "Failed to reactivate ad",
+  "adDeleted": "Ad deleted",
+  "saving": "Saving...",
+  "imageStillUploading": "Please wait, image is still uploading...",
+  "uploadFailed": "Upload failed: {error}",
+  "@uploadFailed": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "noUploadUrl": "Could not get an upload URL for the thumbnail.",
+  "thumbnailSignMissing": "Thumbnail sign response is missing url/key.",
+  "sectionThumbnail": "THUMBNAIL",
+  "failedToLoadAdWithMessage": "Failed to load ad: {message}",
+  "@failedToLoadAdWithMessage": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "sectionTitle": "TITLE",
+  "enterTitle": "Enter Title",
+  "sectionPrice": "PRICE",
+  "enterPrice": "Enter Price",
+  "sectionCondition": "CONDITION",
+  "sectionCategory": "CATEGORY",
+  "enterCategory": "Enter Category",
+  "sectionDescription": "DESCRIPTION",
+  "enterDescription": "Enter Description",
+  "sectionLocation": "LOCATION",
+  "sectionDetails": "DETAILS",
+  "addNewField": "Add new field",
+  "update": "Update",
+  "enterField": "Enter {label}",
+  "@enterField": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      }
+    }
+  },
+  "goodMorning": "Good Morning",
+  "goodAfternoonPlain": "Good Afternoon",
+  "goodEvening": "Good Evening",
+  "basicBoost": "Basic Boost",
+  "standardBoost": "Standard Boost",
+  "featuredListing": "Featured Listing",
+  "spotlight": "Spotlight",
+  "boostDaysUsers": "{days} days · ~{users} users",
+  "@boostDaysUsers": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      },
+      "users": {
+        "type": "String"
+      }
+    }
+  },
+  "searchRankingBoost": "Search ranking boost",
+  "featuredBadge": "Featured badge",
+  "emailNotification": "Email notification",
+  "everythingInBasic": "Everything in Basic",
+  "homepageExposure": "Homepage exposure",
+  "priorityListing": "Priority Listing",
+  "everythingInStandard": "Everything in Standard",
+  "topSearch": "Top Search",
+  "categorySpotlight": "Category Spotlight",
+  "everythingInFeatured": "Everything in Featured",
+  "extraListingsToPost": "10 extra listing to post",
+  "dedicatedSupport": "Dedicated Support",
+  "chooseYourPackage": "Choose Your Package",
+  "boostFor": "Boost for {price}",
+  "@boostFor": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "mostPopular": "MOST POPULAR",
+  "policyViolation": "Policy Violation",
+  "fixIssuesResubmit": "Fix the issues and resubmit.",
+  "adResubmitted": "Ad resubmitted successfully!",
+  "failedToResubmitAd": "Failed to resubmit ad: {error}",
+  "@failedToResubmitAd": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "withdrawAd": "Withdraw Ad",
+  "withdrawAdConfirm": "Are you sure you want to withdraw from\nthis Ad?",
+  "adWithdrawn": "Ad withdrawn successfully!",
+  "failedToWithdrawAd": "Failed to withdraw ad: {error}",
+  "@failedToWithdrawAd": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "failedToReactivateAdError": "Failed to reactivate ad: {error}",
+  "@failedToReactivateAdError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "adDuplicated": "Ad duplicated successfully!",
+  "failedToDuplicateAd": "Failed to duplicate ad",
+  "errorDuplicatingAd": "Error duplicating ad: {error}",
+  "@errorDuplicatingAd": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "delete": "Delete",
+  "deleteAdConfirm": "Are you sure you want to delete this\nAd?",
+  "adDeletedSuccess": "Ad deleted successfully!",
+  "failedToDeleteAdError": "Failed to delete ad: {error}",
+  "@failedToDeleteAdError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "resubmit": "Resubmit",
+  "withdraw": "Withdraw",
+  "noAdsYet": "No Ads Yet",
+  "startSellingToday": "Start selling today! Post your first listing\nand reach thousands of buyers.",
+  "myAdsCount": "My Ads ({count})",
+  "@myAdsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "adsReviewedNotice": "Ads are reviewed within 2–6 hours. You'll get a notification when approved.",
+  "fixIssuesArchiveNotice": "Fix the issues below and resubmit. Ads not resubmitted within 30 days will be archived.",
+  "prohibitedItemFirearms": "Prohibited item — firearms accessories not allowed",
+  "viewThisWeek": "View this week",
+  "fieldPrice": "Price",
+  "noDescriptionProvided": "No description provided.",
+  "exampleHint": "e.g. {example}",
+  "@exampleHint": {
+    "placeholders": {
+      "example": {
+        "type": "String"
+      }
+    }
+  },
+  "fieldRam": "RAM",
+  "fieldColor": "Color",
+  "fieldBatteryHealth": "Battery Health",
+  "fieldSimType": "SIM Type",
+  "fieldWarranty": "Warranty",
+  "fieldPtaStatus": "PTA Status",
+  "fieldAccessoriesIncluded": "Accessories Included",
+  "fieldFuelType": "Fuel Type",
+  "fieldTransmission": "Transmission",
+  "fieldMileage": "Mileage / KM",
+  "fieldRegistrationCity": "Registration City",
+  "fieldAssembly": "Assembly",
+  "fieldEngineCapacity": "Engine Capacity (cc)",
+  "fieldScreenSize": "Screen Size",
+  "fieldGraphicsCard": "Graphics Card",
+  "fieldMaterial": "Material",
+  "fieldConditionNote": "Condition Note",
+  "fieldIncludedAccessories": "Included Accessories",
+  "fieldScreenCondition": "Screen Condition",
+  "fieldBodyCondition": "Body Condition",
+  "fieldTitle": "Title",
+  "colorBlack": "Black",
+  "colorWhite": "White",
+  "colorSilver": "Silver",
+  "colorGrey": "Grey",
+  "colorSpaceGray": "Space Gray",
+  "colorGold": "Gold",
+  "colorBlue": "Blue",
+  "colorGreen": "Green",
+  "colorPurple": "Purple",
+  "colorRed": "Red",
+  "colorBrown": "Brown",
+  "valueBelow80": "Below 80%",
+  "valuePhysicalSim": "Physical SIM",
+  "valueDualSim": "Dual SIM",
+  "valueEsimPhysicalSim": "eSIM + Physical SIM",
+  "valueDualEsim": "Dual eSIM",
+  "valueUnderBrandWarranty": "Under Brand Warranty",
+  "valueBrandWarranty": "Brand Warranty",
+  "valueShopWarranty": "Shop Warranty",
+  "valueExpired": "Expired",
+  "valueNoWarranty": "No Warranty",
+  "valueApproved": "Approved",
+  "valueCpidApproved": "CPID Approved",
+  "valueBoxCharger": "Box & Charger",
+  "valueBoxOnly": "Box Only",
+  "valueChargerOnly": "Charger Only",
+  "valuePhoneOnly": "Phone Only",
+  "valueOlder": "Older",
+  "valuePetrol": "Petrol",
+  "valueDiesel": "Diesel",
+  "valueHybrid": "Hybrid",
+  "valueElectric": "Electric",
+  "valueAutomatic": "Automatic",
+  "valueManual": "Manual",
+  "cityLahore": "Lahore",
+  "cityKarachi": "Karachi",
+  "cityIslamabad": "Islamabad",
+  "cityRawalpindi": "Rawalpindi",
+  "valueUnregistered": "Un-registered",
+  "valueLocal": "Local",
+  "valueImported": "Imported",
+  "valueIntegrated": "Integrated",
+  "valuePlastic": "Plastic",
+  "valueMetal": "Metal",
+  "valueAluminum": "Aluminum",
+  "valueLeather": "Leather",
+  "valueGlass": "Glass",
+  "valueFabric": "Fabric",
+  "valueWood": "Wood",
+  "valueLikeNewScratchless": "Like New / Scratchless",
+  "valueMinorScratches": "Minor Scratches",
+  "valueNormalUsage": "Normal Usage Signs",
+  "valueBoxPacked": "Box Packed",
+  "valueCompleteBox": "Complete Box & Accessories",
+  "valueAccessoriesOnly": "Accessories Only",
+  "valueDeviceOnly": "Device/Item Only",
+  "startingAnalysis": "Starting analysis...",
+  "progressStreamFailed": "Could not connect to the progress stream.",
+  "finishingUp": "Finishing up...",
+  "analyzing": "Analyzing...",
+  "failedToSaveChanges": "Failed to save your changes",
+  "videoProcessingFailed": "Video processing failed. Please re-record and try again.",
+  "videoStillProcessing": "Video is still processing. Please try again shortly.",
+  "adPublishedSuccess": "Ad published successfully",
+  "failedToPublishListing": "Failed to publish the listing",
+  "uploadingAudioFrames": "Uploading audio & frames",
+  "processingCancelled": "Processing cancelled.",
+  "thumbnailStillUploading": "Still uploading the thumbnail — please wait a moment and try again.",
+  "previewListing": "Preview Listing",
+  "publish": "Publish",
+  "failedToAnalyzeVideo": "Failed to analyze video: {message}",
+  "@failedToAnalyzeVideo": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "analyzeVideo": "Analyze Video",
+  "cameraUnavailable": "Camera unavailable or permission denied: {error}",
+  "@cameraUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "galleryPermissionsDenied": "Gallery permissions denied. Please enable them in settings.",
+  "pleaseAddThumbnail": "Please add a thumbnail",
+  "notDetected": "Not Detected",
+  "suggestedPrice": "Suggested Price",
+  "priceRs": "Rs {price}",
+  "@priceRs": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "locationNotSet": "Location not set",
+  "noDescriptionAvailable": "No description available.",
+  "noPhotosAvailable": "No photos available",
+  "adPublishedTitle": "Your ad has been published",
+  "adPublishedBody": "Your listing is now live and visible\nto buyers across the app.",
+  "backToHome": "Back to Home",
+  "aiExtractingDetails": "AI is extracting details",
+  "extractionCompleted": "Extraction completed",
+  "secondsRemaining": "About {seconds} seconds remaining",
+  "@secondsRemaining": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "couldNotLoadVideo": "Could not load video",
+  "selectCity": "Select City",
+  "searchCityHint": "Search city...",
+  "regionNotSupported": "Region not supported",
+  "uploadingMedia": "Uploading media…",
+  "retryUpload": "Retry upload",
+  "discardAdConfirm": "Are you sure you want to discard this new ad you are creating?",
+  "loseEverythingAdded": "You'll lose everything you've added to this ad so far.",
+  "loseEverythingAddedBreak": "You'll lose everything you've added to this\nad so far.",
+  "yes": "Yes",
+  "done": "Done",
+  "working": "Working",
+  "leaveAdCreation": "Leave ad creation?",
+  "invalidImageFormat": "Invalid file format. Only image files are supported.",
+  "unknownValue": "Unknown",
+  "noDescription": "No Description",
+  "thumbnailImageSection": "THUMBNAIL IMAGE",
+  "addThumbnailImage": "Add Thumbnail Image",
+  "addDetailField": "Add Detail Field",
+  "selectField": "Select Field",
+  "customField": "+ Custom Field...",
+  "fieldNameHint": "e.g. Battery Health, Color",
+  "enterFieldName": "Please enter field name",
+  "chooseFromSuggested": "Choose from suggested",
+  "valueLabel": "Value",
+  "selectOption": "Select option",
+  "customValue": "+ Custom Value...",
+  "enterCustomValue": "Enter custom value",
+  "enterValuePlease": "Please enter value",
+  "valueHint": "e.g. Value",
+  "selectOrEnterFieldName": "Please select or enter a field name",
+  "selectOrEnterValue": "Please select or enter a value",
+  "editFieldTitle": "Edit {field}",
+  "@editFieldTitle": {
+    "placeholders": {
+      "field": {
+        "type": "String"
+      }
+    }
+  },
+  "enterValue": "Enter value",
+  "createListing": "Create Listing",
+  "preparingSecureUpload": "Preparing secure upload",
+  "reviewDetails": "Review Details",
+  "dragDropVideo": "Drag & drop your video here",
+  "addVideoPhotosHint": "Add one video up to 60 seconds and up to 10 photos—\nyou can select multiple files at once",
+  "browseFiles": "Browse files",
+  "recordWithWebcam": "Record with webcam",
+  "genderMale": "Male",
+  "genderFemale": "Female",
+  "genderPreferNotToSay": "Prefer not to say",
+  "selectGender": "Select Gender",
+  "failedToLoadProfile": "Failed to load profile data",
+  "failedToFetchMoreListings": "Failed to fetch more listings",
+  "failedToLoadPublicProfile": "Failed to load public profile data",
+  "setAsDefaultAddress": "Set as default address",
+  "failedToSaveAddress": "Failed to save address",
+  "failedToUpdateAddress": "Failed to update address",
+  "noListingsFound": "No listings found",
+  "anErrorOccurred": "An error occurred",
+  "inviteShareText": "Check out Sell It app! Invite your friends to buy and sell.\n\nOpen in app:\n{link}",
+  "@inviteShareText": {
+    "placeholders": {
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "buyMoreAdsPrice": "Buy 10 More Ads - Rs 1000",
+  "goToSettingsBtn": "Go to Settings",
+  "paymentFailed": "Payment failed",
+  "paymentFailedBody": "We couldn't process your payment. No charge was made — please try again or use a different method.",
+  "errorCode": "Error code",
+  "retryPayment": "Retry Payment",
+  "adLimitIncreased": "Ad limit increased!",
+  "adLimitIncreasedBody": "Your payment was successful and 10 ads have been added to your account.",
+  "createAd": "Create Ad",
+  "shareItemText": "Check out this item on Cell-It: {title} for {price}\n{link}",
+  "@shareItemText": {
+    "placeholders": {
+      "title": {
+        "type": "String"
+      },
+      "price": {
+        "type": "String"
+      },
+      "link": {
+        "type": "String"
+      }
+    }
+  },
+  "couldNotLoadVideoFeed": "Could not load video feed",
+  "videoFeed": "Video Feed",
+  "share": "Share",
+  "noVideoAdsFound": "No Video Ads Found",
+  "noVideoAdsBody": "There are currently no ads with video demonstrations available.",
+  "tryAgain": "Try Again",
+  "defaultLabel": "Default",
+  "deleteAddressBlockConfirm": "Are you sure you want to block this\naddress?",
+  "resultsHeader": "RESULTS",
+  "detectedBrooklyn": "Detected: Brooklyn, New York",
+  "pleaseSelectRating": "Please select a rating",
+  "confirmLogout": "Confirm Logout",
+  "aboutToLogout": "You're about to log out of your\naccount",
+  "confirm": "Confirm",
+  "recommendedSave20": "RECOMMENDED · SAVE 20%",
+  "payViaWebsite": "Pay via website",
+  "payViaWebsiteBody": "Complete your payment on our secure web page — no extra charges.",
+  "noExtraFees": "No extra fees",
+  "openPaymentPage": "Open Payment Page",
+  "opensInBrowser": "Opens in your browser · SSL encrypted",
+  "payInApp": "Pay In-App",
+  "googleFee": "+20% GOOGLE FEE",
+  "appleFee": "+20% APPLE FEE",
+  "googleFeeNote": "Google requires a 20% fee on all in-app purchases - this is added to your total",
+  "appleFeeNote": "Apple requires a 20% fee on all in-app purchases - this is added to your total",
+  "basePrice": "Base Price",
+  "googleServiceFee": "Google service fee (20%)",
+  "appleServiceFee": "Apple service fee (20%)",
+  "total": "Total",
+  "payAmount": "Pay {amount}",
+  "@payAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "processedByGoogle": "Processed securely by Google Play",
+  "processedByApple": "Processed securely by Apple",
+  "reportSubmittedNoDot": "Report submitted successfully",
+  "failedToSubmitReportNoDot": "Failed to submit report",
+  "profileSeeOthersView": "See how others view your profile",
+  "videoFeedSubtitle": "Watch video ads in full-screen feed",
+  "adsLeftTitle": "Ads Left",
+  "feedbackSubtitleShort": "Take a moment to let us know how we're doing",
+  "helpSupportSubtitle": "Help center and legal terms",
+  "userEmailPlaceholder": "user@example.com",
+  "chatbot": "Chatbot",
+  "contactForm": "Contact Form",
+  "chatbotWelcome": "Welcome, how may i help you?",
+  "chatbotSampleUser": "Hello, I'm facing a problem in iPhone 17 Pro, I was wondering how much time would it take to fix",
+  "chatbotSampleReply": "Can you share more info about it?",
+  "writeYourMessage": "Write your message",
+  "enterAddressDetails": "Enter your address and contact details",
+  "enterNameHomeOffice": "Enter your name (e.g. Home, Office)",
+  "enterStreetAddress": "Enter street / building address",
+  "cityAreaSpaced": "City / Area",
+  "selectCityAreaSpaced": "Select city / area",
+  "saveAddress": "Save Address",
+  "noAddressesMatch": "No addresses match \"{query}\"",
+  "@noAddressesMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noAddressesFoundShort": "No addresses found",
+  "setNewSecurePassword": "Set a new secure password for your account",
+  "savePassword": "Save Password",
+  "updateAddressDetails": "Update your address details",
+  "updateAddress": "Update Address",
+  "pleaseEnterFullName": "Please enter full name",
+  "appleConnectSubtitleSellIt": "Connect your Sell It account to your apple account for simplicity and ease",
+  "noResultsForQuery": "No results found for \"{query}\"",
+  "@noResultsForQuery": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "enterYourFeedback": "Please enter your feedback",
+  "feedbackThanks": "Thank you! Your feedback has been submitted.",
+  "failedToSubmitFeedback": "Failed to submit feedback: {error}",
+  "@failedToSubmitFeedback": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "feedbackSubtitleTablet": "Your opinion matters. Share your feedback to help us improve",
+  "takeActionSecurity": "Take action on account security and privacy",
+  "changeAccountPassword": "Change your account password",
+  "deleteAccountPermanently": "Delete your account permanently",
+  "deleteAccountUndone": "Are you sure you want to delete your account?\nThis action cannot be undone.",
+  "notificationsSettingsTitle": "Notifications Settings",
+  "manageNotifications": "Manage what notifications you receive",
+  "profileNotAvailable": "Profile not available",
+  "faq1Question": "How fast can I start selling on the platform?",
+  "faq1Answer": "Most sellers can set up their profile and list their first products within an hour. Custom setups or verification may take a little longer.",
+  "faq2Question": "What support do I get as a seller?",
+  "faq2Answer": "We offer 24/7 dedicated support via chat and email for all sellers, along with a comprehensive knowledge base.",
+  "faq3Question": "Can I track my sales and customer activity?",
+  "faq3Answer": "Yes, you have access to a complete dashboard with analytics covering sales, views, and customer interactions.",
+  "faq4Question": "What happens if my ad is not approved?",
+  "faq4Answer": "You will receive detailed feedback on what needs to be changed. Once updated, you can resubmit for review.",
+  "faq5Question": "Do you support secure payments and delivery?",
+  "faq5Answer": "Yes, we use industry-standard encryption for payments and automatically handle delivery and escrow securely.",
+  "privacyPolicyBody": "We respect your privacy and are committed to protecting your personal data. This privacy policy explains how we look after your personal data when you visit our application and tell you about your privacy rights and how the law protects you.\n\n1. Information We Collect\nWe may collect, use, store and transfer different kinds of personal data including Identity Data, Contact Data, Financial Data, and Transaction Data.\n\n2. How We Use Your Data\nWe only use your personal data when the law allows us to, such as to perform the contract with you, comply with legal obligations, or pursue our legitimate interests.",
+  "termsOfUseBody": "By accessing or using Sell It, you agree to be bound by these terms. If you disagree with any part of the terms, you may not access the service.\n\n1. Use License\nPermission is granted to temporarily use the materials for personal, non-commercial transitory viewing only.\n\n2. User Responsibilities\nYou are responsible for safeguarding your account details and for all activities that occur under your account.",
+  "disclaimerBody": "The information provided by Sell It is for general guidance and marketplace interaction only. While we endeavor to keep the platform secure and verified, all transactions and agreements between buyers and sellers are conducted at their own discretion.\n\nSell It does not guarantee the quality, safety, or legality of items advertised.",
+  "privacyPolicy": "Privacy Policy",
+  "termsOfUse": "Terms of Use",
+  "disclaimer": "Disclaimer",
+  "lastUpdatedJan2026": "Last updated: January 2026",
+  "attachmentTooLarge": "Attachment must be under 5MB.",
+  "fillSubjectMessageBoth": "Please fill in both subject and message.",
+  "requestTimedOutTryAgain": "Request timed out. Please try again.",
+  "supportRequestSubmitted": "Support request submitted successfully!",
+  "failedToSubmitSupport": "Failed to submit support request. Please try again.",
+  "noFaqMatchQuery": "We couldn't find any articles matching \"{query}\". Try a different term or get in touch with us.",
+  "@noFaqMatchQuery": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "searchResultsCount": "Search Results ({count})",
+  "@searchResultsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "support": "Support",
+  "searchTopicsOrFaqs": "Search topics or FAQs...",
+  "submitRequest": "Submit Request",
+  "helpFaq1Question": "How fast can I start selling on the platform?",
+  "helpFaq1Answer": "Most sellers can set up their AI marketplace profile and list their first products within an hour. Larger AI tools or custom integrations may take a couple of days depending on setup complexity and verification requirements.",
+  "helpFaq2Question": "What support do I get as a seller?",
+  "helpFaq2Answer": "We offer 24/7 dedicated support via chat and email for all sellers, along with a comprehensive knowledge base.",
+  "helpFaq3Question": "Can I track my sales and customer activity?",
+  "helpFaq3Answer": "Yes, you have access to a complete dashboard with analytics covering sales, views, and customer interactions.",
+  "helpFaq4Question": "What happens if my AI product is not approved?",
+  "helpFaq4Answer": "You will receive detailed feedback on what needs to be changed. Once updated, you can resubmit for review.",
+  "helpFaq5Question": "What types of AI products can I sell?",
+  "helpFaq5Answer": "You can sell AI models, prompts, datasets, custom APIs, and AI-powered plugins or software.",
+  "helpFaq6Question": "Do you support secure payments and digital delivery?",
+  "helpFaq6Answer": "Yes, we use industry-standard encryption for payments and automatically handle digital delivery securely.",
+  "signUpTitle": "Sign up",
+  "continueWithGoogleCap": "Continue with Google",
+  "noMessagesStartChatting": "No messages yet. Start chatting!",
+  "chatBotTitle": "Chat Bot",
+  "promptListItem": "How do I list an item?",
+  "promptFees": "What are the fees?",
+  "onlyJpgPng": "Only JPG and PNG formats are allowed.",
+  "somethingWentWrong": "Something went wrong.",
+  "selectImageSource": "Select Image Source",
+  "gallery": "Gallery",
+  "todayHeader": "TODAY",
+  "yesterdayHeader": "YESTERDAY",
+  "earlierHeader": "EARLIER",
+  "noNotificationsYet": "No notifications yet",
+  "notificationsShowUpHere": "When you get notifications, they'll show up here",
+  "notifications": "Notifications",
+  "markAllRead": "Mark all read",
+  "reasonMisleadingPhotos": "Misleading or inaccurate photos",
+  "reasonWrongPrice": "Wrong price listed",
+  "reasonAlreadySold": "Item already sold",
+  "reasonSpamDuplicate": "Spam or duplicate listing",
+  "reasonProhibited": "Prohibited or illegal item",
+  "pleaseEnterMessage": "Please enter a message.",
+  "unsupportedDeepLink": "Unsupported deep link action: {action}",
+  "@unsupportedDeepLink": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "serverReturnedNoUrl": "Server returned no URL.",
+  "noAudioTrack": "This video has no audio track.",
+  "audioExtractFailed": "The audio track could not be extracted.",
+  "noFramesCaptured": "No frames could be captured from this video.",
+  "uploadingMediaPercent": "Uploading media files ({percent}%)",
+  "@uploadingMediaPercent": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadFailedFor": "Upload failed for {label} ({code})",
+  "@uploadFailedFor": {
+    "placeholders": {
+      "label": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "videoCouldNotBeProcessed": "The video could not be processed.",
+  "videoNotFound": "The selected video could not be found.",
+  "fileNotVideo": "This file could not be read as a video.",
+  "noVideoTrack": "The selected file has no video track.",
+  "videoDurationUnknown": "The duration of this video could not be determined.",
+  "videoDimensionsUnknown": "The dimensions of this video could not be determined.",
+  "stageReadingVideo": "Reading video",
+  "stageCompressingVideo": "Compressing video",
+  "stageCapturingFrames": "Capturing frames",
+  "stageExtractingAudio": "Extracting audio",
+  "stageFinishingUp": "Finishing up",
+  "stageReady": "Ready"
 }

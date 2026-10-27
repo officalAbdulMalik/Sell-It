@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 
 import 'media_pipeline_result.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// The ordered stages of a pipeline run.
 enum MediaPipelineStage {
@@ -19,17 +20,17 @@ extension MediaPipelineStageX on MediaPipelineStage {
   String get label {
     switch (this) {
       case MediaPipelineStage.probing:
-        return 'Reading video';
+        return AppLocale.tr.stageReadingVideo;
       case MediaPipelineStage.compressing:
-        return 'Compressing video';
+        return AppLocale.tr.stageCompressingVideo;
       case MediaPipelineStage.extractingFrames:
-        return 'Capturing frames';
+        return AppLocale.tr.stageCapturingFrames;
       case MediaPipelineStage.extractingAudio:
-        return 'Extracting audio';
+        return AppLocale.tr.stageExtractingAudio;
       case MediaPipelineStage.finalizing:
-        return 'Finishing up';
+        return AppLocale.tr.stageFinishingUp;
       case MediaPipelineStage.completed:
-        return 'Ready';
+        return AppLocale.tr.stageReady;
     }
   }
 }

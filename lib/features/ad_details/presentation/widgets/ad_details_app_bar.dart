@@ -10,6 +10,7 @@ import 'package:cell_it/features/favorites/presentation/bloc/favorite_bloc.dart'
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_event.dart';
 import 'package:cell_it/features/favorites/presentation/bloc/favorite_state.dart';
 import 'package:cell_it/core/services/marketplace_analytics_service.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
   final HomeProductData product;
@@ -30,6 +31,7 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: IconButton(
         icon: Image.asset(
           AppImages.arrowleft,
+          matchTextDirection: true,
           height: isLandscape ? 24 : 24.sp,
           width: isLandscape ? 24 : 24.sp,
         ),
@@ -41,8 +43,11 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
             ShareHelper.shareAd(
               context: context,
               imageUrl: product.imageUrl,
-              text:
-                  'Check out this amazing product: ${product.title} for ${product.price} on Sell It!\n\nTap the link below to view it in the app:\nhttps://cell-it-7ba63.web.app/ad/${product.id}',
+              text: context.l10n.shareProductText(
+                '${product.title}',
+                '${product.price}',
+                'https://cell-it-7ba63.web.app/ad/${product.id}',
+              ),
             );
           },
           child: Container(
@@ -71,7 +76,10 @@ class AdDetailsAppBar extends StatelessWidget implements PreferredSizeWidget {
                     ToggleFavorite(product.id, optimisticItem: product),
                   );
                   if (!isFav) {
-                    MarketplaceAnalyticsService().trackInteraction(product.id, 'save');
+                    MarketplaceAnalyticsService().trackInteraction(
+                      product.id,
+                      'save',
+                    );
                   }
                 });
               },

@@ -10,6 +10,7 @@ import 'package:cell_it/features/create_ad/presentation/widgets/create_listing_c
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/media_processing_bar.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/selected_images_strip.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MobileCreateListingView extends StatelessWidget {
   final int currentStep;
@@ -46,7 +47,7 @@ class MobileCreateListingView extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       appBar: CustomStepAppBar(
-        title: 'Create Listing',
+        title: context.l10n.createListing,
         currentStep: currentStep,
         totalSteps: totalSteps,
       ),
@@ -77,8 +78,8 @@ class MobileCreateListingView extends StatelessWidget {
 
             // Server upload processing indicator
             if (uploadState is ListingUploadSigning)
-              const MediaProcessingBar(
-                label: 'Preparing secure upload',
+              MediaProcessingBar(
+                label: context.l10n.preparingSecureUpload,
                 percent: 10,
               ),
             if (uploadState is ListingUploadInProgress)

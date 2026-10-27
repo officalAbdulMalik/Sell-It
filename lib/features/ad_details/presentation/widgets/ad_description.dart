@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/ad_details/data/models/ad_details_model.dart';
 
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AdDescription extends StatefulWidget {
   final AdDetailsModel? data;
@@ -38,7 +39,7 @@ class _AdDescriptionState extends State<AdDescription> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Description',
+            context.l10n.description,
             style: AppTextStyles.title2.copyWith(
               fontSize: isTablet ? 16.sp : 13.sp,
               color: AppColors.blackTextColor,
@@ -66,7 +67,7 @@ class _AdDescriptionState extends State<AdDescription> {
               child: Row(
                 children: [
                   Text(
-                    _isExpanded ? 'Read less' : 'Read more',
+                    _isExpanded ? context.l10n.readLess : context.l10n.readMore,
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: isTablet ? 13.sp : 11.sp,
@@ -75,7 +76,9 @@ class _AdDescriptionState extends State<AdDescription> {
                     ),
                   ),
                   Icon(
-                    _isExpanded ? Icons.expand_less_rounded : Icons.chevron_right_rounded,
+                    _isExpanded
+                        ? Icons.expand_less_rounded
+                        : Icons.chevron_right_rounded,
                     color: AppColors.stepperTextColor,
                     size: isTablet ? 20.sp : 19.sp,
                   ),

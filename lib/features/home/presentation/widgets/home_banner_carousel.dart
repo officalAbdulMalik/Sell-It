@@ -4,6 +4,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class HomeBannerCarousel extends StatefulWidget {
   const HomeBannerCarousel({super.key});
@@ -110,7 +111,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                             ),
                           ),
                           child: Text(
-                            'Start now',
+                            context.l10n.startNow,
                             style: TextStyle(
                               fontFamily: 'PlusJakartaSans',
                               fontSize: isTablet ? 12.sp : 10.sp,
@@ -125,7 +126,7 @@ class _HomeBannerCarouselState extends State<HomeBannerCarousel> {
                         left: isTablet ? 36.sp : 20.sp,
                         top: isTablet ? 82.sp : 62.sp,
                         child: Text(
-                          'Advertise Your\nCompany On Sell It',
+                          context.l10n.advertiseYourCompanyOnSellIt,
                           style: TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: isTablet ? 28.sp : 20.sp,

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ChatTabBar extends StatelessWidget {
   final int selectedIndex;
@@ -27,17 +28,17 @@ class ChatTabBar extends StatelessWidget {
       child: Row(
         children: [
           ChatTabWidget(
-            title: 'All',
+            title: context.l10n.all,
             isSelected: selectedIndex == 0,
             onTap: () => onTabChanged(0),
           ),
           ChatTabWidget(
-            title: 'Buying',
+            title: context.l10n.buying,
             isSelected: selectedIndex == 1,
             onTap: () => onTabChanged(1),
           ),
           ChatTabWidget(
-            title: 'Selling',
+            title: context.l10n.selling,
             isSelected: selectedIndex == 2,
             onTap: () => onTabChanged(2),
           ),

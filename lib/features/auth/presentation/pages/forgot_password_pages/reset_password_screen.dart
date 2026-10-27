@@ -11,6 +11,7 @@ import 'package:cell_it/features/auth/presentation/bloc/login_bloc.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_back_app_bar.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.dart';
 import 'package:cell_it/core/utils/validation_helper.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ResetPasswordScreen extends StatefulWidget {
   const ResetPasswordScreen({super.key});
@@ -37,10 +38,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Reset Password', style: AppTextStyles.title),
+                  Text(context.l10n.resetPassword, style: AppTextStyles.title),
                   SizedBox(height: 8.sp),
                   Text(
-                    'Enter your email to receive a code.',
+                    context.l10n.resetPasswordDescription,
                     style: AppTextStyles.description,
                   ),
                   SizedBox(height: 32.sp),
@@ -49,12 +50,15 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                   /// Email
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 4.sp),
-                    child: Text('Email', style: AppTextStyles.labelText),
+                    child: Text(
+                      context.l10n.email,
+                      style: AppTextStyles.labelText,
+                    ),
                   ),
                   SizedBox(height: 10.sp),
                   CustomTextField(
                     controller: emailController,
-                    hintText: 'alex@example.com',
+                    hintText: context.l10n.emailHint,
                     keyboardType: TextInputType.emailAddress,
                     prefixIcon: Image.asset(
                       AppImages.emailIcon,
@@ -76,7 +80,10 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              '${state.forgotPasswordResponseModel.msg}. OTP: ${state.forgotPasswordResponseModel.otp}',
+                              context.l10n.messageWithOtp(
+                                '${state.forgotPasswordResponseModel.msg}',
+                                '${state.forgotPasswordResponseModel.otp}',
+                              ),
                             ),
                             backgroundColor: Colors.green,
                           ),
@@ -97,7 +104,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                       final isLoading = state is LoginLoading;
                       return ButtonComponent(
                         showIconLeft: false,
-                        text: 'Send Reset Link',
+                        text: context.l10n.sendResetLink,
                         width: double.infinity,
                         isLoading: isLoading,
                         onPressed: isLoading

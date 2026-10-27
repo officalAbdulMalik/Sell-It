@@ -7,6 +7,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'prepare_media_event.dart';
 import 'prepare_media_state.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// Drives the on-device media pipeline and exposes it as state.
 ///
@@ -57,8 +58,8 @@ class PrepareMediaBloc extends Bloc<PrepareMediaEvent, PrepareMediaState> {
             if (isClosed) return;
             if (error is MediaProcessingCancelledException) {
               add(
-                const PrepareMediaFailed(
-                  message: 'Processing cancelled.',
+                PrepareMediaFailed(
+                  message: AppLocale.tr.processingCancelled,
                   cancelled: true,
                 ),
               );

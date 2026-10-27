@@ -9,6 +9,7 @@ import 'package:cell_it/core/utils/price_formatter.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ProductInfoCard extends StatelessWidget {
   final FeedItemModel ad;
@@ -21,11 +22,13 @@ class ProductInfoCard extends StatelessWidget {
     final ai = ad.aiAnalysis;
     final title = ai?.suggestedTitle.isNotEmpty == true
         ? ai!.suggestedTitle
-        : 'Advertisement';
+        : context.l10n.advertisement;
     final price = ai?.estimatedMarketPrice != null
         ? formatPrice(ai!.estimatedMarketPrice)
-        : 'Contact for Price';
-    final category = ai?.category.isNotEmpty == true ? ai!.category : 'Other';
+        : context.l10n.contactForPrice;
+    final category = ai?.category.isNotEmpty == true
+        ? ai!.category
+        : context.l10n.catOther;
     final imageUrl = ad.firstImage.isNotEmpty
         ? ApiUrl.resolveUrl(ad.firstImage)
         : '';
@@ -158,7 +161,7 @@ class ProductInfoCard extends StatelessWidget {
               ),
               alignment: Alignment.center,
               child: Text(
-                'View Ad',
+                context.l10n.viewAd,
                 style: AppTextStyles.buttonText2.copyWith(
                   fontSize: isTablet ? 12.sp : 12.sp,
                 ),

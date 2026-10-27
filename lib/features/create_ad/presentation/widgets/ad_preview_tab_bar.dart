@@ -2,6 +2,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AdPreviewTabBar extends StatelessWidget {
   final int selectedIndex;
@@ -24,14 +25,14 @@ class AdPreviewTabBar extends StatelessWidget {
       child: Row(
         children: [
           _TabItem(
-            title: 'Overview',
+            title: context.l10n.overview,
             index: 0,
             selectedIndex: selectedIndex,
             onTap: onTabChanged,
           ),
           SizedBox(width: 24.sp),
           _TabItem(
-            title: 'Details',
+            title: context.l10n.details,
             index: 1,
             selectedIndex: selectedIndex,
             onTap: onTabChanged,

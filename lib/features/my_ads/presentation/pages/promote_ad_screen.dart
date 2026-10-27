@@ -16,16 +16,21 @@ import 'package:cell_it/features/home/presentation/widgets/tablet_navigation_bar
 import 'package:cell_it/features/navigation/presentation/pages/main_navigation_screen.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Package definitions (static data)
 // ─────────────────────────────────────────────────────────────────────────────
-final List<PromotePackageData> _packages = [
+List<PromotePackageData> get _packages => [
   PromotePackageData(
-    title: 'Basic Boost',
-    subtitle: '3 days · ~2,000 users',
+    title: AppLocale.tr.basicBoost,
+    subtitle: AppLocale.tr.boostDaysUsers(3, '2,000'),
     price: 'Rs 299',
-    features: ['Search ranking boost', 'Featured badge', 'Email notification'],
+    features: [
+      AppLocale.tr.searchRankingBoost,
+      AppLocale.tr.featuredBadge,
+      AppLocale.tr.emailNotification,
+    ],
     imagePath: AppImages.basicboot,
     imageContainerColor: AppColors.reactoveColor,
     buttonColor: AppColors.reactoveColor,
@@ -34,10 +39,14 @@ final List<PromotePackageData> _packages = [
     isOutlinedButton: true,
   ),
   PromotePackageData(
-    title: 'Standard Boost',
-    subtitle: '7 days · ~5,000 users',
+    title: AppLocale.tr.standardBoost,
+    subtitle: AppLocale.tr.boostDaysUsers(7, '5,000'),
     price: 'Rs 549',
-    features: ['Everything in Basic', 'Homepage exposure', 'Priority Listing'],
+    features: [
+      AppLocale.tr.everythingInBasic,
+      AppLocale.tr.homepageExposure,
+      AppLocale.tr.priorityListing,
+    ],
     imagePath: AppImages.standardboost,
     imageContainerColor: AppColors.containercolor,
     buttonColor: AppColors.primaryColor,
@@ -47,10 +56,14 @@ final List<PromotePackageData> _packages = [
     isOutlinedButton: false,
   ),
   PromotePackageData(
-    title: 'Featured Listing',
-    subtitle: '14 days · ~12,000 users',
+    title: AppLocale.tr.featuredListing,
+    subtitle: AppLocale.tr.boostDaysUsers(14, '12,000'),
     price: 'Rs 999',
-    features: ['Everything in Standard', 'Top Search', 'Category Spotlight'],
+    features: [
+      AppLocale.tr.everythingInStandard,
+      AppLocale.tr.topSearch,
+      AppLocale.tr.categorySpotlight,
+    ],
     imagePath: AppImages.featurelisting,
     imageContainerColor: AppColors.boostColor,
     buttonColor: AppColors.boostColor,
@@ -59,13 +72,13 @@ final List<PromotePackageData> _packages = [
     isOutlinedButton: true,
   ),
   PromotePackageData(
-    title: 'Spotlight',
-    subtitle: '30 days · ~25,000 users',
+    title: AppLocale.tr.spotlight,
+    subtitle: AppLocale.tr.boostDaysUsers(30, '25,000'),
     price: 'Rs 1499',
     features: [
-      'Everything in Featured',
-      '10 extra listing to post',
-      'Dedicated Support',
+      AppLocale.tr.everythingInFeatured,
+      AppLocale.tr.extraListingsToPost,
+      AppLocale.tr.dedicatedSupport,
     ],
     imagePath: AppImages.spotlight,
     imageContainerColor: AppColors.spotlightColor,
@@ -116,7 +129,7 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
                             imagePath: AppImages.searchIcon,
                             searchController: TextEditingController(),
                             readOnly: true,
-                            hintText: 'Search for products',
+                            hintText: context.l10n.searchForProducts,
                             onTap: () {},
                           ),
                           SizedBox(height: 12.sp),
@@ -125,8 +138,9 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
                             onHomeTap: () {
                               Navigator.of(context).pushAndRemoveUntil(
                                 MaterialPageRoute(
-                                  builder: (_) =>
-                                      const MainNavigationScreen(initialIndex: 0),
+                                  builder: (_) => const MainNavigationScreen(
+                                    initialIndex: 0,
+                                  ),
                                 ),
                                 (route) => false,
                               );
@@ -135,8 +149,9 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
                               AuthGate.check(context, () {
                                 Navigator.of(context).pushAndRemoveUntil(
                                   MaterialPageRoute(
-                                    builder: (_) =>
-                                        const MainNavigationScreen(initialIndex: 1),
+                                    builder: (_) => const MainNavigationScreen(
+                                      initialIndex: 1,
+                                    ),
                                   ),
                                   (route) => false,
                                 );
@@ -146,8 +161,9 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
                               AuthGate.check(context, () {
                                 Navigator.of(context).pushAndRemoveUntil(
                                   MaterialPageRoute(
-                                    builder: (_) =>
-                                        const MainNavigationScreen(initialIndex: 3),
+                                    builder: (_) => const MainNavigationScreen(
+                                      initialIndex: 3,
+                                    ),
                                   ),
                                   (route) => false,
                                 );
@@ -187,13 +203,14 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
                             onTap: () => Navigator.of(context).pop(),
                             child: Image.asset(
                               AppImages.arrowleft,
+                              matchTextDirection: true,
                               width: 24.sp,
                               height: 24.sp,
                             ),
                           ),
                           SizedBox(width: 12.sp),
                           Text(
-                            'Promote Ad',
+                            context.l10n.promoteAd,
                             style: TextStyle(
                               fontFamily: 'PlusJakartaSans',
                               fontSize: 18.sp,
@@ -211,7 +228,7 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
 
                       // ── Section title ───────────────────────────────────────
                       Text(
-                        'Choose Your Package',
+                        context.l10n.chooseYourPackage,
                         style: TextStyle(
                           fontFamily: 'PlusJakartaSans',
                           fontSize: 17.sp,
@@ -236,8 +253,7 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
                           return PromotePackageCard(
                             data: _packages[index],
                             isSelected: _selectedIndex == index,
-                            onTap: () =>
-                                setState(() => _selectedIndex = index),
+                            onTap: () => setState(() => _selectedIndex = index),
                             onBoostTap: () =>
                                 PersistentNavBarNavigator.pushNewScreen(
                                   context,
@@ -260,17 +276,12 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.bgColor,
-      appBar: const CustomAppBar(title: 'Promote Ad'),
+      appBar: CustomAppBar(title: context.l10n.promoteAd),
       body: Column(
         children: [
           Expanded(
             child: SingleChildScrollView(
-              padding: EdgeInsets.fromLTRB(
-                16.sp,
-                16.sp,
-                16.sp,
-                120.sp,
-              ),
+              padding: EdgeInsets.fromLTRB(16.sp, 16.sp, 16.sp, 120.sp),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -280,7 +291,7 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
 
                   // ── Section title ─────────────────────────────────────────────
                   Text(
-                    'Choose Your Package',
+                    context.l10n.chooseYourPackage,
                     style: AppTextStyles.title3.copyWith(
                       color: AppColors.blackColor,
                     ),
@@ -292,12 +303,13 @@ class _PromoteAdScreenState extends State<PromoteAdScreen> {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: _packages.length,
-                    gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 2,
-                      crossAxisSpacing: 12,
-                      mainAxisSpacing: 12,
-                      childAspectRatio: 0.50,
-                    ),
+                    gridDelegate:
+                        const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 2,
+                          crossAxisSpacing: 12,
+                          mainAxisSpacing: 12,
+                          childAspectRatio: 0.50,
+                        ),
                     itemBuilder: (context, index) {
                       return PromotePackageCard(
                         data: _packages[index],

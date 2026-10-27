@@ -19,6 +19,7 @@ import 'package:cell_it/features/search/presentation/pages/search_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletMyAdsView extends StatelessWidget {
   final TabController tabController;
@@ -64,9 +65,7 @@ class TabletMyAdsView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        HomeTopBar(
-          onAvatarTap: () => _navigateToTab(context, 4),
-        ),
+        HomeTopBar(onAvatarTap: () => _navigateToTab(context, 4)),
         Expanded(
           child: Padding(
             padding: EdgeInsets.fromLTRB(16.sp, 16.sp, 16.sp, 10.sp),
@@ -75,7 +74,7 @@ class TabletMyAdsView extends StatelessWidget {
                 CustomSearchTextField(
                   imagePath: AppImages.searchIcon,
                   searchController: tabletGlobalSearchController,
-                  hintText: 'Search for products',
+                  hintText: context.l10n.searchForProducts,
                   readOnly: true,
                   onTap: () {
                     Navigator.of(context).push(
@@ -119,12 +118,10 @@ class TabletMyAdsView extends StatelessWidget {
   Widget _buildSelectedAdView(MyAdModel ad) {
     return BlocProvider(
       key: ValueKey(ad.id),
-      create: (context) => MyAdDetailBloc(repository: MyAdsRepository())
-        ..add(FetchMyAdDetail(ad.id)),
-      child: MyAdDetailScreen(
-        ad: ad,
-        onBackTap: () => onAdSelected(null),
-      ),
+      create: (context) =>
+          MyAdDetailBloc(repository: MyAdsRepository())
+            ..add(FetchMyAdDetail(ad.id)),
+      child: MyAdDetailScreen(ad: ad, onBackTap: () => onAdSelected(null)),
     );
   }
 
@@ -149,7 +146,7 @@ class TabletMyAdsView extends StatelessWidget {
           CustomSearchTextField(
             imagePath: AppImages.searchIcon,
             searchController: searchController,
-            hintText: 'Search Ad',
+            hintText: context.l10n.searchAd,
             onChanged: onSearchChanged,
           ),
           SizedBox(height: 12.sp),

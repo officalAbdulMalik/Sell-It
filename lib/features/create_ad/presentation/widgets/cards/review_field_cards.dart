@@ -5,6 +5,8 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_card.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_section_label.dart';
+import 'package:cell_it/core/services/location_service.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ReviewTitleCard extends StatelessWidget {
   final String title;
@@ -20,10 +22,10 @@ class ReviewTitleCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const ReviewSectionLabel('TITLE'),
+            ReviewSectionLabel(context.l10n.sectionTitle),
             SizedBox(height: 4.sp),
             Text(
-              title.isNotEmpty ? title : 'No Title',
+              title.isNotEmpty ? title : context.l10n.noTitle,
               style: AppTextStyles.headerTextstyle.copyWith(fontSize: 13.sp),
             ),
           ],
@@ -47,10 +49,10 @@ class ReviewPriceCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const ReviewSectionLabel('PRICE'),
+            ReviewSectionLabel(context.l10n.sectionPrice),
             SizedBox(height: 4.sp),
             Text(
-              'Rs $price',
+              context.l10n.priceRs(price),
               style: AppTextStyles.headerTextstyle.copyWith(fontSize: 22.sp),
             ),
           ],
@@ -78,7 +80,7 @@ class ReviewConditionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const ReviewSectionLabel('CONDITION'),
+            ReviewSectionLabel(context.l10n.sectionCondition),
             SizedBox(height: 8.sp),
             Container(
               padding: EdgeInsets.symmetric(horizontal: 12.sp, vertical: 4.sp),
@@ -87,7 +89,7 @@ class ReviewConditionCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20.r),
               ),
               child: Text(
-                condition.isNotEmpty ? condition : 'Unknown',
+                condition.isNotEmpty ? condition : context.l10n.unknownValue,
                 style: AppTextStyles.buttonText2.copyWith(
                   color: AppColors.stepperTextColor,
                   fontSize: 11.sp,
@@ -119,10 +121,10 @@ class ReviewCategoryCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const ReviewSectionLabel('CATEGORY'),
+            ReviewSectionLabel(context.l10n.sectionCategory),
             SizedBox(height: 4.sp),
             Text(
-              category.isNotEmpty ? category : 'Unknown',
+              category.isNotEmpty ? category : context.l10n.unknownValue,
               style: AppTextStyles.headerTextstyle.copyWith(fontSize: 13.sp),
             ),
           ],
@@ -150,10 +152,10 @@ class ReviewDescriptionCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const ReviewSectionLabel('DESCRIPTION'),
+            ReviewSectionLabel(context.l10n.sectionDescription),
             SizedBox(height: 4.sp),
             Text(
-              description.isNotEmpty ? description : 'No Description',
+              description.isNotEmpty ? description : context.l10n.noDescription,
               style: AppTextStyles.bodyMedium20.copyWith(
                 color: AppColors.color1E1E1E,
               ),
@@ -183,7 +185,7 @@ class ReviewLocationCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const ReviewSectionLabel('LOCATION'),
+            ReviewSectionLabel(context.l10n.sectionLocation),
             SizedBox(height: 8.sp),
             Row(
               children: [
@@ -195,14 +197,16 @@ class ReviewLocationCard extends StatelessWidget {
                 SizedBox(width: 4.sp),
                 Expanded(
                   child: Text(
-                    location.isNotEmpty ? location : 'Unknown',
+                    location.isNotEmpty
+                        ? LocationService.displayName(context.l10n, location)
+                        : context.l10n.unknownValue,
                     style: AppTextStyles.headerTextstyle.copyWith(
                       fontSize: 13.sp,
                     ),
                   ),
                 ),
                 Text(
-                  'Edit',
+                  context.l10n.edit,
                   style: AppTextStyles.buttonText2.copyWith(
                     color: AppColors.stepperTextColor,
                   ),
@@ -232,7 +236,7 @@ class ReviewDetailsCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const ReviewSectionLabel('DETAILS'),
+          ReviewSectionLabel(context.l10n.sectionDetails),
           SizedBox(height: 12.sp),
           ...detailsList,
           SizedBox(height: 16.sp),
@@ -245,7 +249,7 @@ class ReviewDetailsCard extends StatelessWidget {
                 size: 16.sp,
               ),
               label: Text(
-                'Add new field',
+                context.l10n.addNewField,
                 style: AppTextStyles.buttonText2.copyWith(
                   color: AppColors.stepperTextColor,
                   fontSize: 12.sp,

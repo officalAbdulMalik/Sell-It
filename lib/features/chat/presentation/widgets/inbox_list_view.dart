@@ -12,6 +12,7 @@ import 'package:cell_it/features/chat/presentation/widgets/chat_item_widget.dart
 import 'package:cell_it/features/chat/presentation/widgets/chat_skeleton.dart';
 import 'package:cell_it/features/chat/presentation/widgets/chat_utils.dart';
 import 'package:cell_it/features/chat/presentation/widgets/grouped_chat_item_widget.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class InboxListView extends StatelessWidget {
   final InboxBloc inboxBloc;
@@ -25,13 +26,15 @@ class InboxListView extends StatelessWidget {
     String sellerName,
     String? roomId,
     String? otherUserId,
-  ) onChatSelected;
+  )
+  onChatSelected;
   final void Function(
     String adId,
     String sellerName,
     String? roomId,
     String? otherUserId,
-  )? onAutoSelectFirst;
+  )?
+  onAutoSelectFirst;
 
   const InboxListView({
     super.key,
@@ -58,7 +61,7 @@ class InboxListView extends StatelessWidget {
               height: MediaQuery.of(context).size.height * 0.5,
               child: Center(
                 child: Text(
-                  'No conversations yet.',
+                  context.l10n.noConversationsYet,
                   style: AppTextStyles.bodyMedium17.copyWith(
                     color: AppColors.subtitleTextColor,
                   ),
@@ -89,10 +92,12 @@ class InboxListView extends StatelessWidget {
             if (isTablet && selectedAdId == null && inboxes.isNotEmpty) {
               final firstInbox = inboxes.first;
               final isSelling = firstInbox.sellerId == myUserId;
-              final otherName =
-                  isSelling ? firstInbox.buyerName : firstInbox.sellerName;
-              final otherUserId =
-                  isSelling ? firstInbox.buyerId : firstInbox.sellerId;
+              final otherName = isSelling
+                  ? firstInbox.buyerName
+                  : firstInbox.sellerName;
+              final otherUserId = isSelling
+                  ? firstInbox.buyerId
+                  : firstInbox.sellerId;
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 if (selectedAdId == null && onAutoSelectFirst != null) {
                   onAutoSelectFirst!(
@@ -116,7 +121,7 @@ class InboxListView extends StatelessWidget {
                 height: MediaQuery.of(context).size.height * 0.5,
                 child: Center(
                   child: Text(
-                    'No conversations yet.',
+                    context.l10n.noConversationsYet,
                     style: AppTextStyles.bodyMedium17.copyWith(
                       color: AppColors.subtitleTextColor,
                     ),
@@ -143,8 +148,9 @@ class InboxListView extends StatelessWidget {
                 itemBuilder: (context, index) {
                   final inbox = inboxes[index];
                   final isSelling = inbox.sellerId == myUserId;
-                  final otherName =
-                      isSelling ? inbox.buyerName : inbox.sellerName;
+                  final otherName = isSelling
+                      ? inbox.buyerName
+                      : inbox.sellerName;
                   final initial = ChatUtils.getUserInitials(otherName);
                   final avatarColor = ChatUtils.getAvatarColor(otherName);
                   final totalUnread = ChatUtils.getParsedUnread(
@@ -153,15 +159,16 @@ class InboxListView extends StatelessWidget {
                     isSelling,
                     liveUnreadCounts,
                   );
-                  final otherUserId =
-                      isSelling ? inbox.buyerId : inbox.sellerId;
+                  final otherUserId = isSelling
+                      ? inbox.buyerId
+                      : inbox.sellerId;
 
                   final chatItemData = ChatItemData(
                     imageUrl: inbox.adImage,
                     title: inbox.suggestedTitle,
                     price: inbox.price,
                     category: inbox.category,
-                    userName: otherName.isEmpty ? 'User' : otherName,
+                    userName: otherName.isEmpty ? context.l10n.user : otherName,
                     userInitials: initial,
                     avatarColor: avatarColor,
                     isOnline: onlineUserIds.contains(otherUserId),
@@ -192,8 +199,9 @@ class InboxListView extends StatelessWidget {
                 if (adInboxes.length == 1) {
                   final inbox = adInboxes.first;
                   final isSelling = inbox.sellerId == myUserId;
-                  final otherName =
-                      isSelling ? inbox.buyerName : inbox.sellerName;
+                  final otherName = isSelling
+                      ? inbox.buyerName
+                      : inbox.sellerName;
                   final initial = ChatUtils.getUserInitials(otherName);
                   final avatarColor = ChatUtils.getAvatarColor(otherName);
                   final totalUnread = ChatUtils.getParsedUnread(
@@ -202,15 +210,16 @@ class InboxListView extends StatelessWidget {
                     isSelling,
                     liveUnreadCounts,
                   );
-                  final otherUserId =
-                      isSelling ? inbox.buyerId : inbox.sellerId;
+                  final otherUserId = isSelling
+                      ? inbox.buyerId
+                      : inbox.sellerId;
 
                   final chatItemData = ChatItemData(
                     imageUrl: inbox.adImage,
                     title: inbox.suggestedTitle,
                     price: inbox.price,
                     category: inbox.category,
-                    userName: otherName.isEmpty ? 'User' : otherName,
+                    userName: otherName.isEmpty ? context.l10n.user : otherName,
                     userInitials: initial,
                     avatarColor: avatarColor,
                     isOnline: onlineUserIds.contains(otherUserId),
@@ -229,8 +238,9 @@ class InboxListView extends StatelessWidget {
                   final firstInbox = adInboxes.first;
                   final threads = adInboxes.map((inbox) {
                     final isSelling = inbox.sellerId == myUserId;
-                    final otherName =
-                        isSelling ? inbox.buyerName : inbox.sellerName;
+                    final otherName = isSelling
+                        ? inbox.buyerName
+                        : inbox.sellerName;
                     final initial = ChatUtils.getUserInitials(otherName);
                     final avatarColor = ChatUtils.getAvatarColor(otherName);
                     final totalUnread = ChatUtils.getParsedUnread(
@@ -239,14 +249,15 @@ class InboxListView extends StatelessWidget {
                       isSelling,
                       liveUnreadCounts,
                     );
-                    final otherId =
-                        isSelling ? inbox.buyerId : inbox.sellerId;
+                    final otherId = isSelling ? inbox.buyerId : inbox.sellerId;
 
                     return ThreadItemData(
                       adId: inbox.adId,
                       roomId: inbox.id,
                       otherUserId: otherId,
-                      userName: otherName.isEmpty ? 'User' : otherName,
+                      userName: otherName.isEmpty
+                          ? context.l10n.user
+                          : otherName,
                       userInitials: initial,
                       avatarColor: avatarColor,
                       isOnline: onlineUserIds.contains(otherId),

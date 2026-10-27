@@ -4,6 +4,7 @@ import 'package:cell_it/core/utils/app_snack_bar.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ads_barrel.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MyAdsScreen extends StatefulWidget {
   final void Function(int index)? onNavigateTab;
@@ -22,7 +23,6 @@ class _MyAdsScreenState extends State<MyAdsScreen>
       TextEditingController();
   String _searchQuery = '';
   MyAdModel? _selectedAd;
-  String greeting = '';
 
   final List<String> _tabs = [
     'All',
@@ -35,11 +35,11 @@ class _MyAdsScreenState extends State<MyAdsScreen>
     final hour = DateTime.now().hour;
 
     if (hour < 12) {
-      return 'Good Morning';
+      return context.l10n.goodMorning;
     } else if (hour < 17) {
-      return 'Good Afternoon';
+      return context.l10n.goodAfternoonPlain;
     } else {
-      return 'Good Evening';
+      return context.l10n.goodEvening;
     }
   }
 
@@ -48,7 +48,6 @@ class _MyAdsScreenState extends State<MyAdsScreen>
     super.initState();
     _tabController = TabController(length: _tabs.length, vsync: this);
     _tabController.addListener(() => setState(() {}));
-    greeting = getGreeting();
   }
 
   @override
@@ -131,7 +130,7 @@ class _MyAdsScreenState extends State<MyAdsScreen>
                 onSearchChanged: (v) => setState(() => _searchQuery = v),
                 tabs: _tabs,
                 state: state,
-                greeting: greeting,
+                greeting: getGreeting(),
                 filteredAds: filteredAds,
               );
             },

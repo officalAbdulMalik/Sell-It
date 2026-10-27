@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 
 import 'package:cell_it/configs/color/colors.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AdPreviewPhotosTab extends StatelessWidget {
   final BuybackAnalyzeResponseModel data;
@@ -32,7 +33,7 @@ class AdPreviewPhotosTab extends StatelessWidget {
             ),
             SizedBox(height: 8.sp),
             Text(
-              'No photos available',
+              context.l10n.noPhotosAvailable,
               style: TextStyle(
                 color: AppColors.cardLightTextColor,
                 fontSize: 13.sp,

@@ -7,6 +7,7 @@ import 'package:cell_it/core/services/media/models/media_pipeline_config.dart';
 import 'package:cell_it/core/services/media/models/media_pipeline_result.dart';
 import 'package:cell_it/core/services/media/models/video_metadata.dart';
 import 'package:path/path.dart' as p;
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// Lifts evenly spaced, full quality screenshots out of a video.
 ///
@@ -95,9 +96,7 @@ class FrameExtractor {
     }
 
     if (frames.isEmpty) {
-      throw MediaProcessingException(
-        'No frames could be captured from this video.',
-      );
+      throw MediaProcessingException(AppLocale.tr.noFramesCaptured);
     }
 
     return _rankBySharpness(frames);
@@ -148,5 +147,4 @@ class FrameExtractor {
       outputPath,
     ];
   }
-
 }

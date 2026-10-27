@@ -2,6 +2,8 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/utils/condition_l10n.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AdPreviewInfoCard extends StatelessWidget {
   final BuybackAnalyzeResponseModel data;
@@ -17,7 +19,7 @@ class AdPreviewInfoCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    String locationText = 'Location not set';
+    String locationText = context.l10n.locationNotSet;
     if (address != null && address!.trim().isNotEmpty) {
       locationText = address!.trim();
     } else if (city != null && city!.trim().isNotEmpty) {
@@ -63,9 +65,7 @@ class AdPreviewInfoCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12.r),
                 ),
                 child: Text(
-                  data.condition.isNotEmpty
-                      ? data.condition.toUpperCase()
-                      : 'USED',
+                  conditionLabel(context.l10n, data.condition),
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     color: Colors.white,
@@ -79,7 +79,7 @@ class AdPreviewInfoCard extends StatelessWidget {
           ),
           SizedBox(height: 12.sp),
           Text(
-            data.title.isNotEmpty ? data.title : 'No Title',
+            data.title.isNotEmpty ? data.title : context.l10n.noTitle,
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 15.sp,

@@ -3,6 +3,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MyAdsSearchBar extends StatelessWidget {
   final TextEditingController controller;
@@ -23,9 +24,7 @@ class MyAdsSearchBar extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.whiteColor,
         borderRadius: BorderRadius.circular(8.r),
-        border: Border.all(
-          color: AppColors.blackColor.withValues(alpha: 0.05),
-        ),
+        border: Border.all(color: AppColors.blackColor.withValues(alpha: 0.05)),
         boxShadow: [
           BoxShadow(
             color: AppColors.titleTextColor.withValues(alpha: 0.04),
@@ -43,7 +42,7 @@ class MyAdsSearchBar extends StatelessWidget {
           fontSize: isLandscape ? 12.sp : 14.sp,
         ),
         decoration: InputDecoration(
-          hintText: 'Search Ad',
+          hintText: context.l10n.searchAd,
           hintStyle: AppTextStyles.descriptions.copyWith(
             color: AppColors.TextFieldHintColor,
             fontSize: isLandscape ? 11.sp : 13.sp,

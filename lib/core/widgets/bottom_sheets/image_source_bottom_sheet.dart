@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ImageSourceBottomSheet {
   static void show({
@@ -27,7 +28,7 @@ class ImageSourceBottomSheet {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'Select Image Source',
+                context.l10n.selectImageSource,
                 style: AppTextStyles.title2.copyWith(
                   fontWeight: FontWeight.w600,
                 ),
@@ -58,7 +59,10 @@ class ImageSourceBottomSheet {
                           ),
                         ),
                         SizedBox(height: 8.sp),
-                        Text('Camera', style: AppTextStyles.profileTitle),
+                        Text(
+                          context.l10n.camera,
+                          style: AppTextStyles.profileTitle,
+                        ),
                       ],
                     ),
                   ),
@@ -84,7 +88,10 @@ class ImageSourceBottomSheet {
                           ),
                         ),
                         SizedBox(height: 8.sp),
-                        Text('Gallery', style: AppTextStyles.profileTitle),
+                        Text(
+                          context.l10n.gallery,
+                          style: AppTextStyles.profileTitle,
+                        ),
                       ],
                     ),
                   ),

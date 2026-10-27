@@ -26,6 +26,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ConversationScreen extends StatelessWidget {
   final String adId;
@@ -194,8 +195,8 @@ class _ConversationViewState extends State<ConversationView> {
                     children: [
                       Text(
                         state.isBlockedByOtherUser
-                            ? 'You cannot reply to this conversation'
-                            : 'You blocked this user',
+                            ? context.l10n.cannotReplyConversation
+                            : context.l10n.youBlockedUser,
                         style: AppTextStyles.title4.copyWith(
                           color: state.isBlockedByOtherUser
                               ? AppColors.subtitleTextColor
@@ -222,7 +223,7 @@ class _ConversationViewState extends State<ConversationView> {
                             ),
                           ),
                           child: Text(
-                            'Unblock',
+                            context.l10n.unblock,
                             style: AppTextStyles.buttonText,
                           ),
                         ),
@@ -548,9 +549,11 @@ class _ConversationViewState extends State<ConversationView> {
                                               ScaffoldMessenger.of(
                                                 context,
                                               ).showSnackBar(
-                                                const SnackBar(
+                                                SnackBar(
                                                   content: Text(
-                                                    'Failed to delete message.',
+                                                    context
+                                                        .l10n
+                                                        .failedToDeleteMessage,
                                                   ),
                                                 ),
                                               );
@@ -568,9 +571,11 @@ class _ConversationViewState extends State<ConversationView> {
                                               ScaffoldMessenger.of(
                                                 context,
                                               ).showSnackBar(
-                                                const SnackBar(
+                                                SnackBar(
                                                   content: Text(
-                                                    'Failed to delete chat.',
+                                                    context
+                                                        .l10n
+                                                        .failedToDeleteChat,
                                                   ),
                                                 ),
                                               );
@@ -667,6 +672,7 @@ class _ConversationViewState extends State<ConversationView> {
           : IconButton(
               icon: Image.asset(
                 AppImages.arrowleft,
+                matchTextDirection: true,
                 height: isTablet ? 24.sp : 24.sp,
                 width: isTablet ? 24.sp : 24,
               ),
@@ -723,7 +729,7 @@ class _ConversationViewState extends State<ConversationView> {
                           ),
                           SizedBox(width: 4.sp),
                           Text(
-                            'Online now',
+                            context.l10n.onlineNow,
                             style: AppTextStyles.descriptions.copyWith(
                               fontWeight: FontWeight.w400,
                               fontSize: isTablet ? 12.sp : null,
@@ -733,14 +739,17 @@ class _ConversationViewState extends State<ConversationView> {
                         ],
                       );
                     } else {
-                      String formattedLastSeen = 'Offline';
+                      String formattedLastSeen = context.l10n.offline;
                       if (lastSeen != null) {
                         try {
                           final date = DateTime.parse(lastSeen).toLocal();
-                          formattedLastSeen =
-                              'Last seen at ${DateFormat.jm().format(date)}';
+                          formattedLastSeen = context.l10n.lastSeenAt(
+                            DateFormat.jm().format(date),
+                          );
                         } catch (_) {
-                          formattedLastSeen = 'Last seen $lastSeen';
+                          formattedLastSeen = context.l10n.lastSeenRaw(
+                            lastSeen,
+                          );
                         }
                       }
 
@@ -813,8 +822,8 @@ class _ConversationViewState extends State<ConversationView> {
                             );
                           } else if (!success && context.mounted) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text('Failed to delete chat.'),
+                              SnackBar(
+                                content: Text(context.l10n.failedToDeleteChat),
                               ),
                             );
                           }
@@ -855,8 +864,8 @@ class _ConversationViewState extends State<ConversationView> {
           showDialog(
             context: context,
             builder: (context) => ActionConfirmationDialog(
-              title: 'Delete Chat',
-              subtitle: 'Are you sure you want to delete this\nChat?',
+              title: context.l10n.deleteChat,
+              subtitle: context.l10n.deleteChatConfirm,
               isDestructive: true,
               onYes: () {
                 if (roomId.isEmpty) return;
@@ -880,8 +889,8 @@ class _ConversationViewState extends State<ConversationView> {
                         );
                       } else if (!success && context.mounted) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Failed to delete chat.'),
+                          SnackBar(
+                            content: Text(context.l10n.failedToDeleteChat),
                           ),
                         );
                       }
@@ -907,8 +916,8 @@ class _ConversationViewState extends State<ConversationView> {
           showDialog(
             context: context,
             builder: (context) => ActionConfirmationDialog(
-              title: 'Block User',
-              subtitle: 'Are you sure you want to block this\nUser?',
+              title: context.l10n.blockUser,
+              subtitle: context.l10n.blockUserConfirm,
               isDestructive: true,
               onYes: () {
                 if (widget.otherUserId != null &&
@@ -945,7 +954,7 @@ class _ConversationViewState extends State<ConversationView> {
               ),
               SizedBox(width: 12.sp),
               Text(
-                'Delete Chat',
+                context.l10n.deleteChat,
                 style: AppTextStyles.bodyMedium19.copyWith(
                   color: AppColors.redColor,
                   fontSize: 12.sp,
@@ -972,7 +981,7 @@ class _ConversationViewState extends State<ConversationView> {
               ),
               SizedBox(width: 12.sp),
               Text(
-                'Report User',
+                context.l10n.reportUser,
                 style: AppTextStyles.bodyMedium19.copyWith(
                   color: AppColors.blackTextColor,
                   fontSize: 12.sp,
@@ -999,7 +1008,7 @@ class _ConversationViewState extends State<ConversationView> {
               ),
               SizedBox(width: 12.sp),
               Text(
-                'Block User',
+                context.l10n.blockUser,
                 style: AppTextStyles.bodyMedium19.copyWith(
                   color: AppColors.blackTextColor,
                   fontSize: 12.sp,

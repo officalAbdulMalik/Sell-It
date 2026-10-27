@@ -4,6 +4,7 @@ import 'package:cell_it/core/services/media/ffmpeg_runner.dart';
 import 'package:cell_it/core/services/media/models/media_pipeline_config.dart';
 import 'package:cell_it/core/services/media/models/media_pipeline_result.dart';
 import 'package:cell_it/core/services/media/models/video_metadata.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// Result of the audio stage: either a file, or a reason there is none.
 class AudioExtractionOutcome {
@@ -32,9 +33,7 @@ class AudioExtractor {
     required MediaPipelineConfig config,
   }) async {
     if (!source.hasAudio) {
-      return const AudioExtractionOutcome.skipped(
-        'This video has no audio track.',
-      );
+      return AudioExtractionOutcome.skipped(AppLocale.tr.noAudioTrack);
     }
 
     final isAac = (source.audioCodec ?? '').toLowerCase() == 'aac';
@@ -52,9 +51,7 @@ class AudioExtractor {
 
     final file = File(outputPath);
     if (!await file.exists() || await file.length() == 0) {
-      return const AudioExtractionOutcome.skipped(
-        'The audio track could not be extracted.',
-      );
+      return AudioExtractionOutcome.skipped(AppLocale.tr.audioExtractFailed);
     }
 
     return AudioExtractionOutcome.extracted(
@@ -86,11 +83,15 @@ class AudioExtractor {
       return <String>[
         '-hide_banner',
         '-y',
-        '-i', source.path,
+        '-i',
+        source.path,
         '-vn',
-        '-map', '0:a:0',
-        '-c:a', 'copy',
-        '-movflags', '+faststart',
+        '-map',
+        '0:a:0',
+        '-c:a',
+        'copy',
+        '-movflags',
+        '+faststart',
         outputPath,
       ];
     }
@@ -101,14 +102,21 @@ class AudioExtractor {
       return <String>[
         '-hide_banner',
         '-y',
-        '-i', source.path,
+        '-i',
+        source.path,
         '-vn',
-        '-map', '0:a:0',
-        '-ac', '1',
-        '-ar', '16000',
-        '-c:a', 'aac',
-        '-b:a', '64k',
-        '-movflags', '+faststart',
+        '-map',
+        '0:a:0',
+        '-ac',
+        '1',
+        '-ar',
+        '16000',
+        '-c:a',
+        'aac',
+        '-b:a',
+        '64k',
+        '-movflags',
+        '+faststart',
         outputPath,
       ];
     }
@@ -117,13 +125,19 @@ class AudioExtractor {
     return <String>[
       '-hide_banner',
       '-y',
-      '-i', source.path,
+      '-i',
+      source.path,
       '-vn',
-      '-map', '0:a:0',
-      '-c:a', 'aac',
-      '-b:a', '${config.audioBitrateKbps}k',
-      '-ar', '44100',
-      '-movflags', '+faststart',
+      '-map',
+      '0:a:0',
+      '-c:a',
+      'aac',
+      '-b:a',
+      '${config.audioBitrateKbps}k',
+      '-ar',
+      '44100',
+      '-movflags',
+      '+faststart',
       outputPath,
     ];
   }

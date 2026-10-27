@@ -13,6 +13,7 @@ import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_event.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class UserProfileScreen extends StatelessWidget {
   const UserProfileScreen({super.key});
@@ -27,13 +28,18 @@ class UserProfileScreen extends StatelessWidget {
         elevation: 0,
         leading: IconButton(
           padding: EdgeInsets.only(left: 32.sp),
-          icon: Image.asset(AppImages.arrowleft, height: 24.sp, width: 24.sp),
+          icon: Image.asset(
+            AppImages.arrowleft,
+            matchTextDirection: true,
+            height: 24.sp,
+            width: 24.sp,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Padding(
           padding: EdgeInsets.only(left: 10.sp),
           child: Text(
-            'Profile',
+            context.l10n.profile,
             style: AppTextStyles.labelText1.copyWith(
               color: AppColors.blackTextColor,
               fontWeight: FontWeight.w500,
@@ -56,14 +62,15 @@ class UserProfileScreen extends StatelessWidget {
               children: [
                 ProfileItemWidget(
                   iconPath: AppImages.editprofile, // Placeholder
-                  title: 'Edit Profile',
-                  subtitle: 'Edit your profile & contact details',
+                  title: context.l10n.editProfile,
+                  subtitle: context.l10n.editProfileSubtitle,
                   onTap: () async {
-                    final result = await Navigator.of(context, rootNavigator: true).push(
-                      MaterialPageRoute(
-                        builder: (context) => const EditProfileScreen(),
-                      ),
-                    );
+                    final result =
+                        await Navigator.of(context, rootNavigator: true).push(
+                          MaterialPageRoute(
+                            builder: (context) => const EditProfileScreen(),
+                          ),
+                        );
                     if (result == true && context.mounted) {
                       Navigator.pop(context);
                     }
@@ -71,8 +78,8 @@ class UserProfileScreen extends StatelessWidget {
                 ),
                 ProfileItemWidget(
                   iconPath: AppImages.publicprofile, // Placeholder
-                  title: 'Public Profile',
-                  subtitle: 'See how others view your profile',
+                  title: context.l10n.publicProfile,
+                  subtitle: context.l10n.publicProfileSubtitle,
                   showBottomBorder: false,
                   onTap: () {
                     final profileState = context.read<ProfileBloc>().state;

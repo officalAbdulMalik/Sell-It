@@ -21,6 +21,7 @@ import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/public_profile_bloc/public_profile_event.dart';
 import 'package:cell_it/features/profile/presentation/screens/public_profile_screen.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletAdDetailsView extends StatelessWidget {
   final HomeProductData product;
@@ -85,10 +86,9 @@ class TabletAdDetailsView extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 AdMediaCarousel(
-                                  imageUrl:
-                                      data.extractedImages.isNotEmpty
-                                          ? data.extractedImages[0]
-                                          : product.imageUrl,
+                                  imageUrl: data.extractedImages.isNotEmpty
+                                      ? data.extractedImages[0]
+                                      : product.imageUrl,
                                 ),
                                 SizedBox(height: 16.sp),
                                 AdTabs(
@@ -120,8 +120,8 @@ class TabletAdDetailsView extends StatelessWidget {
                                       context: context,
                                       isScrollControlled: true,
                                       backgroundColor: Colors.transparent,
-                                      builder:
-                                          (context) => MapActionBottomSheet(
+                                      builder: (context) =>
+                                          MapActionBottomSheet(
                                             location: product.location,
                                           ),
                                     );
@@ -131,7 +131,8 @@ class TabletAdDetailsView extends StatelessWidget {
                                 ),
                                 SizedBox(height: 16.sp),
                                 SellerProfileCard(
-                                  userName: data?.seller?.name ?? "Seller",
+                                  userName:
+                                      data?.seller?.name ?? context.l10n.seller,
                                   memberSince: data?.seller?.memberSince ?? '',
                                   listingCount:
                                       data?.seller?.totalListings ?? 0,
@@ -143,21 +144,17 @@ class TabletAdDetailsView extends StatelessWidget {
                                         Navigator.push(
                                           context,
                                           MaterialPageRoute(
-                                            builder:
-                                                (_) => BlocProvider(
-                                                  create:
-                                                      (context) => di
-                                                          .sl<
-                                                            PublicProfileBloc
-                                                          >()
-                                                        ..add(
-                                                          FetchPublicProfileEvent(
-                                                            sellerId,
-                                                          ),
-                                                        ),
-                                                  child:
-                                                      const PublicProfileScreen(),
-                                                ),
+                                            builder: (_) => BlocProvider(
+                                              create: (context) =>
+                                                  di.sl<PublicProfileBloc>()
+                                                    ..add(
+                                                      FetchPublicProfileEvent(
+                                                        sellerId,
+                                                      ),
+                                                    ),
+                                              child:
+                                                  const PublicProfileScreen(),
+                                            ),
                                           ),
                                         );
                                       }
@@ -187,7 +184,7 @@ class TabletAdDetailsView extends StatelessWidget {
                                           size: 20.sp,
                                         ),
                                         label: Text(
-                                          'Show phone number',
+                                          context.l10n.showPhoneNumber,
                                           style: AppTextStyles.buttonText4
                                               .copyWith(color: Colors.white),
                                         ),
@@ -198,8 +195,9 @@ class TabletAdDetailsView extends StatelessWidget {
                                       width: double.infinity,
                                       height: 52.sp,
                                       child: ElevatedButton.icon(
-                                        onPressed:
-                                            isChatLoading ? null : onChatTapped,
+                                        onPressed: isChatLoading
+                                            ? null
+                                            : onChatTapped,
                                         style: ElevatedButton.styleFrom(
                                           backgroundColor:
                                               AppColors.primaryColor,
@@ -209,24 +207,23 @@ class TabletAdDetailsView extends StatelessWidget {
                                             ),
                                           ),
                                         ),
-                                        icon:
-                                            isChatLoading
-                                                ? SizedBox(
-                                                  width: 20.sp,
-                                                  height: 20.sp,
-                                                  child:
-                                                      const CircularProgressIndicator(
-                                                        color: Colors.white,
-                                                        strokeWidth: 2,
-                                                      ),
-                                                )
-                                                : Icon(
-                                                  Icons.chat_bubble_outline,
-                                                  color: Colors.white,
-                                                  size: 20.sp,
-                                                ),
+                                        icon: isChatLoading
+                                            ? SizedBox(
+                                                width: 20.sp,
+                                                height: 20.sp,
+                                                child:
+                                                    const CircularProgressIndicator(
+                                                      color: Colors.white,
+                                                      strokeWidth: 2,
+                                                    ),
+                                              )
+                                            : Icon(
+                                                Icons.chat_bubble_outline,
+                                                color: Colors.white,
+                                                size: 20.sp,
+                                              ),
                                         label: Text(
-                                          'Chat',
+                                          context.l10n.chat,
                                           style: AppTextStyles.buttonText4
                                               .copyWith(color: Colors.white),
                                         ),

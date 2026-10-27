@@ -2041,6 +2041,3868 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Are you sure you want to delete your\naccount?'**
   String get deleteAccountConfirm;
+
+  /// No description provided for @sessionExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Session expired. Please log in again.'**
+  String get sessionExpired;
+
+  /// No description provided for @noInternetConnection.
+  ///
+  /// In en, this message translates to:
+  /// **'No Internet Connection'**
+  String get noInternetConnection;
+
+  /// No description provided for @requestTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Network Request timed out'**
+  String get requestTimedOut;
+
+  /// No description provided for @unauthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Unauthorized'**
+  String get unauthorized;
+
+  /// No description provided for @notFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Found'**
+  String get notFound;
+
+  /// No description provided for @serverErrorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Server Error: {code}'**
+  String serverErrorCode(int code);
+
+  /// No description provided for @badRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Bad Request'**
+  String get badRequest;
+
+  /// No description provided for @requestFailedCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Request failed ({code})'**
+  String requestFailedCode(int code);
+
+  /// No description provided for @errorDuringCommunication.
+  ///
+  /// In en, this message translates to:
+  /// **'Error During Communication'**
+  String get errorDuringCommunication;
+
+  /// No description provided for @invalidRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Request'**
+  String get invalidRequest;
+
+  /// No description provided for @unauthorizedRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Unauthorized Request'**
+  String get unauthorizedRequest;
+
+  /// No description provided for @invalidInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid Input'**
+  String get invalidInput;
+
+  /// No description provided for @authNoInternet.
+  ///
+  /// In en, this message translates to:
+  /// **'No internet connection. Please check your network.'**
+  String get authNoInternet;
+
+  /// No description provided for @authTimedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection timed out. Please try again.'**
+  String get authTimedOut;
+
+  /// No description provided for @authInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid email or password. Please try again.'**
+  String get authInvalidCredentials;
+
+  /// No description provided for @authAccountNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No account found with this email.'**
+  String get authAccountNotFound;
+
+  /// No description provided for @authEmailAlreadyRegistered.
+  ///
+  /// In en, this message translates to:
+  /// **'This email is already registered. Please login instead.'**
+  String get authEmailAlreadyRegistered;
+
+  /// No description provided for @authPasswordFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'The password format is incorrect or too short.'**
+  String get authPasswordFormat;
+
+  /// No description provided for @authFailedGeneric.
+  ///
+  /// In en, this message translates to:
+  /// **'Authentication failed. Please try again later.'**
+  String get authFailedGeneric;
+
+  /// No description provided for @loginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Login failed. Please try again.'**
+  String get loginFailed;
+
+  /// No description provided for @requestFailedTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Request failed. Please try again.'**
+  String get requestFailedTryAgain;
+
+  /// No description provided for @verificationFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Verification failed. Please try again.'**
+  String get verificationFailed;
+
+  /// No description provided for @invalidResetOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid or expired password reset OTP'**
+  String get invalidResetOtp;
+
+  /// No description provided for @resetFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset failed. Please try again.'**
+  String get resetFailed;
+
+  /// No description provided for @socialLoginFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Social login failed. Please try again.'**
+  String get socialLoginFailed;
+
+  /// No description provided for @deleteAccountFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete account. Please try again.'**
+  String get deleteAccountFailed;
+
+  /// No description provided for @fillRequiredFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in all required fields'**
+  String get fillRequiredFields;
+
+  /// No description provided for @passwordLength6.
+  ///
+  /// In en, this message translates to:
+  /// **'Password must be at least 6 characters long'**
+  String get passwordLength6;
+
+  /// No description provided for @signupFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Signup failed. Please try again.'**
+  String get signupFailed;
+
+  /// No description provided for @otpWithMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'OTP: {otp} - {message}'**
+  String otpWithMessage(String otp, String message);
+
+  /// No description provided for @messageWithOtp.
+  ///
+  /// In en, this message translates to:
+  /// **'{message}. OTP: {otp}'**
+  String messageWithOtp(String message, String otp);
+
+  /// No description provided for @sentCodeToEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'We sent a code to {email}'**
+  String sentCodeToEmail(String email);
+
+  /// No description provided for @signInButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in'**
+  String get signInButton;
+
+  /// No description provided for @fillAllPasswordFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill all password fields'**
+  String get fillAllPasswordFields;
+
+  /// No description provided for @newPasswordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'New password and confirm password do not match'**
+  String get newPasswordMismatch;
+
+  /// No description provided for @accountSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Account Settings'**
+  String get accountSettings;
+
+  /// No description provided for @notificationSettingsSubtitleTablet.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommendations and Special Communication.'**
+  String get notificationSettingsSubtitleTablet;
+
+  /// No description provided for @accountSettingsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Take action on account security and privacy.'**
+  String get accountSettingsSubtitle;
+
+  /// No description provided for @notificationTab.
+  ///
+  /// In en, this message translates to:
+  /// **'Notification'**
+  String get notificationTab;
+
+  /// No description provided for @changePasswordTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Change Password'**
+  String get changePasswordTitle;
+
+  /// No description provided for @oldPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Old Password'**
+  String get oldPassword;
+
+  /// No description provided for @deleteAccountPermanentConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete your\naccount permanently?'**
+  String get deleteAccountPermanentConfirm;
+
+  /// No description provided for @createListingFromAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new listing from this action.'**
+  String get createListingFromAction;
+
+  /// No description provided for @profileSettingsPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile and settings will appear here.'**
+  String get profileSettingsPlaceholder;
+
+  /// No description provided for @favourite.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourite'**
+  String get favourite;
+
+  /// No description provided for @general.
+  ///
+  /// In en, this message translates to:
+  /// **'General'**
+  String get general;
+
+  /// No description provided for @unknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get unknown;
+
+  /// No description provided for @failedToLoadNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load notifications'**
+  String get failedToLoadNotifications;
+
+  /// No description provided for @failedToMarkNotificationRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to mark notification as read'**
+  String get failedToMarkNotificationRead;
+
+  /// No description provided for @failedToMarkAllNotificationsRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to mark all notifications as read'**
+  String get failedToMarkAllNotificationsRead;
+
+  /// No description provided for @chatHistoryTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Connection timed out while loading chat history.'**
+  String get chatHistoryTimeout;
+
+  /// No description provided for @aiTooSlow.
+  ///
+  /// In en, this message translates to:
+  /// **'The AI is taking too long to respond. Please try again later.'**
+  String get aiTooSlow;
+
+  /// No description provided for @aiEmptyResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'I received an empty response. Could you try rephrasing that?'**
+  String get aiEmptyResponse;
+
+  /// No description provided for @failedToLoadAppReviews.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load app reviews'**
+  String get failedToLoadAppReviews;
+
+  /// No description provided for @supportRequestTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Request timed out due to slow internet connection.'**
+  String get supportRequestTimeout;
+
+  /// No description provided for @onboardingComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Onboarding Screen (Coming Soon)'**
+  String get onboardingComingSoon;
+
+  /// No description provided for @profileComingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile Screen (Coming Soon)'**
+  String get profileComingSoon;
+
+  /// No description provided for @routeNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Route not found'**
+  String get routeNotFound;
+
+  /// No description provided for @mediaProcessingCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Media processing was cancelled.'**
+  String get mediaProcessingCancelled;
+
+  /// No description provided for @conditionLikeNew.
+  ///
+  /// In en, this message translates to:
+  /// **'LIKE NEW'**
+  String get conditionLikeNew;
+
+  /// No description provided for @conditionRefurbished.
+  ///
+  /// In en, this message translates to:
+  /// **'REFURBISHED'**
+  String get conditionRefurbished;
+
+  /// No description provided for @conditionOpenBox.
+  ///
+  /// In en, this message translates to:
+  /// **'OPEN BOX'**
+  String get conditionOpenBox;
+
+  /// No description provided for @conditionForParts.
+  ///
+  /// In en, this message translates to:
+  /// **'FOR PARTS'**
+  String get conditionForParts;
+
+  /// No description provided for @timeYearsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}y ago'**
+  String timeYearsAgo(int n);
+
+  /// No description provided for @timeMonthsAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}mo ago'**
+  String timeMonthsAgo(int n);
+
+  /// No description provided for @timeDaysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}d ago'**
+  String timeDaysAgo(int n);
+
+  /// No description provided for @timeHoursAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}h ago'**
+  String timeHoursAgo(int n);
+
+  /// No description provided for @timeMinutesAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}m ago'**
+  String timeMinutesAgo(int n);
+
+  /// No description provided for @allLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'All Locations'**
+  String get allLocations;
+
+  /// No description provided for @locationDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Disabled'**
+  String get locationDisabled;
+
+  /// No description provided for @selectLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Location'**
+  String get selectLocation;
+
+  /// No description provided for @permissionDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission Denied'**
+  String get permissionDenied;
+
+  /// No description provided for @permissionDeniedForever.
+  ///
+  /// In en, this message translates to:
+  /// **'Permission Denied Forever'**
+  String get permissionDeniedForever;
+
+  /// No description provided for @locationNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Location Not Available'**
+  String get locationNotAvailable;
+
+  /// No description provided for @unknownLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown Location'**
+  String get unknownLocation;
+
+  /// No description provided for @detectingLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Detecting location...'**
+  String get detectingLocation;
+
+  /// No description provided for @fetchingLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Fetching location...'**
+  String get fetchingLocation;
+
+  /// No description provided for @itemFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Item'**
+  String get itemFallback;
+
+  /// No description provided for @priceOnRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Price on Request'**
+  String get priceOnRequest;
+
+  /// No description provided for @pakistan.
+  ///
+  /// In en, this message translates to:
+  /// **'Pakistan'**
+  String get pakistan;
+
+  /// No description provided for @noItemsInCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'No items in \"{category}\"'**
+  String noItemsInCategory(String category);
+
+  /// No description provided for @checkBackLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Check back later for new listings.'**
+  String get checkBackLater;
+
+  /// No description provided for @seller.
+  ///
+  /// In en, this message translates to:
+  /// **'Seller'**
+  String get seller;
+
+  /// No description provided for @shareListingText.
+  ///
+  /// In en, this message translates to:
+  /// **'📱 Check out this listing on Sell It!\n\n🔥 Item: {title}\n💰 Price: {price}\n✨ Condition: {condition}\n\nTap the link below to view it in the app:\n{link}\n\nOr download the Sell It app from the App Store or Google Play to view more details and contact the seller!'**
+  String shareListingText(
+    String title,
+    String price,
+    String condition,
+    String link,
+  );
+
+  /// No description provided for @shareListingShortText.
+  ///
+  /// In en, this message translates to:
+  /// **'📱 Check out this listing on Sell It!\n\n🔥 Item: {title}\n💰 Price: {price}\n✨ Condition: {condition}\n\nTap the link to view: {link}'**
+  String shareListingShortText(
+    String title,
+    String price,
+    String condition,
+    String link,
+  );
+
+  /// No description provided for @shareListingEmailSubject.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out this listing on Sell It: {title}'**
+  String shareListingEmailSubject(String title);
+
+  /// No description provided for @cannotChatOwnListing.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot start a chat on your own listing.'**
+  String get cannotChatOwnListing;
+
+  /// No description provided for @searchForProducts.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for products'**
+  String get searchForProducts;
+
+  /// No description provided for @advertiseYourCompanyOnSellIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertise Your\nCompany On Sell It'**
+  String get advertiseYourCompanyOnSellIt;
+
+  /// No description provided for @user.
+  ///
+  /// In en, this message translates to:
+  /// **'User'**
+  String get user;
+
+  /// No description provided for @resetAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset All'**
+  String get resetAll;
+
+  /// No description provided for @noPlacesFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No places found'**
+  String get noPlacesFound;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See All'**
+  String get seeAll;
+
+  /// No description provided for @memberSinceListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Member since {date} • {count} listings'**
+  String memberSinceListings(String date, int count);
+
+  /// No description provided for @showPhoneNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Show phone number'**
+  String get showPhoneNumber;
+
+  /// No description provided for @linkCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Link copied to clipboard!'**
+  String get linkCopied;
+
+  /// No description provided for @filterAny.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get filterAny;
+
+  /// No description provided for @filterNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New'**
+  String get filterNew;
+
+  /// No description provided for @filterUsed.
+  ///
+  /// In en, this message translates to:
+  /// **'Used'**
+  String get filterUsed;
+
+  /// No description provided for @filterToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get filterToday;
+
+  /// No description provided for @filterThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get filterThisWeek;
+
+  /// No description provided for @filterThisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get filterThisMonth;
+
+  /// No description provided for @filterAnywhere.
+  ///
+  /// In en, this message translates to:
+  /// **'Anywhere'**
+  String get filterAnywhere;
+
+  /// No description provided for @distanceKm.
+  ///
+  /// In en, this message translates to:
+  /// **'{km} km'**
+  String distanceKm(int km);
+
+  /// No description provided for @sortNewest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get sortNewest;
+
+  /// No description provided for @sortPriceLow.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: Low to High'**
+  String get sortPriceLow;
+
+  /// No description provided for @sortPriceHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Price: High to Low'**
+  String get sortPriceHigh;
+
+  /// No description provided for @sortNearest.
+  ///
+  /// In en, this message translates to:
+  /// **'Nearest to me'**
+  String get sortNearest;
+
+  /// No description provided for @sortMostViewed.
+  ///
+  /// In en, this message translates to:
+  /// **'Most viewed'**
+  String get sortMostViewed;
+
+  /// No description provided for @sortTrending.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending'**
+  String get sortTrending;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @sortPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort: '**
+  String get sortPrefix;
+
+  /// No description provided for @locationServicesDisabledSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Location services are disabled. Cannot sort by nearest.'**
+  String get locationServicesDisabledSort;
+
+  /// No description provided for @locationPermsDeniedSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permissions are denied. Cannot sort by nearest.'**
+  String get locationPermsDeniedSort;
+
+  /// No description provided for @locationPermsPermDeniedSort.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permissions are permanently denied. Cannot sort by nearest.'**
+  String get locationPermsPermDeniedSort;
+
+  /// No description provided for @failedToGetLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to get location: {error}'**
+  String failedToGetLocation(String error);
+
+  /// No description provided for @failedToLoadSearchResults.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load search results'**
+  String get failedToLoadSearchResults;
+
+  /// No description provided for @filters.
+  ///
+  /// In en, this message translates to:
+  /// **'Filters'**
+  String get filters;
+
+  /// No description provided for @reset.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset'**
+  String get reset;
+
+  /// No description provided for @conditionSection.
+  ///
+  /// In en, this message translates to:
+  /// **'CONDITION'**
+  String get conditionSection;
+
+  /// No description provided for @postedSection.
+  ///
+  /// In en, this message translates to:
+  /// **'POSTED'**
+  String get postedSection;
+
+  /// No description provided for @locationSection.
+  ///
+  /// In en, this message translates to:
+  /// **'LOCATION'**
+  String get locationSection;
+
+  /// No description provided for @priceRangeSection.
+  ///
+  /// In en, this message translates to:
+  /// **'PRICE RANGE'**
+  String get priceRangeSection;
+
+  /// No description provided for @featuredListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured listings'**
+  String get featuredListings;
+
+  /// No description provided for @trendingListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Trending listings'**
+  String get trendingListings;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @recentSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'RECENT SEARCH'**
+  String get recentSearch;
+
+  /// No description provided for @clear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clear;
+
+  /// No description provided for @browseCategories.
+  ///
+  /// In en, this message translates to:
+  /// **'BROWSE CATEGORIES'**
+  String get browseCategories;
+
+  /// No description provided for @noResultsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No results found'**
+  String get noResultsFound;
+
+  /// No description provided for @noResultsFoundFor.
+  ///
+  /// In en, this message translates to:
+  /// **'No results found for '**
+  String get noResultsFoundFor;
+
+  /// No description provided for @tryClearingFilters.
+  ///
+  /// In en, this message translates to:
+  /// **', try clearing the filters or changing the search term'**
+  String get tryClearingFilters;
+
+  /// No description provided for @currencyRsPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Rs '**
+  String get currencyRsPrefix;
+
+  /// No description provided for @setPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Set Price'**
+  String get setPrice;
+
+  /// No description provided for @applyFilters.
+  ///
+  /// In en, this message translates to:
+  /// **'Apply Filters'**
+  String get applyFilters;
+
+  /// No description provided for @minRs.
+  ///
+  /// In en, this message translates to:
+  /// **'Min - Rs'**
+  String get minRs;
+
+  /// No description provided for @maxRs.
+  ///
+  /// In en, this message translates to:
+  /// **'Max - Rs'**
+  String get maxRs;
+
+  /// No description provided for @maxDash.
+  ///
+  /// In en, this message translates to:
+  /// **'Max - '**
+  String get maxDash;
+
+  /// No description provided for @description.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get description;
+
+  /// No description provided for @shareProductText.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out this amazing product: {title} for {price} on Sell It!\n\nTap the link below to view it in the app:\n{link}'**
+  String shareProductText(String title, String price, String link);
+
+  /// No description provided for @shareListingNoConditionText.
+  ///
+  /// In en, this message translates to:
+  /// **'📱 Check out this listing on Sell It!\n\n🔥 Item: {title}\n💰 Price: {price}\n\nTap the link to view: {link}'**
+  String shareListingNoConditionText(String title, String price, String link);
+
+  /// No description provided for @fieldBrand.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand'**
+  String get fieldBrand;
+
+  /// No description provided for @fieldModel.
+  ///
+  /// In en, this message translates to:
+  /// **'Model'**
+  String get fieldModel;
+
+  /// No description provided for @fieldCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get fieldCategory;
+
+  /// No description provided for @fieldYear.
+  ///
+  /// In en, this message translates to:
+  /// **'Year'**
+  String get fieldYear;
+
+  /// No description provided for @fieldProcessor.
+  ///
+  /// In en, this message translates to:
+  /// **'Processor'**
+  String get fieldProcessor;
+
+  /// No description provided for @fieldMemory.
+  ///
+  /// In en, this message translates to:
+  /// **'Memory'**
+  String get fieldMemory;
+
+  /// No description provided for @fieldStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage'**
+  String get fieldStorage;
+
+  /// No description provided for @fieldCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition'**
+  String get fieldCondition;
+
+  /// No description provided for @showLess.
+  ///
+  /// In en, this message translates to:
+  /// **'Show less'**
+  String get showLess;
+
+  /// No description provided for @showAllFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Show all {count} fields'**
+  String showAllFields(int count);
+
+  /// No description provided for @errorWithMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Error: {message}'**
+  String errorWithMessage(String message);
+
+  /// No description provided for @noRecommendedAds.
+  ///
+  /// In en, this message translates to:
+  /// **'No recommended ads'**
+  String get noRecommendedAds;
+
+  /// No description provided for @recommendedForYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommended for you'**
+  String get recommendedForYou;
+
+  /// No description provided for @reportAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Report Ad'**
+  String get reportAd;
+
+  /// No description provided for @memberSinceDotListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Member since {date} · {count} listings'**
+  String memberSinceDotListings(String date, int count);
+
+  /// No description provided for @offerRs.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer: Rs {amount}'**
+  String offerRs(String amount);
+
+  /// No description provided for @voiceNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice note'**
+  String get voiceNote;
+
+  /// No description provided for @signInToStartChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to start a chat.'**
+  String get signInToStartChat;
+
+  /// No description provided for @sessionExpiredSignInToChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Your session has expired. Please sign in to chat.'**
+  String get sessionExpiredSignInToChat;
+
+  /// No description provided for @cannotReplyConversation.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot reply to this conversation'**
+  String get cannotReplyConversation;
+
+  /// No description provided for @youBlockedUser.
+  ///
+  /// In en, this message translates to:
+  /// **'You blocked this user'**
+  String get youBlockedUser;
+
+  /// No description provided for @unblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get unblock;
+
+  /// No description provided for @failedToDeleteMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete message.'**
+  String get failedToDeleteMessage;
+
+  /// No description provided for @failedToDeleteChat.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete chat.'**
+  String get failedToDeleteChat;
+
+  /// No description provided for @onlineNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Online now'**
+  String get onlineNow;
+
+  /// No description provided for @offline.
+  ///
+  /// In en, this message translates to:
+  /// **'Offline'**
+  String get offline;
+
+  /// No description provided for @lastSeenAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen at {time}'**
+  String lastSeenAt(String time);
+
+  /// No description provided for @lastSeenRaw.
+  ///
+  /// In en, this message translates to:
+  /// **'Last seen {time}'**
+  String lastSeenRaw(String time);
+
+  /// No description provided for @quickReplyAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Is this still available? 👋'**
+  String get quickReplyAvailable;
+
+  /// No description provided for @quickReplyLowerPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Can you lower the price?'**
+  String get quickReplyLowerPrice;
+
+  /// No description provided for @quickReplyPickUpToday.
+  ///
+  /// In en, this message translates to:
+  /// **'I can pick it up today'**
+  String get quickReplyPickUpToday;
+
+  /// No description provided for @camera.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera'**
+  String get camera;
+
+  /// No description provided for @location.
+  ///
+  /// In en, this message translates to:
+  /// **'Location'**
+  String get location;
+
+  /// No description provided for @errorGettingLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Error getting location: {error}'**
+  String errorGettingLocation(String error);
+
+  /// No description provided for @yourOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Your Offer'**
+  String get yourOffer;
+
+  /// No description provided for @offerReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Offer Received'**
+  String get offerReceived;
+
+  /// No description provided for @askingPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Asking Price'**
+  String get askingPrice;
+
+  /// No description provided for @listedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Listed at {price}'**
+  String listedAt(String price);
+
+  /// No description provided for @ofAsking.
+  ///
+  /// In en, this message translates to:
+  /// **' · {percentage} of asking'**
+  String ofAsking(String percentage);
+
+  /// No description provided for @couldNotLaunchMapsShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not launch Maps.'**
+  String get couldNotLaunchMapsShort;
+
+  /// No description provided for @reportInappropriatePicture.
+  ///
+  /// In en, this message translates to:
+  /// **'Inappropriate profile picture'**
+  String get reportInappropriatePicture;
+
+  /// No description provided for @reportThreatening.
+  ///
+  /// In en, this message translates to:
+  /// **'This user is threatening me'**
+  String get reportThreatening;
+
+  /// No description provided for @reportInsulting.
+  ///
+  /// In en, this message translates to:
+  /// **'This user is insulting me'**
+  String get reportInsulting;
+
+  /// No description provided for @reportSpam.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam'**
+  String get reportSpam;
+
+  /// No description provided for @reportFraud.
+  ///
+  /// In en, this message translates to:
+  /// **'Fraud'**
+  String get reportFraud;
+
+  /// No description provided for @reportPossibleScam.
+  ///
+  /// In en, this message translates to:
+  /// **'Possible scam'**
+  String get reportPossibleScam;
+
+  /// No description provided for @reportOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get reportOther;
+
+  /// No description provided for @failedToSubmitReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to submit report.'**
+  String get failedToSubmitReport;
+
+  /// No description provided for @reportThisAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Report this Ad'**
+  String get reportThisAd;
+
+  /// No description provided for @submitReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Report'**
+  String get submitReport;
+
+  /// No description provided for @openInMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Maps'**
+  String get openInMaps;
+
+  /// No description provided for @openInGoogleMaps.
+  ///
+  /// In en, this message translates to:
+  /// **'Open in Google Maps'**
+  String get openInGoogleMaps;
+
+  /// No description provided for @continueButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueButton;
+
+  /// No description provided for @selectChatToView.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a chat to view\nconversation'**
+  String get selectChatToView;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @chatTimeNow.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get chatTimeNow;
+
+  /// No description provided for @chatTimeMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}m'**
+  String chatTimeMinutes(int n);
+
+  /// No description provided for @chatTimeHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}h'**
+  String chatTimeHours(int n);
+
+  /// No description provided for @chatTimeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{n}d'**
+  String chatTimeDays(int n);
+
+  /// No description provided for @chatsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} chats'**
+  String chatsCount(int count);
+
+  /// No description provided for @noConversationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No conversations yet.'**
+  String get noConversationsYet;
+
+  /// No description provided for @locationPermissionDeniedOrDisabled.
+  ///
+  /// In en, this message translates to:
+  /// **'Location permission denied or services disabled.'**
+  String get locationPermissionDeniedOrDisabled;
+
+  /// No description provided for @shareLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Share Location'**
+  String get shareLocation;
+
+  /// No description provided for @bestChance.
+  ///
+  /// In en, this message translates to:
+  /// **'Best Chance'**
+  String get bestChance;
+
+  /// No description provided for @fairOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Fair Offer'**
+  String get fairOffer;
+
+  /// No description provided for @lowOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Low Offer'**
+  String get lowOffer;
+
+  /// No description provided for @makeAnOffer.
+  ///
+  /// In en, this message translates to:
+  /// **'Make an Offer'**
+  String get makeAnOffer;
+
+  /// No description provided for @advertisement.
+  ///
+  /// In en, this message translates to:
+  /// **'Advertisement'**
+  String get advertisement;
+
+  /// No description provided for @contactForPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact for Price'**
+  String get contactForPrice;
+
+  /// No description provided for @viewAd.
+  ///
+  /// In en, this message translates to:
+  /// **'View Ad'**
+  String get viewAd;
+
+  /// No description provided for @tabActive.
+  ///
+  /// In en, this message translates to:
+  /// **'Active'**
+  String get tabActive;
+
+  /// No description provided for @tabPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Pending'**
+  String get tabPending;
+
+  /// No description provided for @tabRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'Rejected'**
+  String get tabRejected;
+
+  /// No description provided for @tabInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'Inactive'**
+  String get tabInactive;
+
+  /// No description provided for @tabAnalytics.
+  ///
+  /// In en, this message translates to:
+  /// **'Analytics'**
+  String get tabAnalytics;
+
+  /// No description provided for @statusActive.
+  ///
+  /// In en, this message translates to:
+  /// **'ACTIVE'**
+  String get statusActive;
+
+  /// No description provided for @statusPending.
+  ///
+  /// In en, this message translates to:
+  /// **'PENDING'**
+  String get statusPending;
+
+  /// No description provided for @statusRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'REJECTED'**
+  String get statusRejected;
+
+  /// No description provided for @statusInactive.
+  ///
+  /// In en, this message translates to:
+  /// **'INACTIVE'**
+  String get statusInactive;
+
+  /// No description provided for @statusPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'PAUSED'**
+  String get statusPaused;
+
+  /// No description provided for @statusSold.
+  ///
+  /// In en, this message translates to:
+  /// **'SOLD'**
+  String get statusSold;
+
+  /// No description provided for @statusDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'DRAFT'**
+  String get statusDraft;
+
+  /// No description provided for @dayMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get dayMon;
+
+  /// No description provided for @dayTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get dayTue;
+
+  /// No description provided for @dayWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get dayWed;
+
+  /// No description provided for @dayThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get dayThu;
+
+  /// No description provided for @dayFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get dayFri;
+
+  /// No description provided for @daySat.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get daySat;
+
+  /// No description provided for @daySun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get daySun;
+
+  /// No description provided for @noLocations.
+  ///
+  /// In en, this message translates to:
+  /// **'No locations'**
+  String get noLocations;
+
+  /// No description provided for @noLocationShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No location'**
+  String get noLocationShort;
+
+  /// No description provided for @uncategorized.
+  ///
+  /// In en, this message translates to:
+  /// **'Uncategorized'**
+  String get uncategorized;
+
+  /// No description provided for @adNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad not found'**
+  String get adNotFound;
+
+  /// No description provided for @failedToFetchAds.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to fetch ads'**
+  String get failedToFetchAds;
+
+  /// No description provided for @failedToDeleteAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete ad'**
+  String get failedToDeleteAd;
+
+  /// No description provided for @failedToMarkSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to mark ad as sold'**
+  String get failedToMarkSold;
+
+  /// No description provided for @adUpdatedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad updated successfully'**
+  String get adUpdatedSuccess;
+
+  /// No description provided for @failedToFetchAdDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to fetch ad details.'**
+  String get failedToFetchAdDetails;
+
+  /// No description provided for @adMarkedSold.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad marked as sold'**
+  String get adMarkedSold;
+
+  /// No description provided for @adPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad paused'**
+  String get adPaused;
+
+  /// No description provided for @failedToPauseAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to pause ad'**
+  String get failedToPauseAd;
+
+  /// No description provided for @adReactivated.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad reactivated'**
+  String get adReactivated;
+
+  /// No description provided for @failedToReactivateAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to reactivate ad'**
+  String get failedToReactivateAd;
+
+  /// No description provided for @adDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad deleted'**
+  String get adDeleted;
+
+  /// No description provided for @saving.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving...'**
+  String get saving;
+
+  /// No description provided for @imageStillUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Please wait, image is still uploading...'**
+  String get imageStillUploading;
+
+  /// No description provided for @uploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed: {error}'**
+  String uploadFailed(String error);
+
+  /// No description provided for @noUploadUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get an upload URL for the thumbnail.'**
+  String get noUploadUrl;
+
+  /// No description provided for @thumbnailSignMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Thumbnail sign response is missing url/key.'**
+  String get thumbnailSignMissing;
+
+  /// No description provided for @sectionThumbnail.
+  ///
+  /// In en, this message translates to:
+  /// **'THUMBNAIL'**
+  String get sectionThumbnail;
+
+  /// No description provided for @failedToLoadAdWithMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load ad: {message}'**
+  String failedToLoadAdWithMessage(String message);
+
+  /// No description provided for @sectionTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'TITLE'**
+  String get sectionTitle;
+
+  /// No description provided for @enterTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Title'**
+  String get enterTitle;
+
+  /// No description provided for @sectionPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'PRICE'**
+  String get sectionPrice;
+
+  /// No description provided for @enterPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Price'**
+  String get enterPrice;
+
+  /// No description provided for @sectionCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'CONDITION'**
+  String get sectionCondition;
+
+  /// No description provided for @sectionCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'CATEGORY'**
+  String get sectionCategory;
+
+  /// No description provided for @enterCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Category'**
+  String get enterCategory;
+
+  /// No description provided for @sectionDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'DESCRIPTION'**
+  String get sectionDescription;
+
+  /// No description provided for @enterDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter Description'**
+  String get enterDescription;
+
+  /// No description provided for @sectionLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'LOCATION'**
+  String get sectionLocation;
+
+  /// No description provided for @sectionDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'DETAILS'**
+  String get sectionDetails;
+
+  /// No description provided for @addNewField.
+  ///
+  /// In en, this message translates to:
+  /// **'Add new field'**
+  String get addNewField;
+
+  /// No description provided for @update.
+  ///
+  /// In en, this message translates to:
+  /// **'Update'**
+  String get update;
+
+  /// No description provided for @enterField.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter {label}'**
+  String enterField(String label);
+
+  /// No description provided for @goodMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Morning'**
+  String get goodMorning;
+
+  /// No description provided for @goodAfternoonPlain.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Afternoon'**
+  String get goodAfternoonPlain;
+
+  /// No description provided for @goodEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Good Evening'**
+  String get goodEvening;
+
+  /// No description provided for @basicBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'Basic Boost'**
+  String get basicBoost;
+
+  /// No description provided for @standardBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard Boost'**
+  String get standardBoost;
+
+  /// No description provided for @featuredListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured Listing'**
+  String get featuredListing;
+
+  /// No description provided for @spotlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Spotlight'**
+  String get spotlight;
+
+  /// No description provided for @boostDaysUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'{days} days · ~{users} users'**
+  String boostDaysUsers(int days, String users);
+
+  /// No description provided for @searchRankingBoost.
+  ///
+  /// In en, this message translates to:
+  /// **'Search ranking boost'**
+  String get searchRankingBoost;
+
+  /// No description provided for @featuredBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Featured badge'**
+  String get featuredBadge;
+
+  /// No description provided for @emailNotification.
+  ///
+  /// In en, this message translates to:
+  /// **'Email notification'**
+  String get emailNotification;
+
+  /// No description provided for @everythingInBasic.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in Basic'**
+  String get everythingInBasic;
+
+  /// No description provided for @homepageExposure.
+  ///
+  /// In en, this message translates to:
+  /// **'Homepage exposure'**
+  String get homepageExposure;
+
+  /// No description provided for @priorityListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Priority Listing'**
+  String get priorityListing;
+
+  /// No description provided for @everythingInStandard.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in Standard'**
+  String get everythingInStandard;
+
+  /// No description provided for @topSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Top Search'**
+  String get topSearch;
+
+  /// No description provided for @categorySpotlight.
+  ///
+  /// In en, this message translates to:
+  /// **'Category Spotlight'**
+  String get categorySpotlight;
+
+  /// No description provided for @everythingInFeatured.
+  ///
+  /// In en, this message translates to:
+  /// **'Everything in Featured'**
+  String get everythingInFeatured;
+
+  /// No description provided for @extraListingsToPost.
+  ///
+  /// In en, this message translates to:
+  /// **'10 extra listing to post'**
+  String get extraListingsToPost;
+
+  /// No description provided for @dedicatedSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Dedicated Support'**
+  String get dedicatedSupport;
+
+  /// No description provided for @chooseYourPackage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Your Package'**
+  String get chooseYourPackage;
+
+  /// No description provided for @boostFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Boost for {price}'**
+  String boostFor(String price);
+
+  /// No description provided for @mostPopular.
+  ///
+  /// In en, this message translates to:
+  /// **'MOST POPULAR'**
+  String get mostPopular;
+
+  /// No description provided for @policyViolation.
+  ///
+  /// In en, this message translates to:
+  /// **'Policy Violation'**
+  String get policyViolation;
+
+  /// No description provided for @fixIssuesResubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix the issues and resubmit.'**
+  String get fixIssuesResubmit;
+
+  /// No description provided for @adResubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad resubmitted successfully!'**
+  String get adResubmitted;
+
+  /// No description provided for @failedToResubmitAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to resubmit ad: {error}'**
+  String failedToResubmitAd(String error);
+
+  /// No description provided for @withdrawAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw Ad'**
+  String get withdrawAd;
+
+  /// No description provided for @withdrawAdConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to withdraw from\nthis Ad?'**
+  String get withdrawAdConfirm;
+
+  /// No description provided for @adWithdrawn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad withdrawn successfully!'**
+  String get adWithdrawn;
+
+  /// No description provided for @failedToWithdrawAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to withdraw ad: {error}'**
+  String failedToWithdrawAd(String error);
+
+  /// No description provided for @failedToReactivateAdError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to reactivate ad: {error}'**
+  String failedToReactivateAdError(String error);
+
+  /// No description provided for @adDuplicated.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad duplicated successfully!'**
+  String get adDuplicated;
+
+  /// No description provided for @failedToDuplicateAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to duplicate ad'**
+  String get failedToDuplicateAd;
+
+  /// No description provided for @errorDuplicatingAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Error duplicating ad: {error}'**
+  String errorDuplicatingAd(String error);
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @deleteAdConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete this\nAd?'**
+  String get deleteAdConfirm;
+
+  /// No description provided for @adDeletedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad deleted successfully!'**
+  String get adDeletedSuccess;
+
+  /// No description provided for @failedToDeleteAdError.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to delete ad: {error}'**
+  String failedToDeleteAdError(String error);
+
+  /// No description provided for @resubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Resubmit'**
+  String get resubmit;
+
+  /// No description provided for @withdraw.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw'**
+  String get withdraw;
+
+  /// No description provided for @noAdsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No Ads Yet'**
+  String get noAdsYet;
+
+  /// No description provided for @startSellingToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Start selling today! Post your first listing\nand reach thousands of buyers.'**
+  String get startSellingToday;
+
+  /// No description provided for @myAdsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'My Ads ({count})'**
+  String myAdsCount(int count);
+
+  /// No description provided for @adsReviewedNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads are reviewed within 2–6 hours. You\'ll get a notification when approved.'**
+  String get adsReviewedNotice;
+
+  /// No description provided for @fixIssuesArchiveNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix the issues below and resubmit. Ads not resubmitted within 30 days will be archived.'**
+  String get fixIssuesArchiveNotice;
+
+  /// No description provided for @prohibitedItemFirearms.
+  ///
+  /// In en, this message translates to:
+  /// **'Prohibited item — firearms accessories not allowed'**
+  String get prohibitedItemFirearms;
+
+  /// No description provided for @viewThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'View this week'**
+  String get viewThisWeek;
+
+  /// No description provided for @fieldPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Price'**
+  String get fieldPrice;
+
+  /// No description provided for @noDescriptionProvided.
+  ///
+  /// In en, this message translates to:
+  /// **'No description provided.'**
+  String get noDescriptionProvided;
+
+  /// No description provided for @exampleHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. {example}'**
+  String exampleHint(String example);
+
+  /// No description provided for @fieldRam.
+  ///
+  /// In en, this message translates to:
+  /// **'RAM'**
+  String get fieldRam;
+
+  /// No description provided for @fieldColor.
+  ///
+  /// In en, this message translates to:
+  /// **'Color'**
+  String get fieldColor;
+
+  /// No description provided for @fieldBatteryHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Battery Health'**
+  String get fieldBatteryHealth;
+
+  /// No description provided for @fieldSimType.
+  ///
+  /// In en, this message translates to:
+  /// **'SIM Type'**
+  String get fieldSimType;
+
+  /// No description provided for @fieldWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Warranty'**
+  String get fieldWarranty;
+
+  /// No description provided for @fieldPtaStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'PTA Status'**
+  String get fieldPtaStatus;
+
+  /// No description provided for @fieldAccessoriesIncluded.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessories Included'**
+  String get fieldAccessoriesIncluded;
+
+  /// No description provided for @fieldFuelType.
+  ///
+  /// In en, this message translates to:
+  /// **'Fuel Type'**
+  String get fieldFuelType;
+
+  /// No description provided for @fieldTransmission.
+  ///
+  /// In en, this message translates to:
+  /// **'Transmission'**
+  String get fieldTransmission;
+
+  /// No description provided for @fieldMileage.
+  ///
+  /// In en, this message translates to:
+  /// **'Mileage / KM'**
+  String get fieldMileage;
+
+  /// No description provided for @fieldRegistrationCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Registration City'**
+  String get fieldRegistrationCity;
+
+  /// No description provided for @fieldAssembly.
+  ///
+  /// In en, this message translates to:
+  /// **'Assembly'**
+  String get fieldAssembly;
+
+  /// No description provided for @fieldEngineCapacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Engine Capacity (cc)'**
+  String get fieldEngineCapacity;
+
+  /// No description provided for @fieldScreenSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen Size'**
+  String get fieldScreenSize;
+
+  /// No description provided for @fieldGraphicsCard.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphics Card'**
+  String get fieldGraphicsCard;
+
+  /// No description provided for @fieldMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Material'**
+  String get fieldMaterial;
+
+  /// No description provided for @fieldConditionNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Condition Note'**
+  String get fieldConditionNote;
+
+  /// No description provided for @fieldIncludedAccessories.
+  ///
+  /// In en, this message translates to:
+  /// **'Included Accessories'**
+  String get fieldIncludedAccessories;
+
+  /// No description provided for @fieldScreenCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Screen Condition'**
+  String get fieldScreenCondition;
+
+  /// No description provided for @fieldBodyCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Body Condition'**
+  String get fieldBodyCondition;
+
+  /// No description provided for @fieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get fieldTitle;
+
+  /// No description provided for @colorBlack.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get colorBlack;
+
+  /// No description provided for @colorWhite.
+  ///
+  /// In en, this message translates to:
+  /// **'White'**
+  String get colorWhite;
+
+  /// No description provided for @colorSilver.
+  ///
+  /// In en, this message translates to:
+  /// **'Silver'**
+  String get colorSilver;
+
+  /// No description provided for @colorGrey.
+  ///
+  /// In en, this message translates to:
+  /// **'Grey'**
+  String get colorGrey;
+
+  /// No description provided for @colorSpaceGray.
+  ///
+  /// In en, this message translates to:
+  /// **'Space Gray'**
+  String get colorSpaceGray;
+
+  /// No description provided for @colorGold.
+  ///
+  /// In en, this message translates to:
+  /// **'Gold'**
+  String get colorGold;
+
+  /// No description provided for @colorBlue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get colorBlue;
+
+  /// No description provided for @colorGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green'**
+  String get colorGreen;
+
+  /// No description provided for @colorPurple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get colorPurple;
+
+  /// No description provided for @colorRed.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get colorRed;
+
+  /// No description provided for @colorBrown.
+  ///
+  /// In en, this message translates to:
+  /// **'Brown'**
+  String get colorBrown;
+
+  /// No description provided for @valueBelow80.
+  ///
+  /// In en, this message translates to:
+  /// **'Below 80%'**
+  String get valueBelow80;
+
+  /// No description provided for @valuePhysicalSim.
+  ///
+  /// In en, this message translates to:
+  /// **'Physical SIM'**
+  String get valuePhysicalSim;
+
+  /// No description provided for @valueDualSim.
+  ///
+  /// In en, this message translates to:
+  /// **'Dual SIM'**
+  String get valueDualSim;
+
+  /// No description provided for @valueEsimPhysicalSim.
+  ///
+  /// In en, this message translates to:
+  /// **'eSIM + Physical SIM'**
+  String get valueEsimPhysicalSim;
+
+  /// No description provided for @valueDualEsim.
+  ///
+  /// In en, this message translates to:
+  /// **'Dual eSIM'**
+  String get valueDualEsim;
+
+  /// No description provided for @valueUnderBrandWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Under Brand Warranty'**
+  String get valueUnderBrandWarranty;
+
+  /// No description provided for @valueBrandWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Brand Warranty'**
+  String get valueBrandWarranty;
+
+  /// No description provided for @valueShopWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'Shop Warranty'**
+  String get valueShopWarranty;
+
+  /// No description provided for @valueExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Expired'**
+  String get valueExpired;
+
+  /// No description provided for @valueNoWarranty.
+  ///
+  /// In en, this message translates to:
+  /// **'No Warranty'**
+  String get valueNoWarranty;
+
+  /// No description provided for @valueApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'Approved'**
+  String get valueApproved;
+
+  /// No description provided for @valueCpidApproved.
+  ///
+  /// In en, this message translates to:
+  /// **'CPID Approved'**
+  String get valueCpidApproved;
+
+  /// No description provided for @valueBoxCharger.
+  ///
+  /// In en, this message translates to:
+  /// **'Box & Charger'**
+  String get valueBoxCharger;
+
+  /// No description provided for @valueBoxOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Box Only'**
+  String get valueBoxOnly;
+
+  /// No description provided for @valueChargerOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Charger Only'**
+  String get valueChargerOnly;
+
+  /// No description provided for @valuePhoneOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone Only'**
+  String get valuePhoneOnly;
+
+  /// No description provided for @valueOlder.
+  ///
+  /// In en, this message translates to:
+  /// **'Older'**
+  String get valueOlder;
+
+  /// No description provided for @valuePetrol.
+  ///
+  /// In en, this message translates to:
+  /// **'Petrol'**
+  String get valuePetrol;
+
+  /// No description provided for @valueDiesel.
+  ///
+  /// In en, this message translates to:
+  /// **'Diesel'**
+  String get valueDiesel;
+
+  /// No description provided for @valueHybrid.
+  ///
+  /// In en, this message translates to:
+  /// **'Hybrid'**
+  String get valueHybrid;
+
+  /// No description provided for @valueElectric.
+  ///
+  /// In en, this message translates to:
+  /// **'Electric'**
+  String get valueElectric;
+
+  /// No description provided for @valueAutomatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic'**
+  String get valueAutomatic;
+
+  /// No description provided for @valueManual.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual'**
+  String get valueManual;
+
+  /// No description provided for @cityLahore.
+  ///
+  /// In en, this message translates to:
+  /// **'Lahore'**
+  String get cityLahore;
+
+  /// No description provided for @cityKarachi.
+  ///
+  /// In en, this message translates to:
+  /// **'Karachi'**
+  String get cityKarachi;
+
+  /// No description provided for @cityIslamabad.
+  ///
+  /// In en, this message translates to:
+  /// **'Islamabad'**
+  String get cityIslamabad;
+
+  /// No description provided for @cityRawalpindi.
+  ///
+  /// In en, this message translates to:
+  /// **'Rawalpindi'**
+  String get cityRawalpindi;
+
+  /// No description provided for @valueUnregistered.
+  ///
+  /// In en, this message translates to:
+  /// **'Un-registered'**
+  String get valueUnregistered;
+
+  /// No description provided for @valueLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local'**
+  String get valueLocal;
+
+  /// No description provided for @valueImported.
+  ///
+  /// In en, this message translates to:
+  /// **'Imported'**
+  String get valueImported;
+
+  /// No description provided for @valueIntegrated.
+  ///
+  /// In en, this message translates to:
+  /// **'Integrated'**
+  String get valueIntegrated;
+
+  /// No description provided for @valuePlastic.
+  ///
+  /// In en, this message translates to:
+  /// **'Plastic'**
+  String get valuePlastic;
+
+  /// No description provided for @valueMetal.
+  ///
+  /// In en, this message translates to:
+  /// **'Metal'**
+  String get valueMetal;
+
+  /// No description provided for @valueAluminum.
+  ///
+  /// In en, this message translates to:
+  /// **'Aluminum'**
+  String get valueAluminum;
+
+  /// No description provided for @valueLeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Leather'**
+  String get valueLeather;
+
+  /// No description provided for @valueGlass.
+  ///
+  /// In en, this message translates to:
+  /// **'Glass'**
+  String get valueGlass;
+
+  /// No description provided for @valueFabric.
+  ///
+  /// In en, this message translates to:
+  /// **'Fabric'**
+  String get valueFabric;
+
+  /// No description provided for @valueWood.
+  ///
+  /// In en, this message translates to:
+  /// **'Wood'**
+  String get valueWood;
+
+  /// No description provided for @valueLikeNewScratchless.
+  ///
+  /// In en, this message translates to:
+  /// **'Like New / Scratchless'**
+  String get valueLikeNewScratchless;
+
+  /// No description provided for @valueMinorScratches.
+  ///
+  /// In en, this message translates to:
+  /// **'Minor Scratches'**
+  String get valueMinorScratches;
+
+  /// No description provided for @valueNormalUsage.
+  ///
+  /// In en, this message translates to:
+  /// **'Normal Usage Signs'**
+  String get valueNormalUsage;
+
+  /// No description provided for @valueBoxPacked.
+  ///
+  /// In en, this message translates to:
+  /// **'Box Packed'**
+  String get valueBoxPacked;
+
+  /// No description provided for @valueCompleteBox.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete Box & Accessories'**
+  String get valueCompleteBox;
+
+  /// No description provided for @valueAccessoriesOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Accessories Only'**
+  String get valueAccessoriesOnly;
+
+  /// No description provided for @valueDeviceOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Device/Item Only'**
+  String get valueDeviceOnly;
+
+  /// No description provided for @startingAnalysis.
+  ///
+  /// In en, this message translates to:
+  /// **'Starting analysis...'**
+  String get startingAnalysis;
+
+  /// No description provided for @progressStreamFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not connect to the progress stream.'**
+  String get progressStreamFailed;
+
+  /// No description provided for @finishingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing up...'**
+  String get finishingUp;
+
+  /// No description provided for @analyzing.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyzing...'**
+  String get analyzing;
+
+  /// No description provided for @failedToSaveChanges.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save your changes'**
+  String get failedToSaveChanges;
+
+  /// No description provided for @videoProcessingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Video processing failed. Please re-record and try again.'**
+  String get videoProcessingFailed;
+
+  /// No description provided for @videoStillProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Video is still processing. Please try again shortly.'**
+  String get videoStillProcessing;
+
+  /// No description provided for @adPublishedSuccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad published successfully'**
+  String get adPublishedSuccess;
+
+  /// No description provided for @failedToPublishListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to publish the listing'**
+  String get failedToPublishListing;
+
+  /// No description provided for @uploadingAudioFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading audio & frames'**
+  String get uploadingAudioFrames;
+
+  /// No description provided for @processingCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing cancelled.'**
+  String get processingCancelled;
+
+  /// No description provided for @thumbnailStillUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Still uploading the thumbnail — please wait a moment and try again.'**
+  String get thumbnailStillUploading;
+
+  /// No description provided for @previewListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Preview Listing'**
+  String get previewListing;
+
+  /// No description provided for @publish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get publish;
+
+  /// No description provided for @failedToAnalyzeVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to analyze video: {message}'**
+  String failedToAnalyzeVideo(String message);
+
+  /// No description provided for @analyzeVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Analyze Video'**
+  String get analyzeVideo;
+
+  /// No description provided for @cameraUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera unavailable or permission denied: {error}'**
+  String cameraUnavailable(String error);
+
+  /// No description provided for @galleryPermissionsDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery permissions denied. Please enable them in settings.'**
+  String get galleryPermissionsDenied;
+
+  /// No description provided for @pleaseAddThumbnail.
+  ///
+  /// In en, this message translates to:
+  /// **'Please add a thumbnail'**
+  String get pleaseAddThumbnail;
+
+  /// No description provided for @notDetected.
+  ///
+  /// In en, this message translates to:
+  /// **'Not Detected'**
+  String get notDetected;
+
+  /// No description provided for @suggestedPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested Price'**
+  String get suggestedPrice;
+
+  /// No description provided for @priceRs.
+  ///
+  /// In en, this message translates to:
+  /// **'Rs {price}'**
+  String priceRs(String price);
+
+  /// No description provided for @locationNotSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Location not set'**
+  String get locationNotSet;
+
+  /// No description provided for @noDescriptionAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No description available.'**
+  String get noDescriptionAvailable;
+
+  /// No description provided for @noPhotosAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'No photos available'**
+  String get noPhotosAvailable;
+
+  /// No description provided for @adPublishedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your ad has been published'**
+  String get adPublishedTitle;
+
+  /// No description provided for @adPublishedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your listing is now live and visible\nto buyers across the app.'**
+  String get adPublishedBody;
+
+  /// No description provided for @backToHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to Home'**
+  String get backToHome;
+
+  /// No description provided for @aiExtractingDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'AI is extracting details'**
+  String get aiExtractingDetails;
+
+  /// No description provided for @extractionCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Extraction completed'**
+  String get extractionCompleted;
+
+  /// No description provided for @secondsRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'About {seconds} seconds remaining'**
+  String secondsRemaining(int seconds);
+
+  /// No description provided for @couldNotLoadVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load video'**
+  String get couldNotLoadVideo;
+
+  /// No description provided for @selectCity.
+  ///
+  /// In en, this message translates to:
+  /// **'Select City'**
+  String get selectCity;
+
+  /// No description provided for @searchCityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search city...'**
+  String get searchCityHint;
+
+  /// No description provided for @regionNotSupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Region not supported'**
+  String get regionNotSupported;
+
+  /// No description provided for @uploadingMedia.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading media…'**
+  String get uploadingMedia;
+
+  /// No description provided for @retryUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry upload'**
+  String get retryUpload;
+
+  /// No description provided for @discardAdConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to discard this new ad you are creating?'**
+  String get discardAdConfirm;
+
+  /// No description provided for @loseEverythingAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll lose everything you\'ve added to this ad so far.'**
+  String get loseEverythingAdded;
+
+  /// No description provided for @loseEverythingAddedBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'ll lose everything you\'ve added to this\nad so far.'**
+  String get loseEverythingAddedBreak;
+
+  /// No description provided for @yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes'**
+  String get yes;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get done;
+
+  /// No description provided for @working.
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get working;
+
+  /// No description provided for @leaveAdCreation.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave ad creation?'**
+  String get leaveAdCreation;
+
+  /// No description provided for @invalidImageFormat.
+  ///
+  /// In en, this message translates to:
+  /// **'Invalid file format. Only image files are supported.'**
+  String get invalidImageFormat;
+
+  /// No description provided for @unknownValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Unknown'**
+  String get unknownValue;
+
+  /// No description provided for @noDescription.
+  ///
+  /// In en, this message translates to:
+  /// **'No Description'**
+  String get noDescription;
+
+  /// No description provided for @thumbnailImageSection.
+  ///
+  /// In en, this message translates to:
+  /// **'THUMBNAIL IMAGE'**
+  String get thumbnailImageSection;
+
+  /// No description provided for @addThumbnailImage.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Thumbnail Image'**
+  String get addThumbnailImage;
+
+  /// No description provided for @addDetailField.
+  ///
+  /// In en, this message translates to:
+  /// **'Add Detail Field'**
+  String get addDetailField;
+
+  /// No description provided for @selectField.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Field'**
+  String get selectField;
+
+  /// No description provided for @customField.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Custom Field...'**
+  String get customField;
+
+  /// No description provided for @fieldNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Battery Health, Color'**
+  String get fieldNameHint;
+
+  /// No description provided for @enterFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter field name'**
+  String get enterFieldName;
+
+  /// No description provided for @chooseFromSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from suggested'**
+  String get chooseFromSuggested;
+
+  /// No description provided for @valueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get valueLabel;
+
+  /// No description provided for @selectOption.
+  ///
+  /// In en, this message translates to:
+  /// **'Select option'**
+  String get selectOption;
+
+  /// No description provided for @customValue.
+  ///
+  /// In en, this message translates to:
+  /// **'+ Custom Value...'**
+  String get customValue;
+
+  /// No description provided for @enterCustomValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter custom value'**
+  String get enterCustomValue;
+
+  /// No description provided for @enterValuePlease.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter value'**
+  String get enterValuePlease;
+
+  /// No description provided for @valueHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. Value'**
+  String get valueHint;
+
+  /// No description provided for @selectOrEnterFieldName.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select or enter a field name'**
+  String get selectOrEnterFieldName;
+
+  /// No description provided for @selectOrEnterValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select or enter a value'**
+  String get selectOrEnterValue;
+
+  /// No description provided for @editFieldTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {field}'**
+  String editFieldTitle(String field);
+
+  /// No description provided for @enterValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter value'**
+  String get enterValue;
+
+  /// No description provided for @createListing.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Listing'**
+  String get createListing;
+
+  /// No description provided for @preparingSecureUpload.
+  ///
+  /// In en, this message translates to:
+  /// **'Preparing secure upload'**
+  String get preparingSecureUpload;
+
+  /// No description provided for @reviewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Review Details'**
+  String get reviewDetails;
+
+  /// No description provided for @dragDropVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Drag & drop your video here'**
+  String get dragDropVideo;
+
+  /// No description provided for @addVideoPhotosHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add one video up to 60 seconds and up to 10 photos—\nyou can select multiple files at once'**
+  String get addVideoPhotosHint;
+
+  /// No description provided for @browseFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Browse files'**
+  String get browseFiles;
+
+  /// No description provided for @recordWithWebcam.
+  ///
+  /// In en, this message translates to:
+  /// **'Record with webcam'**
+  String get recordWithWebcam;
+
+  /// No description provided for @genderMale.
+  ///
+  /// In en, this message translates to:
+  /// **'Male'**
+  String get genderMale;
+
+  /// No description provided for @genderFemale.
+  ///
+  /// In en, this message translates to:
+  /// **'Female'**
+  String get genderFemale;
+
+  /// No description provided for @genderPreferNotToSay.
+  ///
+  /// In en, this message translates to:
+  /// **'Prefer not to say'**
+  String get genderPreferNotToSay;
+
+  /// No description provided for @selectGender.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Gender'**
+  String get selectGender;
+
+  /// No description provided for @failedToLoadProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load profile data'**
+  String get failedToLoadProfile;
+
+  /// No description provided for @failedToFetchMoreListings.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to fetch more listings'**
+  String get failedToFetchMoreListings;
+
+  /// No description provided for @failedToLoadPublicProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to load public profile data'**
+  String get failedToLoadPublicProfile;
+
+  /// No description provided for @setAsDefaultAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Set as default address'**
+  String get setAsDefaultAddress;
+
+  /// No description provided for @failedToSaveAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to save address'**
+  String get failedToSaveAddress;
+
+  /// No description provided for @failedToUpdateAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to update address'**
+  String get failedToUpdateAddress;
+
+  /// No description provided for @noListingsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No listings found'**
+  String get noListingsFound;
+
+  /// No description provided for @anErrorOccurred.
+  ///
+  /// In en, this message translates to:
+  /// **'An error occurred'**
+  String get anErrorOccurred;
+
+  /// No description provided for @inviteShareText.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out Sell It app! Invite your friends to buy and sell.\n\nOpen in app:\n{link}'**
+  String inviteShareText(String link);
+
+  /// No description provided for @buyMoreAdsPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy 10 More Ads - Rs 1000'**
+  String get buyMoreAdsPrice;
+
+  /// No description provided for @goToSettingsBtn.
+  ///
+  /// In en, this message translates to:
+  /// **'Go to Settings'**
+  String get goToSettingsBtn;
+
+  /// No description provided for @paymentFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment failed'**
+  String get paymentFailed;
+
+  /// No description provided for @paymentFailedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t process your payment. No charge was made — please try again or use a different method.'**
+  String get paymentFailedBody;
+
+  /// No description provided for @errorCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Error code'**
+  String get errorCode;
+
+  /// No description provided for @retryPayment.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry Payment'**
+  String get retryPayment;
+
+  /// No description provided for @adLimitIncreased.
+  ///
+  /// In en, this message translates to:
+  /// **'Ad limit increased!'**
+  String get adLimitIncreased;
+
+  /// No description provided for @adLimitIncreasedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your payment was successful and 10 ads have been added to your account.'**
+  String get adLimitIncreasedBody;
+
+  /// No description provided for @createAd.
+  ///
+  /// In en, this message translates to:
+  /// **'Create Ad'**
+  String get createAd;
+
+  /// No description provided for @shareItemText.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out this item on Cell-It: {title} for {price}\n{link}'**
+  String shareItemText(String title, String price, String link);
+
+  /// No description provided for @couldNotLoadVideoFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load video feed'**
+  String get couldNotLoadVideoFeed;
+
+  /// No description provided for @videoFeed.
+  ///
+  /// In en, this message translates to:
+  /// **'Video Feed'**
+  String get videoFeed;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @noVideoAdsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No Video Ads Found'**
+  String get noVideoAdsFound;
+
+  /// No description provided for @noVideoAdsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'There are currently no ads with video demonstrations available.'**
+  String get noVideoAdsBody;
+
+  /// No description provided for @tryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Try Again'**
+  String get tryAgain;
+
+  /// No description provided for @defaultLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get defaultLabel;
+
+  /// No description provided for @deleteAddressBlockConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to block this\naddress?'**
+  String get deleteAddressBlockConfirm;
+
+  /// No description provided for @resultsHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'RESULTS'**
+  String get resultsHeader;
+
+  /// No description provided for @detectedBrooklyn.
+  ///
+  /// In en, this message translates to:
+  /// **'Detected: Brooklyn, New York'**
+  String get detectedBrooklyn;
+
+  /// No description provided for @pleaseSelectRating.
+  ///
+  /// In en, this message translates to:
+  /// **'Please select a rating'**
+  String get pleaseSelectRating;
+
+  /// No description provided for @confirmLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm Logout'**
+  String get confirmLogout;
+
+  /// No description provided for @aboutToLogout.
+  ///
+  /// In en, this message translates to:
+  /// **'You\'re about to log out of your\naccount'**
+  String get aboutToLogout;
+
+  /// No description provided for @confirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm'**
+  String get confirm;
+
+  /// No description provided for @recommendedSave20.
+  ///
+  /// In en, this message translates to:
+  /// **'RECOMMENDED · SAVE 20%'**
+  String get recommendedSave20;
+
+  /// No description provided for @payViaWebsite.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay via website'**
+  String get payViaWebsite;
+
+  /// No description provided for @payViaWebsiteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete your payment on our secure web page — no extra charges.'**
+  String get payViaWebsiteBody;
+
+  /// No description provided for @noExtraFees.
+  ///
+  /// In en, this message translates to:
+  /// **'No extra fees'**
+  String get noExtraFees;
+
+  /// No description provided for @openPaymentPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Payment Page'**
+  String get openPaymentPage;
+
+  /// No description provided for @opensInBrowser.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens in your browser · SSL encrypted'**
+  String get opensInBrowser;
+
+  /// No description provided for @payInApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay In-App'**
+  String get payInApp;
+
+  /// No description provided for @googleFee.
+  ///
+  /// In en, this message translates to:
+  /// **'+20% GOOGLE FEE'**
+  String get googleFee;
+
+  /// No description provided for @appleFee.
+  ///
+  /// In en, this message translates to:
+  /// **'+20% APPLE FEE'**
+  String get appleFee;
+
+  /// No description provided for @googleFeeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Google requires a 20% fee on all in-app purchases - this is added to your total'**
+  String get googleFeeNote;
+
+  /// No description provided for @appleFeeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple requires a 20% fee on all in-app purchases - this is added to your total'**
+  String get appleFeeNote;
+
+  /// No description provided for @basePrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Base Price'**
+  String get basePrice;
+
+  /// No description provided for @googleServiceFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Google service fee (20%)'**
+  String get googleServiceFee;
+
+  /// No description provided for @appleServiceFee.
+  ///
+  /// In en, this message translates to:
+  /// **'Apple service fee (20%)'**
+  String get appleServiceFee;
+
+  /// No description provided for @total.
+  ///
+  /// In en, this message translates to:
+  /// **'Total'**
+  String get total;
+
+  /// No description provided for @payAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pay {amount}'**
+  String payAmount(String amount);
+
+  /// No description provided for @processedByGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Processed securely by Google Play'**
+  String get processedByGoogle;
+
+  /// No description provided for @processedByApple.
+  ///
+  /// In en, this message translates to:
+  /// **'Processed securely by Apple'**
+  String get processedByApple;
+
+  /// No description provided for @reportSubmittedNoDot.
+  ///
+  /// In en, this message translates to:
+  /// **'Report submitted successfully'**
+  String get reportSubmittedNoDot;
+
+  /// No description provided for @failedToSubmitReportNoDot.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to submit report'**
+  String get failedToSubmitReportNoDot;
+
+  /// No description provided for @profileSeeOthersView.
+  ///
+  /// In en, this message translates to:
+  /// **'See how others view your profile'**
+  String get profileSeeOthersView;
+
+  /// No description provided for @videoFeedSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Watch video ads in full-screen feed'**
+  String get videoFeedSubtitle;
+
+  /// No description provided for @adsLeftTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Ads Left'**
+  String get adsLeftTitle;
+
+  /// No description provided for @feedbackSubtitleShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a moment to let us know how we\'re doing'**
+  String get feedbackSubtitleShort;
+
+  /// No description provided for @helpSupportSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Help center and legal terms'**
+  String get helpSupportSubtitle;
+
+  /// No description provided for @userEmailPlaceholder.
+  ///
+  /// In en, this message translates to:
+  /// **'user@example.com'**
+  String get userEmailPlaceholder;
+
+  /// No description provided for @chatbot.
+  ///
+  /// In en, this message translates to:
+  /// **'Chatbot'**
+  String get chatbot;
+
+  /// No description provided for @contactForm.
+  ///
+  /// In en, this message translates to:
+  /// **'Contact Form'**
+  String get contactForm;
+
+  /// No description provided for @chatbotWelcome.
+  ///
+  /// In en, this message translates to:
+  /// **'Welcome, how may i help you?'**
+  String get chatbotWelcome;
+
+  /// No description provided for @chatbotSampleUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, I\'m facing a problem in iPhone 17 Pro, I was wondering how much time would it take to fix'**
+  String get chatbotSampleUser;
+
+  /// No description provided for @chatbotSampleReply.
+  ///
+  /// In en, this message translates to:
+  /// **'Can you share more info about it?'**
+  String get chatbotSampleReply;
+
+  /// No description provided for @writeYourMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Write your message'**
+  String get writeYourMessage;
+
+  /// No description provided for @enterAddressDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your address and contact details'**
+  String get enterAddressDetails;
+
+  /// No description provided for @enterNameHomeOffice.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name (e.g. Home, Office)'**
+  String get enterNameHomeOffice;
+
+  /// No description provided for @enterStreetAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter street / building address'**
+  String get enterStreetAddress;
+
+  /// No description provided for @cityAreaSpaced.
+  ///
+  /// In en, this message translates to:
+  /// **'City / Area'**
+  String get cityAreaSpaced;
+
+  /// No description provided for @selectCityAreaSpaced.
+  ///
+  /// In en, this message translates to:
+  /// **'Select city / area'**
+  String get selectCityAreaSpaced;
+
+  /// No description provided for @saveAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Address'**
+  String get saveAddress;
+
+  /// No description provided for @noAddressesMatch.
+  ///
+  /// In en, this message translates to:
+  /// **'No addresses match \"{query}\"'**
+  String noAddressesMatch(String query);
+
+  /// No description provided for @noAddressesFoundShort.
+  ///
+  /// In en, this message translates to:
+  /// **'No addresses found'**
+  String get noAddressesFoundShort;
+
+  /// No description provided for @setNewSecurePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Set a new secure password for your account'**
+  String get setNewSecurePassword;
+
+  /// No description provided for @savePassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Password'**
+  String get savePassword;
+
+  /// No description provided for @updateAddressDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Update your address details'**
+  String get updateAddressDetails;
+
+  /// No description provided for @updateAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Update Address'**
+  String get updateAddress;
+
+  /// No description provided for @pleaseEnterFullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter full name'**
+  String get pleaseEnterFullName;
+
+  /// No description provided for @appleConnectSubtitleSellIt.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect your Sell It account to your apple account for simplicity and ease'**
+  String get appleConnectSubtitleSellIt;
+
+  /// No description provided for @noResultsForQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'No results found for \"{query}\"'**
+  String noResultsForQuery(String query);
+
+  /// No description provided for @enterYourFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter your feedback'**
+  String get enterYourFeedback;
+
+  /// No description provided for @feedbackThanks.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you! Your feedback has been submitted.'**
+  String get feedbackThanks;
+
+  /// No description provided for @failedToSubmitFeedback.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to submit feedback: {error}'**
+  String failedToSubmitFeedback(String error);
+
+  /// No description provided for @feedbackSubtitleTablet.
+  ///
+  /// In en, this message translates to:
+  /// **'Your opinion matters. Share your feedback to help us improve'**
+  String get feedbackSubtitleTablet;
+
+  /// No description provided for @takeActionSecurity.
+  ///
+  /// In en, this message translates to:
+  /// **'Take action on account security and privacy'**
+  String get takeActionSecurity;
+
+  /// No description provided for @changeAccountPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Change your account password'**
+  String get changeAccountPassword;
+
+  /// No description provided for @deleteAccountPermanently.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account permanently'**
+  String get deleteAccountPermanently;
+
+  /// No description provided for @deleteAccountUndone.
+  ///
+  /// In en, this message translates to:
+  /// **'Are you sure you want to delete your account?\nThis action cannot be undone.'**
+  String get deleteAccountUndone;
+
+  /// No description provided for @notificationsSettingsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications Settings'**
+  String get notificationsSettingsTitle;
+
+  /// No description provided for @manageNotifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage what notifications you receive'**
+  String get manageNotifications;
+
+  /// No description provided for @profileNotAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile not available'**
+  String get profileNotAvailable;
+
+  /// No description provided for @faq1Question.
+  ///
+  /// In en, this message translates to:
+  /// **'How fast can I start selling on the platform?'**
+  String get faq1Question;
+
+  /// No description provided for @faq1Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Most sellers can set up their profile and list their first products within an hour. Custom setups or verification may take a little longer.'**
+  String get faq1Answer;
+
+  /// No description provided for @faq2Question.
+  ///
+  /// In en, this message translates to:
+  /// **'What support do I get as a seller?'**
+  String get faq2Question;
+
+  /// No description provided for @faq2Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'We offer 24/7 dedicated support via chat and email for all sellers, along with a comprehensive knowledge base.'**
+  String get faq2Answer;
+
+  /// No description provided for @faq3Question.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I track my sales and customer activity?'**
+  String get faq3Question;
+
+  /// No description provided for @faq3Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, you have access to a complete dashboard with analytics covering sales, views, and customer interactions.'**
+  String get faq3Answer;
+
+  /// No description provided for @faq4Question.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens if my ad is not approved?'**
+  String get faq4Question;
+
+  /// No description provided for @faq4Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'You will receive detailed feedback on what needs to be changed. Once updated, you can resubmit for review.'**
+  String get faq4Answer;
+
+  /// No description provided for @faq5Question.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you support secure payments and delivery?'**
+  String get faq5Question;
+
+  /// No description provided for @faq5Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, we use industry-standard encryption for payments and automatically handle delivery and escrow securely.'**
+  String get faq5Answer;
+
+  /// No description provided for @privacyPolicyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We respect your privacy and are committed to protecting your personal data. This privacy policy explains how we look after your personal data when you visit our application and tell you about your privacy rights and how the law protects you.\n\n1. Information We Collect\nWe may collect, use, store and transfer different kinds of personal data including Identity Data, Contact Data, Financial Data, and Transaction Data.\n\n2. How We Use Your Data\nWe only use your personal data when the law allows us to, such as to perform the contract with you, comply with legal obligations, or pursue our legitimate interests.'**
+  String get privacyPolicyBody;
+
+  /// No description provided for @termsOfUseBody.
+  ///
+  /// In en, this message translates to:
+  /// **'By accessing or using Sell It, you agree to be bound by these terms. If you disagree with any part of the terms, you may not access the service.\n\n1. Use License\nPermission is granted to temporarily use the materials for personal, non-commercial transitory viewing only.\n\n2. User Responsibilities\nYou are responsible for safeguarding your account details and for all activities that occur under your account.'**
+  String get termsOfUseBody;
+
+  /// No description provided for @disclaimerBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The information provided by Sell It is for general guidance and marketplace interaction only. While we endeavor to keep the platform secure and verified, all transactions and agreements between buyers and sellers are conducted at their own discretion.\n\nSell It does not guarantee the quality, safety, or legality of items advertised.'**
+  String get disclaimerBody;
+
+  /// No description provided for @privacyPolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy Policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @termsOfUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Terms of Use'**
+  String get termsOfUse;
+
+  /// No description provided for @disclaimer.
+  ///
+  /// In en, this message translates to:
+  /// **'Disclaimer'**
+  String get disclaimer;
+
+  /// No description provided for @lastUpdatedJan2026.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated: January 2026'**
+  String get lastUpdatedJan2026;
+
+  /// No description provided for @attachmentTooLarge.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachment must be under 5MB.'**
+  String get attachmentTooLarge;
+
+  /// No description provided for @fillSubjectMessageBoth.
+  ///
+  /// In en, this message translates to:
+  /// **'Please fill in both subject and message.'**
+  String get fillSubjectMessageBoth;
+
+  /// No description provided for @requestTimedOutTryAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Request timed out. Please try again.'**
+  String get requestTimedOutTryAgain;
+
+  /// No description provided for @supportRequestSubmitted.
+  ///
+  /// In en, this message translates to:
+  /// **'Support request submitted successfully!'**
+  String get supportRequestSubmitted;
+
+  /// No description provided for @failedToSubmitSupport.
+  ///
+  /// In en, this message translates to:
+  /// **'Failed to submit support request. Please try again.'**
+  String get failedToSubmitSupport;
+
+  /// No description provided for @noFaqMatchQuery.
+  ///
+  /// In en, this message translates to:
+  /// **'We couldn\'t find any articles matching \"{query}\". Try a different term or get in touch with us.'**
+  String noFaqMatchQuery(String query);
+
+  /// No description provided for @searchResultsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Search Results ({count})'**
+  String searchResultsCount(int count);
+
+  /// No description provided for @support.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get support;
+
+  /// No description provided for @searchTopicsOrFaqs.
+  ///
+  /// In en, this message translates to:
+  /// **'Search topics or FAQs...'**
+  String get searchTopicsOrFaqs;
+
+  /// No description provided for @submitRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit Request'**
+  String get submitRequest;
+
+  /// No description provided for @helpFaq1Question.
+  ///
+  /// In en, this message translates to:
+  /// **'How fast can I start selling on the platform?'**
+  String get helpFaq1Question;
+
+  /// No description provided for @helpFaq1Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Most sellers can set up their AI marketplace profile and list their first products within an hour. Larger AI tools or custom integrations may take a couple of days depending on setup complexity and verification requirements.'**
+  String get helpFaq1Answer;
+
+  /// No description provided for @helpFaq2Question.
+  ///
+  /// In en, this message translates to:
+  /// **'What support do I get as a seller?'**
+  String get helpFaq2Question;
+
+  /// No description provided for @helpFaq2Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'We offer 24/7 dedicated support via chat and email for all sellers, along with a comprehensive knowledge base.'**
+  String get helpFaq2Answer;
+
+  /// No description provided for @helpFaq3Question.
+  ///
+  /// In en, this message translates to:
+  /// **'Can I track my sales and customer activity?'**
+  String get helpFaq3Question;
+
+  /// No description provided for @helpFaq3Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, you have access to a complete dashboard with analytics covering sales, views, and customer interactions.'**
+  String get helpFaq3Answer;
+
+  /// No description provided for @helpFaq4Question.
+  ///
+  /// In en, this message translates to:
+  /// **'What happens if my AI product is not approved?'**
+  String get helpFaq4Question;
+
+  /// No description provided for @helpFaq4Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'You will receive detailed feedback on what needs to be changed. Once updated, you can resubmit for review.'**
+  String get helpFaq4Answer;
+
+  /// No description provided for @helpFaq5Question.
+  ///
+  /// In en, this message translates to:
+  /// **'What types of AI products can I sell?'**
+  String get helpFaq5Question;
+
+  /// No description provided for @helpFaq5Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'You can sell AI models, prompts, datasets, custom APIs, and AI-powered plugins or software.'**
+  String get helpFaq5Answer;
+
+  /// No description provided for @helpFaq6Question.
+  ///
+  /// In en, this message translates to:
+  /// **'Do you support secure payments and digital delivery?'**
+  String get helpFaq6Question;
+
+  /// No description provided for @helpFaq6Answer.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, we use industry-standard encryption for payments and automatically handle digital delivery securely.'**
+  String get helpFaq6Answer;
+
+  /// No description provided for @signUpTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get signUpTitle;
+
+  /// No description provided for @continueWithGoogleCap.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogleCap;
+
+  /// No description provided for @noMessagesStartChatting.
+  ///
+  /// In en, this message translates to:
+  /// **'No messages yet. Start chatting!'**
+  String get noMessagesStartChatting;
+
+  /// No description provided for @chatBotTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Chat Bot'**
+  String get chatBotTitle;
+
+  /// No description provided for @promptListItem.
+  ///
+  /// In en, this message translates to:
+  /// **'How do I list an item?'**
+  String get promptListItem;
+
+  /// No description provided for @promptFees.
+  ///
+  /// In en, this message translates to:
+  /// **'What are the fees?'**
+  String get promptFees;
+
+  /// No description provided for @onlyJpgPng.
+  ///
+  /// In en, this message translates to:
+  /// **'Only JPG and PNG formats are allowed.'**
+  String get onlyJpgPng;
+
+  /// No description provided for @somethingWentWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'Something went wrong.'**
+  String get somethingWentWrong;
+
+  /// No description provided for @selectImageSource.
+  ///
+  /// In en, this message translates to:
+  /// **'Select Image Source'**
+  String get selectImageSource;
+
+  /// No description provided for @gallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get gallery;
+
+  /// No description provided for @todayHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'TODAY'**
+  String get todayHeader;
+
+  /// No description provided for @yesterdayHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'YESTERDAY'**
+  String get yesterdayHeader;
+
+  /// No description provided for @earlierHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'EARLIER'**
+  String get earlierHeader;
+
+  /// No description provided for @noNotificationsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No notifications yet'**
+  String get noNotificationsYet;
+
+  /// No description provided for @notificationsShowUpHere.
+  ///
+  /// In en, this message translates to:
+  /// **'When you get notifications, they\'ll show up here'**
+  String get notificationsShowUpHere;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @markAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all read'**
+  String get markAllRead;
+
+  /// No description provided for @reasonMisleadingPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Misleading or inaccurate photos'**
+  String get reasonMisleadingPhotos;
+
+  /// No description provided for @reasonWrongPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong price listed'**
+  String get reasonWrongPrice;
+
+  /// No description provided for @reasonAlreadySold.
+  ///
+  /// In en, this message translates to:
+  /// **'Item already sold'**
+  String get reasonAlreadySold;
+
+  /// No description provided for @reasonSpamDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Spam or duplicate listing'**
+  String get reasonSpamDuplicate;
+
+  /// No description provided for @reasonProhibited.
+  ///
+  /// In en, this message translates to:
+  /// **'Prohibited or illegal item'**
+  String get reasonProhibited;
+
+  /// No description provided for @pleaseEnterMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Please enter a message.'**
+  String get pleaseEnterMessage;
+
+  /// No description provided for @unsupportedDeepLink.
+  ///
+  /// In en, this message translates to:
+  /// **'Unsupported deep link action: {action}'**
+  String unsupportedDeepLink(String action);
+
+  /// No description provided for @serverReturnedNoUrl.
+  ///
+  /// In en, this message translates to:
+  /// **'Server returned no URL.'**
+  String get serverReturnedNoUrl;
+
+  /// No description provided for @noAudioTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'This video has no audio track.'**
+  String get noAudioTrack;
+
+  /// No description provided for @audioExtractFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The audio track could not be extracted.'**
+  String get audioExtractFailed;
+
+  /// No description provided for @noFramesCaptured.
+  ///
+  /// In en, this message translates to:
+  /// **'No frames could be captured from this video.'**
+  String get noFramesCaptured;
+
+  /// No description provided for @uploadingMediaPercent.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading media files ({percent}%)'**
+  String uploadingMediaPercent(int percent);
+
+  /// No description provided for @uploadFailedFor.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload failed for {label} ({code})'**
+  String uploadFailedFor(String label, String code);
+
+  /// No description provided for @videoCouldNotBeProcessed.
+  ///
+  /// In en, this message translates to:
+  /// **'The video could not be processed.'**
+  String get videoCouldNotBeProcessed;
+
+  /// No description provided for @videoNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected video could not be found.'**
+  String get videoNotFound;
+
+  /// No description provided for @fileNotVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'This file could not be read as a video.'**
+  String get fileNotVideo;
+
+  /// No description provided for @noVideoTrack.
+  ///
+  /// In en, this message translates to:
+  /// **'The selected file has no video track.'**
+  String get noVideoTrack;
+
+  /// No description provided for @videoDurationUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The duration of this video could not be determined.'**
+  String get videoDurationUnknown;
+
+  /// No description provided for @videoDimensionsUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'The dimensions of this video could not be determined.'**
+  String get videoDimensionsUnknown;
+
+  /// No description provided for @stageReadingVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading video'**
+  String get stageReadingVideo;
+
+  /// No description provided for @stageCompressingVideo.
+  ///
+  /// In en, this message translates to:
+  /// **'Compressing video'**
+  String get stageCompressingVideo;
+
+  /// No description provided for @stageCapturingFrames.
+  ///
+  /// In en, this message translates to:
+  /// **'Capturing frames'**
+  String get stageCapturingFrames;
+
+  /// No description provided for @stageExtractingAudio.
+  ///
+  /// In en, this message translates to:
+  /// **'Extracting audio'**
+  String get stageExtractingAudio;
+
+  /// No description provided for @stageFinishingUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Finishing up'**
+  String get stageFinishingUp;
+
+  /// No description provided for @stageReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Ready'**
+  String get stageReady;
 }
 
 class _AppLocalizationsDelegate

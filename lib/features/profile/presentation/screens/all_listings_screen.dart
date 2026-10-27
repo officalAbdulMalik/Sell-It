@@ -14,6 +14,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/price_formatter.dart';
 import 'package:cell_it/core/utils/date_formatter.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AllListingsScreen extends StatelessWidget {
   final String title;
@@ -47,10 +48,7 @@ class AllListingsScreen extends StatelessWidget {
           hasReachedMax: totalPages <= 1,
         ),
       ),
-      child: _AllListingsView(
-        title: title,
-        address: address,
-      ),
+      child: _AllListingsView(title: title, address: address),
     );
   }
 }
@@ -59,10 +57,7 @@ class _AllListingsView extends StatefulWidget {
   final String title;
   final String address;
 
-  const _AllListingsView({
-    required this.title,
-    required this.address,
-  });
+  const _AllListingsView({required this.title, required this.address});
 
   @override
   State<_AllListingsView> createState() => _AllListingsViewState();
@@ -114,7 +109,7 @@ class _AllListingsViewState extends State<_AllListingsView> {
           if (state.listings.isEmpty) {
             return Center(
               child: Text(
-                'No listings found',
+                context.l10n.noListingsFound,
                 style: AppTextStyles.profileSubtitle,
               ),
             );
@@ -139,12 +134,16 @@ class _AllListingsViewState extends State<_AllListingsView> {
                           width: itemWidth,
                           child: UniversalProductCard(
                             id: item.id ?? '',
-                            title: item.aiAnalysis?.suggestedTitle ?? 'No Title',
+                            title:
+                                item.aiAnalysis?.suggestedTitle ??
+                                context.l10n.noTitle,
                             price: formatPrice(
                               item.aiAnalysis?.estimatedMarketPrice,
                             ),
                             location: widget.address,
-                            timeAgo: DateFormatter.formatTimeAgo(item.createdAt),
+                            timeAgo: DateFormatter.formatTimeAgo(
+                              item.createdAt,
+                            ),
                             tag: widget.title.toLowerCase().contains('sold')
                                 ? 'SOLD'
                                 : 'NEW',
@@ -176,9 +175,7 @@ class _AllListingsViewState extends State<_AllListingsView> {
                 if (state.isFetchingMore)
                   Padding(
                     padding: EdgeInsets.symmetric(vertical: 16.h),
-                    child: const Center(
-                      child: CircularProgressIndicator(),
-                    ),
+                    child: const Center(child: CircularProgressIndicator()),
                   ),
               ],
             ),

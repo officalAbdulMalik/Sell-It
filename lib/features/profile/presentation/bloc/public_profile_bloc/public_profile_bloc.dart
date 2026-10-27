@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/profile/data/repository/profile_repository.dart';
 import 'public_profile_event.dart';
 import 'public_profile_state.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class PublicProfileBloc extends Bloc<PublicProfileEvent, PublicProfileState> {
   final ProfileRepository _profileRepository;
@@ -22,7 +23,7 @@ class PublicProfileBloc extends Bloc<PublicProfileEvent, PublicProfileState> {
       if (response.success == true && response.data != null) {
         emit(PublicProfileLoaded(response.data!));
       } else {
-        emit(const PublicProfileError('Failed to load public profile data'));
+        emit(PublicProfileError(AppLocale.tr.failedToLoadPublicProfile));
       }
     } catch (e) {
       emit(PublicProfileError(e.toString()));

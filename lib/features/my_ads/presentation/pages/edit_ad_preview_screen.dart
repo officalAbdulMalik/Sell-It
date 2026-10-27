@@ -12,6 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/core/utils/app_snack_bar.dart';
 import 'package:cell_it/features/my_ads/presentation/bloc/edit_ad/edit_ad_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class EditAdPreviewScreen extends StatefulWidget {
   final BuybackAnalyzeResponseModel data;
@@ -120,7 +121,9 @@ class _EditAdPreviewScreenState extends State<EditAdPreviewScreen> {
                   return Padding(
                     padding: EdgeInsets.symmetric(horizontal: 16.sp),
                     child: ReviewBottomButton(
-                      label: isLoading ? 'Saving...' : 'Save',
+                      label: isLoading
+                          ? context.l10n.saving
+                          : context.l10n.saveButton,
                       isFixed: false,
                       onPressed: isLoading
                           ? () {}

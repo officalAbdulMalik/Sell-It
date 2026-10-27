@@ -15,6 +15,8 @@ import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/image_
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/video_player_widget.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/my_ad_info_card.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/my_ad_tablet_options_menu.dart';
+import 'package:cell_it/features/my_ads/presentation/utils/my_ads_l10n.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletMyAdDetailView extends StatefulWidget {
   final MyAdModel ad;
@@ -33,7 +35,8 @@ class TabletMyAdDetailView extends StatefulWidget {
     int index,
     MyAdModel ad,
     MyAdDetailResponseModel? detailResponse,
-  ) buildTabBody;
+  )
+  buildTabBody;
   final Widget Function(int index, MyAdModel ad) buildRejectedTabBody;
 
   const TabletMyAdDetailView({
@@ -100,8 +103,9 @@ class _TabletMyAdDetailViewState extends State<TabletMyAdDetailView> {
   @override
   Widget build(BuildContext context) {
     final blocState = context.watch<MyAdDetailBloc>().state;
-    final currentDetail =
-        blocState is MyAdDetailLoaded ? blocState.detail : _detailResponse;
+    final currentDetail = blocState is MyAdDetailLoaded
+        ? blocState.detail
+        : _detailResponse;
 
     return PopScope(
       canPop: true,
@@ -114,7 +118,12 @@ class _TabletMyAdDetailViewState extends State<TabletMyAdDetailView> {
           backgroundColor: AppColors.whiteColor,
           elevation: 0,
           leading: IconButton(
-            icon: Image.asset(AppImages.arrowleft, height: 24.sp, width: 24.sp),
+            icon: Image.asset(
+              AppImages.arrowleft,
+              matchTextDirection: true,
+              height: 24.sp,
+              width: 24.sp,
+            ),
             onPressed: () {
               VideoPlayerWidget.pauseAll();
               if (widget.onBackTap != null) {
@@ -205,8 +214,11 @@ class _TabletMyAdDetailViewState extends State<TabletMyAdDetailView> {
                     width: double.infinity,
                     child: ImageHeader(
                       key: ValueKey(_resolvedVideoUrl),
-                      imageUrl: (currentDetail?.data?.thumbnailUrl != null &&
-                              currentDetail!.data!.thumbnailUrl!.trim().isNotEmpty)
+                      imageUrl:
+                          (currentDetail?.data?.thumbnailUrl != null &&
+                              currentDetail!.data!.thumbnailUrl!
+                                  .trim()
+                                  .isNotEmpty)
                           ? currentDetail.data!.thumbnailUrl!
                           : ad.imageUrl,
                       videoUrl: _resolvedVideoUrl.isNotEmpty
@@ -249,15 +261,29 @@ class _TabletMyAdDetailViewState extends State<TabletMyAdDetailView> {
                       fontSize: 13.sp,
                     ),
                     dividerColor: Colors.transparent,
-                    tabs: widget.tabs.map((t) => Tab(text: t, height: 40.sp)).toList(),
+                    tabs: widget.tabs
+                        .map(
+                          (t) => Tab(
+                            text: MyAdsL10n.tab(context.l10n, t),
+                            height: 40.sp,
+                          ),
+                        )
+                        .toList(),
                   ),
                 ),
                 SizedBox(height: 12.sp),
                 AnimatedSwitcher(
                   duration: const Duration(milliseconds: 250),
                   child: isRejectedOrPending
-                      ? widget.buildRejectedTabBody(widget.tabController.index, ad)
-                      : widget.buildTabBody(widget.tabController.index, ad, currentDetail),
+                      ? widget.buildRejectedTabBody(
+                          widget.tabController.index,
+                          ad,
+                        )
+                      : widget.buildTabBody(
+                          widget.tabController.index,
+                          ad,
+                          currentDetail,
+                        ),
                 ),
               ],
             ),
@@ -275,7 +301,9 @@ class _TabletMyAdDetailViewState extends State<TabletMyAdDetailView> {
                 ),
                 SizedBox(height: 10.sp),
                 SellerProfileCard(
-                  userName: currentDetail?.data?.user?.name ?? 'Unknown User',
+                  userName:
+                      currentDetail?.data?.user?.name ??
+                      context.l10n.unknownUser,
                   memberSince: widget.formatDate(
                     currentDetail?.data?.user?.createdAt,
                   ),

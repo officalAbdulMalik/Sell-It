@@ -25,7 +25,12 @@ class CustomStepAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       centerTitle: true,
       leading: IconButton(
-        icon: Image.asset(AppImages.arrowleft, height: 24.sp, width: 24.sp),
+        icon: Image.asset(
+          AppImages.arrowleft,
+          matchTextDirection: true,
+          height: 24.sp,
+          width: 24.sp,
+        ),
         onPressed:
             onBackPressed ??
             () {

@@ -4,6 +4,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cell_it/core/utils/share_helper.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// Share and favorite buttons bar for tablet view.
 class TabletShareBar extends StatelessWidget {
@@ -14,11 +15,11 @@ class TabletShareBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final deepLink = 'cellit://ad/${product.id}';
-    final shareText =
-        '📱 Check out this listing on Sell It!\n\n'
-        '🔥 Item: ${product.title}\n'
-        '💰 Price: ${product.price}\n\n'
-        'Tap the link to view: $deepLink';
+    final shareText = context.l10n.shareListingNoConditionText(
+      '${product.title}',
+      '${product.price}',
+      deepLink,
+    );
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -28,8 +29,8 @@ class TabletShareBar extends StatelessWidget {
           onTap: () {
             Clipboard.setData(ClipboardData(text: deepLink));
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Link copied to clipboard!'),
+              SnackBar(
+                content: Text(context.l10n.linkCopied),
                 duration: Duration(seconds: 2),
               ),
             );
@@ -157,7 +158,7 @@ class TabletShareBar extends StatelessWidget {
         GestureDetector(
           onTap: () async {
             final uri = Uri.parse(
-              'mailto:?subject=${Uri.encodeComponent('Check out this listing on Sell It: ${product.title}')}&body=${Uri.encodeComponent(shareText)}',
+              'mailto:?subject=${Uri.encodeComponent(context.l10n.shareListingEmailSubject('${product.title}'))}&body=${Uri.encodeComponent(shareText)}',
             );
             try {
               if (await canLaunchUrl(uri)) {

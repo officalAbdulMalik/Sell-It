@@ -2,11 +2,12 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MyAdsErrorView extends StatelessWidget {
   final String message;
   final VoidCallback onRetry;
-  
+
   const MyAdsErrorView({
     super.key,
     required this.message,
@@ -34,13 +35,16 @@ class MyAdsErrorView extends StatelessWidget {
             GestureDetector(
               onTap: onRetry,
               child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 10.sp),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 24.sp,
+                  vertical: 10.sp,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.stepperTextColor,
                   borderRadius: BorderRadius.circular(10.r),
                 ),
                 child: Text(
-                  'Retry',
+                  context.l10n.retry,
                   style: AppTextStyles.buttonText.copyWith(
                     color: AppColors.whiteColor,
                   ),

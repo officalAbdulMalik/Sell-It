@@ -10,6 +10,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
+
 class ChatBotBottomSheet extends StatelessWidget {
   const ChatBotBottomSheet({super.key});
 
@@ -119,7 +121,7 @@ class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
                 if (state.messages.isEmpty && !state.isSending) {
                   return Center(
                     child: Text(
-                      'No messages yet. Start chatting!',
+                      context.l10n.noMessagesStartChatting,
                       style: AppTextStyles.bodyMedium17.copyWith(
                         color: AppColors.titleTextColor,
                       ),
@@ -156,7 +158,10 @@ class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
     if (isTablet) {
       final screenSize = MediaQuery.of(context).size;
       final double dialogWidth = (screenSize.width * 0.78).clamp(480.0, 750.0);
-      final double dialogHeight = (screenSize.height * 0.84).clamp(580.0, 850.0);
+      final double dialogHeight = (screenSize.height * 0.84).clamp(
+        580.0,
+        850.0,
+      );
 
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -226,7 +231,10 @@ class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
                 children: [
                   Image.asset(AppImages.sparkles, height: 24.sp, width: 24.sp),
                   SizedBox(width: 8.sp),
-                  Text('Chat Bot', style: AppTextStyles.headerText),
+                  Text(
+                    context.l10n.chatBotTitle,
+                    style: AppTextStyles.headerText,
+                  ),
                 ],
               ),
               GestureDetector(
@@ -295,9 +303,9 @@ class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
 
   Widget _buildSuggestedPrompts() {
     final prompts = [
-      "How do I list an item?",
-      "What are the fees?",
-      "Contact Support",
+      context.l10n.promptListItem,
+      context.l10n.promptFees,
+      context.l10n.contactSupport,
     ];
 
     return Container(
@@ -361,7 +369,7 @@ class _ChatBotBottomSheetViewState extends State<_ChatBotBottomSheetView> {
                     horizontal: 8.sp,
                     vertical: 10.sp,
                   ),
-                  hintText: 'Write your message',
+                  hintText: context.l10n.writeYourMessage,
                   hintStyle: AppTextStyles.bodyMedium17,
                 ),
                 onFieldSubmitted: (_) => _sendMessage(),

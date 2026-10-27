@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/features/favorites/data/repository/favorite_repository.dart';
 import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 import 'package:cell_it/features/home/domain/entities/home_product_data.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FavoriteBloc extends Bloc<FavoriteEvent, FavoriteState> {
   final FavoriteRepository favoriteRepository;
@@ -110,7 +111,11 @@ class FavoriteBloc extends Bloc<FavoriteEvent, FavoriteState> {
           category: data.tag,
           description: '',
         ),
-        user: FeedItemUser(id: data.sellerId, name: 'Unknown', email: ''),
+        user: FeedItemUser(
+          id: data.sellerId,
+          name: AppLocale.tr.unknown,
+          email: '',
+        ),
         extractedImages: data.imageUrl.isNotEmpty ? [data.imageUrl] : [],
         videoUrl: data.videoUrl,
         status: 'active',

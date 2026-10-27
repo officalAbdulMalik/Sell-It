@@ -9,13 +9,14 @@ import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'analyze_video_event.dart';
 import 'analyze_video_state.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
   http.Client? _eventsClient;
   StreamSubscription<String>? _eventsSubscription;
   final Map<String, dynamic> _statusMatrix = {};
   int _currentPercent = 0;
-  String _currentStepLabel = 'Starting analysis...';
+  String _currentStepLabel = AppLocale.tr.startingAnalysis;
 
   AnalyzeVideoBloc() : super(AnalyzeVideoInitial()) {
     on<AnalyzeVideoRequested>(_onAnalyzeVideoRequested);
@@ -66,9 +67,7 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         body: jsonEncode(body),
       );
 
-      print(
-        '=== LISTING_GENERATE_RESPONSE === Status: ${response.statusCode}',
-      );
+      print('=== LISTING_GENERATE_RESPONSE === Status: ${response.statusCode}');
       print('=== LISTING_GENERATE_RESPONSE === Body: ${response.body}');
 
       // 202 with {status: "processing", ...} is the expected happy path —
@@ -103,7 +102,10 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
       // with nothing surfaced in the UI — the publish step is what actually
       // waits on it, via videoStatus on GET /listing/:adId.
       unawaited(
-        _uploadVideoInBackground(adId: event.adId, localVideoPath: localVideoPath),
+        _uploadVideoInBackground(
+          adId: event.adId,
+          localVideoPath: localVideoPath,
+        ),
       );
     } catch (e) {
       print('=== LISTING_GENERATE_EXCEPTION === $e');
@@ -215,8 +217,11 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
 
     final streamedResponse = await request.send();
     final body = await streamedResponse.stream.bytesToString();
-    if (streamedResponse.statusCode < 200 || streamedResponse.statusCode >= 300) {
-      throw Exception('Video upload failed (${streamedResponse.statusCode}): $body');
+    if (streamedResponse.statusCode < 200 ||
+        streamedResponse.statusCode >= 300) {
+      throw Exception(
+        'Video upload failed (${streamedResponse.statusCode}): $body',
+      );
     }
   }
 
@@ -246,9 +251,7 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         );
         if (!isClosed) {
           add(
-            const AnalyzeVideoFailedEvent(
-              message: 'Could not connect to the progress stream.',
-            ),
+            AnalyzeVideoFailedEvent(message: AppLocale.tr.progressStreamFailed),
           );
         }
         return;
@@ -343,8 +346,8 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
               .length;
           _currentPercent = ((done / total) * 100).round();
           _currentStepLabel = payload['status']?.toString() == 'ready'
-              ? 'Finishing up...'
-              : 'Analyzing...';
+              ? AppLocale.tr.finishingUp
+              : AppLocale.tr.analyzing;
 
           if (!isClosed) {
             add(
@@ -504,7 +507,7 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
       print('=== UPDATE_LISTING_RESPONSE === Body: ${updateResponse.body}');
 
       if (updateResponse.statusCode < 200 || updateResponse.statusCode >= 300) {
-        String errorMsg = 'Failed to save your changes';
+        String errorMsg = AppLocale.tr.failedToSaveChanges;
         try {
           final jsonMap = jsonDecode(updateResponse.body);
           errorMsg = jsonMap['message']?.toString() ?? errorMsg;
@@ -521,8 +524,8 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
         emit(
           PublishListingFailure(
             message: videoWait == _VideoWaitResult.failed
-                ? 'Video processing failed. Please re-record and try again.'
-                : 'Video is still processing. Please try again shortly.',
+                ? AppLocale.tr.videoProcessingFailed
+                : AppLocale.tr.videoStillProcessing,
           ),
         );
         return;
@@ -547,15 +550,16 @@ class AnalyzeVideoBloc extends Bloc<AnalyzeVideoEvent, AnalyzeVideoState> {
       );
       print('=== PUBLISH_LISTING_RESPONSE === Body: ${publishResponse.body}');
 
-      if (publishResponse.statusCode >= 200 && publishResponse.statusCode < 300) {
-        String message = 'Ad published successfully';
+      if (publishResponse.statusCode >= 200 &&
+          publishResponse.statusCode < 300) {
+        String message = AppLocale.tr.adPublishedSuccess;
         try {
           final jsonMap = jsonDecode(publishResponse.body);
           message = jsonMap['message']?.toString() ?? message;
         } catch (_) {}
         emit(PublishListingSuccess(message: message));
       } else {
-        String errorMsg = 'Failed to publish the listing';
+        String errorMsg = AppLocale.tr.failedToPublishListing;
         try {
           final jsonMap = jsonDecode(publishResponse.body);
           errorMsg = jsonMap['message']?.toString() ?? errorMsg;

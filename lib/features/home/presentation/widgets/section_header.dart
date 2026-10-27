@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class SectionHeader extends StatelessWidget {
   final String title;
@@ -29,7 +30,7 @@ class SectionHeader extends StatelessWidget {
           GestureDetector(
             onTap: onSeeAll,
             child: Text(
-              'See All',
+              context.l10n.seeAll,
               style: AppTextStyles.title3.copyWith(
                 color: AppColors.stepperTextColor,
                 fontSize: isTablet ? 12.sp : null,

@@ -20,17 +20,16 @@ import 'package:cell_it/features/profile/presentation/screens/public_profile_scr
 import 'package:cell_it/features/profile/presentation/widgets/linked_account_card.dart';
 import 'package:cell_it/features/profile/presentation/widgets/tablet/tablet_right_header.dart';
 import 'package:flutter/material.dart';
+import 'package:cell_it/core/utils/gender_l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletEditProfileCard extends StatefulWidget {
   final ValueChanged<File?>? onImageChanged;
 
-  const TabletEditProfileCard({
-    super.key,
-    this.onImageChanged,
-  });
+  const TabletEditProfileCard({super.key, this.onImageChanged});
 
   @override
   State<TabletEditProfileCard> createState() => _TabletEditProfileCardState();
@@ -85,7 +84,9 @@ class _TabletEditProfileCardState extends State<TabletEditProfileCard> {
 
     _fullNameController = TextEditingController(text: initialName);
     _aboutController = TextEditingController(text: initialAbout);
-    _genderController = TextEditingController(text: initialGender);
+    _genderController = TextEditingController(
+      text: GenderL10n.label(AppLocale.tr, initialGender),
+    );
     _dobController = TextEditingController(text: initialDob);
     _phoneController = TextEditingController(text: initialPhone);
     _emailController = TextEditingController(text: initialEmail);
@@ -105,7 +106,7 @@ class _TabletEditProfileCardState extends State<TabletEditProfileCard> {
       _aboutController.text = data.about ?? '';
     }
     if (data.gender != null && data.gender!.isNotEmpty) {
-      _genderController.text = data.gender!;
+      _genderController.text = GenderL10n.label(AppLocale.tr, data.gender!);
     }
     if (data.dateOfBirth != null && data.dateOfBirth!.isNotEmpty) {
       String dob = data.dateOfBirth!;
@@ -238,14 +239,14 @@ class _TabletEditProfileCardState extends State<TabletEditProfileCard> {
     return InkWell(
       onTap: () {
         setState(() {
-          _genderController.text = value;
+          _genderController.text = GenderL10n.label(context.l10n, value);
         });
         _closeGenderDropdown();
       },
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 12.sp),
         child: Text(
-          value,
+          GenderL10n.label(context.l10n, value),
           style: TextStyle(
             fontFamily: 'PlusJakartaSans',
             fontSize: 14.sp,
@@ -299,7 +300,7 @@ class _TabletEditProfileCardState extends State<TabletEditProfileCard> {
       final updateData = {
         "name": _fullNameController.text,
         "about": _aboutController.text,
-        "gender": _genderController.text,
+        "gender": GenderL10n.toValue(_genderController.text),
         "dateOfBirth": _dobController.text,
         "phone": _phoneController.text,
         "email": _emailController.text,
@@ -312,7 +313,7 @@ class _TabletEditProfileCardState extends State<TabletEditProfileCard> {
       if (!mounted) return;
       setState(() => _isUploading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: ${e.toString()}')),
+        SnackBar(content: Text(context.l10n.errorWithMessage(e.toString()))),
       );
     }
   }
@@ -329,9 +330,9 @@ class _TabletEditProfileCardState extends State<TabletEditProfileCard> {
           setState(() => _isUploading = false);
         } else if (state is ProfileError) {
           setState(() => _isUploading = false);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
       child: Form(
@@ -339,9 +340,9 @@ class _TabletEditProfileCardState extends State<TabletEditProfileCard> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const TabletRightHeader(
-              title: 'Edit Profile',
-              subtitle: 'Edit your profile & contact details',
+            TabletRightHeader(
+              title: context.l10n.editProfile,
+              subtitle: context.l10n.editProfileSubtitle,
             ),
             SizedBox(height: 18.sp),
             // Pill Tabs
@@ -357,8 +358,11 @@ class _TabletEditProfileCardState extends State<TabletEditProfileCard> {
                         MaterialPageRoute(
                           builder: (_) => BlocProvider(
                             create: (_) => di.sl<PublicProfileBloc>()
-                              ..add(FetchPublicProfileEvent(
-                                  profileState.profileData.id!)),
+                              ..add(
+                                FetchPublicProfileEvent(
+                                  profileState.profileData.id!,
+                                ),
+                              ),
                             child: const PublicProfileScreen(),
                           ),
                         ),
@@ -375,7 +379,7 @@ class _TabletEditProfileCardState extends State<TabletEditProfileCard> {
                       borderRadius: BorderRadius.circular(8.r),
                     ),
                     child: Text(
-                      'Public Profile',
+                      context.l10n.publicProfile,
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: 13.sp,
@@ -396,7 +400,7 @@ class _TabletEditProfileCardState extends State<TabletEditProfileCard> {
                     borderRadius: BorderRadius.circular(8.r),
                   ),
                   child: Text(
-                    'Edit Profile',
+                    context.l10n.editProfile,
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 13.sp,
@@ -447,26 +451,26 @@ class _TabletEditProfileCardState extends State<TabletEditProfileCard> {
             ),
             SizedBox(height: 24.sp),
             // Form Fields (Single Column)
-            const TabletFieldLabel('Full Name'),
+            TabletFieldLabel(context.l10n.fullNameLabel),
             CustomTextField(
               controller: _fullNameController,
-              hintText: 'Enter full name',
+              hintText: context.l10n.enterFullNameHint,
               validator: (val) {
                 if (val == null || val.trim().isEmpty) {
-                  return 'Please enter full name';
+                  return context.l10n.pleaseEnterFullName;
                 }
                 return null;
               },
             ),
             SizedBox(height: 16.sp),
-            const TabletFieldLabel('Gender'),
+            TabletFieldLabel(context.l10n.genderLabel),
             CompositedTransformTarget(
               link: _genderLayerLink,
               child: KeyedSubtree(
                 key: _genderFieldKey,
                 child: CustomTextField(
                   controller: _genderController,
-                  hintText: 'Select gender',
+                  hintText: context.l10n.selectGenderHint,
                   readOnly: true,
                   suffixIcon: Icon(
                     _genderOverlayEntry != null
@@ -479,35 +483,33 @@ class _TabletEditProfileCardState extends State<TabletEditProfileCard> {
               ),
             ),
             SizedBox(height: 16.sp),
-            const TabletFieldLabel('Date of birth'),
+            TabletFieldLabel(context.l10n.dobLabel),
             CustomTextField(
               controller: _dobController,
-              hintText: 'DD/MM/YYYY',
+              hintText: context.l10n.dobHint,
               readOnly: true,
               onTap: _showDatePickerBottomSheet,
             ),
             SizedBox(height: 16.sp),
-            const TabletFieldLabel('Phone No.'),
-            PhoneField(
-              phoneController: _phoneController,
-            ),
+            TabletFieldLabel(context.l10n.phoneLabel),
+            PhoneField(phoneController: _phoneController),
             SizedBox(height: 16.sp),
-            const TabletFieldLabel('Email'),
+            TabletFieldLabel(context.l10n.emailLabel),
             CustomTextField(
               controller: _emailController,
-              hintText: 'Enter email address',
+              hintText: context.l10n.enterEmailAddressHint,
               readOnly: true,
             ),
             SizedBox(height: 16.sp),
-            const TabletFieldLabel('About'),
+            TabletFieldLabel(context.l10n.aboutLabel),
             CustomTextField(
               controller: _aboutController,
-              hintText: 'Tell something about yourself',
+              hintText: context.l10n.tellAboutYourselfHint,
               maxLines: 4,
             ),
             SizedBox(height: 24.sp),
             Text(
-              'Linked Accounts',
+              context.l10n.linkedAccountsLabel,
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 14.sp,
@@ -521,22 +523,21 @@ class _TabletEditProfileCardState extends State<TabletEditProfileCard> {
               title: 'Google',
               subtitle: _emailController.text.isNotEmpty
                   ? _emailController.text
-                  : 'Not connected',
-              buttonText: 'Disconnect',
+                  : context.l10n.notConnected,
+              buttonText: context.l10n.disconnect,
               onButtonTap: () {},
             ),
             LinkedAccountCard(
               iconPath: AppImages.appleIcon,
               title: 'Apple',
-              subtitle:
-                  'Connect your Sell It account to your apple account for simplicity and ease',
-              buttonText: 'Connect',
+              subtitle: context.l10n.appleConnectSubtitleSellIt,
+              buttonText: context.l10n.connect,
               onButtonTap: () {},
             ),
             SizedBox(height: 32.sp),
             Center(
               child: ButtonComponent(
-                text: 'Save',
+                text: context.l10n.saveButton,
                 width: 320.sp,
                 height: 52.sp,
                 backgroundColor: AppColors.primaryColor,

@@ -12,6 +12,7 @@ import 'package:cell_it/features/profile/presentation/bloc/address/address_state
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class EditAddressScreen extends StatefulWidget {
   final AddressModel address;
@@ -47,11 +48,16 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
         backgroundColor: AppColors.whiteColor,
         elevation: 0,
         leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, width: 24.sp, height: 24.sp),
+          icon: Image.asset(
+            AppImages.arrowleft,
+            matchTextDirection: true,
+            width: 24.sp,
+            height: 24.sp,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(
-          'Edit Address',
+          context.l10n.editAddressTitle,
           style: AppTextStyles.labelText1.copyWith(
             color: AppColors.blackTextColor,
             fontWeight: FontWeight.w500,
@@ -67,15 +73,18 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Name', style: AppTextStyles.labelText),
+                  Text(context.l10n.nameLabel, style: AppTextStyles.labelText),
                   SizedBox(height: 8.sp),
                   CustomTextField(
                     controller: _nameController,
-                    hintText: 'Enter your name',
+                    hintText: context.l10n.enterNameHint,
                   ),
                   SizedBox(height: 16.sp),
 
-                  Text('Phone No.', style: AppTextStyles.labelText),
+                  Text(
+                    context.l10n.phoneNoLabel,
+                    style: AppTextStyles.labelText,
+                  ),
                   SizedBox(height: 8.sp),
                   PhoneField(
                     phoneController: _phoneController,
@@ -83,19 +92,25 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
                   ),
                   SizedBox(height: 16.sp),
 
-                  Text('Address', style: AppTextStyles.labelText),
+                  Text(
+                    context.l10n.addressLabel,
+                    style: AppTextStyles.labelText,
+                  ),
                   SizedBox(height: 8.sp),
                   CustomTextField(
                     controller: _addressController,
-                    hintText: 'Enter your address',
+                    hintText: context.l10n.enterAddressHint,
                   ),
                   SizedBox(height: 16.sp),
 
-                  Text('City/Area', style: AppTextStyles.labelText),
+                  Text(
+                    context.l10n.cityAreaLabel,
+                    style: AppTextStyles.labelText,
+                  ),
                   SizedBox(height: 8.sp),
                   CustomTextField(
                     controller: _cityController,
-                    hintText: 'Select city/area',
+                    hintText: context.l10n.selectCityAreaHint,
                     readOnly: true,
                     onTap: () {
                       CitySearchBottomSheet.show(
@@ -133,7 +148,7 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
                       ),
                       SizedBox(width: 8.sp),
                       Text(
-                        'Set as default address',
+                        context.l10n.setAsDefaultAddress,
                         style: AppTextStyles.buttonText1.copyWith(
                           color: AppColors.blackTextColor,
                         ),
@@ -153,7 +168,8 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          state.errorMessage ?? 'Failed to update address',
+                          state.errorMessage ??
+                              context.l10n.failedToUpdateAddress,
                         ),
                       ),
                     );
@@ -163,7 +179,7 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
                 },
                 builder: (context, state) {
                   return ButtonComponent(
-                    text: 'Save',
+                    text: context.l10n.saveButton,
                     showIconLeft: false,
                     showIcon: false,
                     borderRadius: 12.r,
@@ -175,8 +191,8 @@ class _EditAddressScreenState extends State<EditAddressScreen> {
                           _addressController.text.trim().isEmpty ||
                           _cityController.text.trim().isEmpty) {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Please fill all fields'),
+                          SnackBar(
+                            content: Text(context.l10n.fillAllFieldsError),
                           ),
                         );
                         return;

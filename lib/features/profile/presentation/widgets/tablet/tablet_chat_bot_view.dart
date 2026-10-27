@@ -4,6 +4,7 @@ import 'package:cell_it/features/chat_bot/presentation/bloc/chat_bot_state.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletChatBotView extends StatefulWidget {
   final VoidCallback onBackToFaqs;
@@ -59,7 +60,7 @@ class _TabletChatBotViewState extends State<TabletChatBotView> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'Chatbot',
+              context.l10n.chatbot,
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 16.sp,
@@ -72,8 +73,10 @@ class _TabletChatBotViewState extends State<TabletChatBotView> {
                 GestureDetector(
                   onTap: widget.onBackToFaqs,
                   child: Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 10.sp, vertical: 6.sp),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.sp,
+                      vertical: 6.sp,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF1F5F9),
                       borderRadius: BorderRadius.circular(8.r),
@@ -88,7 +91,7 @@ class _TabletChatBotViewState extends State<TabletChatBotView> {
                         ),
                         SizedBox(width: 4.sp),
                         Text(
-                          'FAQs',
+                          context.l10n.faqs,
                           style: TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: 12.sp,
@@ -104,8 +107,10 @@ class _TabletChatBotViewState extends State<TabletChatBotView> {
                 GestureDetector(
                   onTap: widget.onSwitchToContactSupport,
                   child: Container(
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 10.sp, vertical: 6.sp),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 10.sp,
+                      vertical: 6.sp,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0xFFF1F5F9),
                       borderRadius: BorderRadius.circular(8.r),
@@ -120,7 +125,7 @@ class _TabletChatBotViewState extends State<TabletChatBotView> {
                         ),
                         SizedBox(width: 4.sp),
                         Text(
-                          'Contact Form',
+                          context.l10n.contactForm,
                           style: TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: 12.sp,
@@ -146,9 +151,7 @@ class _TabletChatBotViewState extends State<TabletChatBotView> {
             builder: (context, state) {
               if (state.status == ChatBotStatus.loading) {
                 return const Center(
-                  child: CircularProgressIndicator(
-                    color: Color(0xFF4C6FFF),
-                  ),
+                  child: CircularProgressIndicator(color: Color(0xFF4C6FFF)),
                 );
               }
 
@@ -162,20 +165,19 @@ class _TabletChatBotViewState extends State<TabletChatBotView> {
                   children: [
                     _buildBubble(
                       context: context,
-                      text: 'Welcome, how may i help you?',
+                      text: context.l10n.chatbotWelcome,
                       isUser: false,
                     ),
                     SizedBox(height: 12.sp),
                     _buildBubble(
                       context: context,
-                      text:
-                          "Hello, I'm facing a problem in iPhone 17 Pro, I was wondering how much time would it take to fix",
+                      text: context.l10n.chatbotSampleUser,
                       isUser: true,
                     ),
                     SizedBox(height: 12.sp),
                     _buildBubble(
                       context: context,
-                      text: 'Can you share more info about it?',
+                      text: context.l10n.chatbotSampleReply,
                       isUser: false,
                     ),
                   ],
@@ -227,7 +229,7 @@ class _TabletChatBotViewState extends State<TabletChatBotView> {
                     color: const Color(0xFF1E293B),
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Write your message',
+                    hintText: context.l10n.writeYourMessage,
                     hintStyle: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 13.5.sp,
@@ -281,10 +283,7 @@ class _TabletChatBotViewState extends State<TabletChatBotView> {
         constraints: BoxConstraints(
           maxWidth: MediaQuery.of(context).size.width * 0.46,
         ),
-        padding: EdgeInsets.symmetric(
-          horizontal: 16.sp,
-          vertical: 12.sp,
-        ),
+        padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 12.sp),
         decoration: BoxDecoration(
           color: isUser ? const Color(0xFFE2E8F0) : Colors.white,
           borderRadius: BorderRadius.circular(12.r),

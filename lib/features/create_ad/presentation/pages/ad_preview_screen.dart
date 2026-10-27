@@ -21,6 +21,7 @@ import 'package:cell_it/features/create_ad/presentation/bloc/analyze_video_state
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AdPreviewScreen extends StatefulWidget {
   /// When provided, shows the real user video.
@@ -61,11 +62,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
     final thumbnailKey = widget.getThumbnailKey();
     if (thumbnailKey == null || thumbnailKey.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'Still uploading the thumbnail — please wait a moment and try again.',
-          ),
-        ),
+        SnackBar(content: Text(context.l10n.thumbnailStillUploading)),
       );
       return;
     }
@@ -95,9 +92,8 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
               showDialog(
                 context: context,
                 barrierDismissible: false,
-                builder: (_) => AdPublishedSuccessDialog(
-                  adTitle: widget.data.title,
-                ),
+                builder: (_) =>
+                    AdPublishedSuccessDialog(adTitle: widget.data.title),
               );
             } else if (state is PublishListingFailure) {
               ScaffoldMessenger.of(
@@ -124,7 +120,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
         child: Column(
           children: [
             CustomTabletStepHeader(
-              title: 'Preview Listing',
+              title: context.l10n.previewListing,
               currentStep: 4,
               totalSteps: 4,
             ),
@@ -196,8 +192,9 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                                   shape: RoundedRectangleBorder(
                                     borderRadius: BorderRadius.circular(12.r),
                                   ),
-                                  padding:
-                                      EdgeInsets.symmetric(vertical: 18.sp),
+                                  padding: EdgeInsets.symmetric(
+                                    vertical: 18.sp,
+                                  ),
                                   elevation: 0,
                                 ),
                                 child: isLoading
@@ -210,7 +207,7 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
                                         ),
                                       )
                                     : Text(
-                                        'Publish',
+                                        context.l10n.publish,
                                         style: AppTextStyles.buttonText4
                                             .copyWith(
                                               color: Colors.white,
@@ -283,11 +280,9 @@ class _AdPreviewScreenState extends State<AdPreviewScreen> {
             ),
           ),
           ReviewBottomButton(
-            label: 'Publish',
+            label: context.l10n.publish,
             isLoading: isLoading,
-            onPressed: isLoading
-                ? () {}
-                : () => _publish(context),
+            onPressed: isLoading ? () {} : () => _publish(context),
           ),
         ],
       ),

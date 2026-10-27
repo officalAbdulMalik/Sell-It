@@ -20,6 +20,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MobileProfileView extends StatelessWidget {
   final VoidCallback? onLogout;
@@ -63,10 +64,7 @@ class MobileProfileView extends StatelessWidget {
                           if (state is ProfileLoaded) {
                             imageUrl = state.profileData.profileImage;
                           }
-                          return UserAvatar(
-                            radius: 30.r,
-                            imageUrl: imageUrl,
-                          );
+                          return UserAvatar(radius: 30.r, imageUrl: imageUrl);
                         },
                       ),
                       SizedBox(width: 16.sp),
@@ -76,7 +74,7 @@ class MobileProfileView extends StatelessWidget {
                               current is ProfileLoaded ||
                               current is ProfileInitial,
                           builder: (context, state) {
-                            String name = 'User';
+                            String name = context.l10n.user;
                             String email = 'user@example.com';
                             if (state is ProfileLoaded) {
                               name = state.profileData.name ?? name;
@@ -121,8 +119,8 @@ class MobileProfileView extends StatelessWidget {
                   children: [
                     ProfileItemWidget(
                       iconPath: AppImages.usercircle,
-                      title: 'Profile',
-                      subtitle: 'See how others view your profile',
+                      title: context.l10n.profile,
+                      subtitle: context.l10n.profileSeeOthersView,
                       onTap: () {
                         Navigator.push(
                           context,
@@ -136,8 +134,8 @@ class MobileProfileView extends StatelessWidget {
                       iconData: Icons.smart_display_rounded,
                       iconColor: AppColors.blackColor,
                       iconSize: 18.sp,
-                      title: 'Video Feed',
-                      subtitle: 'Watch video ads in full-screen feed',
+                      title: context.l10n.videoFeed,
+                      subtitle: context.l10n.videoFeedSubtitle,
                       onTap: () {
                         PersistentNavBarNavigator.pushNewScreen(
                           context,
@@ -148,7 +146,7 @@ class MobileProfileView extends StatelessWidget {
                     ),
                     ProfileItemWidget(
                       iconPath: AppImages.adsleft,
-                      title: 'Ads Left',
+                      title: context.l10n.adsLeftTitle,
                       subtitle: ' ',
                       trailing: Text(
                         '5',
@@ -163,8 +161,8 @@ class MobileProfileView extends StatelessWidget {
                     ),
                     ProfileItemWidget(
                       iconPath: AppImages.adslimit,
-                      title: 'Increase Ad Limit',
-                      subtitle: 'Increase your ad limit to post more',
+                      title: context.l10n.increaseAdLimit,
+                      subtitle: context.l10n.increaseAdLimitSubtitle,
                       iconSize: 22.sp,
                       onTap: () {
                         PersistentNavBarNavigator.pushNewScreen(
@@ -176,8 +174,8 @@ class MobileProfileView extends StatelessWidget {
                     ),
                     ProfileItemWidget(
                       iconPath: AppImages.favourite,
-                      title: 'Favourite',
-                      subtitle: 'Manage your favourite items',
+                      title: context.l10n.favourite,
+                      subtitle: context.l10n.favouriteSubtitle,
                       onTap: () {
                         Navigator.push(
                           context,
@@ -189,8 +187,8 @@ class MobileProfileView extends StatelessWidget {
                     ),
                     ProfileItemWidget(
                       iconPath: AppImages.mappin,
-                      title: 'Addresses',
-                      subtitle: 'Address and billing info',
+                      title: context.l10n.addresses,
+                      subtitle: context.l10n.addressesSubtitle,
                       onTap: () {
                         AuthGate.check(context, () {
                           PersistentNavBarNavigator.pushNewScreen(
@@ -203,8 +201,8 @@ class MobileProfileView extends StatelessWidget {
                     ),
                     ProfileItemWidget(
                       iconPath: AppImages.setting,
-                      title: 'Settings',
-                      subtitle: 'Privacy and manage account',
+                      title: context.l10n.settings,
+                      subtitle: context.l10n.settingsSubtitle,
                       onTap: () {
                         Navigator.push(
                           context,
@@ -216,8 +214,8 @@ class MobileProfileView extends StatelessWidget {
                     ),
                     ProfileItemWidget(
                       iconPath: AppImages.userheart,
-                      title: 'Feedback',
-                      subtitle: 'Take a moment to let us know how we\'re doing',
+                      title: context.l10n.feedback,
+                      subtitle: context.l10n.feedbackSubtitleShort,
                       onTap: () {
                         AppBottomSheet.show(
                           context: context,
@@ -230,8 +228,8 @@ class MobileProfileView extends StatelessWidget {
                     ),
                     ProfileItemWidget(
                       iconPath: AppImages.helpsupport,
-                      title: 'Help & Support',
-                      subtitle: 'Help center and legal terms',
+                      title: context.l10n.helpAndSupport,
+                      subtitle: context.l10n.helpSupportSubtitle,
                       showBottomBorder: false,
                       onTap: () {
                         Navigator.push(
@@ -269,7 +267,7 @@ class MobileProfileView extends StatelessWidget {
                       ),
                       SizedBox(width: 16.sp),
                       Text(
-                        'Logout',
+                        context.l10n.logout,
                         style: AppTextStyles.profileTitle.copyWith(
                           color: AppColors.redColor1,
                           fontWeight: FontWeight.w600,

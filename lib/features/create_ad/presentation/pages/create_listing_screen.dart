@@ -4,6 +4,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:cell_it/core/di/injection_container.dart';
 import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/create_ad_barrel.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class CreateListingScreen extends StatefulWidget {
   final int currentStep;
@@ -60,31 +61,29 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     final locationDetails = await LocationService.getCurrentLocationDetails(
       promptPermission: false,
     );
-    final location =
-        locationDetails == null
-            ? null
-            : {
-              'coordinates': [locationDetails['lng'], locationDetails['lat']],
-              'city': locationDetails['city'],
-              'address': locationDetails['address'],
-            };
+    final location = locationDetails == null
+        ? null
+        : {
+            'coordinates': [locationDetails['lng'], locationDetails['lat']],
+            'city': locationDetails['city'],
+            'address': locationDetails['address'],
+          };
 
     if (!mounted) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
-        builder:
-            (context) => AnalyzingVideoScreen(
-              adId: sign.adId,
-              frameKeys: sign.frameKeys,
-              thumbnailKey: sign.thumbnailKey,
-              audioKey: sign.audioKey,
-              videoKey: sign.videoKey,
-              localVideoPath: videoPath,
-              imagePaths: List.unmodifiable(_selectedImagePaths),
-              location: location,
-              deviceHints: const {'currency': 'PKR'},
-            ),
+        builder: (context) => AnalyzingVideoScreen(
+          adId: sign.adId,
+          frameKeys: sign.frameKeys,
+          thumbnailKey: sign.thumbnailKey,
+          audioKey: sign.audioKey,
+          videoKey: sign.videoKey,
+          localVideoPath: videoPath,
+          imagePaths: List.unmodifiable(_selectedImagePaths),
+          location: location,
+          deviceHints: const {'currency': 'PKR'},
+        ),
       ),
     );
   }
@@ -101,11 +100,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              'Camera unavailable or permission denied: ${e.toString()}',
-            ),
-          ),
+          SnackBar(content: Text(context.l10n.cameraUnavailable(e.toString()))),
         );
       }
     }
@@ -120,11 +115,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Gallery permissions denied. Please enable them in settings.',
-            ),
-          ),
+          SnackBar(content: Text(context.l10n.galleryPermissionsDenied)),
         );
       }
     }
@@ -144,11 +135,7 @@ class _CreateListingScreenState extends State<CreateListingScreen> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'Gallery permissions denied. Please enable them in settings.',
-            ),
-          ),
+          SnackBar(content: Text(context.l10n.galleryPermissionsDenied)),
         );
       }
     }

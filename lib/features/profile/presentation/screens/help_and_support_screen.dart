@@ -7,6 +7,7 @@ import 'package:cell_it/features/profile/presentation/widgets/profile_item_widge
 import 'package:cell_it/core/widgets/bottom_sheets/help_center_bottom_sheet.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class HelpAndSupportScreen extends StatelessWidget {
   const HelpAndSupportScreen({super.key});
@@ -21,13 +22,18 @@ class HelpAndSupportScreen extends StatelessWidget {
         elevation: 0,
         leading: IconButton(
           padding: EdgeInsets.only(left: 32.sp),
-          icon: Image.asset(AppImages.arrowleft, height: 24.sp, width: 24.sp),
+          icon: Image.asset(
+            AppImages.arrowleft,
+            matchTextDirection: true,
+            height: 24.sp,
+            width: 24.sp,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Padding(
           padding: EdgeInsets.only(left: 10.sp),
           child: Text(
-            'Help & Support',
+            context.l10n.helpAndSupport,
             style: AppTextStyles.labelText1.copyWith(
               color: AppColors.blackTextColor,
               fontWeight: FontWeight.w500,
@@ -51,8 +57,8 @@ class HelpAndSupportScreen extends StatelessWidget {
                 children: [
                   ProfileItemWidget(
                     iconPath: AppImages.help,
-                    title: 'Help Center',
-                    subtitle: 'See FAQ and Contact Support',
+                    title: context.l10n.helpCenter,
+                    subtitle: context.l10n.helpCenterSubtitle,
                     onTap: () {
                       AppBottomSheet.show(
                         context: context,
@@ -64,17 +70,19 @@ class HelpAndSupportScreen extends StatelessWidget {
                   ),
                   ProfileItemWidget(
                     iconPath: AppImages.invitefriend,
-                    title: 'Invite friends',
-                    subtitle: 'Invite your friends to buy and sell',
+                    title: context.l10n.inviteFriends,
+                    subtitle: context.l10n.inviteFriendsSubtitle,
                     onTap: () {
                       Share.share(
-                        'Check out Sell It app! Invite your friends to buy and sell.\n\nOpen in app:\nhttps://cell-it-7ba63.web.app/category/mobile',
+                        context.l10n.inviteShareText(
+                          'https://cell-it-7ba63.web.app/category/mobile',
+                        ),
                       );
                     },
                   ),
                   ProfileItemWidget(
                     iconPath: AppImages.version,
-                    title: 'Version',
+                    title: context.l10n.versionLabel,
                     subtitle: '1.0.0+3',
                     trailing: const SizedBox.shrink(), // Hides the arrow
                     showBottomBorder: false,

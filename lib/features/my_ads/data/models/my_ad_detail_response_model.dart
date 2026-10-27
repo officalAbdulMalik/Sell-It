@@ -1,6 +1,8 @@
 import 'package:cell_it/core/utils/thumbnail_resolver.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ads_response_model.dart';
-export 'package:cell_it/features/my_ads/data/models/my_ads_response_model.dart' show AdWeeklyDataModel;
+import 'package:cell_it/core/localization/app_locale.dart';
+export 'package:cell_it/features/my_ads/data/models/my_ads_response_model.dart'
+    show AdWeeklyDataModel;
 
 class MyAdDetailResponseModel {
   final bool success;
@@ -32,7 +34,8 @@ class MyAdDetailResponseModel {
           map['weekly_stats'];
     }
 
-    final rawWeekly = findWeekly(json) ??
+    final rawWeekly =
+        findWeekly(json) ??
         findWeekly(json['analytics']) ??
         findWeekly(json['data']) ??
         (json['data'] is Map ? findWeekly(json['data']['analytics']) : null);
@@ -47,8 +50,8 @@ class MyAdDetailResponseModel {
     final analyticsJson = json['analytics'] is Map
         ? json['analytics']
         : (json['data'] is Map && json['data']['analytics'] is Map
-            ? json['data']['analytics']
-            : null);
+              ? json['data']['analytics']
+              : null);
 
     final analyticsModel = analyticsJson != null
         ? AdAnalyticsModel.fromJson(
@@ -56,20 +59,21 @@ class MyAdDetailResponseModel {
             weeklyDataList: parsedWeekly,
           )
         : (parsedWeekly.isNotEmpty
-            ? AdAnalyticsModel(
-                totalViews: 0,
-                clickCount: 0,
-                shareCount: 0,
-                chatCount: 0,
-                engagementScore: 0,
-                totalLeads: 0,
-                totalSaves: 0,
-                conversionRate: '0.0%',
-                weeklyViews:
-                    parsedWeekly.map((e) => e.views.toDouble()).toList(),
-                weeklyData: parsedWeekly,
-              )
-            : null);
+              ? AdAnalyticsModel(
+                  totalViews: 0,
+                  clickCount: 0,
+                  shareCount: 0,
+                  chatCount: 0,
+                  engagementScore: 0,
+                  totalLeads: 0,
+                  totalSaves: 0,
+                  conversionRate: '0.0%',
+                  weeklyViews: parsedWeekly
+                      .map((e) => e.views.toDouble())
+                      .toList(),
+                  weeklyData: parsedWeekly,
+                )
+              : null);
 
     final dataJson = json['data'] is Map
         ? json['data']
@@ -78,15 +82,20 @@ class MyAdDetailResponseModel {
     MyAdDetailDataModel? dataModel;
     if (dataJson != null) {
       try {
-        dataModel = MyAdDetailDataModel.fromJson(Map<String, dynamic>.from(dataJson));
+        dataModel = MyAdDetailDataModel.fromJson(
+          Map<String, dynamic>.from(dataJson),
+        );
       } catch (_) {}
     }
 
     return MyAdDetailResponseModel(
-      success: json['success'] == true ||
+      success:
+          json['success'] == true ||
           json['success']?.toString().toLowerCase() == 'true' ||
           json['status'] == 'success' ||
-          (dataModel != null || parsedWeekly.isNotEmpty || analyticsModel != null),
+          (dataModel != null ||
+              parsedWeekly.isNotEmpty ||
+              analyticsModel != null),
       data: dataModel,
       analytics: analyticsModel,
       weeklyData: parsedWeekly.isNotEmpty
@@ -122,7 +131,7 @@ class MyAdDetailDataModel {
     this.user,
     this.videoUrl,
     this.thumbnailUrl,
-    this.location = 'No locations',
+    String? location,
     this.rawLocation,
     required this.extractedImages,
     required this.additionalFields,
@@ -133,7 +142,7 @@ class MyAdDetailDataModel {
     required this.engagementScore,
     required this.createdAt,
     required this.updatedAt,
-  });
+  }) : location = location ?? AppLocale.tr.noLocations;
 
   factory MyAdDetailDataModel.fromJson(Map<String, dynamic> json) {
     // No `aiAnalysis` wrapper in the listing schema — pass the whole object
@@ -148,25 +157,38 @@ class MyAdDetailDataModel {
     }
 
     return MyAdDetailDataModel(
-      id: json['_id']?.toString() ?? json['id']?.toString() ?? json['adId']?.toString() ?? '',
+      id:
+          json['_id']?.toString() ??
+          json['id']?.toString() ??
+          json['adId']?.toString() ??
+          '',
       adId: json['adId']?.toString(),
       aiAnalysis: AiAnalysisModel.fromJson(
-        aiAnalysisJson is Map ? Map<String, dynamic>.from(aiAnalysisJson) : json,
+        aiAnalysisJson is Map
+            ? Map<String, dynamic>.from(aiAnalysisJson)
+            : json,
       ),
       user: json['userId'] is Map
           ? AdUserModel.fromJson(Map<String, dynamic>.from(json['userId']))
           : (json['user'] is Map
-              ? AdUserModel.fromJson(Map<String, dynamic>.from(json['user']))
-              : null),
+                ? AdUserModel.fromJson(Map<String, dynamic>.from(json['user']))
+                : null),
       videoUrl:
-          (mediaJson is Map ? (mediaJson['video'] ?? mediaJson['videoUrl'])?.toString() : null) ??
+          (mediaJson is Map
+              ? (mediaJson['video'] ?? mediaJson['videoUrl'])?.toString()
+              : null) ??
           json['videoUrl']?.toString() ??
           json['video']?.toString() ??
           json['video_url']?.toString() ??
-          (aiAnalysisJson is Map ? (aiAnalysisJson['videoUrl'] ?? aiAnalysisJson['video'])?.toString() : null),
+          (aiAnalysisJson is Map
+              ? (aiAnalysisJson['videoUrl'] ?? aiAnalysisJson['video'])
+                    ?.toString()
+              : null),
       thumbnailUrl:
           (mediaJson is Map
-              ? resolveThumbnailField(mediaJson['thumbnail'] ?? mediaJson['thumbnailUrl'])
+              ? resolveThumbnailField(
+                  mediaJson['thumbnail'] ?? mediaJson['thumbnailUrl'],
+                )
               : null) ??
           resolveThumbnailField(json['thumbnailUrl']) ??
           resolveThumbnailField(json['thumbnail']) ??
@@ -175,9 +197,12 @@ class MyAdDetailDataModel {
           ? json['location']
           : (json['city'] as String? ??
                 json['address'] as String? ??
-                'No locations'),
-      rawLocation: json['location'] is Map ? Map<String, dynamic>.from(json['location']) : null,
-      extractedImages: (json['extractedImages'] as List?)
+                AppLocale.tr.noLocations),
+      rawLocation: json['location'] is Map
+          ? Map<String, dynamic>.from(json['location'])
+          : null,
+      extractedImages:
+          (json['extractedImages'] as List?)
               ?.map((e) => e.toString())
               .toList() ??
           [],
@@ -188,23 +213,22 @@ class MyAdDetailDataModel {
                           ? json['aiAnalysis']['additionalFields']
                           : null) ??
                       [])
-                  as dynamic) is List
-              ? ((json['attributes'] ??
-                          json['additionalFields'] ??
-                          (json['aiAnalysis'] is Map
-                              ? json['aiAnalysis']['additionalFields']
-                              : null) ??
-                          []) as List)
-                  .map(
-                    (e) => e is Map
-                        ? {
-                            'label': e['label'] ?? e['key'],
-                            'value': e['value'],
-                          }
-                        : e,
-                  )
-                  .toList()
-              : [],
+                  as dynamic)
+              is List
+          ? ((json['attributes'] ??
+                        json['additionalFields'] ??
+                        (json['aiAnalysis'] is Map
+                            ? json['aiAnalysis']['additionalFields']
+                            : null) ??
+                        [])
+                    as List)
+                .map(
+                  (e) => e is Map
+                      ? {'label': e['label'] ?? e['key'], 'value': e['value']}
+                      : e,
+                )
+                .toList()
+          : [],
       status: json['status']?.toString() ?? 'active',
       clickCount: parseInt(json['clickCount']),
       shareCount: parseInt(json['shareCount']),
@@ -243,7 +267,9 @@ class AdUserModel {
       name: json['name']?.toString() ?? '',
       email: json['email']?.toString() ?? '',
       createdAt: json['createdAt']?.toString() ?? '2022-01-01T00:00:00.000Z',
-      adsCount: parseInt(json['adsCount'] ?? json['ads_count'] ?? json['adCount']),
+      adsCount: parseInt(
+        json['adsCount'] ?? json['ads_count'] ?? json['adCount'],
+      ),
     );
   }
 }
@@ -312,7 +338,8 @@ class AdAnalyticsModel {
     if (weeklyDataList != null && weeklyDataList.isNotEmpty) {
       resolvedWeeklyData.addAll(weeklyDataList);
     } else {
-      final rawWeekly = json['weeklyData'] ??
+      final rawWeekly =
+          json['weeklyData'] ??
           json['weekly_data'] ??
           json['weeklyViews'] ??
           json['weekly_views'] ??
@@ -331,13 +358,17 @@ class AdAnalyticsModel {
         .toList();
 
     return AdAnalyticsModel(
-      totalViews: parseInt(json['totalViews'] ?? json['viewCount'] ?? json['views']),
+      totalViews: parseInt(
+        json['totalViews'] ?? json['viewCount'] ?? json['views'],
+      ),
       clickCount: parseInt(json['clickCount'] ?? json['clicks']),
       shareCount: parseInt(json['shareCount'] ?? json['shares']),
       chatCount: parseInt(json['chatCount'] ?? json['chats']),
       engagementScore: parseInt(json['engagementScore']),
       totalLeads: parseInt(json['totalLeads'] ?? json['leads']),
-      totalSaves: parseInt(json['totalSaves'] ?? json['saveCount'] ?? json['saves']),
+      totalSaves: parseInt(
+        json['totalSaves'] ?? json['saveCount'] ?? json['saves'],
+      ),
       conversionRate: json['conversionRate']?.toString() ?? '0.0%',
       todayViews: parseInt(json['todayViews']),
       todayClicks: parseInt(json['todayClicks']),

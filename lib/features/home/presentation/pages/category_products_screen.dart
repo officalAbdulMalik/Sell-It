@@ -10,6 +10,8 @@ import 'package:cell_it/configs/styles/app_layout.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/utils/category_l10n_helper.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class CategoryProductsScreen extends StatelessWidget {
   final String categoryName;
@@ -52,7 +54,7 @@ class CategoryProductsScreen extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20.r),
               ),
               child: Text(
-                '${items.length} items',
+                context.l10n.itemsCount(items.length),
                 style: AppTextStyles.cardText.copyWith(
                   color: AppColors.stepperTextColor,
                   fontWeight: FontWeight.w600,
@@ -73,7 +75,10 @@ class CategoryProductsScreen extends StatelessWidget {
                   final crossAxisCount = isTablet ? 3 : 2;
                   final spacing = 12.sp;
                   final itemWidth =
-                      ((constraints.maxWidth - (spacing * (crossAxisCount - 1))) / crossAxisCount) - 1.0;
+                      ((constraints.maxWidth -
+                              (spacing * (crossAxisCount - 1))) /
+                          crossAxisCount) -
+                      1.0;
 
                   return Wrap(
                     spacing: spacing,
@@ -138,7 +143,9 @@ class _EmptyState extends StatelessWidget {
             ),
             SizedBox(height: 16.sp),
             Text(
-              'No items in "$categoryName"',
+              context.l10n.noItemsInCategory(
+                CategoryL10nHelper.getLocalizedCategory(context, categoryName),
+              ),
               textAlign: TextAlign.center,
               style: AppTextStyles.title2.copyWith(
                 color: AppColors.cardLightTextColor,
@@ -146,7 +153,7 @@ class _EmptyState extends StatelessWidget {
             ),
             SizedBox(height: 8.sp),
             Text(
-              'Check back later for new listings.',
+              context.l10n.checkBackLater,
               textAlign: TextAlign.center,
               style: AppTextStyles.descriptions.copyWith(
                 color: AppColors.cardLightTextColor,

@@ -9,6 +9,8 @@ import 'package:cell_it/core/constants/api_url.dart';
 import 'package:video_player/video_player.dart';
 import 'package:cell_it/features/ad_details/presentation/widgets/ad_recommended_section.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/stat_data.dart';
+import 'package:intl/intl.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class RejectedOverviewTab extends StatelessWidget {
   final MyAdModel ad;
@@ -30,7 +32,7 @@ class RejectedOverviewTab extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Description',
+                context.l10n.description,
                 style: AppTextStyles.title2.copyWith(
                   fontWeight: FontWeight.w700,
                   fontSize: 14.sp,
@@ -52,7 +54,7 @@ class RejectedOverviewTab extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Read more',
+                      context.l10n.readMore,
                       style: AppTextStyles.descriptions.copyWith(
                         color: AppColors.stepperTextColor,
                         fontSize: 13.sp,
@@ -136,7 +138,10 @@ class RejectedOverviewTab extends StatelessWidget {
                       ),
                       SizedBox(height: 2.sp),
                       Text(
-                        'Member since Jan 2022 · 47 listings',
+                        context.l10n.memberSinceDotListings(
+                          DateFormat('MMM yyyy').format(DateTime(2022)),
+                          47,
+                        ),
                         style: AppTextStyles.descriptions.copyWith(
                           color: AppColors.cardLightTextColor,
                           fontSize: 11.sp,
@@ -169,7 +174,7 @@ class RejectedOverviewTab extends StatelessWidget {
                     ),
                     SizedBox(width: 6.sp),
                     Text(
-                      'SAFETY TIPS',
+                      context.l10n.safetyTipsTitle,
                       style: AppTextStyles.title2.copyWith(
                         fontWeight: FontWeight.w700,
                         fontSize: 12.sp,
@@ -180,12 +185,10 @@ class RejectedOverviewTab extends StatelessWidget {
                   ],
                 ),
                 SizedBox(height: 12.sp),
-                SafetyTipItem(text: 'Meet in a safe, public place to inspect.'),
-                SafetyTipItem(text: 'Never go alone to meet a buyer / seller.'),
-                SafetyTipItem(text: 'Never pay without seeing the item first.'),
-                SafetyTipItem(
-                  text: 'Avoid wire transfers — use secure payment.',
-                ),
+                SafetyTipItem(text: context.l10n.safetyTip1),
+                SafetyTipItem(text: context.l10n.safetyTip2),
+                SafetyTipItem(text: context.l10n.safetyTip3),
+                SafetyTipItem(text: context.l10n.safetyTip4),
               ],
             ),
           ),

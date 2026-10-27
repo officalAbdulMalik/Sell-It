@@ -5,10 +5,12 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:cell_it/core/utils/notification_setting_l10n.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class NotificationSettingsScreen extends StatefulWidget {
   const NotificationSettingsScreen({super.key});
@@ -140,7 +142,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
     return Scaffold(
       backgroundColor: AppColors.bgColor,
       appBar: CustomAppBar(
-        title: "Notification Settings",
+        title: context.l10n.notificationSettings,
         titleStyle: AppTextStyles.headerTextstyle,
       ),
       body: _isCheckingPermission
@@ -162,23 +164,23 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Activate notifications to:',
+            context.l10n.activateNotificationsTo,
             style: AppTextStyles.bodyMedium21.copyWith(
               fontSize: 18.sp,
               color: AppColors.blackTextColor,
             ),
           ),
           SizedBox(height: 20.h),
-          _buildCheckItem('Close deals, whether you sell or buy'),
+          _buildCheckItem(context.l10n.notifItem1),
           SizedBox(height: 10.h),
-          _buildCheckItem('Get updates about you ads'),
+          _buildCheckItem(context.l10n.notifItem2),
           SizedBox(height: 10.h),
-          _buildCheckItem('New ads in your search'),
+          _buildCheckItem(context.l10n.notifItem3),
           SizedBox(height: 10.h),
-          _buildCheckItem('Get profile and status updates'),
+          _buildCheckItem(context.l10n.notifItem4),
           SizedBox(height: 28.h),
           Text(
-            'You can always deactivate them in your device settings',
+            context.l10n.notifDeactivateDesc,
             style: AppTextStyles.bodyMedium19.copyWith(
               color: AppColors.cardLightTextColor,
             ),
@@ -239,7 +241,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
             children: [
               Expanded(
                 child: Text(
-                  title,
+                  notificationSettingLabel(context.l10n, title),
                   style: AppTextStyles.headerText.copyWith(
                     fontSize: 16.sp,
                     color: AppColors.subtitleTextColor,
@@ -317,7 +319,7 @@ class _NotificationSettingsScreenState extends State<NotificationSettingsScreen>
               ),
             ),
             child: Text(
-              'Go to Settings',
+              context.l10n.goToSettingsBtn,
               style: AppTextStyles.buttonText5.copyWith(
                 fontSize: 15.sp,
                 color: AppColors.whiteColor,

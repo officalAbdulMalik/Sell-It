@@ -17,6 +17,8 @@ import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.
 import 'package:cell_it/features/auth/presentation/widgets/auth_or_divider.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_footer_link.dart';
 import 'package:cell_it/core/utils/validation_helper.dart';
+import 'package:cell_it/features/localization/presentation/widgets/language_switch_button.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -90,10 +92,15 @@ class _SignupScreenState extends State<SignupScreen> {
                 mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Create Account', style: AppTextStyles.title),
+                  const Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: LanguageSwitchButton(),
+                  ),
+                  SizedBox(height: 8.sp),
+                  Text(context.l10n.createAccount, style: AppTextStyles.title),
                   SizedBox(height: 8.sp),
                   Text(
-                    'Join us to get started.',
+                    context.l10n.joinUsToGetStarted,
                     style: AppTextStyles.description,
                   ),
                   SizedBox(height: 32.sp),
@@ -102,12 +109,15 @@ class _SignupScreenState extends State<SignupScreen> {
 
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 4.sp),
-                    child: Text('Full Name', style: AppTextStyles.labelText),
+                    child: Text(
+                      context.l10n.fullName,
+                      style: AppTextStyles.labelText,
+                    ),
                   ),
                   SizedBox(height: 10.sp),
                   CustomTextField(
                     controller: nameController,
-                    hintText: 'e.g., Alex Doe',
+                    hintText: context.l10n.fullNameHint,
                     prefixIcon: Image.asset(
                       AppImages.personIcon,
                       width: 24.r,
@@ -123,13 +133,16 @@ class _SignupScreenState extends State<SignupScreen> {
 
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 4.sp),
-                    child: Text('Email', style: AppTextStyles.labelText),
+                    child: Text(
+                      context.l10n.email,
+                      style: AppTextStyles.labelText,
+                    ),
                   ),
                   SizedBox(height: 10.sp),
                   CustomTextField(
                     keyboardType: TextInputType.emailAddress,
                     controller: emailController,
-                    hintText: 'alex@example.com',
+                    hintText: context.l10n.emailHint,
                     prefixIcon: Image.asset(
                       AppImages.emailIcon,
                       width: 24.r,
@@ -145,7 +158,10 @@ class _SignupScreenState extends State<SignupScreen> {
 
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 4.sp),
-                    child: Text('Phone', style: AppTextStyles.labelText),
+                    child: Text(
+                      context.l10n.phone,
+                      style: AppTextStyles.labelText,
+                    ),
                   ),
                   SizedBox(height: 10.sp),
                   PhoneField(
@@ -158,7 +174,10 @@ class _SignupScreenState extends State<SignupScreen> {
 
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 4.sp),
-                    child: Text('Password', style: AppTextStyles.labelText),
+                    child: Text(
+                      context.l10n.password,
+                      style: AppTextStyles.labelText,
+                    ),
                   ),
                   SizedBox(height: 8.sp),
                   CustomTextField(
@@ -184,7 +203,10 @@ class _SignupScreenState extends State<SignupScreen> {
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
                             content: Text(
-                              'OTP: ${state.responseModel.otpCode} - ${state.responseModel.message}',
+                              context.l10n.otpWithMessage(
+                                '${state.responseModel.otpCode}',
+                                '${state.responseModel.message}',
+                              ),
                             ),
                             backgroundColor: Colors.green,
                           ),
@@ -213,7 +235,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     },
                     builder: (context, state) {
                       return ButtonComponent(
-                        text: 'Create Account',
+                        text: context.l10n.createAccount,
                         showIconLeft: false,
                         isLoading:
                             state is SignupLoading && state.provider == 'email',
@@ -243,7 +265,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     builder: (context, state) {
                       return SocialButtonComponent(
                         image: AppImages.googleIcon,
-                        text: 'Continue with google',
+                        text: context.l10n.continueWithGoogle,
                         isLoading:
                             state is SignupLoading &&
                             state.provider == 'google',
@@ -264,7 +286,7 @@ class _SignupScreenState extends State<SignupScreen> {
                       builder: (context, state) {
                         return SocialButtonComponent(
                           image: AppImages.appleIcon,
-                          text: 'Continue with Apple',
+                          text: context.l10n.continueWithApple,
                           isLoading:
                               state is SignupLoading &&
                               state.provider == 'apple',
@@ -282,8 +304,8 @@ class _SignupScreenState extends State<SignupScreen> {
                   SizedBox(height: 20.sp),
 
                   AuthFooterLink(
-                    leadingText: 'Already have an account? ',
-                    linkText: 'Sign In',
+                    leadingText: context.l10n.alreadyHaveAnAccount,
+                    linkText: context.l10n.signIn,
                     onTap: () => Navigator.pushReplacementNamed(
                       context,
                       RoutesName.login,

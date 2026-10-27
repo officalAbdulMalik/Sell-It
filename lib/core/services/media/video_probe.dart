@@ -5,6 +5,7 @@ import 'package:cell_it/core/services/media/models/video_metadata.dart';
 import 'package:ffmpeg_kit_flutter_new/ffprobe_kit.dart';
 import 'package:ffmpeg_kit_flutter_new/media_information.dart';
 import 'package:ffmpeg_kit_flutter_new/stream_information.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// Reads a video's real properties with FFprobe.
 ///
@@ -15,39 +16,32 @@ class VideoProbe {
   Future<VideoMetadata> probe(String path) async {
     final file = File(path);
     if (!await file.exists()) {
-      throw MediaProcessingException('The selected video could not be found.');
+      throw MediaProcessingException(AppLocale.tr.videoNotFound);
     }
 
     final session = await FFprobeKit.getMediaInformation(path);
     final MediaInformation? information = session.getMediaInformation();
 
     if (information == null) {
-      throw MediaProcessingException(
-        'This file could not be read as a video.',
-        details: path,
-      );
+      throw MediaProcessingException(AppLocale.tr.fileNotVideo, details: path);
     }
 
     final streams = information.getStreams();
     final videoStream = _firstVideoStream(streams);
 
     if (videoStream == null) {
-      throw MediaProcessingException('The selected file has no video track.');
+      throw MediaProcessingException(AppLocale.tr.noVideoTrack);
     }
 
     final durationMs = _durationMsOf(information, videoStream);
     if (durationMs <= 0) {
-      throw MediaProcessingException(
-        'The duration of this video could not be determined.',
-      );
+      throw MediaProcessingException(AppLocale.tr.videoDurationUnknown);
     }
 
     final width = videoStream.getWidth() ?? 0;
     final height = videoStream.getHeight() ?? 0;
     if (width <= 0 || height <= 0) {
-      throw MediaProcessingException(
-        'The dimensions of this video could not be determined.',
-      );
+      throw MediaProcessingException(AppLocale.tr.videoDimensionsUnknown);
     }
 
     StreamInformation? audioStream;

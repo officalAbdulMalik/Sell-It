@@ -2,6 +2,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class BottomSheetItem {
   final String title;
@@ -247,7 +248,7 @@ class _CustomSearchableBottomSheetState
                         ),
                         SizedBox(height: 12.sp),
                         Text(
-                          'No results found',
+                          context.l10n.noResultsFound,
                           style: TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: 15.sp,

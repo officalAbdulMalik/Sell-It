@@ -11,6 +11,7 @@ import 'package:cell_it/features/auth/presentation/bloc/login_bloc.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_back_app_bar.dart';
 import 'package:cell_it/features/auth/presentation/widgets/auth_error_container.dart';
 import 'package:cell_it/core/utils/validation_helper.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class NewPasswordScreen extends StatefulWidget {
   final String email;
@@ -49,10 +50,10 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('New Password', style: AppTextStyles.title),
+                  Text(context.l10n.newPassword, style: AppTextStyles.title),
                   SizedBox(height: 8.sp),
                   Text(
-                    'Create a new secure password',
+                    context.l10n.newPasswordDescription,
                     style: AppTextStyles.description,
                   ),
                   SizedBox(height: 32.sp),
@@ -62,7 +63,10 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                   /// Password
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 4.sp),
-                    child: Text('New Password', style: AppTextStyles.labelText),
+                    child: Text(
+                      context.l10n.newPassword,
+                      style: AppTextStyles.labelText,
+                    ),
                   ),
                   SizedBox(height: 8.sp),
                   CustomTextField(
@@ -87,7 +91,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 4.sp),
                     child: Text(
-                      'Confirm New Password',
+                      context.l10n.confirmNewPassword,
                       style: AppTextStyles.labelText,
                     ),
                   ),
@@ -124,7 +128,7 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                     },
                     builder: (context, state) {
                       return ButtonComponent(
-                        text: 'Reset Password',
+                        text: context.l10n.resetPassword,
                         width: double.infinity,
                         showIconLeft: false,
                         isLoading: state is LoginLoading,
@@ -140,14 +144,15 @@ class _NewPasswordScreenState extends State<NewPasswordScreen> {
                           if (_confirmPasswordController.text.isEmpty) {
                             setState(
                               () => _errorMessage =
-                                  'Please confirm your new password',
+                                  context.l10n.confirmNewPasswordValidation,
                             );
                             return;
                           }
                           if (_passwordController.text !=
                               _confirmPasswordController.text) {
                             setState(
-                              () => _errorMessage = 'Passwords do not match',
+                              () => _errorMessage =
+                                  context.l10n.passwordsDoNotMatch,
                             );
                             return;
                           }

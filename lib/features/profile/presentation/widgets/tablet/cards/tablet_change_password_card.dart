@@ -6,6 +6,7 @@ import 'package:cell_it/features/profile/presentation/widgets/tablet/tablet_righ
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletChangePasswordCard extends StatefulWidget {
   final VoidCallback? onBack;
@@ -36,8 +37,8 @@ class _TabletChangePasswordCardState extends State<TabletChangePasswordCard> {
         _newPasswordController.text.trim().isEmpty ||
         _confirmPasswordController.text.trim().isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Please fill all password fields'),
+        SnackBar(
+          content: Text(context.l10n.fillAllPasswordFields),
           backgroundColor: Color(0xFFEF4444),
         ),
       );
@@ -45,8 +46,8 @@ class _TabletChangePasswordCardState extends State<TabletChangePasswordCard> {
     }
     if (_newPasswordController.text != _confirmPasswordController.text) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('New password and confirm password do not match'),
+        SnackBar(
+          content: Text(context.l10n.newPasswordMismatch),
           backgroundColor: Color(0xFFEF4444),
         ),
       );
@@ -54,17 +55,17 @@ class _TabletChangePasswordCardState extends State<TabletChangePasswordCard> {
     }
 
     context.read<ProfileBloc>().add(
-          ChangePasswordEvent(
-            oldPassword: _oldPasswordController.text,
-            newPassword: _newPasswordController.text,
-          ),
-        );
+      ChangePasswordEvent(
+        oldPassword: _oldPasswordController.text,
+        newPassword: _newPasswordController.text,
+      ),
+    );
     _oldPasswordController.clear();
     _newPasswordController.clear();
     _confirmPasswordController.clear();
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Password changed successfully'),
+      SnackBar(
+        content: Text(context.l10n.passwordChangedSuccess),
         backgroundColor: Color(0xFF10B981),
       ),
     );
@@ -76,29 +77,29 @@ class _TabletChangePasswordCardState extends State<TabletChangePasswordCard> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TabletRightHeader(
-          title: 'Change Password',
-          subtitle: 'Set a new secure password for your account',
+          title: context.l10n.changePasswordTitle,
+          subtitle: context.l10n.setNewSecurePassword,
           onBack: widget.onBack,
         ),
         SizedBox(height: 24.sp),
-        const TabletFieldLabel('Old Password'),
+        TabletFieldLabel(context.l10n.oldPassword),
         CustomTextField(
           controller: _oldPasswordController,
-          hintText: 'Enter old password',
+          hintText: context.l10n.enterOldPassword,
           obscureText: true,
         ),
         SizedBox(height: 16.sp),
-        const TabletFieldLabel('New Password'),
+        TabletFieldLabel(context.l10n.newPassword),
         CustomTextField(
           controller: _newPasswordController,
-          hintText: 'Enter new password',
+          hintText: context.l10n.enterNewPassword,
           obscureText: true,
         ),
         SizedBox(height: 16.sp),
-        const TabletFieldLabel('Confirm Password'),
+        TabletFieldLabel(context.l10n.confirmPassword),
         CustomTextField(
           controller: _confirmPasswordController,
-          hintText: 'Enter new password again',
+          hintText: context.l10n.enterNewPasswordAgain,
           obscureText: true,
         ),
         SizedBox(height: 28.sp),
@@ -116,7 +117,7 @@ class _TabletChangePasswordCardState extends State<TabletChangePasswordCard> {
                 elevation: 0,
               ),
               child: Text(
-                'Save Password',
+                context.l10n.savePassword,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   color: Colors.white,

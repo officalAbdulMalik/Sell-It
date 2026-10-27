@@ -1,6 +1,7 @@
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 enum ExtractionStatus { done, working, skeleton }
 
@@ -44,11 +45,7 @@ class ExtractionStatusItem extends StatelessWidget {
           ),
         ),
         if (showDivider)
-          const Divider(
-            color: Color(0xFFF1F5F9),
-            height: 1,
-            thickness: 1,
-          ),
+          const Divider(color: Color(0xFFF1F5F9), height: 1, thickness: 1),
       ],
     );
   }
@@ -63,11 +60,7 @@ class ExtractionStatusItem extends StatelessWidget {
             shape: BoxShape.circle,
             color: Color(0xFFDCFCE7),
           ),
-          child: Icon(
-            Icons.check,
-            color: const Color(0xFF16A34A),
-            size: 13.sp,
-          ),
+          child: Icon(Icons.check, color: const Color(0xFF16A34A), size: 13.sp),
         );
       case ExtractionStatus.working:
         return Container(
@@ -88,10 +81,7 @@ class ExtractionStatusItem extends StatelessWidget {
           height: 20.sp,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            border: Border.all(
-              color: const Color(0xFFE2E8F0),
-              width: 1.5,
-            ),
+            border: Border.all(color: const Color(0xFFE2E8F0), width: 1.5),
           ),
         );
     }
@@ -107,7 +97,7 @@ class ExtractionStatusItem extends StatelessWidget {
             borderRadius: BorderRadius.circular(6.r),
           ),
           child: Text(
-            'Done',
+            AppLocale.tr.done,
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 11.sp,
@@ -124,7 +114,7 @@ class ExtractionStatusItem extends StatelessWidget {
             borderRadius: BorderRadius.circular(6.r),
           ),
           child: Text(
-            'Working',
+            AppLocale.tr.working,
             style: TextStyle(
               fontFamily: 'PlusJakartaSans',
               fontSize: 11.sp,
@@ -183,4 +173,3 @@ class _SpinningSyncIconState extends State<_SpinningSyncIcon>
     );
   }
 }
-

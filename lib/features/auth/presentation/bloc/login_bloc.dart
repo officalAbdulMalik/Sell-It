@@ -7,6 +7,7 @@ import 'package:cell_it/features/auth/data/repositories/login_repository.dart';
 import 'package:cell_it/core/constants/local/shared_pref.dart';
 import 'package:cell_it/features/auth/presentation/services/social_auth_service.dart';
 import 'package:cell_it/core/utils/auth_error_mapper.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 part 'login_event.dart';
 part 'login_state.dart';
@@ -39,7 +40,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       emit(
         LoginError(
           error: AuthErrorMapper.mapError(
-            response.msg ?? 'Login failed. Please try again.',
+            response.msg ?? AppLocale.tr.loginFailed,
           ),
         ),
       );
@@ -59,7 +60,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       emit(
         LoginError(
           error: AuthErrorMapper.mapError(
-            response.msg ?? 'Request failed. Please try again.',
+            response.msg ?? AppLocale.tr.requestFailedTryAgain,
           ),
         ),
       );
@@ -80,7 +81,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       emit(
         LoginError(
           error: AuthErrorMapper.mapError(
-            response.message ?? 'Verification failed. Please try again.',
+            response.message ?? AppLocale.tr.verificationFailed,
           ),
         ),
       );
@@ -100,7 +101,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       emit(
         LoginError(
           error: AuthErrorMapper.mapError(
-            response.msg ?? 'Invalid or expired password reset OTP',
+            response.msg ?? AppLocale.tr.invalidResetOtp,
           ),
         ),
       );
@@ -120,7 +121,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       emit(
         LoginError(
           error: AuthErrorMapper.mapError(
-            response.msg ?? 'Reset failed. Please try again.',
+            response.msg ?? AppLocale.tr.resetFailed,
           ),
         ),
       );
@@ -166,7 +167,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
           emit(
             LoginError(
               error: AuthErrorMapper.mapError(
-                response.msg ?? 'Social login failed. Please try again.',
+                response.msg ?? AppLocale.tr.socialLoginFailed,
               ),
             ),
           );
@@ -193,7 +194,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
       emit(
         LoginError(
           error: AuthErrorMapper.mapError(
-            response.msg ?? 'Failed to delete account. Please try again.',
+            response.msg ?? AppLocale.tr.deleteAccountFailed,
           ),
         ),
       );

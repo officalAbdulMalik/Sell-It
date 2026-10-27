@@ -6,6 +6,7 @@ import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/features/create_ad/presentation/pages/create_listing_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MyAdsEmptyView extends StatelessWidget {
   final String tab;
@@ -20,7 +21,7 @@ class MyAdsEmptyView extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Text(
-              'No Ads Yet',
+              context.l10n.noAdsYet,
               style: AppTextStyles.title.copyWith(
                 fontSize: 22.sp,
                 fontWeight: FontWeight.w700,
@@ -31,7 +32,7 @@ class MyAdsEmptyView extends StatelessWidget {
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 40.sp),
               child: Text(
-                'Start selling today! Post your first listing\nand reach thousands of buyers.',
+                context.l10n.startSellingToday,
                 textAlign: TextAlign.center,
                 style: AppTextStyles.bodyMedium19.copyWith(
                   fontSize: 14.sp,

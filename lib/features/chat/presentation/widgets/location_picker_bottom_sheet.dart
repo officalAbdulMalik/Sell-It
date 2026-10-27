@@ -5,6 +5,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class LocationPickerBottomSheet extends StatefulWidget {
   final void Function(double lat, double lng) onSendLocation;
@@ -114,7 +115,7 @@ class _LocationPickerBottomSheetState extends State<LocationPickerBottomSheet> {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
-                  'Select Location',
+                  context.l10n.selectLocation,
                   style: AppTextStyles.headerText.copyWith(fontSize: 18.sp),
                 ),
                 IconButton(
@@ -134,7 +135,7 @@ class _LocationPickerBottomSheetState extends State<LocationPickerBottomSheet> {
                 : _permissionDenied
                 ? Center(
                     child: Text(
-                      'Location permission denied or services disabled.',
+                      context.l10n.locationPermissionDeniedOrDisabled,
                       style: AppTextStyles.bodyMedium17,
                     ),
                   )
@@ -217,7 +218,7 @@ class _LocationPickerBottomSheetState extends State<LocationPickerBottomSheet> {
                     }
                   },
                   child: Text(
-                    'Share Location',
+                    context.l10n.shareLocation,
                     style: AppTextStyles.title3.copyWith(
                       color: AppColors.whiteColor,
                       fontSize: 16.sp,

@@ -10,6 +10,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_bloc.dart';
 import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_event.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ThreadItemData {
   final String adId;
@@ -161,7 +162,7 @@ class GroupedChatItemWidget extends StatelessWidget {
                             borderRadius: BorderRadius.circular(10.r),
                           ),
                           child: Text(
-                            '${data.chatCount} chats',
+                            context.l10n.chatsCount(data.chatCount),
                             style: AppTextStyles.title3.copyWith(
                               fontSize: isTablet ? 11.sp : 11.sp,
                               color: AppColors.stepperTextColor,

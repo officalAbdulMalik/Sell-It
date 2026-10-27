@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AdTabs extends StatelessWidget {
   final int selectedIndex;
@@ -30,9 +31,19 @@ class AdTabs extends StatelessWidget {
       ),
       child: Row(
         children: [
-          _buildTab(title: 'Overview', isActive: selectedIndex == 0, index: 0, isTablet: isTablet),
+          _buildTab(
+            title: context.l10n.overview,
+            isActive: selectedIndex == 0,
+            index: 0,
+            isTablet: isTablet,
+          ),
           SizedBox(width: isTablet ? 32.sp : 24.sp),
-          _buildTab(title: 'Details', isActive: selectedIndex == 1, index: 1, isTablet: isTablet),
+          _buildTab(
+            title: context.l10n.details,
+            isActive: selectedIndex == 1,
+            index: 1,
+            isTablet: isTablet,
+          ),
         ],
       ),
     );
@@ -74,9 +85,7 @@ class AdTabs extends StatelessWidget {
               ),
             ),
           ] else ...[
-            SizedBox(
-              height: 9.sp,
-            ),
+            SizedBox(height: 9.sp),
           ],
         ],
       ),

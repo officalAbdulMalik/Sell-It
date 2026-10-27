@@ -3,6 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
+
 class ActionConfirmationDialog extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -90,7 +92,7 @@ class ActionConfirmationDialog extends StatelessWidget {
                           ),
                         )
                       : Text(
-                          'Yes',
+                          context.l10n.yes,
                           style: AppTextStyles.buttonText.copyWith(
                             color: AppColors.whiteColor,
                             fontSize: 15.sp,
@@ -112,7 +114,7 @@ class ActionConfirmationDialog extends StatelessWidget {
                   ),
                   alignment: Alignment.center,
                   child: Text(
-                    'No',
+                    context.l10n.noBtn,
                     style: AppTextStyles.buttonText.copyWith(
                       color: isDestructive
                           ? AppColors.redColor1

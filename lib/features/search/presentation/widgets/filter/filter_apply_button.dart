@@ -5,6 +5,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/search/presentation/bloc/search_bloc.dart';
 import 'package:cell_it/features/search/presentation/bloc/search_state.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FilterApplyButton extends StatelessWidget {
   final VoidCallback onApply;
@@ -39,7 +40,7 @@ class FilterApplyButton extends StatelessWidget {
               );
             }
             return Text(
-              'Apply Filters',
+              context.l10n.applyFilters,
               style: AppTextStyles.buttonText.copyWith(
                 color: AppColors.whiteColor,
                 fontSize: 15.sp,

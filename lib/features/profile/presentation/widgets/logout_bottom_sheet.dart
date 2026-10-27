@@ -5,6 +5,7 @@ import 'package:cell_it/core/utils/logout_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class LogoutBottomSheet extends StatelessWidget {
   const LogoutBottomSheet({super.key});
@@ -40,12 +41,12 @@ class LogoutBottomSheet extends StatelessWidget {
           ),
           SizedBox(height: 24.sp),
           Text(
-            'Confirm Logout',
+            context.l10n.confirmLogout,
             style: AppTextStyles.title2.copyWith(fontSize: 20.sp),
           ),
           SizedBox(height: 12.sp),
           Text(
-            'You\'re about to log out of your\naccount',
+            context.l10n.aboutToLogout,
             textAlign: TextAlign.center,
             style: AppTextStyles.description,
           ),
@@ -54,7 +55,7 @@ class LogoutBottomSheet extends StatelessWidget {
             children: [
               Expanded(
                 child: ButtonComponent(
-                  text: 'Cancel',
+                  text: context.l10n.cancel,
                   backgroundColor: Colors.transparent,
                   textColor: AppColors.blackTextColor,
                   showIconLeft: false,
@@ -65,7 +66,7 @@ class LogoutBottomSheet extends StatelessWidget {
               SizedBox(width: 16.sp),
               Expanded(
                 child: ButtonComponent(
-                  text: 'Confirm',
+                  text: context.l10n.confirm,
                   showIconLeft: false,
                   showIcon: false,
                   backgroundColor: AppColors.stepperTextColor,

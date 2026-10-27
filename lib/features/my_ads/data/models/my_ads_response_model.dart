@@ -3,6 +3,7 @@ import 'package:cell_it/core/utils/localized_text.dart';
 import 'package:cell_it/core/utils/price_formatter.dart';
 import 'package:cell_it/core/utils/thumbnail_resolver.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MyAdsResponseModel {
   final bool success;
@@ -28,7 +29,8 @@ class MyAdsResponseModel {
     }
 
     return MyAdsResponseModel(
-      success: json['success'] == true ||
+      success:
+          json['success'] == true ||
           json['success']?.toString().toLowerCase() == 'true' ||
           json['status'] == true ||
           json['status']?.toString().toLowerCase() == 'success' ||
@@ -36,7 +38,11 @@ class MyAdsResponseModel {
       overview: MyAdsOverview.fromJson(json['overview'] ?? {}),
       ads:
           (json['ads'] as List?)
-              ?.map((e) => MyAdModel.fromJson(e is Map<String, dynamic> ? e : Map<String, dynamic>.from(e)))
+              ?.map(
+                (e) => MyAdModel.fromJson(
+                  e is Map<String, dynamic> ? e : Map<String, dynamic>.from(e),
+                ),
+              )
               .toList() ??
           [],
       weeklyData: parsedWeekly,
@@ -169,11 +175,21 @@ class MyAdsOverview {
     }
 
     return MyAdsOverview(
-      totalViews: parseInt(json['totalViews'] ?? json['viewCount'] ?? json['views']),
-      totalClicks: parseInt(json['totalClicks'] ?? json['clickCount'] ?? json['clicks']),
-      totalSaves: parseInt(json['totalSaves'] ?? json['saveCount'] ?? json['saves']),
-      totalChats: parseInt(json['totalChats'] ?? json['chatCount'] ?? json['chats']),
-      totalLeads: parseInt(json['totalLeads'] ?? json['leadCount'] ?? json['leads']),
+      totalViews: parseInt(
+        json['totalViews'] ?? json['viewCount'] ?? json['views'],
+      ),
+      totalClicks: parseInt(
+        json['totalClicks'] ?? json['clickCount'] ?? json['clicks'],
+      ),
+      totalSaves: parseInt(
+        json['totalSaves'] ?? json['saveCount'] ?? json['saves'],
+      ),
+      totalChats: parseInt(
+        json['totalChats'] ?? json['chatCount'] ?? json['chats'],
+      ),
+      totalLeads: parseInt(
+        json['totalLeads'] ?? json['leadCount'] ?? json['leads'],
+      ),
       conversionRate: json['conversionRate']?.toString() ?? '0%',
     );
   }
@@ -314,23 +330,36 @@ class MyAdItemModel {
 
     return MyAdItemModel(
       aiAnalysis: AiAnalysisModel.fromJson(
-        aiAnalysisJson is Map ? Map<String, dynamic>.from(aiAnalysisJson) : json,
+        aiAnalysisJson is Map
+            ? Map<String, dynamic>.from(aiAnalysisJson)
+            : json,
       ),
-      id: json['_id']?.toString() ?? json['id']?.toString() ?? json['adId']?.toString() ?? '',
+      id:
+          json['_id']?.toString() ??
+          json['id']?.toString() ??
+          json['adId']?.toString() ??
+          '',
       // The listing schema nests this as {_id, name}; the old shape was a
       // plain string id.
       userId: userIdJson is Map
           ? (userIdJson['_id']?.toString() ?? '')
           : userIdJson?.toString() ?? '',
       videoUrl:
-          (mediaJson is Map ? (mediaJson['video'] ?? mediaJson['videoUrl'])?.toString() : null) ??
+          (mediaJson is Map
+              ? (mediaJson['video'] ?? mediaJson['videoUrl'])?.toString()
+              : null) ??
           json['videoUrl']?.toString() ??
           json['video']?.toString() ??
           json['video_url']?.toString() ??
-          (aiAnalysisJson is Map ? (aiAnalysisJson['videoUrl'] ?? aiAnalysisJson['video'])?.toString() : null),
+          (aiAnalysisJson is Map
+              ? (aiAnalysisJson['videoUrl'] ?? aiAnalysisJson['video'])
+                    ?.toString()
+              : null),
       thumbnailUrl:
           (mediaJson is Map
-              ? resolveThumbnailField(mediaJson['thumbnail'] ?? mediaJson['thumbnailUrl'])
+              ? resolveThumbnailField(
+                  mediaJson['thumbnail'] ?? mediaJson['thumbnailUrl'],
+                )
               : null) ??
           resolveThumbnailField(json['thumbnailUrl']) ??
           resolveThumbnailField(json['thumbnail']) ??
@@ -363,15 +392,15 @@ class MyAdItemModel {
       id: id,
       title: aiAnalysis.suggestedTitle.isNotEmpty
           ? aiAnalysis.suggestedTitle
-          : 'No Title',
+          : AppLocale.tr.noTitle,
       price: formatPrice(aiAnalysis.estimatedMarketPrice),
       location: city.isNotEmpty
           ? city
-          : (address.isNotEmpty ? address : 'No locations'),
+          : (address.isNotEmpty ? address : AppLocale.tr.noLocations),
       date: formattedDate,
       category: aiAnalysis.category.isNotEmpty
           ? aiAnalysis.category
-          : 'Uncategorized',
+          : AppLocale.tr.uncategorized,
       adNumber: id.length > 5 ? '#${id.substring(id.length - 5)}' : '#$id',
       media: MyAdMedia(
         video: videoUrl ?? '',

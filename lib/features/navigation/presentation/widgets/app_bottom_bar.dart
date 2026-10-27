@@ -7,6 +7,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'bottom_bar_item.dart';
 import 'notched_bottom_bar_painter.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AppBottomBar extends StatelessWidget {
   final int currentIndex;
@@ -65,13 +66,13 @@ class AppBottomBar extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           BottomBarItem(
-                            label: 'Home',
+                            label: context.l10n.home,
                             imagePath: AppImages.homeicon,
                             isActive: currentIndex == 0,
                             onTap: () => onItemSelected(0),
                           ),
                           BottomBarItem(
-                            label: 'Chat',
+                            label: context.l10n.chat,
                             imagePath: AppImages.chatIcon,
                             isActive: currentIndex == 1,
                             onTap: () => onItemSelected(1),
@@ -85,7 +86,7 @@ class AppBottomBar extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
                           BottomBarItem(
-                            label: 'My Ads',
+                            label: context.l10n.myAds,
                             imagePath: AppImages.adsIcon,
                             activeImagePath: AppImages.selectmyads,
                             isActive: currentIndex == 3,
@@ -93,7 +94,7 @@ class AppBottomBar extends StatelessWidget {
                             color: Colors.transparent,
                           ),
                           BottomBarItem(
-                            label: 'Account',
+                            label: context.l10n.account,
                             imagePath: AppImages.accountIcon,
                             isActive: currentIndex == 4,
                             onTap: () => onItemSelected(4),
@@ -134,7 +135,7 @@ class AppBottomBar extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  'Sell',
+                  context.l10n.sell,
                   maxLines: 1,
                   style: AppTextStyles.bodyMedium10.copyWith(
                     fontWeight: FontWeight.w600,

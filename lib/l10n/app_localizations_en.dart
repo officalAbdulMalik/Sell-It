@@ -1010,4 +1010,2140 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get deleteAccountConfirm =>
       'Are you sure you want to delete your\naccount?';
+
+  @override
+  String get sessionExpired => 'Session expired. Please log in again.';
+
+  @override
+  String get noInternetConnection => 'No Internet Connection';
+
+  @override
+  String get requestTimedOut => 'Network Request timed out';
+
+  @override
+  String get unauthorized => 'Unauthorized';
+
+  @override
+  String get notFound => 'Not Found';
+
+  @override
+  String serverErrorCode(int code) {
+    return 'Server Error: $code';
+  }
+
+  @override
+  String get badRequest => 'Bad Request';
+
+  @override
+  String requestFailedCode(int code) {
+    return 'Request failed ($code)';
+  }
+
+  @override
+  String get errorDuringCommunication => 'Error During Communication';
+
+  @override
+  String get invalidRequest => 'Invalid Request';
+
+  @override
+  String get unauthorizedRequest => 'Unauthorized Request';
+
+  @override
+  String get invalidInput => 'Invalid Input';
+
+  @override
+  String get authNoInternet =>
+      'No internet connection. Please check your network.';
+
+  @override
+  String get authTimedOut => 'Connection timed out. Please try again.';
+
+  @override
+  String get authInvalidCredentials =>
+      'Invalid email or password. Please try again.';
+
+  @override
+  String get authAccountNotFound => 'No account found with this email.';
+
+  @override
+  String get authEmailAlreadyRegistered =>
+      'This email is already registered. Please login instead.';
+
+  @override
+  String get authPasswordFormat =>
+      'The password format is incorrect or too short.';
+
+  @override
+  String get authFailedGeneric =>
+      'Authentication failed. Please try again later.';
+
+  @override
+  String get loginFailed => 'Login failed. Please try again.';
+
+  @override
+  String get requestFailedTryAgain => 'Request failed. Please try again.';
+
+  @override
+  String get verificationFailed => 'Verification failed. Please try again.';
+
+  @override
+  String get invalidResetOtp => 'Invalid or expired password reset OTP';
+
+  @override
+  String get resetFailed => 'Reset failed. Please try again.';
+
+  @override
+  String get socialLoginFailed => 'Social login failed. Please try again.';
+
+  @override
+  String get deleteAccountFailed =>
+      'Failed to delete account. Please try again.';
+
+  @override
+  String get fillRequiredFields => 'Please fill in all required fields';
+
+  @override
+  String get passwordLength6 => 'Password must be at least 6 characters long';
+
+  @override
+  String get signupFailed => 'Signup failed. Please try again.';
+
+  @override
+  String otpWithMessage(String otp, String message) {
+    return 'OTP: $otp - $message';
+  }
+
+  @override
+  String messageWithOtp(String message, String otp) {
+    return '$message. OTP: $otp';
+  }
+
+  @override
+  String sentCodeToEmail(String email) {
+    return 'We sent a code to $email';
+  }
+
+  @override
+  String get signInButton => 'Sign in';
+
+  @override
+  String get fillAllPasswordFields => 'Please fill all password fields';
+
+  @override
+  String get newPasswordMismatch =>
+      'New password and confirm password do not match';
+
+  @override
+  String get accountSettings => 'Account Settings';
+
+  @override
+  String get notificationSettingsSubtitleTablet =>
+      'Recommendations and Special Communication.';
+
+  @override
+  String get accountSettingsSubtitle =>
+      'Take action on account security and privacy.';
+
+  @override
+  String get notificationTab => 'Notification';
+
+  @override
+  String get changePasswordTitle => 'Change Password';
+
+  @override
+  String get oldPassword => 'Old Password';
+
+  @override
+  String get deleteAccountPermanentConfirm =>
+      'Are you sure you want to delete your\naccount permanently?';
+
+  @override
+  String get createListingFromAction =>
+      'Create a new listing from this action.';
+
+  @override
+  String get profileSettingsPlaceholder =>
+      'Profile and settings will appear here.';
+
+  @override
+  String get favourite => 'Favourite';
+
+  @override
+  String get general => 'General';
+
+  @override
+  String get unknown => 'Unknown';
+
+  @override
+  String get failedToLoadNotifications => 'Failed to load notifications';
+
+  @override
+  String get failedToMarkNotificationRead =>
+      'Failed to mark notification as read';
+
+  @override
+  String get failedToMarkAllNotificationsRead =>
+      'Failed to mark all notifications as read';
+
+  @override
+  String get chatHistoryTimeout =>
+      'Connection timed out while loading chat history.';
+
+  @override
+  String get aiTooSlow =>
+      'The AI is taking too long to respond. Please try again later.';
+
+  @override
+  String get aiEmptyResponse =>
+      'I received an empty response. Could you try rephrasing that?';
+
+  @override
+  String get failedToLoadAppReviews => 'Failed to load app reviews';
+
+  @override
+  String get supportRequestTimeout =>
+      'Request timed out due to slow internet connection.';
+
+  @override
+  String get onboardingComingSoon => 'Onboarding Screen (Coming Soon)';
+
+  @override
+  String get profileComingSoon => 'Profile Screen (Coming Soon)';
+
+  @override
+  String get routeNotFound => 'Route not found';
+
+  @override
+  String get mediaProcessingCancelled => 'Media processing was cancelled.';
+
+  @override
+  String get conditionLikeNew => 'LIKE NEW';
+
+  @override
+  String get conditionRefurbished => 'REFURBISHED';
+
+  @override
+  String get conditionOpenBox => 'OPEN BOX';
+
+  @override
+  String get conditionForParts => 'FOR PARTS';
+
+  @override
+  String timeYearsAgo(int n) {
+    return '${n}y ago';
+  }
+
+  @override
+  String timeMonthsAgo(int n) {
+    return '${n}mo ago';
+  }
+
+  @override
+  String timeDaysAgo(int n) {
+    return '${n}d ago';
+  }
+
+  @override
+  String timeHoursAgo(int n) {
+    return '${n}h ago';
+  }
+
+  @override
+  String timeMinutesAgo(int n) {
+    return '${n}m ago';
+  }
+
+  @override
+  String get allLocations => 'All Locations';
+
+  @override
+  String get locationDisabled => 'Location Disabled';
+
+  @override
+  String get selectLocation => 'Select Location';
+
+  @override
+  String get permissionDenied => 'Permission Denied';
+
+  @override
+  String get permissionDeniedForever => 'Permission Denied Forever';
+
+  @override
+  String get locationNotAvailable => 'Location Not Available';
+
+  @override
+  String get unknownLocation => 'Unknown Location';
+
+  @override
+  String get detectingLocation => 'Detecting location...';
+
+  @override
+  String get fetchingLocation => 'Fetching location...';
+
+  @override
+  String get itemFallback => 'Item';
+
+  @override
+  String get priceOnRequest => 'Price on Request';
+
+  @override
+  String get pakistan => 'Pakistan';
+
+  @override
+  String noItemsInCategory(String category) {
+    return 'No items in \"$category\"';
+  }
+
+  @override
+  String get checkBackLater => 'Check back later for new listings.';
+
+  @override
+  String get seller => 'Seller';
+
+  @override
+  String shareListingText(
+    String title,
+    String price,
+    String condition,
+    String link,
+  ) {
+    return '📱 Check out this listing on Sell It!\n\n🔥 Item: $title\n💰 Price: $price\n✨ Condition: $condition\n\nTap the link below to view it in the app:\n$link\n\nOr download the Sell It app from the App Store or Google Play to view more details and contact the seller!';
+  }
+
+  @override
+  String shareListingShortText(
+    String title,
+    String price,
+    String condition,
+    String link,
+  ) {
+    return '📱 Check out this listing on Sell It!\n\n🔥 Item: $title\n💰 Price: $price\n✨ Condition: $condition\n\nTap the link to view: $link';
+  }
+
+  @override
+  String shareListingEmailSubject(String title) {
+    return 'Check out this listing on Sell It: $title';
+  }
+
+  @override
+  String get cannotChatOwnListing =>
+      'You cannot start a chat on your own listing.';
+
+  @override
+  String get searchForProducts => 'Search for products';
+
+  @override
+  String get advertiseYourCompanyOnSellIt =>
+      'Advertise Your\nCompany On Sell It';
+
+  @override
+  String get user => 'User';
+
+  @override
+  String get resetAll => 'Reset All';
+
+  @override
+  String get noPlacesFound => 'No places found';
+
+  @override
+  String get seeAll => 'See All';
+
+  @override
+  String memberSinceListings(String date, int count) {
+    return 'Member since $date • $count listings';
+  }
+
+  @override
+  String get showPhoneNumber => 'Show phone number';
+
+  @override
+  String get linkCopied => 'Link copied to clipboard!';
+
+  @override
+  String get filterAny => 'Any';
+
+  @override
+  String get filterNew => 'New';
+
+  @override
+  String get filterUsed => 'Used';
+
+  @override
+  String get filterToday => 'Today';
+
+  @override
+  String get filterThisWeek => 'This week';
+
+  @override
+  String get filterThisMonth => 'This month';
+
+  @override
+  String get filterAnywhere => 'Anywhere';
+
+  @override
+  String distanceKm(int km) {
+    return '$km km';
+  }
+
+  @override
+  String get sortNewest => 'Newest first';
+
+  @override
+  String get sortPriceLow => 'Price: Low to High';
+
+  @override
+  String get sortPriceHigh => 'Price: High to Low';
+
+  @override
+  String get sortNearest => 'Nearest to me';
+
+  @override
+  String get sortMostViewed => 'Most viewed';
+
+  @override
+  String get sortTrending => 'Trending';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get sortPrefix => 'Sort: ';
+
+  @override
+  String get locationServicesDisabledSort =>
+      'Location services are disabled. Cannot sort by nearest.';
+
+  @override
+  String get locationPermsDeniedSort =>
+      'Location permissions are denied. Cannot sort by nearest.';
+
+  @override
+  String get locationPermsPermDeniedSort =>
+      'Location permissions are permanently denied. Cannot sort by nearest.';
+
+  @override
+  String failedToGetLocation(String error) {
+    return 'Failed to get location: $error';
+  }
+
+  @override
+  String get failedToLoadSearchResults => 'Failed to load search results';
+
+  @override
+  String get filters => 'Filters';
+
+  @override
+  String get reset => 'Reset';
+
+  @override
+  String get conditionSection => 'CONDITION';
+
+  @override
+  String get postedSection => 'POSTED';
+
+  @override
+  String get locationSection => 'LOCATION';
+
+  @override
+  String get priceRangeSection => 'PRICE RANGE';
+
+  @override
+  String get featuredListings => 'Featured listings';
+
+  @override
+  String get trendingListings => 'Trending listings';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get recentSearch => 'RECENT SEARCH';
+
+  @override
+  String get clear => 'Clear';
+
+  @override
+  String get browseCategories => 'BROWSE CATEGORIES';
+
+  @override
+  String get noResultsFound => 'No results found';
+
+  @override
+  String get noResultsFoundFor => 'No results found for ';
+
+  @override
+  String get tryClearingFilters =>
+      ', try clearing the filters or changing the search term';
+
+  @override
+  String get currencyRsPrefix => 'Rs ';
+
+  @override
+  String get setPrice => 'Set Price';
+
+  @override
+  String get applyFilters => 'Apply Filters';
+
+  @override
+  String get minRs => 'Min - Rs';
+
+  @override
+  String get maxRs => 'Max - Rs';
+
+  @override
+  String get maxDash => 'Max - ';
+
+  @override
+  String get description => 'Description';
+
+  @override
+  String shareProductText(String title, String price, String link) {
+    return 'Check out this amazing product: $title for $price on Sell It!\n\nTap the link below to view it in the app:\n$link';
+  }
+
+  @override
+  String shareListingNoConditionText(String title, String price, String link) {
+    return '📱 Check out this listing on Sell It!\n\n🔥 Item: $title\n💰 Price: $price\n\nTap the link to view: $link';
+  }
+
+  @override
+  String get fieldBrand => 'Brand';
+
+  @override
+  String get fieldModel => 'Model';
+
+  @override
+  String get fieldCategory => 'Category';
+
+  @override
+  String get fieldYear => 'Year';
+
+  @override
+  String get fieldProcessor => 'Processor';
+
+  @override
+  String get fieldMemory => 'Memory';
+
+  @override
+  String get fieldStorage => 'Storage';
+
+  @override
+  String get fieldCondition => 'Condition';
+
+  @override
+  String get showLess => 'Show less';
+
+  @override
+  String showAllFields(int count) {
+    return 'Show all $count fields';
+  }
+
+  @override
+  String errorWithMessage(String message) {
+    return 'Error: $message';
+  }
+
+  @override
+  String get noRecommendedAds => 'No recommended ads';
+
+  @override
+  String get recommendedForYou => 'Recommended for you';
+
+  @override
+  String get reportAd => 'Report Ad';
+
+  @override
+  String memberSinceDotListings(String date, int count) {
+    return 'Member since $date · $count listings';
+  }
+
+  @override
+  String offerRs(String amount) {
+    return 'Offer: Rs $amount';
+  }
+
+  @override
+  String get voiceNote => 'Voice note';
+
+  @override
+  String get signInToStartChat => 'Please sign in to start a chat.';
+
+  @override
+  String get sessionExpiredSignInToChat =>
+      'Your session has expired. Please sign in to chat.';
+
+  @override
+  String get cannotReplyConversation => 'You cannot reply to this conversation';
+
+  @override
+  String get youBlockedUser => 'You blocked this user';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get failedToDeleteMessage => 'Failed to delete message.';
+
+  @override
+  String get failedToDeleteChat => 'Failed to delete chat.';
+
+  @override
+  String get onlineNow => 'Online now';
+
+  @override
+  String get offline => 'Offline';
+
+  @override
+  String lastSeenAt(String time) {
+    return 'Last seen at $time';
+  }
+
+  @override
+  String lastSeenRaw(String time) {
+    return 'Last seen $time';
+  }
+
+  @override
+  String get quickReplyAvailable => 'Is this still available? 👋';
+
+  @override
+  String get quickReplyLowerPrice => 'Can you lower the price?';
+
+  @override
+  String get quickReplyPickUpToday => 'I can pick it up today';
+
+  @override
+  String get camera => 'Camera';
+
+  @override
+  String get location => 'Location';
+
+  @override
+  String errorGettingLocation(String error) {
+    return 'Error getting location: $error';
+  }
+
+  @override
+  String get yourOffer => 'Your Offer';
+
+  @override
+  String get offerReceived => 'Offer Received';
+
+  @override
+  String get askingPrice => 'Asking Price';
+
+  @override
+  String listedAt(String price) {
+    return 'Listed at $price';
+  }
+
+  @override
+  String ofAsking(String percentage) {
+    return ' · $percentage of asking';
+  }
+
+  @override
+  String get couldNotLaunchMapsShort => 'Could not launch Maps.';
+
+  @override
+  String get reportInappropriatePicture => 'Inappropriate profile picture';
+
+  @override
+  String get reportThreatening => 'This user is threatening me';
+
+  @override
+  String get reportInsulting => 'This user is insulting me';
+
+  @override
+  String get reportSpam => 'Spam';
+
+  @override
+  String get reportFraud => 'Fraud';
+
+  @override
+  String get reportPossibleScam => 'Possible scam';
+
+  @override
+  String get reportOther => 'Other';
+
+  @override
+  String get failedToSubmitReport => 'Failed to submit report.';
+
+  @override
+  String get reportThisAd => 'Report this Ad';
+
+  @override
+  String get submitReport => 'Submit Report';
+
+  @override
+  String get openInMaps => 'Open in Maps';
+
+  @override
+  String get openInGoogleMaps => 'Open in Google Maps';
+
+  @override
+  String get continueButton => 'Continue';
+
+  @override
+  String get selectChatToView => 'Select a chat to view\nconversation';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get chatTimeNow => 'now';
+
+  @override
+  String chatTimeMinutes(int n) {
+    return '${n}m';
+  }
+
+  @override
+  String chatTimeHours(int n) {
+    return '${n}h';
+  }
+
+  @override
+  String chatTimeDays(int n) {
+    return '${n}d';
+  }
+
+  @override
+  String chatsCount(int count) {
+    return '$count chats';
+  }
+
+  @override
+  String get noConversationsYet => 'No conversations yet.';
+
+  @override
+  String get locationPermissionDeniedOrDisabled =>
+      'Location permission denied or services disabled.';
+
+  @override
+  String get shareLocation => 'Share Location';
+
+  @override
+  String get bestChance => 'Best Chance';
+
+  @override
+  String get fairOffer => 'Fair Offer';
+
+  @override
+  String get lowOffer => 'Low Offer';
+
+  @override
+  String get makeAnOffer => 'Make an Offer';
+
+  @override
+  String get advertisement => 'Advertisement';
+
+  @override
+  String get contactForPrice => 'Contact for Price';
+
+  @override
+  String get viewAd => 'View Ad';
+
+  @override
+  String get tabActive => 'Active';
+
+  @override
+  String get tabPending => 'Pending';
+
+  @override
+  String get tabRejected => 'Rejected';
+
+  @override
+  String get tabInactive => 'Inactive';
+
+  @override
+  String get tabAnalytics => 'Analytics';
+
+  @override
+  String get statusActive => 'ACTIVE';
+
+  @override
+  String get statusPending => 'PENDING';
+
+  @override
+  String get statusRejected => 'REJECTED';
+
+  @override
+  String get statusInactive => 'INACTIVE';
+
+  @override
+  String get statusPaused => 'PAUSED';
+
+  @override
+  String get statusSold => 'SOLD';
+
+  @override
+  String get statusDraft => 'DRAFT';
+
+  @override
+  String get dayMon => 'Mon';
+
+  @override
+  String get dayTue => 'Tue';
+
+  @override
+  String get dayWed => 'Wed';
+
+  @override
+  String get dayThu => 'Thu';
+
+  @override
+  String get dayFri => 'Fri';
+
+  @override
+  String get daySat => 'Sat';
+
+  @override
+  String get daySun => 'Sun';
+
+  @override
+  String get noLocations => 'No locations';
+
+  @override
+  String get noLocationShort => 'No location';
+
+  @override
+  String get uncategorized => 'Uncategorized';
+
+  @override
+  String get adNotFound => 'Ad not found';
+
+  @override
+  String get failedToFetchAds => 'Failed to fetch ads';
+
+  @override
+  String get failedToDeleteAd => 'Failed to delete ad';
+
+  @override
+  String get failedToMarkSold => 'Failed to mark ad as sold';
+
+  @override
+  String get adUpdatedSuccess => 'Ad updated successfully';
+
+  @override
+  String get failedToFetchAdDetails => 'Failed to fetch ad details.';
+
+  @override
+  String get adMarkedSold => 'Ad marked as sold';
+
+  @override
+  String get adPaused => 'Ad paused';
+
+  @override
+  String get failedToPauseAd => 'Failed to pause ad';
+
+  @override
+  String get adReactivated => 'Ad reactivated';
+
+  @override
+  String get failedToReactivateAd => 'Failed to reactivate ad';
+
+  @override
+  String get adDeleted => 'Ad deleted';
+
+  @override
+  String get saving => 'Saving...';
+
+  @override
+  String get imageStillUploading => 'Please wait, image is still uploading...';
+
+  @override
+  String uploadFailed(String error) {
+    return 'Upload failed: $error';
+  }
+
+  @override
+  String get noUploadUrl => 'Could not get an upload URL for the thumbnail.';
+
+  @override
+  String get thumbnailSignMissing =>
+      'Thumbnail sign response is missing url/key.';
+
+  @override
+  String get sectionThumbnail => 'THUMBNAIL';
+
+  @override
+  String failedToLoadAdWithMessage(String message) {
+    return 'Failed to load ad: $message';
+  }
+
+  @override
+  String get sectionTitle => 'TITLE';
+
+  @override
+  String get enterTitle => 'Enter Title';
+
+  @override
+  String get sectionPrice => 'PRICE';
+
+  @override
+  String get enterPrice => 'Enter Price';
+
+  @override
+  String get sectionCondition => 'CONDITION';
+
+  @override
+  String get sectionCategory => 'CATEGORY';
+
+  @override
+  String get enterCategory => 'Enter Category';
+
+  @override
+  String get sectionDescription => 'DESCRIPTION';
+
+  @override
+  String get enterDescription => 'Enter Description';
+
+  @override
+  String get sectionLocation => 'LOCATION';
+
+  @override
+  String get sectionDetails => 'DETAILS';
+
+  @override
+  String get addNewField => 'Add new field';
+
+  @override
+  String get update => 'Update';
+
+  @override
+  String enterField(String label) {
+    return 'Enter $label';
+  }
+
+  @override
+  String get goodMorning => 'Good Morning';
+
+  @override
+  String get goodAfternoonPlain => 'Good Afternoon';
+
+  @override
+  String get goodEvening => 'Good Evening';
+
+  @override
+  String get basicBoost => 'Basic Boost';
+
+  @override
+  String get standardBoost => 'Standard Boost';
+
+  @override
+  String get featuredListing => 'Featured Listing';
+
+  @override
+  String get spotlight => 'Spotlight';
+
+  @override
+  String boostDaysUsers(int days, String users) {
+    return '$days days · ~$users users';
+  }
+
+  @override
+  String get searchRankingBoost => 'Search ranking boost';
+
+  @override
+  String get featuredBadge => 'Featured badge';
+
+  @override
+  String get emailNotification => 'Email notification';
+
+  @override
+  String get everythingInBasic => 'Everything in Basic';
+
+  @override
+  String get homepageExposure => 'Homepage exposure';
+
+  @override
+  String get priorityListing => 'Priority Listing';
+
+  @override
+  String get everythingInStandard => 'Everything in Standard';
+
+  @override
+  String get topSearch => 'Top Search';
+
+  @override
+  String get categorySpotlight => 'Category Spotlight';
+
+  @override
+  String get everythingInFeatured => 'Everything in Featured';
+
+  @override
+  String get extraListingsToPost => '10 extra listing to post';
+
+  @override
+  String get dedicatedSupport => 'Dedicated Support';
+
+  @override
+  String get chooseYourPackage => 'Choose Your Package';
+
+  @override
+  String boostFor(String price) {
+    return 'Boost for $price';
+  }
+
+  @override
+  String get mostPopular => 'MOST POPULAR';
+
+  @override
+  String get policyViolation => 'Policy Violation';
+
+  @override
+  String get fixIssuesResubmit => 'Fix the issues and resubmit.';
+
+  @override
+  String get adResubmitted => 'Ad resubmitted successfully!';
+
+  @override
+  String failedToResubmitAd(String error) {
+    return 'Failed to resubmit ad: $error';
+  }
+
+  @override
+  String get withdrawAd => 'Withdraw Ad';
+
+  @override
+  String get withdrawAdConfirm =>
+      'Are you sure you want to withdraw from\nthis Ad?';
+
+  @override
+  String get adWithdrawn => 'Ad withdrawn successfully!';
+
+  @override
+  String failedToWithdrawAd(String error) {
+    return 'Failed to withdraw ad: $error';
+  }
+
+  @override
+  String failedToReactivateAdError(String error) {
+    return 'Failed to reactivate ad: $error';
+  }
+
+  @override
+  String get adDuplicated => 'Ad duplicated successfully!';
+
+  @override
+  String get failedToDuplicateAd => 'Failed to duplicate ad';
+
+  @override
+  String errorDuplicatingAd(String error) {
+    return 'Error duplicating ad: $error';
+  }
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get deleteAdConfirm => 'Are you sure you want to delete this\nAd?';
+
+  @override
+  String get adDeletedSuccess => 'Ad deleted successfully!';
+
+  @override
+  String failedToDeleteAdError(String error) {
+    return 'Failed to delete ad: $error';
+  }
+
+  @override
+  String get resubmit => 'Resubmit';
+
+  @override
+  String get withdraw => 'Withdraw';
+
+  @override
+  String get noAdsYet => 'No Ads Yet';
+
+  @override
+  String get startSellingToday =>
+      'Start selling today! Post your first listing\nand reach thousands of buyers.';
+
+  @override
+  String myAdsCount(int count) {
+    return 'My Ads ($count)';
+  }
+
+  @override
+  String get adsReviewedNotice =>
+      'Ads are reviewed within 2–6 hours. You\'ll get a notification when approved.';
+
+  @override
+  String get fixIssuesArchiveNotice =>
+      'Fix the issues below and resubmit. Ads not resubmitted within 30 days will be archived.';
+
+  @override
+  String get prohibitedItemFirearms =>
+      'Prohibited item — firearms accessories not allowed';
+
+  @override
+  String get viewThisWeek => 'View this week';
+
+  @override
+  String get fieldPrice => 'Price';
+
+  @override
+  String get noDescriptionProvided => 'No description provided.';
+
+  @override
+  String exampleHint(String example) {
+    return 'e.g. $example';
+  }
+
+  @override
+  String get fieldRam => 'RAM';
+
+  @override
+  String get fieldColor => 'Color';
+
+  @override
+  String get fieldBatteryHealth => 'Battery Health';
+
+  @override
+  String get fieldSimType => 'SIM Type';
+
+  @override
+  String get fieldWarranty => 'Warranty';
+
+  @override
+  String get fieldPtaStatus => 'PTA Status';
+
+  @override
+  String get fieldAccessoriesIncluded => 'Accessories Included';
+
+  @override
+  String get fieldFuelType => 'Fuel Type';
+
+  @override
+  String get fieldTransmission => 'Transmission';
+
+  @override
+  String get fieldMileage => 'Mileage / KM';
+
+  @override
+  String get fieldRegistrationCity => 'Registration City';
+
+  @override
+  String get fieldAssembly => 'Assembly';
+
+  @override
+  String get fieldEngineCapacity => 'Engine Capacity (cc)';
+
+  @override
+  String get fieldScreenSize => 'Screen Size';
+
+  @override
+  String get fieldGraphicsCard => 'Graphics Card';
+
+  @override
+  String get fieldMaterial => 'Material';
+
+  @override
+  String get fieldConditionNote => 'Condition Note';
+
+  @override
+  String get fieldIncludedAccessories => 'Included Accessories';
+
+  @override
+  String get fieldScreenCondition => 'Screen Condition';
+
+  @override
+  String get fieldBodyCondition => 'Body Condition';
+
+  @override
+  String get fieldTitle => 'Title';
+
+  @override
+  String get colorBlack => 'Black';
+
+  @override
+  String get colorWhite => 'White';
+
+  @override
+  String get colorSilver => 'Silver';
+
+  @override
+  String get colorGrey => 'Grey';
+
+  @override
+  String get colorSpaceGray => 'Space Gray';
+
+  @override
+  String get colorGold => 'Gold';
+
+  @override
+  String get colorBlue => 'Blue';
+
+  @override
+  String get colorGreen => 'Green';
+
+  @override
+  String get colorPurple => 'Purple';
+
+  @override
+  String get colorRed => 'Red';
+
+  @override
+  String get colorBrown => 'Brown';
+
+  @override
+  String get valueBelow80 => 'Below 80%';
+
+  @override
+  String get valuePhysicalSim => 'Physical SIM';
+
+  @override
+  String get valueDualSim => 'Dual SIM';
+
+  @override
+  String get valueEsimPhysicalSim => 'eSIM + Physical SIM';
+
+  @override
+  String get valueDualEsim => 'Dual eSIM';
+
+  @override
+  String get valueUnderBrandWarranty => 'Under Brand Warranty';
+
+  @override
+  String get valueBrandWarranty => 'Brand Warranty';
+
+  @override
+  String get valueShopWarranty => 'Shop Warranty';
+
+  @override
+  String get valueExpired => 'Expired';
+
+  @override
+  String get valueNoWarranty => 'No Warranty';
+
+  @override
+  String get valueApproved => 'Approved';
+
+  @override
+  String get valueCpidApproved => 'CPID Approved';
+
+  @override
+  String get valueBoxCharger => 'Box & Charger';
+
+  @override
+  String get valueBoxOnly => 'Box Only';
+
+  @override
+  String get valueChargerOnly => 'Charger Only';
+
+  @override
+  String get valuePhoneOnly => 'Phone Only';
+
+  @override
+  String get valueOlder => 'Older';
+
+  @override
+  String get valuePetrol => 'Petrol';
+
+  @override
+  String get valueDiesel => 'Diesel';
+
+  @override
+  String get valueHybrid => 'Hybrid';
+
+  @override
+  String get valueElectric => 'Electric';
+
+  @override
+  String get valueAutomatic => 'Automatic';
+
+  @override
+  String get valueManual => 'Manual';
+
+  @override
+  String get cityLahore => 'Lahore';
+
+  @override
+  String get cityKarachi => 'Karachi';
+
+  @override
+  String get cityIslamabad => 'Islamabad';
+
+  @override
+  String get cityRawalpindi => 'Rawalpindi';
+
+  @override
+  String get valueUnregistered => 'Un-registered';
+
+  @override
+  String get valueLocal => 'Local';
+
+  @override
+  String get valueImported => 'Imported';
+
+  @override
+  String get valueIntegrated => 'Integrated';
+
+  @override
+  String get valuePlastic => 'Plastic';
+
+  @override
+  String get valueMetal => 'Metal';
+
+  @override
+  String get valueAluminum => 'Aluminum';
+
+  @override
+  String get valueLeather => 'Leather';
+
+  @override
+  String get valueGlass => 'Glass';
+
+  @override
+  String get valueFabric => 'Fabric';
+
+  @override
+  String get valueWood => 'Wood';
+
+  @override
+  String get valueLikeNewScratchless => 'Like New / Scratchless';
+
+  @override
+  String get valueMinorScratches => 'Minor Scratches';
+
+  @override
+  String get valueNormalUsage => 'Normal Usage Signs';
+
+  @override
+  String get valueBoxPacked => 'Box Packed';
+
+  @override
+  String get valueCompleteBox => 'Complete Box & Accessories';
+
+  @override
+  String get valueAccessoriesOnly => 'Accessories Only';
+
+  @override
+  String get valueDeviceOnly => 'Device/Item Only';
+
+  @override
+  String get startingAnalysis => 'Starting analysis...';
+
+  @override
+  String get progressStreamFailed =>
+      'Could not connect to the progress stream.';
+
+  @override
+  String get finishingUp => 'Finishing up...';
+
+  @override
+  String get analyzing => 'Analyzing...';
+
+  @override
+  String get failedToSaveChanges => 'Failed to save your changes';
+
+  @override
+  String get videoProcessingFailed =>
+      'Video processing failed. Please re-record and try again.';
+
+  @override
+  String get videoStillProcessing =>
+      'Video is still processing. Please try again shortly.';
+
+  @override
+  String get adPublishedSuccess => 'Ad published successfully';
+
+  @override
+  String get failedToPublishListing => 'Failed to publish the listing';
+
+  @override
+  String get uploadingAudioFrames => 'Uploading audio & frames';
+
+  @override
+  String get processingCancelled => 'Processing cancelled.';
+
+  @override
+  String get thumbnailStillUploading =>
+      'Still uploading the thumbnail — please wait a moment and try again.';
+
+  @override
+  String get previewListing => 'Preview Listing';
+
+  @override
+  String get publish => 'Publish';
+
+  @override
+  String failedToAnalyzeVideo(String message) {
+    return 'Failed to analyze video: $message';
+  }
+
+  @override
+  String get analyzeVideo => 'Analyze Video';
+
+  @override
+  String cameraUnavailable(String error) {
+    return 'Camera unavailable or permission denied: $error';
+  }
+
+  @override
+  String get galleryPermissionsDenied =>
+      'Gallery permissions denied. Please enable them in settings.';
+
+  @override
+  String get pleaseAddThumbnail => 'Please add a thumbnail';
+
+  @override
+  String get notDetected => 'Not Detected';
+
+  @override
+  String get suggestedPrice => 'Suggested Price';
+
+  @override
+  String priceRs(String price) {
+    return 'Rs $price';
+  }
+
+  @override
+  String get locationNotSet => 'Location not set';
+
+  @override
+  String get noDescriptionAvailable => 'No description available.';
+
+  @override
+  String get noPhotosAvailable => 'No photos available';
+
+  @override
+  String get adPublishedTitle => 'Your ad has been published';
+
+  @override
+  String get adPublishedBody =>
+      'Your listing is now live and visible\nto buyers across the app.';
+
+  @override
+  String get backToHome => 'Back to Home';
+
+  @override
+  String get aiExtractingDetails => 'AI is extracting details';
+
+  @override
+  String get extractionCompleted => 'Extraction completed';
+
+  @override
+  String secondsRemaining(int seconds) {
+    return 'About $seconds seconds remaining';
+  }
+
+  @override
+  String get couldNotLoadVideo => 'Could not load video';
+
+  @override
+  String get selectCity => 'Select City';
+
+  @override
+  String get searchCityHint => 'Search city...';
+
+  @override
+  String get regionNotSupported => 'Region not supported';
+
+  @override
+  String get uploadingMedia => 'Uploading media…';
+
+  @override
+  String get retryUpload => 'Retry upload';
+
+  @override
+  String get discardAdConfirm =>
+      'Are you sure you want to discard this new ad you are creating?';
+
+  @override
+  String get loseEverythingAdded =>
+      'You\'ll lose everything you\'ve added to this ad so far.';
+
+  @override
+  String get loseEverythingAddedBreak =>
+      'You\'ll lose everything you\'ve added to this\nad so far.';
+
+  @override
+  String get yes => 'Yes';
+
+  @override
+  String get done => 'Done';
+
+  @override
+  String get working => 'Working';
+
+  @override
+  String get leaveAdCreation => 'Leave ad creation?';
+
+  @override
+  String get invalidImageFormat =>
+      'Invalid file format. Only image files are supported.';
+
+  @override
+  String get unknownValue => 'Unknown';
+
+  @override
+  String get noDescription => 'No Description';
+
+  @override
+  String get thumbnailImageSection => 'THUMBNAIL IMAGE';
+
+  @override
+  String get addThumbnailImage => 'Add Thumbnail Image';
+
+  @override
+  String get addDetailField => 'Add Detail Field';
+
+  @override
+  String get selectField => 'Select Field';
+
+  @override
+  String get customField => '+ Custom Field...';
+
+  @override
+  String get fieldNameHint => 'e.g. Battery Health, Color';
+
+  @override
+  String get enterFieldName => 'Please enter field name';
+
+  @override
+  String get chooseFromSuggested => 'Choose from suggested';
+
+  @override
+  String get valueLabel => 'Value';
+
+  @override
+  String get selectOption => 'Select option';
+
+  @override
+  String get customValue => '+ Custom Value...';
+
+  @override
+  String get enterCustomValue => 'Enter custom value';
+
+  @override
+  String get enterValuePlease => 'Please enter value';
+
+  @override
+  String get valueHint => 'e.g. Value';
+
+  @override
+  String get selectOrEnterFieldName => 'Please select or enter a field name';
+
+  @override
+  String get selectOrEnterValue => 'Please select or enter a value';
+
+  @override
+  String editFieldTitle(String field) {
+    return 'Edit $field';
+  }
+
+  @override
+  String get enterValue => 'Enter value';
+
+  @override
+  String get createListing => 'Create Listing';
+
+  @override
+  String get preparingSecureUpload => 'Preparing secure upload';
+
+  @override
+  String get reviewDetails => 'Review Details';
+
+  @override
+  String get dragDropVideo => 'Drag & drop your video here';
+
+  @override
+  String get addVideoPhotosHint =>
+      'Add one video up to 60 seconds and up to 10 photos—\nyou can select multiple files at once';
+
+  @override
+  String get browseFiles => 'Browse files';
+
+  @override
+  String get recordWithWebcam => 'Record with webcam';
+
+  @override
+  String get genderMale => 'Male';
+
+  @override
+  String get genderFemale => 'Female';
+
+  @override
+  String get genderPreferNotToSay => 'Prefer not to say';
+
+  @override
+  String get selectGender => 'Select Gender';
+
+  @override
+  String get failedToLoadProfile => 'Failed to load profile data';
+
+  @override
+  String get failedToFetchMoreListings => 'Failed to fetch more listings';
+
+  @override
+  String get failedToLoadPublicProfile => 'Failed to load public profile data';
+
+  @override
+  String get setAsDefaultAddress => 'Set as default address';
+
+  @override
+  String get failedToSaveAddress => 'Failed to save address';
+
+  @override
+  String get failedToUpdateAddress => 'Failed to update address';
+
+  @override
+  String get noListingsFound => 'No listings found';
+
+  @override
+  String get anErrorOccurred => 'An error occurred';
+
+  @override
+  String inviteShareText(String link) {
+    return 'Check out Sell It app! Invite your friends to buy and sell.\n\nOpen in app:\n$link';
+  }
+
+  @override
+  String get buyMoreAdsPrice => 'Buy 10 More Ads - Rs 1000';
+
+  @override
+  String get goToSettingsBtn => 'Go to Settings';
+
+  @override
+  String get paymentFailed => 'Payment failed';
+
+  @override
+  String get paymentFailedBody =>
+      'We couldn\'t process your payment. No charge was made — please try again or use a different method.';
+
+  @override
+  String get errorCode => 'Error code';
+
+  @override
+  String get retryPayment => 'Retry Payment';
+
+  @override
+  String get adLimitIncreased => 'Ad limit increased!';
+
+  @override
+  String get adLimitIncreasedBody =>
+      'Your payment was successful and 10 ads have been added to your account.';
+
+  @override
+  String get createAd => 'Create Ad';
+
+  @override
+  String shareItemText(String title, String price, String link) {
+    return 'Check out this item on Cell-It: $title for $price\n$link';
+  }
+
+  @override
+  String get couldNotLoadVideoFeed => 'Could not load video feed';
+
+  @override
+  String get videoFeed => 'Video Feed';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get noVideoAdsFound => 'No Video Ads Found';
+
+  @override
+  String get noVideoAdsBody =>
+      'There are currently no ads with video demonstrations available.';
+
+  @override
+  String get tryAgain => 'Try Again';
+
+  @override
+  String get defaultLabel => 'Default';
+
+  @override
+  String get deleteAddressBlockConfirm =>
+      'Are you sure you want to block this\naddress?';
+
+  @override
+  String get resultsHeader => 'RESULTS';
+
+  @override
+  String get detectedBrooklyn => 'Detected: Brooklyn, New York';
+
+  @override
+  String get pleaseSelectRating => 'Please select a rating';
+
+  @override
+  String get confirmLogout => 'Confirm Logout';
+
+  @override
+  String get aboutToLogout => 'You\'re about to log out of your\naccount';
+
+  @override
+  String get confirm => 'Confirm';
+
+  @override
+  String get recommendedSave20 => 'RECOMMENDED · SAVE 20%';
+
+  @override
+  String get payViaWebsite => 'Pay via website';
+
+  @override
+  String get payViaWebsiteBody =>
+      'Complete your payment on our secure web page — no extra charges.';
+
+  @override
+  String get noExtraFees => 'No extra fees';
+
+  @override
+  String get openPaymentPage => 'Open Payment Page';
+
+  @override
+  String get opensInBrowser => 'Opens in your browser · SSL encrypted';
+
+  @override
+  String get payInApp => 'Pay In-App';
+
+  @override
+  String get googleFee => '+20% GOOGLE FEE';
+
+  @override
+  String get appleFee => '+20% APPLE FEE';
+
+  @override
+  String get googleFeeNote =>
+      'Google requires a 20% fee on all in-app purchases - this is added to your total';
+
+  @override
+  String get appleFeeNote =>
+      'Apple requires a 20% fee on all in-app purchases - this is added to your total';
+
+  @override
+  String get basePrice => 'Base Price';
+
+  @override
+  String get googleServiceFee => 'Google service fee (20%)';
+
+  @override
+  String get appleServiceFee => 'Apple service fee (20%)';
+
+  @override
+  String get total => 'Total';
+
+  @override
+  String payAmount(String amount) {
+    return 'Pay $amount';
+  }
+
+  @override
+  String get processedByGoogle => 'Processed securely by Google Play';
+
+  @override
+  String get processedByApple => 'Processed securely by Apple';
+
+  @override
+  String get reportSubmittedNoDot => 'Report submitted successfully';
+
+  @override
+  String get failedToSubmitReportNoDot => 'Failed to submit report';
+
+  @override
+  String get profileSeeOthersView => 'See how others view your profile';
+
+  @override
+  String get videoFeedSubtitle => 'Watch video ads in full-screen feed';
+
+  @override
+  String get adsLeftTitle => 'Ads Left';
+
+  @override
+  String get feedbackSubtitleShort =>
+      'Take a moment to let us know how we\'re doing';
+
+  @override
+  String get helpSupportSubtitle => 'Help center and legal terms';
+
+  @override
+  String get userEmailPlaceholder => 'user@example.com';
+
+  @override
+  String get chatbot => 'Chatbot';
+
+  @override
+  String get contactForm => 'Contact Form';
+
+  @override
+  String get chatbotWelcome => 'Welcome, how may i help you?';
+
+  @override
+  String get chatbotSampleUser =>
+      'Hello, I\'m facing a problem in iPhone 17 Pro, I was wondering how much time would it take to fix';
+
+  @override
+  String get chatbotSampleReply => 'Can you share more info about it?';
+
+  @override
+  String get writeYourMessage => 'Write your message';
+
+  @override
+  String get enterAddressDetails => 'Enter your address and contact details';
+
+  @override
+  String get enterNameHomeOffice => 'Enter your name (e.g. Home, Office)';
+
+  @override
+  String get enterStreetAddress => 'Enter street / building address';
+
+  @override
+  String get cityAreaSpaced => 'City / Area';
+
+  @override
+  String get selectCityAreaSpaced => 'Select city / area';
+
+  @override
+  String get saveAddress => 'Save Address';
+
+  @override
+  String noAddressesMatch(String query) {
+    return 'No addresses match \"$query\"';
+  }
+
+  @override
+  String get noAddressesFoundShort => 'No addresses found';
+
+  @override
+  String get setNewSecurePassword =>
+      'Set a new secure password for your account';
+
+  @override
+  String get savePassword => 'Save Password';
+
+  @override
+  String get updateAddressDetails => 'Update your address details';
+
+  @override
+  String get updateAddress => 'Update Address';
+
+  @override
+  String get pleaseEnterFullName => 'Please enter full name';
+
+  @override
+  String get appleConnectSubtitleSellIt =>
+      'Connect your Sell It account to your apple account for simplicity and ease';
+
+  @override
+  String noResultsForQuery(String query) {
+    return 'No results found for \"$query\"';
+  }
+
+  @override
+  String get enterYourFeedback => 'Please enter your feedback';
+
+  @override
+  String get feedbackThanks => 'Thank you! Your feedback has been submitted.';
+
+  @override
+  String failedToSubmitFeedback(String error) {
+    return 'Failed to submit feedback: $error';
+  }
+
+  @override
+  String get feedbackSubtitleTablet =>
+      'Your opinion matters. Share your feedback to help us improve';
+
+  @override
+  String get takeActionSecurity =>
+      'Take action on account security and privacy';
+
+  @override
+  String get changeAccountPassword => 'Change your account password';
+
+  @override
+  String get deleteAccountPermanently => 'Delete your account permanently';
+
+  @override
+  String get deleteAccountUndone =>
+      'Are you sure you want to delete your account?\nThis action cannot be undone.';
+
+  @override
+  String get notificationsSettingsTitle => 'Notifications Settings';
+
+  @override
+  String get manageNotifications => 'Manage what notifications you receive';
+
+  @override
+  String get profileNotAvailable => 'Profile not available';
+
+  @override
+  String get faq1Question => 'How fast can I start selling on the platform?';
+
+  @override
+  String get faq1Answer =>
+      'Most sellers can set up their profile and list their first products within an hour. Custom setups or verification may take a little longer.';
+
+  @override
+  String get faq2Question => 'What support do I get as a seller?';
+
+  @override
+  String get faq2Answer =>
+      'We offer 24/7 dedicated support via chat and email for all sellers, along with a comprehensive knowledge base.';
+
+  @override
+  String get faq3Question => 'Can I track my sales and customer activity?';
+
+  @override
+  String get faq3Answer =>
+      'Yes, you have access to a complete dashboard with analytics covering sales, views, and customer interactions.';
+
+  @override
+  String get faq4Question => 'What happens if my ad is not approved?';
+
+  @override
+  String get faq4Answer =>
+      'You will receive detailed feedback on what needs to be changed. Once updated, you can resubmit for review.';
+
+  @override
+  String get faq5Question => 'Do you support secure payments and delivery?';
+
+  @override
+  String get faq5Answer =>
+      'Yes, we use industry-standard encryption for payments and automatically handle delivery and escrow securely.';
+
+  @override
+  String get privacyPolicyBody =>
+      'We respect your privacy and are committed to protecting your personal data. This privacy policy explains how we look after your personal data when you visit our application and tell you about your privacy rights and how the law protects you.\n\n1. Information We Collect\nWe may collect, use, store and transfer different kinds of personal data including Identity Data, Contact Data, Financial Data, and Transaction Data.\n\n2. How We Use Your Data\nWe only use your personal data when the law allows us to, such as to perform the contract with you, comply with legal obligations, or pursue our legitimate interests.';
+
+  @override
+  String get termsOfUseBody =>
+      'By accessing or using Sell It, you agree to be bound by these terms. If you disagree with any part of the terms, you may not access the service.\n\n1. Use License\nPermission is granted to temporarily use the materials for personal, non-commercial transitory viewing only.\n\n2. User Responsibilities\nYou are responsible for safeguarding your account details and for all activities that occur under your account.';
+
+  @override
+  String get disclaimerBody =>
+      'The information provided by Sell It is for general guidance and marketplace interaction only. While we endeavor to keep the platform secure and verified, all transactions and agreements between buyers and sellers are conducted at their own discretion.\n\nSell It does not guarantee the quality, safety, or legality of items advertised.';
+
+  @override
+  String get privacyPolicy => 'Privacy Policy';
+
+  @override
+  String get termsOfUse => 'Terms of Use';
+
+  @override
+  String get disclaimer => 'Disclaimer';
+
+  @override
+  String get lastUpdatedJan2026 => 'Last updated: January 2026';
+
+  @override
+  String get attachmentTooLarge => 'Attachment must be under 5MB.';
+
+  @override
+  String get fillSubjectMessageBoth =>
+      'Please fill in both subject and message.';
+
+  @override
+  String get requestTimedOutTryAgain => 'Request timed out. Please try again.';
+
+  @override
+  String get supportRequestSubmitted =>
+      'Support request submitted successfully!';
+
+  @override
+  String get failedToSubmitSupport =>
+      'Failed to submit support request. Please try again.';
+
+  @override
+  String noFaqMatchQuery(String query) {
+    return 'We couldn\'t find any articles matching \"$query\". Try a different term or get in touch with us.';
+  }
+
+  @override
+  String searchResultsCount(int count) {
+    return 'Search Results ($count)';
+  }
+
+  @override
+  String get support => 'Support';
+
+  @override
+  String get searchTopicsOrFaqs => 'Search topics or FAQs...';
+
+  @override
+  String get submitRequest => 'Submit Request';
+
+  @override
+  String get helpFaq1Question =>
+      'How fast can I start selling on the platform?';
+
+  @override
+  String get helpFaq1Answer =>
+      'Most sellers can set up their AI marketplace profile and list their first products within an hour. Larger AI tools or custom integrations may take a couple of days depending on setup complexity and verification requirements.';
+
+  @override
+  String get helpFaq2Question => 'What support do I get as a seller?';
+
+  @override
+  String get helpFaq2Answer =>
+      'We offer 24/7 dedicated support via chat and email for all sellers, along with a comprehensive knowledge base.';
+
+  @override
+  String get helpFaq3Question => 'Can I track my sales and customer activity?';
+
+  @override
+  String get helpFaq3Answer =>
+      'Yes, you have access to a complete dashboard with analytics covering sales, views, and customer interactions.';
+
+  @override
+  String get helpFaq4Question =>
+      'What happens if my AI product is not approved?';
+
+  @override
+  String get helpFaq4Answer =>
+      'You will receive detailed feedback on what needs to be changed. Once updated, you can resubmit for review.';
+
+  @override
+  String get helpFaq5Question => 'What types of AI products can I sell?';
+
+  @override
+  String get helpFaq5Answer =>
+      'You can sell AI models, prompts, datasets, custom APIs, and AI-powered plugins or software.';
+
+  @override
+  String get helpFaq6Question =>
+      'Do you support secure payments and digital delivery?';
+
+  @override
+  String get helpFaq6Answer =>
+      'Yes, we use industry-standard encryption for payments and automatically handle digital delivery securely.';
+
+  @override
+  String get signUpTitle => 'Sign up';
+
+  @override
+  String get continueWithGoogleCap => 'Continue with Google';
+
+  @override
+  String get noMessagesStartChatting => 'No messages yet. Start chatting!';
+
+  @override
+  String get chatBotTitle => 'Chat Bot';
+
+  @override
+  String get promptListItem => 'How do I list an item?';
+
+  @override
+  String get promptFees => 'What are the fees?';
+
+  @override
+  String get onlyJpgPng => 'Only JPG and PNG formats are allowed.';
+
+  @override
+  String get somethingWentWrong => 'Something went wrong.';
+
+  @override
+  String get selectImageSource => 'Select Image Source';
+
+  @override
+  String get gallery => 'Gallery';
+
+  @override
+  String get todayHeader => 'TODAY';
+
+  @override
+  String get yesterdayHeader => 'YESTERDAY';
+
+  @override
+  String get earlierHeader => 'EARLIER';
+
+  @override
+  String get noNotificationsYet => 'No notifications yet';
+
+  @override
+  String get notificationsShowUpHere =>
+      'When you get notifications, they\'ll show up here';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get markAllRead => 'Mark all read';
+
+  @override
+  String get reasonMisleadingPhotos => 'Misleading or inaccurate photos';
+
+  @override
+  String get reasonWrongPrice => 'Wrong price listed';
+
+  @override
+  String get reasonAlreadySold => 'Item already sold';
+
+  @override
+  String get reasonSpamDuplicate => 'Spam or duplicate listing';
+
+  @override
+  String get reasonProhibited => 'Prohibited or illegal item';
+
+  @override
+  String get pleaseEnterMessage => 'Please enter a message.';
+
+  @override
+  String unsupportedDeepLink(String action) {
+    return 'Unsupported deep link action: $action';
+  }
+
+  @override
+  String get serverReturnedNoUrl => 'Server returned no URL.';
+
+  @override
+  String get noAudioTrack => 'This video has no audio track.';
+
+  @override
+  String get audioExtractFailed => 'The audio track could not be extracted.';
+
+  @override
+  String get noFramesCaptured => 'No frames could be captured from this video.';
+
+  @override
+  String uploadingMediaPercent(int percent) {
+    return 'Uploading media files ($percent%)';
+  }
+
+  @override
+  String uploadFailedFor(String label, String code) {
+    return 'Upload failed for $label ($code)';
+  }
+
+  @override
+  String get videoCouldNotBeProcessed => 'The video could not be processed.';
+
+  @override
+  String get videoNotFound => 'The selected video could not be found.';
+
+  @override
+  String get fileNotVideo => 'This file could not be read as a video.';
+
+  @override
+  String get noVideoTrack => 'The selected file has no video track.';
+
+  @override
+  String get videoDurationUnknown =>
+      'The duration of this video could not be determined.';
+
+  @override
+  String get videoDimensionsUnknown =>
+      'The dimensions of this video could not be determined.';
+
+  @override
+  String get stageReadingVideo => 'Reading video';
+
+  @override
+  String get stageCompressingVideo => 'Compressing video';
+
+  @override
+  String get stageCapturingFrames => 'Capturing frames';
+
+  @override
+  String get stageExtractingAudio => 'Extracting audio';
+
+  @override
+  String get stageFinishingUp => 'Finishing up';
+
+  @override
+  String get stageReady => 'Ready';
 }

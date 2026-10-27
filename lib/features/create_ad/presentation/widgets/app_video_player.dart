@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:video_player/video_player.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// A fully functional video player widget.
 ///
@@ -486,7 +487,7 @@ class _ErrorPlaceholder extends StatelessWidget {
             Icon(Icons.error_outline, color: AppColors.redColor, size: 32.sp),
             SizedBox(height: 8.sp),
             Text(
-              'Could not load video',
+              context.l10n.couldNotLoadVideo,
               style: AppTextStyles.cardText.copyWith(
                 color: AppColors.whiteColor,
               ),

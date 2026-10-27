@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cell_it/features/create_ad/data/models/category_field_l10n.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:cell_it/core/di/injection_container.dart';
@@ -9,6 +10,7 @@ import 'package:cell_it/features/create_ad/presentation/pages/ad_preview_screen.
 import 'package:cell_it/features/create_ad/presentation/widgets/city_search_bottom_sheet.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/create_ad_barrel.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/discard_ad_dialog.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ReviewDetailsScreen extends StatefulWidget {
   final BuybackAnalyzeResponseModel data;
@@ -147,8 +149,8 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
     if (_localThumbnailPath == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: const Text(
-            'Please add a thumbnail',
+          content: Text(
+            context.l10n.pleaseAddThumbnail,
             style: TextStyle(color: Colors.white),
           ),
           backgroundColor: AppColors.redColor,
@@ -252,9 +254,13 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
     if (_brand.isNotEmpty) {
       list.add(
         ReviewDetailRow(
-          label: 'Brand',
+          label: context.l10n.fieldBrand,
           value: _brand,
-          onEdit: () => _editField('Brand', _brand, (val) => _brand = val),
+          onEdit: () => _editField(
+            context.l10n.fieldBrand,
+            _brand,
+            (val) => _brand = val,
+          ),
           onDelete: () => setState(() => _brand = ''),
         ),
       );
@@ -263,9 +269,13 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
     if (_model.isNotEmpty) {
       list.add(
         ReviewDetailRow(
-          label: 'Model',
+          label: context.l10n.fieldModel,
           value: _model,
-          onEdit: () => _editField('Model', _model, (val) => _model = val),
+          onEdit: () => _editField(
+            context.l10n.fieldModel,
+            _model,
+            (val) => _model = val,
+          ),
           onDelete: () => setState(() => _model = ''),
         ),
       );
@@ -274,10 +284,13 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
     if (_storage.isNotEmpty) {
       list.add(
         ReviewDetailRow(
-          label: 'Storage',
+          label: context.l10n.fieldStorage,
           value: _storage,
-          onEdit: () =>
-              _editField('Storage', _storage, (val) => _storage = val),
+          onEdit: () => _editField(
+            context.l10n.fieldStorage,
+            _storage,
+            (val) => _storage = val,
+          ),
           onDelete: () => setState(() => _storage = ''),
         ),
       );
@@ -286,10 +299,10 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
     if (_screenCondition.isNotEmpty) {
       list.add(
         ReviewDetailRow(
-          label: 'Screen Condition',
+          label: context.l10n.fieldScreenCondition,
           value: _screenCondition,
           onEdit: () => _editField(
-            'Screen Condition',
+            context.l10n.fieldScreenCondition,
             _screenCondition,
             (val) => _screenCondition = val,
           ),
@@ -301,10 +314,10 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
     if (_bodyCondition.isNotEmpty) {
       list.add(
         ReviewDetailRow(
-          label: 'Body Condition',
+          label: context.l10n.fieldBodyCondition,
           value: _bodyCondition,
           onEdit: () => _editField(
-            'Body Condition',
+            context.l10n.fieldBodyCondition,
             _bodyCondition,
             (val) => _bodyCondition = val,
           ),
@@ -318,16 +331,22 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
       list.add(
         ReviewDetailRow(
           key: ValueKey(field.label),
-          label: field.label,
-          value: field.value.isNotEmpty ? field.value : 'Not Detected',
-          onEdit: () => _editField(field.label, field.value, (val) {
-            setState(() {
-              _additionalFields[i] = AnalyzeVideoAdditionalField(
-                label: field.label,
-                value: val,
-              );
-            });
-          }),
+          label: CategoryFieldL10n.name(context.l10n, field.label),
+          value: field.value.isNotEmpty
+              ? field.value
+              : context.l10n.notDetected,
+          onEdit: () => _editField(
+            CategoryFieldL10n.name(context.l10n, field.label),
+            field.value,
+            (val) {
+              setState(() {
+                _additionalFields[i] = AnalyzeVideoAdditionalField(
+                  label: field.label,
+                  value: val,
+                );
+              });
+            },
+          ),
           onDelete: () => setState(() => _additionalFields.removeAt(i)),
         ),
       );
@@ -381,16 +400,31 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
             description: _description,
             location: _location,
             detailsList: detailsList,
-            onEditTitle: () =>
-                _editField('Title', _title, (val) => _title = val),
-            onEditPrice: () =>
-                _editField('Price', _suggestedPrice, (val) => _suggestedPrice = val),
-            onEditCondition: () =>
-                _editField('Condition', _condition, (val) => _condition = val),
-            onEditCategory: () =>
-                _editField('Category', _category, (val) => _category = val),
-            onEditDescription: () =>
-                _editField('Description', _description, (val) => _description = val),
+            onEditTitle: () => _editField(
+              context.l10n.fieldTitle,
+              _title,
+              (val) => _title = val,
+            ),
+            onEditPrice: () => _editField(
+              context.l10n.fieldPrice,
+              _suggestedPrice,
+              (val) => _suggestedPrice = val,
+            ),
+            onEditCondition: () => _editField(
+              context.l10n.fieldCondition,
+              _condition,
+              (val) => _condition = val,
+            ),
+            onEditCategory: () => _editField(
+              context.l10n.fieldCategory,
+              _category,
+              (val) => _category = val,
+            ),
+            onEditDescription: () => _editField(
+              context.l10n.description,
+              _description,
+              (val) => _description = val,
+            ),
             onEditLocation: _onEditLocation,
             onAddNewDetailField: _addNewDetailField,
             onPreviewListing: _onPreviewListing,
@@ -410,16 +444,31 @@ class _ReviewDetailsScreenState extends State<ReviewDetailsScreen> {
           description: _description,
           location: _location,
           detailsList: detailsList,
-          onEditTitle: () =>
-              _editField('Title', _title, (val) => _title = val),
-          onEditPrice: () =>
-              _editField('Price', _suggestedPrice, (val) => _suggestedPrice = val),
-          onEditCondition: () =>
-              _editField('Condition', _condition, (val) => _condition = val),
-          onEditCategory: () =>
-              _editField('Category', _category, (val) => _category = val),
-          onEditDescription: () =>
-              _editField('Description', _description, (val) => _description = val),
+          onEditTitle: () => _editField(
+            context.l10n.fieldTitle,
+            _title,
+            (val) => _title = val,
+          ),
+          onEditPrice: () => _editField(
+            context.l10n.fieldPrice,
+            _suggestedPrice,
+            (val) => _suggestedPrice = val,
+          ),
+          onEditCondition: () => _editField(
+            context.l10n.fieldCondition,
+            _condition,
+            (val) => _condition = val,
+          ),
+          onEditCategory: () => _editField(
+            context.l10n.fieldCategory,
+            _category,
+            (val) => _category = val,
+          ),
+          onEditDescription: () => _editField(
+            context.l10n.description,
+            _description,
+            (val) => _description = val,
+          ),
           onEditLocation: _onEditLocation,
           onAddNewDetailField: _addNewDetailField,
           onPreviewListing: _onPreviewListing,

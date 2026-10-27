@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 // ─────────────────────────────────────────────────────────────────────────────
 /// Data model for a promote package.
@@ -88,7 +89,9 @@ class PromotePackageCard extends StatelessWidget {
                     height: isTablet ? 42.sp : 40.sp,
                     decoration: BoxDecoration(
                       color: data.imageContainerColor,
-                      borderRadius: BorderRadius.circular(isTablet ? 10.r : 8.r),
+                      borderRadius: BorderRadius.circular(
+                        isTablet ? 10.r : 8.r,
+                      ),
                     ),
                     child: Center(
                       child: Image.asset(
@@ -144,7 +147,7 @@ class PromotePackageCard extends StatelessWidget {
 
                   // ── Boost button ──────────────────────────────────────────
                   _BoostButton(
-                    label: 'Boost for ${data.price}',
+                    label: context.l10n.boostFor(data.price),
                     backgroundColor: data.buttonColor,
                     textColor: data.buttonTextColor,
                     isOutlined: data.isOutlinedButton,
@@ -174,7 +177,7 @@ class PromotePackageCard extends StatelessWidget {
                   ),
                 ),
                 child: Text(
-                  'MOST POPULAR',
+                  context.l10n.mostPopular,
                   style: AppTextStyles.bodyMedium15.copyWith(
                     fontSize: isTablet ? 10.sp : 10.sp,
                     fontWeight: FontWeight.w700,

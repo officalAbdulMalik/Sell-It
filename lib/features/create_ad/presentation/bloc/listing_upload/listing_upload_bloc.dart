@@ -4,6 +4,7 @@ import 'package:cell_it/core/services/media/models/media_pipeline_result.dart';
 import 'package:cell_it/features/create_ad/data/repository/listing_upload_repository.dart';
 import 'listing_upload_event.dart';
 import 'listing_upload_state.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ListingUploadBloc extends Bloc<ListingUploadEvent, ListingUploadState> {
   final ListingUploadRepository _repository;
@@ -38,7 +39,7 @@ class ListingUploadBloc extends Bloc<ListingUploadEvent, ListingUploadState> {
       emit(
         ListingUploadInProgress(
           percent: 20,
-          status: 'Uploading audio & frames',
+          status: AppLocale.tr.uploadingAudioFrames,
           media: event.media,
           signResponse: sign,
         ),
@@ -69,9 +70,7 @@ class ListingUploadBloc extends Bloc<ListingUploadEvent, ListingUploadState> {
     } catch (e) {
       debugPrint('=== LISTING_UPLOAD_BLOC_EXCEPTION === $e');
       if (!isClosed) {
-        emit(
-          ListingUploadFailure(message: e.toString(), media: event.media),
-        );
+        emit(ListingUploadFailure(message: e.toString(), media: event.media));
       }
     }
   }
@@ -80,7 +79,12 @@ class ListingUploadBloc extends Bloc<ListingUploadEvent, ListingUploadState> {
     ListingUploadCompleted event,
     Emitter<ListingUploadState> emit,
   ) {
-    emit(ListingUploadSuccess(signResponse: event.signResponse, media: event.media));
+    emit(
+      ListingUploadSuccess(
+        signResponse: event.signResponse,
+        media: event.media,
+      ),
+    );
   }
 
   void _onProgressUpdated(

@@ -12,6 +12,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/price_formatter.dart';
 
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AdRecommendedSection extends StatelessWidget {
   final String adId;
@@ -31,7 +32,7 @@ class AdRecommendedSection extends StatelessWidget {
             padding: EdgeInsets.all(16.sp),
             alignment: Alignment.center,
             child: Text(
-              'Error: ${state.message}',
+              context.l10n.errorWithMessage(state.message),
               style: AppTextStyles.descriptions.copyWith(
                 color: AppColors.errorTextColor,
                 fontSize: isTablet ? 14.sp : null,
@@ -45,7 +46,7 @@ class AdRecommendedSection extends StatelessWidget {
               child: Padding(
                 padding: EdgeInsets.all(16.sp),
                 child: Text(
-                  'No recommended ads',
+                  context.l10n.noRecommendedAds,
                   style: AppTextStyles.descriptions.copyWith(
                     color: AppColors.cardLightTextColor,
                     fontSize: isTablet ? 14.sp : 14.sp,
@@ -61,7 +62,7 @@ class AdRecommendedSection extends StatelessWidget {
               sellerId: ad.user.id,
               title: ad.aiAnalysis.suggestedTitle.isNotEmpty
                   ? ad.aiAnalysis.suggestedTitle
-                  : 'No Title',
+                  : context.l10n.noTitle,
               price: formatPrice(ad.aiAnalysis.estimatedMarketPrice),
               location: ad.location,
               address: ad.address,
@@ -80,7 +81,7 @@ class AdRecommendedSection extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Recommended for you',
+                context.l10n.recommendedForYou,
                 style: AppTextStyles.labelText.copyWith(
                   fontSize: isTablet ? 16.sp : 14.sp,
                   fontWeight: FontWeight.w700,

@@ -5,6 +5,7 @@ import 'package:bloc/bloc.dart';
 import 'package:cell_it/features/profile/data/repository/profile_repository.dart';
 import 'profile_event.dart';
 import 'profile_state.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
   final ProfileRepository _profileRepository;
@@ -42,7 +43,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         await SharedPref.instance.saveUser(jsonEncode(response.data!.toJson()));
         emit(ProfileLoaded(response.data!));
       } else if (state is! ProfileLoaded) {
-        emit(ProfileError('Failed to load profile data'));
+        emit(ProfileError(AppLocale.tr.failedToLoadProfile));
       }
     } catch (e) {
       if (state is! ProfileLoaded) {
@@ -80,13 +81,17 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         event.newPassword,
       );
       if (response['success'] == true) {
-        emit(ProfileChangePasswordSuccess(
-          response['message'] ?? 'Password changed successfully',
-        ));
+        emit(
+          ProfileChangePasswordSuccess(
+            response['message'] ?? 'Password changed successfully',
+          ),
+        );
       } else {
-        emit(ProfileChangePasswordError(
-          response['message'] ?? 'Failed to change password',
-        ));
+        emit(
+          ProfileChangePasswordError(
+            response['message'] ?? 'Failed to change password',
+          ),
+        );
       }
     } catch (e) {
       emit(ProfileChangePasswordError(e.toString()));
@@ -103,9 +108,11 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
       if (response['success'] == true) {
         emit(ProfileDeleteAccountSuccess());
       } else {
-        emit(ProfileDeleteAccountError(
-          response['message'] ?? 'Failed to delete account',
-        ));
+        emit(
+          ProfileDeleteAccountError(
+            response['message'] ?? 'Failed to delete account',
+          ),
+        );
       }
     } catch (e) {
       emit(ProfileDeleteAccountError(e.toString()));

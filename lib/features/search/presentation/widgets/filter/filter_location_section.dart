@@ -5,6 +5,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/search/presentation/widgets/filter/filter_section_title.dart';
 import 'package:cell_it/features/search/presentation/widgets/filter/filter_segmented_control.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FilterLocationSection extends StatelessWidget {
   final String selectedDistance;
@@ -23,7 +24,7 @@ class FilterLocationSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FilterSectionTitle('LOCATION'),
+        FilterSectionTitle(context.l10n.locationSection),
         SizedBox(height: 10.sp),
         Row(
           children: [

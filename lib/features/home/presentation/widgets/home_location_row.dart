@@ -10,6 +10,7 @@ import 'package:cell_it/features/home/presentation/bloc/home_feed_bloc.dart';
 import 'package:cell_it/features/home/presentation/bloc/home_feed_state.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class HomeLocationRow extends StatefulWidget {
   const HomeLocationRow({super.key});
@@ -79,7 +80,7 @@ class _HomeLocationRowState extends State<HomeLocationRow> {
           SizedBox(width: 4.sp),
           Flexible(
             child: Text(
-              _location,
+              LocationService.displayName(context.l10n, _location),
               style: AppTextStyles.buttonText.copyWith(
                 fontSize: isTablet ? 13.sp : 12.sp,
                 fontWeight: FontWeight.w600,

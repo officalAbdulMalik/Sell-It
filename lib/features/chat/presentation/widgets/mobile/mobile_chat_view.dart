@@ -6,6 +6,7 @@ import 'package:cell_it/features/chat/presentation/bloc/inbox_bloc/inbox_bloc.da
 import 'package:cell_it/features/chat/presentation/widgets/chat_header.dart';
 import 'package:cell_it/features/chat/presentation/widgets/chat_tab_bar.dart';
 import 'package:cell_it/features/chat/presentation/widgets/inbox_list_view.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MobileChatView extends StatelessWidget {
   final int selectedTabIndex;
@@ -19,7 +20,8 @@ class MobileChatView extends StatelessWidget {
     String sellerName,
     String? roomId,
     String? otherUserId,
-  ) onChatSelected;
+  )
+  onChatSelected;
 
   const MobileChatView({
     super.key,
@@ -52,7 +54,7 @@ class MobileChatView extends StatelessWidget {
             child: CustomSearchTextField(
               imagePath: AppImages.searchIcon,
               searchController: searchController,
-              hintText: 'Search Conversations',
+              hintText: context.l10n.searchConversations,
             ),
           ),
           SizedBox(height: 10.sp),

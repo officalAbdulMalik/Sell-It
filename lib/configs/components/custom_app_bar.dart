@@ -39,6 +39,7 @@ class CustomAppBar extends StatelessWidget implements PreferredSizeWidget {
           padding: EdgeInsets.only(left: isTablet ? 12.sp : 16.sp),
           child: Image.asset(
             AppImages.arrowleft,
+            matchTextDirection: true,
             width: isTablet ? 24.sp : 24.sp,
             height: isTablet ? 24.sp : 24.sp,
           ),

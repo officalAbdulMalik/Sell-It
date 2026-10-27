@@ -1,6 +1,7 @@
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FeedSkeleton extends StatelessWidget {
   const FeedSkeleton({super.key});
@@ -10,9 +11,9 @@ class FeedSkeleton extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const _SkeletonSection(label: 'Recently Viewed'),
+        _SkeletonSection(label: context.l10n.recentlyViewed),
         SizedBox(height: 20.sp),
-        const _SkeletonSection(label: 'Popular Products'),
+        _SkeletonSection(label: context.l10n.popularProducts),
       ],
     );
   }

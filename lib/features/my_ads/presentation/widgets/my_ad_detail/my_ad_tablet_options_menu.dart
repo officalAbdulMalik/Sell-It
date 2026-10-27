@@ -4,6 +4,7 @@ import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MyAdTabletOptionsMenu {
   static Future<void> show({
@@ -16,8 +17,7 @@ class MyAdTabletOptionsMenu {
     required VoidCallback onMarkSold,
     required VoidCallback onDelete,
   }) async {
-    final RenderBox? renderBox =
-        buttonContext.findRenderObject() as RenderBox?;
+    final RenderBox? renderBox = buttonContext.findRenderObject() as RenderBox?;
     if (renderBox == null) return;
 
     final overlayState = Overlay.maybeOf(context);
@@ -52,19 +52,29 @@ class MyAdTabletOptionsMenu {
       position: position,
       items: [
         _buildPopupOption(context, 'edit', 'Edit Ad', AppImages.editAd),
-        _buildPopupOption(context, 'promote', 'Promote Ad', AppImages.promoteAd),
+        _buildPopupOption(
+          context,
+          'promote',
+          context.l10n.promoteAd,
+          AppImages.promoteAd,
+        ),
         _buildPopupOption(context, 'pause', 'Pause Ad', AppImages.pauseAd),
         _buildPopupOption(
           context,
           'reactivate',
-          'Reactivate Ad',
+          context.l10n.reactivateAd,
           AppImages.reactive,
         ),
-        _buildPopupOption(context, 'sold', 'Mark as Sold', AppImages.markasSold),
+        _buildPopupOption(
+          context,
+          'sold',
+          context.l10n.markAsSold,
+          AppImages.markasSold,
+        ),
         _buildPopupOption(
           context,
           'delete',
-          'Delete Ad',
+          context.l10n.deleteAd,
           AppImages.deleteIcon,
           isDestructive: true,
         ),

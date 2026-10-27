@@ -10,6 +10,8 @@ import 'package:cell_it/features/my_ads/data/models/my_ad_model.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
 import 'package:cell_it/features/my_ads/presentation/widgets/my_ad_detail/stat_data.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/features/my_ads/presentation/utils/my_ads_l10n.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AnalyticsTab extends StatelessWidget {
   final MyAdModel ad;
@@ -41,42 +43,42 @@ class AnalyticsTab extends StatelessWidget {
         StatData(
           imagePath: AppImages.view,
           value: a.totalViews.toString(),
-          label: 'Total Views',
+          label: context.l10n.totalViews,
           change: formatChange(a.viewsChange),
           isPositive: isPos(a.viewsChange),
         ),
         StatData(
           imagePath: AppImages.click,
           value: a.clickCount.toString(),
-          label: 'Total Clicks',
+          label: context.l10n.totalClicks,
           change: formatChange(a.clicksChange),
           isPositive: isPos(a.clicksChange),
         ),
         StatData(
           imagePath: AppImages.saves,
           value: a.totalSaves.toString(),
-          label: 'Total Saves',
+          label: context.l10n.totalSaves,
           change: formatChange(a.savesChange),
           isPositive: isPos(a.savesChange),
         ),
         StatData(
           imagePath: AppImages.chats,
           value: a.chatCount.toString(),
-          label: 'Total Chats',
+          label: context.l10n.totalChats,
           change: formatChange(a.chatsChange),
           isPositive: isPos(a.chatsChange),
         ),
         StatData(
           imagePath: AppImages.leads,
           value: a.totalLeads.toString(),
-          label: 'Total Leads',
+          label: context.l10n.totalLeads,
           change: formatChange(a.leadsChange),
           isPositive: isPos(a.leadsChange),
         ),
         StatData(
           imagePath: AppImages.rate,
           value: a.conversionRate,
-          label: 'Conv. Rate',
+          label: context.l10n.convRate,
           change: formatChange(a.convRateChange),
           isPositive: isPos(a.convRateChange),
         ),
@@ -132,7 +134,7 @@ class AnalyticsTab extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'View this week',
+                  context.l10n.viewThisWeek,
                   style: AppTextStyles.title2.copyWith(
                     fontWeight: FontWeight.w700,
                     fontSize: isTablet ? 16.sp : 16.sp,
@@ -187,10 +189,10 @@ class AnalyticCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final isTablet = Responsive.isTablet(context);
     final isNegative = data.change.startsWith('-') && data.change != '-';
-    final changeColor =
-        isNegative ? AppColors.redColor1 : AppColors.liveColor;
-    final changeBg =
-        isNegative ? AppColors.bannerColor1 : AppColors.reactoveColor;
+    final changeColor = isNegative ? AppColors.redColor1 : AppColors.liveColor;
+    final changeBg = isNegative
+        ? AppColors.bannerColor1
+        : AppColors.reactoveColor;
 
     return Container(
       decoration: BoxDecoration(
@@ -292,18 +294,7 @@ class _WeeklyChartState extends State<WeeklyChart> {
     }
   }
 
-  String _formatDay(String raw) {
-    final lower = raw.trim().toLowerCase();
-    if (lower == 'mon' || lower == 'monday') return 'Mon';
-    if (lower == 'tue' || lower == 'tues' || lower == 'tuesday') return 'Tues';
-    if (lower == 'wed' || lower == 'web' || lower == 'wednesday') return 'Web';
-    if (lower == 'thu' || lower == 'thurs' || lower == 'thursday')
-      return 'Thurs';
-    if (lower == 'fri' || lower == 'friday') return 'Fri';
-    if (lower == 'sat' || lower == 'saturday') return 'Sat';
-    if (lower == 'sun' || lower == 'sunday') return 'Sun';
-    return raw;
-  }
+  String _formatDay(String raw) => MyAdsL10n.weekday(context.l10n, raw);
 
   @override
   Widget build(BuildContext context) {

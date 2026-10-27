@@ -2,6 +2,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ChatHeader extends StatelessWidget {
   const ChatHeader({super.key});
@@ -20,9 +21,12 @@ class ChatHeader extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Chats', style: AppTextStyles.title.copyWith(fontSize: 20.sp)),
+          Text(
+            context.l10n.chatsTitle,
+            style: AppTextStyles.title.copyWith(fontSize: 20.sp),
+          ),
           // SizedBox(height: 4),
-          Text('Good afternoon 👋', style: AppTextStyles.descriptions),
+          Text(context.l10n.goodAfternoon, style: AppTextStyles.descriptions),
         ],
       ),
     );

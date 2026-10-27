@@ -17,6 +17,7 @@ import 'package:latlong2/latlong.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ChatMessageData {
   final String text;
@@ -152,9 +153,7 @@ class ChatMessageWidget extends StatelessWidget {
                   horizontal: isTablet ? 14.sp : 14.sp,
                   vertical: isTablet ? 10.sp : 10.sp,
                 ),
-          constraints: BoxConstraints(
-            maxWidth: isTablet ? 340.sp : 260.sp,
-          ),
+          constraints: BoxConstraints(maxWidth: isTablet ? 340.sp : 260.sp),
           decoration: BoxDecoration(
             color: message.isImage
                 ? Colors.transparent
@@ -306,7 +305,7 @@ class ChatMessageWidget extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          isMe ? 'Your Offer' : 'Offer Received',
+          isMe ? AppLocale.tr.yourOffer : AppLocale.tr.offerReceived,
           style: AppTextStyles.title2.copyWith(
             color: isMe ? AppColors.whiteColor : AppColors.stepperTextColor,
             fontSize: 11.sp,
@@ -322,7 +321,7 @@ class ChatMessageWidget extends StatelessWidget {
         ),
         SizedBox(height: 2.sp),
         Text(
-          'Listed at ${message.originalPrice ?? 'Asking Price'}${message.percentage != null && message.percentage!.isNotEmpty ? ' · ${message.percentage} of asking' : ''}',
+          '${AppLocale.tr.listedAt(message.originalPrice ?? AppLocale.tr.askingPrice)}${message.percentage != null && message.percentage!.isNotEmpty ? AppLocale.tr.ofAsking(message.percentage!) : ''}',
           style: AppTextStyles.bodyMedium19.copyWith(
             color: isMe
                 ? AppColors.whiteColor.withValues(alpha: 0.9)
@@ -357,7 +356,7 @@ class ChatMessageWidget extends StatelessWidget {
         } else {
           if (context.mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Could not launch Maps.')),
+              SnackBar(content: Text(context.l10n.couldNotLaunchMapsShort)),
             );
           }
         }
@@ -494,13 +493,14 @@ class MessageOptionsBottomSheet extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   child: Image.asset(
                     AppImages.arrowleft,
+                    matchTextDirection: true,
                     height: isLandscape ? 18.sp : 24.sp,
                     width: isLandscape ? 18.sp : 24.sp,
                   ),
                 ),
                 SizedBox(width: 16.sp),
                 Text(
-                  'Options',
+                  context.l10n.options,
                   style: AppTextStyles.headerText.copyWith(
                     fontSize: isLandscape ? 14.sp : 18.sp,
                   ),
@@ -513,7 +513,7 @@ class MessageOptionsBottomSheet extends StatelessWidget {
             _buildOptionItem(
               context: context,
               imagePath: AppImages.delete,
-              label: 'Delete Message',
+              label: context.l10n.deleteMessage,
               color: AppColors.redColor,
               isLandscape: isLandscape,
               onTap: () {
@@ -521,8 +521,8 @@ class MessageOptionsBottomSheet extends StatelessWidget {
                 showDialog(
                   context: context,
                   builder: (context) => ActionConfirmationDialog(
-                    title: 'Delete Message',
-                    subtitle: 'Are you sure you want to delete this\nMessage?',
+                    title: context.l10n.deleteMessage,
+                    subtitle: context.l10n.deleteMessageConfirm,
                     isDestructive: true,
                     onYes: () {
                       onDeleteMessage?.call();
@@ -535,7 +535,7 @@ class MessageOptionsBottomSheet extends StatelessWidget {
             _buildOptionItem(
               context: context,
               imagePath: AppImages.delete,
-              label: 'Delete Chat',
+              label: context.l10n.deleteChat,
               color: AppColors.redColor,
               isLandscape: isLandscape,
               onTap: () {
@@ -543,8 +543,8 @@ class MessageOptionsBottomSheet extends StatelessWidget {
                 showDialog(
                   context: context,
                   builder: (context) => ActionConfirmationDialog(
-                    title: 'Delete Chat',
-                    subtitle: 'Are you sure you want to delete this\nChat?',
+                    title: context.l10n.deleteChat,
+                    subtitle: context.l10n.deleteChatConfirm,
                     isDestructive: true,
                     onYes: () {
                       onDeleteChat?.call();
@@ -556,7 +556,7 @@ class MessageOptionsBottomSheet extends StatelessWidget {
           _buildOptionItem(
             context: context,
             imagePath: AppImages.reportuser,
-            label: 'Report User',
+            label: context.l10n.reportUser,
             color: AppColors.blackTextColor,
             isLandscape: isLandscape,
             onTap: () {
@@ -576,7 +576,7 @@ class MessageOptionsBottomSheet extends StatelessWidget {
           _buildOptionItem(
             context: context,
             imagePath: AppImages.blockuser,
-            label: 'Block User',
+            label: context.l10n.blockUser,
             color: AppColors.blackTextColor,
             isLandscape: isLandscape,
             onTap: () {
@@ -584,8 +584,8 @@ class MessageOptionsBottomSheet extends StatelessWidget {
               showDialog(
                 context: context,
                 builder: (context) => ActionConfirmationDialog(
-                  title: 'Block User',
-                  subtitle: 'Are you sure you want to block this\nUser?',
+                  title: context.l10n.blockUser,
+                  subtitle: context.l10n.blockUserConfirm,
                   isDestructive: true,
                   onYes: () {
                     if (otherUserId.isNotEmpty) {
@@ -660,6 +660,17 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
     'Other',
   ];
 
+  // Shown in place of [_options], which stay English for the API.
+  List<String> _optionLabels(BuildContext context) => [
+    context.l10n.reportInappropriatePicture,
+    context.l10n.reportThreatening,
+    context.l10n.reportInsulting,
+    context.l10n.reportSpam,
+    context.l10n.reportFraud,
+    context.l10n.reportPossibleScam,
+    context.l10n.reportOther,
+  ];
+
   @override
   void dispose() {
     _commentController.dispose();
@@ -672,14 +683,14 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
       listener: (context, reportState) {
         if (reportState.status == ReportStatus.success) {
           Navigator.pop(context);
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Report submitted successfully.')),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(context.l10n.reportSubmitted)));
         } else if (reportState.status == ReportStatus.failure) {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                reportState.errorMessage ?? 'Failed to submit report.',
+                reportState.errorMessage ?? context.l10n.failedToSubmitReport,
               ),
             ),
           );
@@ -721,7 +732,10 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('Report this Ad', style: AppTextStyles.headerText),
+                    Text(
+                      context.l10n.reportThisAd,
+                      style: AppTextStyles.headerText,
+                    ),
                     GestureDetector(
                       onTap: () => Navigator.pop(context),
                       behavior: HitTestBehavior.opaque,
@@ -753,7 +767,7 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Message',
+                        context.l10n.messageLabel,
                         style: AppTextStyles.bodyMedium17.copyWith(
                           color: AppColors.blackTextColor,
                           fontWeight: FontWeight.w500,
@@ -781,7 +795,7 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                             fontWeight: FontWeight.w400,
                           ),
                           decoration: InputDecoration(
-                            hintText: 'Please describe your issue in detail...',
+                            hintText: context.l10n.issueDetailHint,
                             hintStyle: AppTextStyles.bodyMedium17.copyWith(
                               color: AppColors.cardLightTextColor.withValues(
                                 alpha: 0.6,
@@ -857,7 +871,7 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                                 SizedBox(width: 11.sp),
                                 Expanded(
                                   child: Text(
-                                    _options[index],
+                                    _optionLabels(context)[index],
                                     style: AppTextStyles.bodyMedium19.copyWith(
                                       color: AppColors.blackTextColor,
                                     ),
@@ -912,7 +926,7 @@ class ReportUserBottomSheetState extends State<ReportUserBottomSheet> {
                             ),
                           )
                         : Text(
-                            'Submit Report',
+                            context.l10n.submitReport,
                             style: AppTextStyles.buttonText.copyWith(
                               color: AppColors.whiteColor,
                               fontSize: 15.sp,
@@ -938,10 +952,10 @@ class _LocationBottomSheet extends StatefulWidget {
 
 class _LocationBottomSheetState extends State<_LocationBottomSheet> {
   int _selectedOptionIndex = 0;
-  final List<String> _options = [
-    'Open in Maps',
-    'Open in Google Maps',
-    'Cancel',
+  List<String> get _options => [
+    context.l10n.openInMaps,
+    context.l10n.openInGoogleMaps,
+    context.l10n.cancel,
   ];
 
   @override
@@ -985,7 +999,7 @@ class _LocationBottomSheetState extends State<_LocationBottomSheet> {
                 ),
                 SizedBox(width: 16.sp),
                 Text(
-                  'Location',
+                  context.l10n.location,
                   style: AppTextStyles.headerText.copyWith(
                     fontSize: 20.sp,
                     fontWeight: FontWeight.w600,
@@ -1084,7 +1098,7 @@ class _LocationBottomSheetState extends State<_LocationBottomSheet> {
                 ),
                 alignment: Alignment.center,
                 child: Text(
-                  'Continue',
+                  context.l10n.continueButton,
                   style: AppTextStyles.buttonText.copyWith(
                     color: AppColors.whiteColor,
                     fontSize: 16.sp,

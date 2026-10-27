@@ -12,6 +12,7 @@ import 'package:cell_it/features/home/presentation/widgets/custom_search_text_fi
 import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class LocationsBottomSheet extends StatefulWidget {
   const LocationsBottomSheet({super.key});
@@ -48,10 +49,12 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
       setState(() {
         _recent = (jsonDecode(raw) as List)
             .whereType<Map>()
-            .map((e) => {
-                  'city': e['city']?.toString() ?? '',
-                  'subtitle': e['subtitle']?.toString() ?? '',
-                })
+            .map(
+              (e) => {
+                'city': e['city']?.toString() ?? '',
+                'subtitle': e['subtitle']?.toString() ?? '',
+              },
+            )
             .where((e) => e['city']!.isNotEmpty)
             .toList();
       });
@@ -84,12 +87,12 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
         _buildCurrentLocationTile(),
         SizedBox(height: 13.sp),
         if (_recent.isNotEmpty) ...[
-          _buildSectionHeader('RECENT'),
+          _buildSectionHeader(context.l10n.recent),
           for (final r in _recent)
             _buildRecentLocationTile(r['city']!, r['subtitle']!),
           SizedBox(height: 13.sp),
         ],
-        _buildSectionHeader('POPULAR CITIES'),
+        _buildSectionHeader(context.l10n.popularCities),
         _buildPopularCitiesGrid(),
         SizedBox(height: bottomPadding),
       ],
@@ -215,7 +218,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                       child: CustomSearchTextField(
                         imagePath: AppImages.searchIcon,
                         searchController: _searchController,
-                        hintText: 'Search City',
+                        hintText: context.l10n.searchCity,
                         fillColor: AppColors.bgColor,
                         onChanged: _onSearchChanged,
                         onSubmitted: (value) => _selectCity(value),
@@ -257,7 +260,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                   child: CustomSearchTextField(
                     imagePath: AppImages.searchIcon,
                     searchController: _searchController,
-                    hintText: 'Search City',
+                    hintText: context.l10n.searchCity,
                     fillColor: AppColors.bgColor,
                     onChanged: _onSearchChanged,
                     onSubmitted: (value) => _selectCity(value),
@@ -307,13 +310,14 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                       )
                     : Image.asset(
                         AppImages.arrowleft,
+                        matchTextDirection: true,
                         height: 24.sp,
                         width: 24.sp,
                       ),
               ),
               SizedBox(width: 16.sp),
               Text(
-                'Locations',
+                context.l10n.locations,
                 style: AppTextStyles.labelText1.copyWith(
                   fontSize: isTablet ? 17.sp : null,
                   fontWeight: FontWeight.w700,
@@ -325,7 +329,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                   Navigator.pop(context, 'All Locations');
                 },
                 child: Text(
-                  'Reset All',
+                  context.l10n.resetAll,
                   style: AppTextStyles.labelText1.copyWith(
                     color: AppColors.primaryColor,
                     fontSize: isTablet ? 14.sp : 14.sp,
@@ -386,14 +390,19 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Use my current location',
+                      context.l10n.useMyCurrentLocation,
                       style: AppTextStyles.buttonText3.copyWith(
                         color: AppColors.blackTextColor,
                       ),
                     ),
                     SizedBox(height: 4.sp),
                     Text(
-                      'Detected: $_currentLocation',
+                      context.l10n.detectedLocation(
+                        LocationService.displayName(
+                          context.l10n,
+                          _currentLocation,
+                        ),
+                      ),
                       style: AppTextStyles.bodyMedium20.copyWith(
                         fontSize: 11.sp,
                         color: AppColors.cardLightTextColor,
@@ -581,7 +590,7 @@ class _LocationsBottomSheetState extends State<LocationsBottomSheet> {
     if (_searchResults.isEmpty) {
       return Center(
         child: Text(
-          'No places found',
+          context.l10n.noPlacesFound,
           style: AppTextStyles.bodyMedium20.copyWith(
             color: AppColors.cardLightTextColor,
           ),

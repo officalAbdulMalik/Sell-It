@@ -5,6 +5,7 @@ import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_event.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FeedAdBloc extends Bloc<FeedAdEvent, FeedAdState> {
   final _api = NetworkApiServices();
@@ -33,7 +34,7 @@ class FeedAdBloc extends Bloc<FeedAdEvent, FeedAdState> {
         final sellerData = data['seller'] ?? adData['seller'];
         final seller = sellerData != null
             ? FeedAdSeller.fromJson(sellerData as Map<String, dynamic>)
-            : const FeedAdSeller(sellerId: '', name: 'Unknown', email: '');
+            : FeedAdSeller(sellerId: '', name: AppLocale.tr.unknown, email: '');
         emit(FeedAdLoaded(ad: ad, seller: seller));
       } else {
         emit(FeedAdError(json['message']?.toString() ?? 'Failed to load ad'));

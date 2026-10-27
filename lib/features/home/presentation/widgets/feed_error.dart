@@ -2,6 +2,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FeedError extends StatelessWidget {
   final String message;
@@ -23,7 +24,7 @@ class FeedError extends StatelessWidget {
             ),
             SizedBox(height: 12.sp),
             Text(
-              'Could not load feed',
+              context.l10n.couldNotLoadFeed,
               style: AppTextStyles.title2.copyWith(
                 color: AppColors.titleTextColor,
               ),
@@ -47,7 +48,7 @@ class FeedError extends StatelessWidget {
                 ),
               ),
               child: Text(
-                'Retry',
+                context.l10n.retry,
                 style: AppTextStyles.descriptions2.copyWith(
                   color: AppColors.whiteColor,
                   fontWeight: FontWeight.w600,

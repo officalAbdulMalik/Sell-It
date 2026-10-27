@@ -10,6 +10,7 @@ import 'package:cell_it/features/search/presentation/pages/search_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cell_it/core/di/injection_container.dart' as di;
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class DeepLinkService {
   // Singleton instance
@@ -42,7 +43,9 @@ class DeepLinkService {
     try {
       final initialUri = await _appLinks.getInitialLink();
       if (initialUri != null) {
-        log('DeepLinkService: Received initial uri: $initialUri (isAppReady: $isAppReady)');
+        log(
+          'DeepLinkService: Received initial uri: $initialUri (isAppReady: $isAppReady)',
+        );
         if (!isAppReady) {
           pendingUri = initialUri;
         } else {
@@ -59,7 +62,9 @@ class DeepLinkService {
     _linkSubscription = _appLinks.uriLinkStream.listen(
       (Uri? uri) {
         if (uri != null) {
-          log('DeepLinkService: Received incoming uri: $uri (isAppReady: $isAppReady)');
+          log(
+            'DeepLinkService: Received incoming uri: $uri (isAppReady: $isAppReady)',
+          );
           if (!isAppReady) {
             // App is still on splash screen. Queue URI for MainNavigationScreen.
             pendingUri = uri;
@@ -94,7 +99,9 @@ class DeepLinkService {
 
     final context = _navigatorKey?.currentContext;
     if (context == null) {
-      log('DeepLinkService: Navigator context is null. Storing pendingUri: $uri');
+      log(
+        'DeepLinkService: Navigator context is null. Storing pendingUri: $uri',
+      );
       pendingUri = uri;
       return;
     }
@@ -103,7 +110,6 @@ class DeepLinkService {
   }
 
   void _processUriWithContext(Uri uri, BuildContext context) {
-
     // For custom schemes (cellit://ad/123), the host is 'ad' and path is '/123'
     // For App Links (https://cellit.com/ad/123), the host is 'cellit.com' and path is '/ad/123'
 
@@ -185,7 +191,9 @@ class DeepLinkService {
         default:
           log('DeepLinkService: Unsupported deep link action: $action');
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Unsupported deep link action: $action')),
+            SnackBar(
+              content: Text(context.l10n.unsupportedDeepLink('$action')),
+            ),
           );
       }
     } catch (e) {

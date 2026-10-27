@@ -8,6 +8,7 @@ import 'package:cell_it/core/utils/app_bottom_sheet.dart';
 import 'package:cell_it/core/utils/auth_gate.dart';
 
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class SafetyTipsCard extends StatelessWidget {
   final String reportedUserId;
@@ -33,10 +34,14 @@ class SafetyTipsCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              Image.asset(AppImages.safetyTips, height: isTablet ? 16.sp : 10.sp, width: isTablet ? 16.sp : 10.sp),
+              Image.asset(
+                AppImages.safetyTips,
+                height: isTablet ? 16.sp : 10.sp,
+                width: isTablet ? 16.sp : 10.sp,
+              ),
               SizedBox(width: 6.sp),
               Text(
-                'SAFETY TIPS',
+                context.l10n.safetyTipsTitle,
                 style: AppTextStyles.cardText2.copyWith(
                   fontSize: isTablet ? 12.sp : 9.sp,
                   color: AppColors.TabColor,
@@ -45,13 +50,13 @@ class SafetyTipsCard extends StatelessWidget {
             ],
           ),
           SizedBox(height: isTablet ? 8.sp : 4.sp),
-          _buildTip('Meet in a safe, public place to inspect.', isTablet),
+          _buildTip(context.l10n.safetyTip1, isTablet),
           SizedBox(height: isTablet ? 6.sp : 4.sp),
-          _buildTip('Never go alone to meet a buyer / seller.', isTablet),
+          _buildTip(context.l10n.safetyTip2, isTablet),
           SizedBox(height: isTablet ? 6.sp : 4.sp),
-          _buildTip('Never pay without seeing the item first.', isTablet),
+          _buildTip(context.l10n.safetyTip3, isTablet),
           SizedBox(height: isTablet ? 6.sp : 4.sp),
-          _buildTip('Avoid wire transfers — use secure payment.', isTablet),
+          _buildTip(context.l10n.safetyTip4, isTablet),
           if (showReportAd) ...[
             SizedBox(height: isTablet ? 14.sp : 10.sp),
             GestureDetector(
@@ -81,10 +86,14 @@ class SafetyTipsCard extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Image.asset(AppImages.infos, height: isTablet ? 14.sp : 10.sp, width: isTablet ? 14.sp : 10.sp),
+                    Image.asset(
+                      AppImages.infos,
+                      height: isTablet ? 14.sp : 10.sp,
+                      width: isTablet ? 14.sp : 10.sp,
+                    ),
                     SizedBox(width: 6.sp),
                     Text(
-                      'Report Ad',
+                      context.l10n.reportAd,
                       style: TextStyle(
                         fontFamily: 'PlusJakartaSans',
                         fontSize: isTablet ? 13.sp : 10.sp,

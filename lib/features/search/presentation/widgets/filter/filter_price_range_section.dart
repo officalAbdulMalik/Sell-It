@@ -4,6 +4,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/search/presentation/widgets/filter/custom_range_slider_shapes.dart';
 import 'package:cell_it/features/search/presentation/widgets/filter/filter_section_title.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FilterPriceRangeSection extends StatelessWidget {
   final RangeValues priceRange;
@@ -32,7 +33,7 @@ class FilterPriceRangeSection extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const FilterSectionTitle('PRICE RANGE'),
+        FilterSectionTitle(context.l10n.priceRangeSection),
         SizedBox(height: 10.sp),
         Row(
           children: [
@@ -49,7 +50,7 @@ class FilterPriceRangeSection extends StatelessWidget {
                 child: Row(
                   children: [
                     Text(
-                      'Min - Rs',
+                      context.l10n.minRs,
                       style: AppTextStyles.bodyMedium18.copyWith(
                         fontSize: 14.sp,
                         color: AppColors.recentColor,
@@ -96,8 +97,8 @@ class FilterPriceRangeSection extends StatelessWidget {
                   children: [
                     Text(
                       maxPriceController.text.isNotEmpty
-                          ? 'Max - Rs'
-                          : 'Max - ',
+                          ? context.l10n.maxRs
+                          : context.l10n.maxDash,
                       style: AppTextStyles.bodyMedium18.copyWith(
                         fontSize: 14.sp,
                         color: AppColors.recentColor,
@@ -113,7 +114,7 @@ class FilterPriceRangeSection extends StatelessWidget {
                           color: AppColors.recentColor,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Any',
+                          hintText: context.l10n.filterAny,
                           hintStyle: AppTextStyles.bodyMedium18.copyWith(
                             fontSize: 14.sp,
                             color: AppColors.recentColor.withValues(alpha: 0.6),
@@ -139,9 +140,7 @@ class FilterPriceRangeSection extends StatelessWidget {
             thumbColor: AppColors.whiteColor,
             overlayColor: const Color(0xFF4C6FFF).withValues(alpha: 0.15),
             trackHeight: 4.sp,
-            rangeTrackShape: CustomRangeSliderTrackShape(
-              thumbRadius: 12.r,
-            ),
+            rangeTrackShape: CustomRangeSliderTrackShape(thumbRadius: 12.r),
             rangeThumbShape: CustomRangeSliderThumbShape(
               enabledThumbRadius: 12.r,
             ),

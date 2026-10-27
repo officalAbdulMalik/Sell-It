@@ -11,6 +11,7 @@ import 'package:cell_it/features/profile/presentation/widgets/increase_ad_limit/
 import 'package:cell_it/features/profile/presentation/widgets/increase_ad_limit/checklist_section.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class IncreaseAdLimitScreen extends StatelessWidget {
   const IncreaseAdLimitScreen({super.key});
@@ -20,7 +21,7 @@ class IncreaseAdLimitScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: AppColors.whiteColor,
       appBar: CustomAppBar(
-        title: "Increase Ad Limit",
+        title: context.l10n.increaseAdLimit,
         titleStyle: AppTextStyles.headerTextstyle,
       ),
       body: SafeArea(
@@ -59,7 +60,7 @@ class IncreaseAdLimitScreen extends StatelessWidget {
         ),
         child: SafeArea(
           child: ButtonComponent(
-            text: 'Buy 10 More Ads - Rs 1000',
+            text: context.l10n.buyMoreAdsPrice,
             backgroundColor: AppColors.stepperTextColor,
             textColor: Colors.white,
             showIconLeft: false,

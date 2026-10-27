@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// Modal dialog for editing a single field value.
 class EditFieldDialog extends StatefulWidget {
@@ -50,12 +51,12 @@ class _EditFieldDialogState extends State<EditFieldDialog> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Edit ${widget.title}',
+                context.l10n.editFieldTitle(widget.title),
                 style: AppTextStyles.title4.copyWith(fontSize: 12.sp),
               ),
               SizedBox(height: 16.sp),
               Text(
-                'Value',
+                context.l10n.valueLabel,
                 style: AppTextStyles.buttonText1.copyWith(
                   fontSize: 12.sp,
                   color: AppColors.blackTextColor,
@@ -64,11 +65,11 @@ class _EditFieldDialogState extends State<EditFieldDialog> {
               SizedBox(height: 5.sp),
               CustomTextField(
                 controller: _valueController,
-                hintText: 'Enter value',
+                hintText: context.l10n.enterValue,
                 maxLines: widget.title.toLowerCase() == 'description' ? 4 : 1,
                 validator: (val) {
                   if (val == null || val.trim().isEmpty) {
-                    return 'Please enter value';
+                    return context.l10n.enterValuePlease;
                   }
                   return null;
                 },
@@ -89,7 +90,7 @@ class _EditFieldDialogState extends State<EditFieldDialog> {
                           ),
                         ),
                         child: Text(
-                          'Cancel',
+                          context.l10n.cancel,
                           style: TextStyle(
                             fontFamily: 'Plus Jakarta Sans',
                             fontWeight: FontWeight.w600,
@@ -120,7 +121,7 @@ class _EditFieldDialogState extends State<EditFieldDialog> {
                           elevation: 0,
                         ),
                         child: Text(
-                          'Save',
+                          context.l10n.saveButton,
                           style: TextStyle(
                             fontFamily: 'Plus Jakarta Sans',
                             fontWeight: FontWeight.w600,

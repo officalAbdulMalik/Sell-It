@@ -10,6 +10,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletManageAccountCard extends StatefulWidget {
   final VoidCallback? onBack;
@@ -35,8 +36,8 @@ class _TabletManageAccountCardState extends State<TabletManageAccountCard> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TabletRightHeader(
-          title: 'Manage Account',
-          subtitle: 'Take action on account security and privacy',
+          title: context.l10n.manageAccount,
+          subtitle: context.l10n.takeActionSecurity,
           onBack: widget.onBack,
         ),
         SizedBox(height: 24.sp),
@@ -50,7 +51,7 @@ class _TabletManageAccountCardState extends State<TabletManageAccountCard> {
             children: [
               ListTile(
                 title: Text(
-                  'Show phone number in ads',
+                  context.l10n.showPhoneInAds,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 14.sp,
@@ -59,7 +60,7 @@ class _TabletManageAccountCardState extends State<TabletManageAccountCard> {
                   ),
                 ),
                 subtitle: Text(
-                  'Hide or show your phone number in ads',
+                  context.l10n.showPhoneInAdsSubtitle,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 12.sp,
@@ -79,7 +80,7 @@ class _TabletManageAccountCardState extends State<TabletManageAccountCard> {
               const Divider(height: 1, color: AppColors.borderOutlineColor),
               ListTile(
                 title: Text(
-                  'Change Password',
+                  context.l10n.changePasswordTitle,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 14.sp,
@@ -88,21 +89,23 @@ class _TabletManageAccountCardState extends State<TabletManageAccountCard> {
                   ),
                 ),
                 subtitle: Text(
-                  'Change your account password',
+                  context.l10n.changeAccountPassword,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 12.sp,
                     color: const Color(0xFF64748B),
                   ),
                 ),
-                trailing:
-                    const Icon(Icons.chevron_right, color: Color(0xFF64748B)),
+                trailing: const Icon(
+                  Icons.chevron_right,
+                  color: Color(0xFF64748B),
+                ),
                 onTap: widget.onNavigateToChangePassword,
               ),
               const Divider(height: 1, color: AppColors.borderOutlineColor),
               ListTile(
                 title: Text(
-                  'Delete Account',
+                  context.l10n.deleteAccount,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 14.sp,
@@ -111,34 +114,36 @@ class _TabletManageAccountCardState extends State<TabletManageAccountCard> {
                   ),
                 ),
                 subtitle: Text(
-                  'Delete your account permanently',
+                  context.l10n.deleteAccountPermanently,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 12.sp,
                     color: const Color(0xFF64748B),
                   ),
                 ),
-                trailing:
-                    const Icon(Icons.chevron_right, color: Color(0xFF64748B)),
+                trailing: const Icon(
+                  Icons.chevron_right,
+                  color: Color(0xFF64748B),
+                ),
                 onTap: () {
                   showDialog(
                     context: context,
                     builder: (dialogContext) {
                       return DeleteConfirmationCustomDialog(
-                        title: 'Delete Account',
-                        subtitle:
-                            'Are you sure you want to delete your account?\nThis action cannot be undone.',
+                        title: context.l10n.deleteAccount,
+                        subtitle: context.l10n.deleteAccountUndone,
                         onYes: () async {
-                          final nav =
-                              Navigator.of(context, rootNavigator: true);
-                          context
-                              .read<ProfileBloc>()
-                              .add(DeleteAccountEvent());
+                          final nav = Navigator.of(
+                            context,
+                            rootNavigator: true,
+                          );
+                          context.read<ProfileBloc>().add(DeleteAccountEvent());
                           await TokenManager.instance.clearToken();
                           await SharedPref.instance.clearAuth();
                           nav.pushAndRemoveUntil(
                             MaterialPageRoute(
-                                builder: (context) => const LoginScreen()),
+                              builder: (context) => const LoginScreen(),
+                            ),
                             (route) => false,
                           );
                         },

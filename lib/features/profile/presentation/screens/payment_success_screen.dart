@@ -4,6 +4,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/configs/components/button_component.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class PaymentSuccessScreen extends StatelessWidget {
   const PaymentSuccessScreen({super.key});
@@ -74,7 +75,7 @@ class PaymentSuccessScreen extends StatelessWidget {
               ),
               SizedBox(height: 16.sp),
               Text(
-                'Ad limit increased!',
+                context.l10n.adLimitIncreased,
                 style: AppTextStyles.profileTitle.copyWith(
                   fontSize: 20.sp,
                   fontWeight: FontWeight.w700,
@@ -83,7 +84,7 @@ class PaymentSuccessScreen extends StatelessWidget {
               ),
               SizedBox(height: 8.sp),
               Text(
-                'Your payment was successful and 10 ads have been added to your account.',
+                context.l10n.adLimitIncreasedBody,
                 style: AppTextStyles.profileSubtitle.copyWith(
                   fontSize: 14.sp,
                   color: AppColors.subtitleTextColor,
@@ -93,7 +94,7 @@ class PaymentSuccessScreen extends StatelessWidget {
               ),
               SizedBox(height: 30.sp),
               ButtonComponent(
-                text: 'Create Ad',
+                text: context.l10n.createAd,
                 backgroundColor: AppColors.stepperTextColor,
                 textColor: Colors.white,
                 showIconLeft: false,
@@ -108,7 +109,7 @@ class PaymentSuccessScreen extends StatelessWidget {
               ),
               SizedBox(height: 12.sp),
               ButtonComponent(
-                text: 'Home',
+                text: context.l10n.home,
                 backgroundColor: const Color(0xFFDBEAFE),
                 textColor: AppColors.stepperTextColor,
                 showIconLeft: false,

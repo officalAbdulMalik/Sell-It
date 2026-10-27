@@ -5,6 +5,7 @@ import 'package:cell_it/features/my_ads/data/models/my_ads_response_model.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 // ── Overview stat data model ───────────────────────────────────────────────
 class StatData {
@@ -23,46 +24,46 @@ class StatData {
   });
 }
 
-const List<StatData> overviewStats = [
+final List<StatData> overviewStats = [
   StatData(
     imagePath: AppImages.view,
     value: '0',
-    label: 'Total Views',
+    label: AppLocale.tr.totalViews,
     change: '0%',
     isPositive: true,
   ),
   StatData(
     imagePath: AppImages.click,
     value: '0',
-    label: 'Total Clicks',
+    label: AppLocale.tr.totalClicks,
     change: '0%',
     isPositive: true,
   ),
   StatData(
     imagePath: AppImages.saves,
     value: '0',
-    label: 'Total Saves',
+    label: AppLocale.tr.totalSaves,
     change: '0%',
     isPositive: true,
   ),
   StatData(
     imagePath: AppImages.chats,
     value: '0',
-    label: 'Total Chats',
+    label: AppLocale.tr.totalChats,
     change: '0%',
     isPositive: true,
   ),
   StatData(
     imagePath: AppImages.leads,
     value: '0',
-    label: 'Total Leads',
+    label: AppLocale.tr.totalLeads,
     change: '0%',
     isPositive: true,
   ),
   StatData(
     imagePath: AppImages.rate,
     value: '0%',
-    label: 'Conv. Rate',
+    label: AppLocale.tr.convRate,
     change: '0%',
     isPositive: true,
   ),
@@ -90,56 +91,54 @@ class MyAdsOverviewSection extends StatelessWidget {
             StatData(
               imagePath: AppImages.view,
               value: _formatNumber(overview?.totalViews ?? 0),
-              label: 'Total Views',
+              label: context.l10n.totalViews,
               change: '0%',
               isPositive: true,
             ),
             StatData(
               imagePath: AppImages.click,
               value: _formatNumber(overview?.totalClicks ?? 0),
-              label: 'Total Clicks',
+              label: context.l10n.totalClicks,
               change: '0%',
               isPositive: true,
             ),
             StatData(
               imagePath: AppImages.saves,
               value: _formatNumber(overview?.totalSaves ?? 0),
-              label: 'Total Saves',
+              label: context.l10n.totalSaves,
               change: '0%',
               isPositive: true,
             ),
             StatData(
               imagePath: AppImages.chats,
               value: _formatNumber(overview?.totalChats ?? 0),
-              label: 'Total Chats',
+              label: context.l10n.totalChats,
               change: '0%',
               isPositive: true,
             ),
             StatData(
               imagePath: AppImages.leads,
               value: _formatNumber(overview?.totalLeads ?? 0),
-              label: 'Total Leads',
+              label: context.l10n.totalLeads,
               change: '0%',
               isPositive: true,
             ),
             StatData(
               imagePath: AppImages.rate,
               value: overview?.conversionRate ?? '0%',
-              label: 'Conv. Rate',
+              label: context.l10n.convRate,
               change: '0%',
               isPositive: true,
             ),
           ];
 
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: isTablet ? 0 : 16.sp,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: isTablet ? 0 : 16.sp),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Overview',
+            context.l10n.overview,
             style: AppTextStyles.title2.copyWith(
               color: AppColors.blackTextColor,
               fontSize: isTablet ? 16.sp : 16.sp,

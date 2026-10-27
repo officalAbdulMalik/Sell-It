@@ -5,6 +5,7 @@ import 'package:cell_it/features/create_ad/presentation/widgets/cards/review_fie
 import 'package:cell_it/features/create_ad/presentation/widgets/cards/review_thumbnail_card.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_step_app_bar.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/review_bottom_button.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MobileReviewDetailsView extends StatelessWidget {
   final String? localThumbnailPath;
@@ -63,7 +64,7 @@ class MobileReviewDetailsView extends StatelessWidget {
       child: Scaffold(
         backgroundColor: AppColors.bgColor,
         appBar: CustomStepAppBar(
-          title: 'Review Details',
+          title: context.l10n.reviewDetails,
           currentStep: 3,
           totalSteps: 4,
           onBackPressed: onBackPressed,
@@ -102,7 +103,7 @@ class MobileReviewDetailsView extends StatelessWidget {
               ),
             ),
             ReviewBottomButton(
-              label: 'Preview Listing',
+              label: context.l10n.previewListing,
               onPressed: onPreviewListing,
             ),
           ],

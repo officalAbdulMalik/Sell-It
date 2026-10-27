@@ -3,6 +3,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/configs/components/button_component.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class PaymentFailedScreen extends StatelessWidget {
   const PaymentFailedScreen({super.key});
@@ -59,7 +60,7 @@ class PaymentFailedScreen extends StatelessWidget {
                         ),
                         SizedBox(height: 16.sp),
                         Text(
-                          'Payment failed',
+                          context.l10n.paymentFailed,
                           style: AppTextStyles.profileTitle.copyWith(
                             fontSize: 20.sp,
                             fontWeight: FontWeight.w700,
@@ -68,7 +69,7 @@ class PaymentFailedScreen extends StatelessWidget {
                         ),
                         SizedBox(height: 8.sp),
                         Text(
-                          'We couldn\'t process your payment. No charge was made — please try again or use a different method.',
+                          context.l10n.paymentFailedBody,
                           style: AppTextStyles.profileSubtitle.copyWith(
                             fontSize: 14.sp,
                             color: AppColors.subtitleTextColor,
@@ -90,7 +91,7 @@ class PaymentFailedScreen extends StatelessWidget {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
                               Text(
-                                'Error code',
+                                context.l10n.errorCode,
                                 style: AppTextStyles.profileSubtitle.copyWith(
                                   fontSize: 12.sp,
                                   color: AppColors.subtitleTextColor,
@@ -111,7 +112,7 @@ class PaymentFailedScreen extends StatelessWidget {
                     ),
                   ),
                   ButtonComponent(
-                    text: 'Retry Payment',
+                    text: context.l10n.retryPayment,
                     backgroundColor: AppColors.stepperTextColor,
                     textColor: Colors.white,
                     showIconLeft: false,
@@ -122,7 +123,7 @@ class PaymentFailedScreen extends StatelessWidget {
                   ),
                   SizedBox(height: 12.sp),
                   ButtonComponent(
-                    text: 'Contact Support',
+                    text: context.l10n.contactSupport,
                     backgroundColor: const Color(0xFFDBEAFE),
                     textColor: AppColors.stepperTextColor,
                     showIconLeft: false,

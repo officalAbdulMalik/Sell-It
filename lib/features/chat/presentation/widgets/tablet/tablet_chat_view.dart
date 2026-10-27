@@ -12,6 +12,7 @@ import 'package:cell_it/features/home/presentation/widgets/custom_search_text_fi
 import 'package:cell_it/features/home/presentation/widgets/home_top_bar.dart';
 import 'package:cell_it/features/home/presentation/widgets/tablet_navigation_bar.dart';
 import 'package:cell_it/features/search/presentation/pages/search_screen.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletChatView extends StatelessWidget {
   final ValueChanged<int> onNavigateTab;
@@ -31,13 +32,15 @@ class TabletChatView extends StatelessWidget {
     String sellerName,
     String? roomId,
     String? otherUserId,
-  ) onChatSelected;
+  )
+  onChatSelected;
   final void Function(
     String adId,
     String sellerName,
     String? roomId,
     String? otherUserId,
-  ) onAutoSelectFirst;
+  )
+  onAutoSelectFirst;
 
   const TabletChatView({
     super.key,
@@ -61,9 +64,7 @@ class TabletChatView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        HomeTopBar(
-          onAvatarTap: () => onNavigateTab(4),
-        ),
+        HomeTopBar(onAvatarTap: () => onNavigateTab(4)),
         Expanded(
           child: Padding(
             padding: EdgeInsets.fromLTRB(16.sp, 16.sp, 16.sp, 10.sp),
@@ -72,7 +73,7 @@ class TabletChatView extends StatelessWidget {
                 CustomSearchTextField(
                   imagePath: AppImages.searchIcon,
                   searchController: tabletGlobalSearchController,
-                  hintText: 'Search for products',
+                  hintText: context.l10n.searchForProducts,
                   readOnly: true,
                   onTap: () {
                     Navigator.of(context).push(
@@ -112,7 +113,7 @@ class TabletChatView extends StatelessWidget {
                             CustomSearchTextField(
                               imagePath: AppImages.searchIcon,
                               searchController: searchController,
-                              hintText: 'Search Conversations',
+                              hintText: context.l10n.searchConversations,
                             ),
                             SizedBox(height: 8.sp),
                             ChatTabBar(
@@ -145,9 +146,7 @@ class TabletChatView extends StatelessWidget {
                             : ClipRRect(
                                 borderRadius: BorderRadius.circular(20.r),
                                 child: ConversationScreen(
-                                  key: ValueKey(
-                                    selectedRoomId ?? selectedAdId,
-                                  ),
+                                  key: ValueKey(selectedRoomId ?? selectedAdId),
                                   adId: selectedAdId!,
                                   sellerName: selectedSellerName ?? '',
                                   roomId: selectedRoomId,

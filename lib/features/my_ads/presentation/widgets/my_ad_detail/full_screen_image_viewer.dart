@@ -44,7 +44,12 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
         leading: GestureDetector(
           onTap: () => Navigator.pop(context),
           child: Center(
-            child: Image.asset(AppImages.arrowleft, width: 24.sp, height: 24.sp),
+            child: Image.asset(
+              AppImages.arrowleft,
+              matchTextDirection: true,
+              width: 24.sp,
+              height: 24.sp,
+            ),
           ),
         ),
         title: Text(

@@ -25,6 +25,7 @@ import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_event.dart';
 import 'package:cell_it/features/chat/presentation/bloc/create_room_bloc/create_room_state.dart';
 import 'package:cell_it/features/chat/presentation/pages/conversation_screen.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class PublicProfileScreen extends StatefulWidget {
   const PublicProfileScreen({super.key});
@@ -93,9 +94,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                         offset: const Offset(0, 6),
                       ),
                     ],
-                    border: Border.all(
-                      color: const Color(0xFFF1F5F9),
-                    ),
+                    border: Border.all(color: const Color(0xFFF1F5F9)),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -106,9 +105,8 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                           _removeOptionsOverlay();
                           showDialog(
                             context: context,
-                            builder: (context) => ReportUserCustomDialog(
-                              userId: userId ?? '',
-                            ),
+                            builder: (context) =>
+                                ReportUserCustomDialog(userId: userId ?? ''),
                           );
                         },
                         borderRadius: BorderRadius.circular(8.r),
@@ -132,7 +130,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                               ),
                               SizedBox(width: 12.sp),
                               Text(
-                                'Report User',
+                                context.l10n.reportUser,
                                 style: TextStyle(
                                   fontFamily: 'PlusJakartaSans',
                                   fontSize: 14.sp,
@@ -179,7 +177,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                               ),
                               SizedBox(width: 12.sp),
                               Text(
-                                'Block User',
+                                context.l10n.blockUser,
                                 style: TextStyle(
                                   fontFamily: 'PlusJakartaSans',
                                   fontSize: 14.sp,
@@ -256,10 +254,11 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
       listener: (context, state) {
         if (state is CreateRoomSuccess) {
           final publicState = context.read<PublicProfileBloc>().state;
-          String sellerName = 'Seller';
+          String sellerName = context.l10n.seller;
           String? otherUserId;
           if (publicState is PublicProfileLoaded) {
-            sellerName = publicState.profileData.profile?.name ?? 'Seller';
+            sellerName =
+                publicState.profileData.profile?.name ?? context.l10n.seller;
             otherUserId = publicState.profileData.profile?.id;
           }
           Navigator.of(context, rootNavigator: true).push(
@@ -273,9 +272,9 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
             ),
           );
         } else if (state is CreateRoomFailure) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.message)));
         }
       },
       child: Responsive.isTablet(context)
@@ -309,7 +308,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
               CustomSearchTextField(
                 imagePath: AppImages.searchIcon,
                 searchController: TextEditingController(),
-                hintText: 'Search for products',
+                hintText: context.l10n.searchForProducts,
                 readOnly: true,
                 onTap: () {
                   Navigator.push(
@@ -373,6 +372,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                       padding: EdgeInsets.all(4.sp),
                       child: Image.asset(
                         AppImages.arrowleft,
+                        matchTextDirection: true,
                         width: 24.sp,
                         height: 24.sp,
                       ),
@@ -457,7 +457,8 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   AboutCard(
-                                    about: (profile?.about != null &&
+                                    about:
+                                        (profile?.about != null &&
                                             profile!.about!.isNotEmpty)
                                         ? profile.about!
                                         : 'Selling my personal MacBook Pro 16" with M3 Pro chip — purchased directly from Apple in December 2023. My daily driver for video editing and software development, performing flawlessly.',
@@ -490,8 +491,8 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                                     adId: listings.isNotEmpty
                                         ? listings.first.id
                                         : (soldAds.isNotEmpty
-                                            ? soldAds.first.id
-                                            : null),
+                                              ? soldAds.first.id
+                                              : null),
                                   ),
                                 ],
                               ),
@@ -597,6 +598,7 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
           child: IconButton(
             icon: Image.asset(
               AppImages.arrowleft,
+              matchTextDirection: true,
               width: isLandscape ? 24 : 24.sp,
               height: isLandscape ? 24 : 24.sp,
             ),
@@ -624,7 +626,8 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                     if (state is PublicProfileLoaded) {
                       final profile = state.profileData.profile;
                       final name = profile?.name ?? l10n.unknownUser;
-                      final url = 'https://cell-it-7ba63.web.app/user/${profile?.id ?? ''}';
+                      final url =
+                          'https://cell-it-7ba63.web.app/user/${profile?.id ?? ''}';
                       SharePlus.instance.share(
                         ShareParams(
                           text:
@@ -670,9 +673,8 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                         context: context,
                         isScrollControlled: true,
                         backgroundColor: Colors.transparent,
-                        builder: (context) => ProfileOptionsBottomSheet(
-                          userId: userId ?? '',
-                        ),
+                        builder: (context) =>
+                            ProfileOptionsBottomSheet(userId: userId ?? ''),
                       );
                     },
                     child: Container(
@@ -764,7 +766,8 @@ class _PublicProfileScreenState extends State<PublicProfileScreen> {
                               address: profile?.address ?? '',
                               userId: profile?.id ?? '',
                               listType: 'published',
-                              totalPages: data.publishedListings?.totalPages ?? 1,
+                              totalPages:
+                                  data.publishedListings?.totalPages ?? 1,
                             ),
                           ),
                         );
@@ -883,9 +886,9 @@ class _PublicProfileUserActionButtonsState
               label: Text(
                 _showPhone
                     ? (widget.phone?.isNotEmpty == true
-                        ? widget.phone!
-                        : '+92 (000) 000-0000')
-                    : 'Show phone number',
+                          ? widget.phone!
+                          : '+92 (000) 000-0000')
+                    : context.l10n.showPhoneNumber,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 14.sp,
@@ -910,14 +913,16 @@ class _PublicProfileUserActionButtonsState
                             if (widget.adId != null &&
                                 widget.adId!.isNotEmpty) {
                               context.read<CreateRoomBloc>().add(
-                                    CreateRoomRequested(adId: widget.adId!),
-                                  );
+                                CreateRoomRequested(adId: widget.adId!),
+                              );
                             } else {
                               Navigator.of(context, rootNavigator: true).push(
                                 MaterialPageRoute(
                                   builder: (_) => ConversationScreen(
                                     adId: '',
-                                    sellerName: widget.sellerName ?? 'Seller',
+                                    sellerName:
+                                        widget.sellerName ??
+                                        context.l10n.seller,
                                     otherUserId: widget.userId,
                                   ),
                                 ),
@@ -948,7 +953,7 @@ class _PublicProfileUserActionButtonsState
                           color: Colors.white,
                         ),
                   label: Text(
-                    'Chat',
+                    context.l10n.chat,
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 14.sp,
@@ -965,4 +970,3 @@ class _PublicProfileUserActionButtonsState
     );
   }
 }
-

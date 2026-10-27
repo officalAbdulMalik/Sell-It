@@ -44,12 +44,16 @@ class SocialButtonComponent extends StatelessWidget {
               : [
                   Image.asset(image, width: 24.r, height: 24.r),
                   SizedBox(width: 8.sp),
-                  Text(
-                    text,
-                    style: AppTextStyles.buttonText2.copyWith(
-                      fontSize: 15.sp,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.titleTextColor,
+                  Flexible(
+                    child: Text(
+                      text,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.buttonText2.copyWith(
+                        fontSize: 15.sp,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.titleTextColor,
+                      ),
                     ),
                   ),
                 ],

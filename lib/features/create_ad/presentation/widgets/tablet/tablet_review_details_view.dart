@@ -5,6 +5,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/cards/review_field_cards.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/cards/review_thumbnail_card.dart';
 import 'package:cell_it/features/create_ad/presentation/widgets/custom_tablet_step_header.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletReviewDetailsView extends StatelessWidget {
   final String? localThumbnailPath;
@@ -69,7 +70,7 @@ class TabletReviewDetailsView extends StatelessWidget {
               SafeArea(
                 bottom: false,
                 child: CustomTabletStepHeader(
-                  title: 'Review Details',
+                  title: context.l10n.reviewDetails,
                   currentStep: 3,
                   totalSteps: 4,
                   onBackPressed: onBackPressed,
@@ -153,7 +154,7 @@ class TabletReviewDetailsView extends StatelessWidget {
                                     elevation: 0,
                                   ),
                                   child: Text(
-                                    'Preview Listing',
+                                    context.l10n.previewListing,
                                     style: AppTextStyles.buttonText4.copyWith(
                                       color: Colors.white,
                                       fontSize: 16.sp,

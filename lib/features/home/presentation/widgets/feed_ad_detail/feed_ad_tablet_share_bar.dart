@@ -11,16 +11,14 @@ import 'package:cell_it/features/favorites/presentation/bloc/favorite_state.dart
 import 'package:cell_it/features/home/data/models/feed_item_model.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_bloc.dart';
 import 'package:cell_it/features/home/presentation/bloc/feed_ad_state.dart';
+import 'package:cell_it/core/utils/condition_l10n.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FeedAdTabletShareBar extends StatelessWidget {
   final FeedItemModel ad;
   final FeedItemModel? previewItem;
 
-  const FeedAdTabletShareBar({
-    super.key,
-    required this.ad,
-    this.previewItem,
-  });
+  const FeedAdTabletShareBar({super.key, required this.ad, this.previewItem});
 
   @override
   Widget build(BuildContext context) {
@@ -28,12 +26,12 @@ class FeedAdTabletShareBar extends StatelessWidget {
         ? ad.aiAnalysis.detectedCondition
         : 'Used';
     final deepLink = 'cellit://ad/${ad.id}';
-    final shareText =
-        '📱 Check out this listing on Sell It!\n\n'
-        '🔥 Item: ${ad.displayTitle}\n'
-        '💰 Price: ${ad.displayPrice}\n'
-        '✨ Condition: $condition\n\n'
-        'Tap the link to view: $deepLink';
+    final shareText = context.l10n.shareListingShortText(
+      ad.displayTitle,
+      ad.displayPrice,
+      conditionLabel(context.l10n, condition),
+      deepLink,
+    );
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -43,8 +41,8 @@ class FeedAdTabletShareBar extends StatelessWidget {
           onTap: () {
             Clipboard.setData(ClipboardData(text: deepLink));
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(
-                content: Text('Link copied to clipboard!'),
+              SnackBar(
+                content: Text(context.l10n.linkCopied),
                 duration: Duration(seconds: 2),
               ),
             );
@@ -172,7 +170,7 @@ class FeedAdTabletShareBar extends StatelessWidget {
         GestureDetector(
           onTap: () async {
             final uri = Uri.parse(
-              'mailto:?subject=${Uri.encodeComponent('Check out this listing on Sell It: ${ad.displayTitle}')}&body=${Uri.encodeComponent(shareText)}',
+              'mailto:?subject=${Uri.encodeComponent(context.l10n.shareListingEmailSubject(ad.displayTitle))}&body=${Uri.encodeComponent(shareText)}',
             );
             try {
               if (await canLaunchUrl(uri)) {
@@ -239,9 +237,7 @@ class FeedAdTabletShareBar extends StatelessWidget {
               onTap: () {
                 AuthGate.check(context, () {
                   final state = context.read<FeedAdBloc>().state;
-                  final item = (state is FeedAdLoaded)
-                      ? state.ad
-                      : previewItem;
+                  final item = (state is FeedAdLoaded) ? state.ad : previewItem;
                   context.read<FavoriteBloc>().add(
                     ToggleFavorite(ad.id, optimisticItem: item),
                   );

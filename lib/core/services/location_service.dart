@@ -1,10 +1,38 @@
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
 
 class LocationService {
   static const String _locationCacheKey = 'cached_user_location';
   static const String defaultLocation = 'All Locations';
+
+  /// Status values are returned (and cached) in English because callers
+  /// compare against them; this turns one into text for the screen.
+  static String displayName(AppLocalizations l10n, String location) {
+    switch (location) {
+      case defaultLocation:
+        return l10n.allLocations;
+      case 'Location Disabled':
+        return l10n.locationDisabled;
+      case 'Select Location':
+        return l10n.selectLocation;
+      case 'Permission Denied':
+        return l10n.permissionDenied;
+      case 'Permission Denied Forever':
+        return l10n.permissionDeniedForever;
+      case 'Location Not Available':
+        return l10n.locationNotAvailable;
+      case 'Unknown Location':
+        return l10n.unknownLocation;
+      case 'Detecting location...':
+        return l10n.detectingLocation;
+      case 'Fetching location...':
+        return l10n.fetchingLocation;
+      default:
+        return location;
+    }
+  }
 
   /// Resets the cached location back to the default "All Locations".
   static Future<void> resetToDefaultLocation() async {

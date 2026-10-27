@@ -10,14 +10,12 @@ import 'package:cell_it/features/profile/presentation/widgets/tablet/tablet_righ
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletPublicProfileCard extends StatelessWidget {
   final VoidCallback onBackToEdit;
 
-  const TabletPublicProfileCard({
-    super.key,
-    required this.onBackToEdit,
-  });
+  const TabletPublicProfileCard({super.key, required this.onBackToEdit});
 
   @override
   Widget build(BuildContext context) {
@@ -31,8 +29,8 @@ class TabletPublicProfileCard extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TabletRightHeader(
-          title: 'Public Profile',
-          subtitle: 'See how others view your profile',
+          title: context.l10n.publicProfile,
+          subtitle: context.l10n.publicProfileSubtitle,
           onBack: onBackToEdit,
         ),
         SizedBox(height: 18.sp),
@@ -40,16 +38,13 @@ class TabletPublicProfileCard extends StatelessWidget {
         Row(
           children: [
             Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: 16.sp,
-                vertical: 8.sp,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 16.sp, vertical: 8.sp),
               decoration: BoxDecoration(
                 color: AppColors.primaryColor,
                 borderRadius: BorderRadius.circular(8.r),
               ),
               child: Text(
-                'Public Profile',
+                context.l10n.publicProfile,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 13.sp,
@@ -71,7 +66,7 @@ class TabletPublicProfileCard extends StatelessWidget {
                   borderRadius: BorderRadius.circular(8.r),
                 ),
                 child: Text(
-                  'Edit Profile',
+                  context.l10n.editProfile,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 13.sp,
@@ -86,8 +81,9 @@ class TabletPublicProfileCard extends StatelessWidget {
         SizedBox(height: 24.sp),
         if (userId != null)
           BlocProvider(
-            create: (context) => di.sl<PublicProfileBloc>()
-              ..add(FetchPublicProfileEvent(userId!)),
+            create: (context) =>
+                di.sl<PublicProfileBloc>()
+                  ..add(FetchPublicProfileEvent(userId!)),
             child: BlocBuilder<PublicProfileBloc, PublicProfileState>(
               builder: (context, state) {
                 if (state is PublicProfileLoading) {
@@ -120,7 +116,7 @@ class TabletPublicProfileCard extends StatelessWidget {
             ),
           )
         else
-          const Center(child: Text('Profile not available')),
+          Center(child: Text(context.l10n.profileNotAvailable)),
       ],
     );
   }

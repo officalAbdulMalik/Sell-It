@@ -9,6 +9,7 @@ import 'package:cell_it/features/profile/presentation/widgets/tablet/tablet_righ
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletEditAddressCard extends StatefulWidget {
   final AddressModel address;
@@ -38,10 +39,12 @@ class _TabletEditAddressCardState extends State<TabletEditAddressCard> {
     super.initState();
     _addressNameController = TextEditingController(text: widget.address.name);
     _addressPhoneController = TextEditingController(text: widget.address.phone);
-    _addressStreetController =
-        TextEditingController(text: widget.address.streetAddress);
-    _addressCityController =
-        TextEditingController(text: widget.address.cityArea);
+    _addressStreetController = TextEditingController(
+      text: widget.address.streetAddress,
+    );
+    _addressCityController = TextEditingController(
+      text: widget.address.cityArea,
+    );
     _addressIsDefault = widget.address.isDefault;
   }
 
@@ -81,33 +84,33 @@ class _TabletEditAddressCardState extends State<TabletEditAddressCard> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TabletRightHeader(
-          title: 'Edit Address',
-          subtitle: 'Update your address details',
+          title: context.l10n.editAddressTitle,
+          subtitle: context.l10n.updateAddressDetails,
           onBack: widget.onBack,
         ),
         SizedBox(height: 24.sp),
-        const TabletFieldLabel('Name'),
+        TabletFieldLabel(context.l10n.nameLabel),
         CustomTextField(
           controller: _addressNameController,
-          hintText: 'Enter your name (e.g. Home, Office)',
+          hintText: context.l10n.enterNameHomeOffice,
         ),
         SizedBox(height: 16.sp),
-        const TabletFieldLabel('Phone No.'),
+        TabletFieldLabel(context.l10n.phoneNoLabel),
         PhoneField(
           phoneController: _addressPhoneController,
           initialCountryCode: 'PK',
         ),
         SizedBox(height: 16.sp),
-        const TabletFieldLabel('Address'),
+        TabletFieldLabel(context.l10n.addressLabel),
         CustomTextField(
           controller: _addressStreetController,
-          hintText: 'Enter street / building address',
+          hintText: context.l10n.enterStreetAddress,
         ),
         SizedBox(height: 16.sp),
-        const TabletFieldLabel('City / Area'),
+        TabletFieldLabel(context.l10n.cityAreaSpaced),
         CustomTextField(
           controller: _addressCityController,
-          hintText: 'Select city / area',
+          hintText: context.l10n.selectCityAreaSpaced,
           readOnly: true,
           onTap: () {
             CitySearchBottomSheet.show(
@@ -137,7 +140,7 @@ class _TabletEditAddressCardState extends State<TabletEditAddressCard> {
               activeColor: AppColors.primaryColor,
             ),
             Text(
-              'Set as default address',
+              context.l10n.setAsDefaultAddress,
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 13.sp,
@@ -162,7 +165,7 @@ class _TabletEditAddressCardState extends State<TabletEditAddressCard> {
                 elevation: 0,
               ),
               child: Text(
-                'Update Address',
+                context.l10n.updateAddress,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   color: Colors.white,

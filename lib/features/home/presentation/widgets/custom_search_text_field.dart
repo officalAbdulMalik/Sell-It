@@ -4,12 +4,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class CustomSearchTextField extends StatelessWidget {
   final String imagePath;
   final Color fillColor;
   final TextEditingController searchController;
-  final String hintText;
+  final String? hintText;
   final TextStyle? hintStyle;
   final double height;
   final double width;
@@ -26,7 +27,7 @@ class CustomSearchTextField extends StatelessWidget {
     required this.imagePath,
     this.fillColor = AppColors.whiteColor,
     required this.searchController,
-    this.hintText = 'Search for products',
+    this.hintText,
     super.key,
     this.hintStyle,
     this.readOnly = false,
@@ -102,7 +103,7 @@ class CustomSearchTextField extends StatelessWidget {
             horizontal: isTablet ? 16.sp : 16.sp,
             vertical: isTablet ? 12.sp : (isLandscape ? 4.sp : 8.sp),
           ),
-          hintText: hintText,
+          hintText: hintText ?? context.l10n.searchForProducts,
           hintStyle: (hintStyle ?? AppTextStyles.description1).copyWith(
             fontSize: effectiveFontSize,
           ),

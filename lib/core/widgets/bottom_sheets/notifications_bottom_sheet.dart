@@ -11,6 +11,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
+
 class NotificationsBottomSheet extends StatelessWidget {
   const NotificationsBottomSheet({super.key});
 
@@ -46,92 +48,98 @@ class _NotificationsBottomSheetViewState
       child: Column(
         children: [
           _buildHeader(context),
-            Expanded(
-              child: BlocBuilder<NotificationBloc, NotificationState>(
-                builder: (context, state) {
-                  if (state.status == NotificationStatus.loading) {
-                    return _buildShimmerList();
-                  }
+          Expanded(
+            child: BlocBuilder<NotificationBloc, NotificationState>(
+              builder: (context, state) {
+                if (state.status == NotificationStatus.loading) {
+                  return _buildShimmerList();
+                }
 
-                  if (state.notifications.isEmpty) {
-                    return _buildEmptyState();
-                  }
+                if (state.notifications.isEmpty) {
+                  return _buildEmptyState();
+                }
 
-                  return ListView.separated(
-                    padding: EdgeInsets.zero,
-                    itemCount: state.notifications.length,
-                    separatorBuilder: (context, index) {
-                      // Check if date changed between items to show section header
-                      final curr = state.notifications[index];
-                      final next = index + 1 < state.notifications.length
-                          ? state.notifications[index + 1]
-                          : null;
+                return ListView.separated(
+                  padding: EdgeInsets.zero,
+                  itemCount: state.notifications.length,
+                  separatorBuilder: (context, index) {
+                    // Check if date changed between items to show section header
+                    final curr = state.notifications[index];
+                    final next = index + 1 < state.notifications.length
+                        ? state.notifications[index + 1]
+                        : null;
 
-                      bool shouldShowHeader = false;
-                      String headerText = '';
+                    bool shouldShowHeader = false;
+                    String headerText = '';
 
-                      if (next != null) {
-                        if (_isToday(curr.createdAt) &&
-                            !_isToday(next.createdAt) &&
-                            _isYesterday(next.createdAt)) {
-                          shouldShowHeader = true;
-                          headerText = 'YESTERDAY';
-                        } else if (_isYesterday(curr.createdAt) &&
-                            !_isYesterday(next.createdAt)) {
-                          shouldShowHeader = true;
-                          headerText = 'EARLIER';
-                        }
+                    if (next != null) {
+                      if (_isToday(curr.createdAt) &&
+                          !_isToday(next.createdAt) &&
+                          _isYesterday(next.createdAt)) {
+                        shouldShowHeader = true;
+                        headerText = context.l10n.yesterdayHeader;
+                      } else if (_isYesterday(curr.createdAt) &&
+                          !_isYesterday(next.createdAt)) {
+                        shouldShowHeader = true;
+                        headerText = context.l10n.earlierHeader;
                       }
+                    }
 
-                      return Column(
-                        children: [
-                          _buildDivider(),
-                          if (shouldShowHeader) _buildSectionHeader(headerText),
-                        ],
-                      );
-                    },
-                    itemBuilder: (context, index) {
-                      final item = state.notifications[index];
+                    return Column(
+                      children: [
+                        _buildDivider(),
+                        if (shouldShowHeader) _buildSectionHeader(headerText),
+                      ],
+                    );
+                  },
+                  itemBuilder: (context, index) {
+                    final item = state.notifications[index];
 
-                      Widget listItem = _buildNotificationItem(context, item);
+                    Widget listItem = _buildNotificationItem(context, item);
 
-                      // Add TODAY header for the very first item if it's today
-                      if (index == 0) {
-                        if (_isToday(item.createdAt)) {
-                          listItem = Column(
-                            children: [_buildSectionHeader('TODAY'), listItem],
-                          );
-                        } else if (_isYesterday(item.createdAt)) {
-                          listItem = Column(
-                            children: [
-                              _buildSectionHeader('YESTERDAY'),
-                              listItem,
-                            ],
-                          );
-                        } else {
-                          listItem = Column(
-                            children: [
-                              _buildSectionHeader('EARLIER'),
-                              listItem,
-                            ],
-                          );
-                        }
+                    // Add TODAY header for the very first item if it's today
+                    if (index == 0) {
+                      if (_isToday(item.createdAt)) {
+                        listItem = Column(
+                          children: [
+                            _buildSectionHeader(context.l10n.todayHeader),
+                            listItem,
+                          ],
+                        );
+                      } else if (_isYesterday(item.createdAt)) {
+                        listItem = Column(
+                          children: [
+                            _buildSectionHeader(context.l10n.yesterdayHeader),
+                            listItem,
+                          ],
+                        );
+                      } else {
+                        listItem = Column(
+                          children: [
+                            _buildSectionHeader(context.l10n.earlierHeader),
+                            listItem,
+                          ],
+                        );
                       }
+                    }
 
-                      return listItem;
-                    },
-                  );
-                },
-              ),
+                    return listItem;
+                  },
+                );
+              },
             ),
-          ],
-        ),
-      );
+          ),
+        ],
+      ),
+    );
 
     if (isTablet) {
       final screenSize = MediaQuery.of(context).size;
       final double dialogWidth = (screenSize.width * 0.78).clamp(480.0, 750.0);
-      final double dialogHeight = (screenSize.height * 0.84).clamp(580.0, 850.0);
+      final double dialogHeight = (screenSize.height * 0.84).clamp(
+        580.0,
+        850.0,
+      );
 
       return GestureDetector(
         behavior: HitTestBehavior.opaque,
@@ -211,7 +219,7 @@ class _NotificationsBottomSheetViewState
           ),
           SizedBox(height: 16.sp),
           Text(
-            'No notifications yet',
+            context.l10n.noNotificationsYet,
             style: AppTextStyles.title.copyWith(
               fontSize: 22.sp,
               color: AppColors.blackTextColor,
@@ -219,7 +227,7 @@ class _NotificationsBottomSheetViewState
           ),
           SizedBox(height: 8.sp),
           Text(
-            'When you get notifications, they\'ll show up here',
+            context.l10n.notificationsShowUpHere,
             style: AppTextStyles.descriptions.copyWith(
               color: AppColors.cardLightTextColor,
             ),
@@ -313,7 +321,10 @@ class _NotificationsBottomSheetViewState
                 children: [
                   BackIconWidget(),
                   SizedBox(width: 25.sp),
-                  Text('Notifications', style: AppTextStyles.headerText),
+                  Text(
+                    context.l10n.notifications,
+                    style: AppTextStyles.headerText,
+                  ),
                   SizedBox(width: 4.sp),
                   BlocBuilder<NotificationBloc, NotificationState>(
                     builder: (context, state) {
@@ -341,7 +352,10 @@ class _NotificationsBottomSheetViewState
                 onTap: () {
                   context.read<NotificationBloc>().add(MarkAllAsRead());
                 },
-                child: Text('Mark all read', style: AppTextStyles.buttonText4),
+                child: Text(
+                  context.l10n.markAllRead,
+                  style: AppTextStyles.buttonText4,
+                ),
               ),
             ],
           ),
@@ -392,19 +406,22 @@ class _NotificationsBottomSheetViewState
             if (_isNavigating) return;
             _isNavigating = true;
 
-            print('🔔 NOTIFICATION TAPPED type=${item.type} chatId=${item.chatId} senderId=${item.senderId}');
+            print(
+              '🔔 NOTIFICATION TAPPED type=${item.type} chatId=${item.chatId} senderId=${item.senderId}',
+            );
             // Mark as read
             if (item.isUnread) {
               context.read<NotificationBloc>().add(MarkAsRead(item.id));
             }
             // Determine screen from type
-            final isChatNotification = item.type == 'CHAT' || item.type == 'MESSAGE';
+            final isChatNotification =
+                item.type == 'CHAT' || item.type == 'MESSAGE';
             final screen = isChatNotification ? 'ChatScreen' : '';
 
             // Close the bottom sheet first, then navigate
             Navigator.pop(context);
             await NotificationService().handleNotificationNavigation({
-              'type': 'CHAT',          // normalize to CHAT so the router picks it up
+              'type': 'CHAT', // normalize to CHAT so the router picks it up
               'screen': screen,
               'senderId': item.senderId ?? '',
               'chatId': item.chatId ?? '',
@@ -418,96 +435,97 @@ class _NotificationsBottomSheetViewState
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-              Container(
-                width: 48.sp,
-                height: 48.sp,
-                decoration: BoxDecoration(
-                  color: item.iconBgColor,
-                  shape: BoxShape.circle,
-                ),
-                alignment: Alignment.center,
-                child: item.iconType == NotificationIconType.text
-                    ? Text(
-                        item.iconText ?? '',
-                        style: TextStyle(
-                          fontFamily: 'PlusJakartaSans',
-                          fontSize: 13.sp,
-                          fontWeight: FontWeight.w700,
-                          color: item.iconColor,
-                        ),
-                      )
-                    : item.iconType == NotificationIconType.image && item.imagePath != null
-                        ? Image.asset(
-                            item.imagePath!,
+                Container(
+                  width: 48.sp,
+                  height: 48.sp,
+                  decoration: BoxDecoration(
+                    color: item.iconBgColor,
+                    shape: BoxShape.circle,
+                  ),
+                  alignment: Alignment.center,
+                  child: item.iconType == NotificationIconType.text
+                      ? Text(
+                          item.iconText ?? '',
+                          style: TextStyle(
+                            fontFamily: 'PlusJakartaSans',
+                            fontSize: 13.sp,
+                            fontWeight: FontWeight.w700,
                             color: item.iconColor,
-                            width: 22.sp,
-                            height: 22.sp,
-                          )
-                        : Icon(item.iconData, color: item.iconColor, size: 22.sp),
-              ),
-              SizedBox(width: 12.sp),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(height: 4.sp),
-                    Text(
-                      item.title,
-                      style: AppTextStyles.title2.copyWith(
-                        fontSize: 14.sp,
-                        color: AppColors.blackTextColor,
-                        // fontWeight: item.isUnread
-                        //     ? FontWeight.w800
-                        //     : FontWeight.w600,
+                          ),
+                        )
+                      : item.iconType == NotificationIconType.image &&
+                            item.imagePath != null
+                      ? Image.asset(
+                          item.imagePath!,
+                          color: item.iconColor,
+                          width: 22.sp,
+                          height: 22.sp,
+                        )
+                      : Icon(item.iconData, color: item.iconColor, size: 22.sp),
+                ),
+                SizedBox(width: 12.sp),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(height: 4.sp),
+                      Text(
+                        item.title,
+                        style: AppTextStyles.title2.copyWith(
+                          fontSize: 14.sp,
+                          color: AppColors.blackTextColor,
+                          // fontWeight: item.isUnread
+                          //     ? FontWeight.w800
+                          //     : FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 4.sp),
+                      SizedBox(height: 4.sp),
+                      Text(
+                        item.subtitle,
+                        style: AppTextStyles.bodyMedium19.copyWith(
+                          fontSize: 11.7.sp,
+
+                          fontWeight: item.isUnread
+                              ? FontWeight.w600
+                              : FontWeight.w400,
+                        ),
+                        maxLines: 2, // Modified for edge case constraints
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: 12.sp),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    SizedBox(height: 6.sp),
                     Text(
-                      item.subtitle,
+                      _formatTime(item.createdAt),
                       style: AppTextStyles.bodyMedium19.copyWith(
                         fontSize: 11.7.sp,
-
-                        fontWeight: item.isUnread
-                            ? FontWeight.w600
-                            : FontWeight.w400,
+                        color: AppColors.cardLightTextColor,
                       ),
-                      maxLines: 2, // Modified for edge case constraints
-                      overflow: TextOverflow.ellipsis,
                     ),
+                    if (item.isUnread) ...[
+                      SizedBox(height: 8.sp),
+                      Container(
+                        width: 8.sp,
+                        height: 8.sp,
+                        decoration: BoxDecoration(
+                          color: item
+                              .iconColor, // Use dynamic color for unread indicator
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
-              ),
-              SizedBox(width: 12.sp),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  SizedBox(height: 6.sp),
-                  Text(
-                    _formatTime(item.createdAt),
-                    style: AppTextStyles.bodyMedium19.copyWith(
-                      fontSize: 11.7.sp,
-                      color: AppColors.cardLightTextColor,
-                    ),
-                  ),
-                  if (item.isUnread) ...[
-                    SizedBox(height: 8.sp),
-                    Container(
-                      width: 8.sp,
-                      height: 8.sp,
-                      decoration: BoxDecoration(
-                        color: item
-                            .iconColor, // Use dynamic color for unread indicator
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 }

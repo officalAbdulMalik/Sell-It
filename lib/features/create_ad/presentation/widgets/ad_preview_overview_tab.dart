@@ -3,6 +3,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AdPreviewOverviewTab extends StatefulWidget {
   final BuybackAnalyzeResponseModel data;
@@ -21,7 +22,7 @@ class _AdPreviewOverviewTabState extends State<AdPreviewOverviewTab> {
   Widget build(BuildContext context) {
     final description = widget.data.description.isNotEmpty
         ? widget.data.description
-        : 'No description available.';
+        : context.l10n.noDescriptionAvailable;
     final bool isLong = description.length > _charLimit;
 
     return Container(
@@ -34,7 +35,7 @@ class _AdPreviewOverviewTabState extends State<AdPreviewOverviewTab> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Description', style: AppTextStyles.title4),
+          Text(context.l10n.description, style: AppTextStyles.title4),
           SizedBox(height: 12.sp),
           Text(
             _isExpanded || !isLong
@@ -51,7 +52,7 @@ class _AdPreviewOverviewTabState extends State<AdPreviewOverviewTab> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Text(
-                    _isExpanded ? 'Read less' : 'Read more',
+                    _isExpanded ? context.l10n.readLess : context.l10n.readMore,
                     style: AppTextStyles.description1.copyWith(
                       color: AppColors.stepperTextColor,
                       fontWeight: FontWeight.w500,

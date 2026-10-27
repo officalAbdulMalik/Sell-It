@@ -4,6 +4,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class OfferBottomSheet extends StatefulWidget {
   final void Function(
@@ -29,34 +30,35 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
   late List<Map<String, dynamic>> _offers;
 
   @override
-  void initState() {
-    super.initState();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Labels are translated, so build them here rather than in initState.
     _offers = _buildOffers(widget.adPrice);
   }
 
   List<Map<String, dynamic>> _buildOffers(int adPrice) {
     if (adPrice <= 0) {
       return [
-        {'amount': '0', 'percentage': '90%', 'label': 'Best Chance'},
-        {'amount': '0', 'percentage': '85%', 'label': 'Fair Offer'},
-        {'amount': '0', 'percentage': '80%', 'label': 'Low Offer'},
+        {'amount': '0', 'percentage': '90%', 'label': context.l10n.bestChance},
+        {'amount': '0', 'percentage': '85%', 'label': context.l10n.fairOffer},
+        {'amount': '0', 'percentage': '80%', 'label': context.l10n.lowOffer},
       ];
     }
     return [
       {
         'amount': (adPrice * 0.90).round().toString(),
         'percentage': '90%',
-        'label': 'Best Chance',
+        'label': context.l10n.bestChance,
       },
       {
         'amount': (adPrice * 0.85).round().toString(),
         'percentage': '85%',
-        'label': 'Fair Offer',
+        'label': context.l10n.fairOffer,
       },
       {
         'amount': (adPrice * 0.80).round().toString(),
         'percentage': '80%',
-        'label': 'Low Offer',
+        'label': context.l10n.lowOffer,
       },
     ];
   }
@@ -103,13 +105,14 @@ class _OfferBottomSheetState extends State<OfferBottomSheet> {
                     behavior: HitTestBehavior.opaque,
                     child: Image.asset(
                       AppImages.arrowleft,
+                      matchTextDirection: true,
                       height: 24.sp,
                       width: 24.sp,
                     ),
                   ),
                   SizedBox(width: 3.sp),
                 ],
-                Text('Make an Offer', style: AppTextStyles.headerText),
+                Text(context.l10n.makeAnOffer, style: AppTextStyles.headerText),
               ],
             ),
             SizedBox(height: isLandscape ? 10.sp : 18.sp),

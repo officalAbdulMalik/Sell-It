@@ -47,10 +47,7 @@ abstract class BaseApiService {
     Map<String, dynamic> body,
   );
 
-  Future<dynamic> patchApiAuthorized(
-    String url,
-    String token,
-  );
+  Future<dynamic> patchApiAuthorized(String url, String token);
 
   /// DELETE, with Bearer [token] authorization.
   Future<dynamic> deleteApiAuthorized(String url, String token);

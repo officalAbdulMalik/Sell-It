@@ -3,6 +3,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AuthBackAppBar extends StatelessWidget implements PreferredSizeWidget {
   const AuthBackAppBar({super.key});
@@ -26,13 +27,14 @@ class AuthBackAppBar extends StatelessWidget implements PreferredSizeWidget {
           children: [
             Image.asset(
               AppImages.arrowleft,
+              matchTextDirection: true,
               height: 24.sp,
               width: 24.sp,
               fit: BoxFit.contain,
             ),
             SizedBox(width: 10.sp),
             Text(
-              'BACK TO LOGIN',
+              context.l10n.backToLogin,
               style: AppTextStyles.buttonText1.copyWith(
                 fontWeight: FontWeight.w700,
                 fontSize: 12.sp,

@@ -3,6 +3,7 @@ import 'package:cell_it/features/chat_bot/data/repository/chat_bot_repository.da
 import 'package:cell_it/features/chat_bot/presentation/bloc/chat_bot_event.dart';
 import 'package:cell_it/features/chat_bot/presentation/bloc/chat_bot_state.dart';
 import 'package:cell_it/features/chat_bot/data/models/chat_bot_message_model.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ChatBotBloc extends Bloc<ChatBotEvent, ChatBotState> {
   final ChatBotRepository _repository;
@@ -23,7 +24,7 @@ class ChatBotBloc extends Bloc<ChatBotEvent, ChatBotState> {
       final messages = await _repository.fetchChatHistory().timeout(
         const Duration(seconds: 15),
         onTimeout: () {
-          throw Exception('Connection timed out while loading chat history.');
+          throw Exception(AppLocale.tr.chatHistoryTimeout);
         },
       );
       emit(state.copyWith(status: ChatBotStatus.success, messages: messages));
@@ -58,12 +59,14 @@ class ChatBotBloc extends Bloc<ChatBotEvent, ChatBotState> {
     emit(state.copyWith(messages: currentMessages, isSending: true));
 
     try {
-      final reply = await _repository.askQuestion(event.message).timeout(
-        const Duration(seconds: 15),
-        onTimeout: () {
-          throw Exception('The AI is taking too long to respond. Please try again later.');
-        },
-      );
+      final reply = await _repository
+          .askQuestion(event.message)
+          .timeout(
+            const Duration(seconds: 15),
+            onTimeout: () {
+              throw Exception(AppLocale.tr.aiTooSlow);
+            },
+          );
 
       if (reply.isNotEmpty) {
         final botMessage = ChatBotMessageModel(
@@ -83,10 +86,12 @@ class ChatBotBloc extends Bloc<ChatBotEvent, ChatBotState> {
         final botMessage = ChatBotMessageModel(
           id: DateTime.now().toString(),
           role: 'assistant',
-          content: 'I received an empty response. Could you try rephrasing that?',
+          content: AppLocale.tr.aiEmptyResponse,
           createdAt: DateTime.now(),
         );
-        final List<ChatBotMessageModel> updatedMessages = List.from(state.messages);
+        final List<ChatBotMessageModel> updatedMessages = List.from(
+          state.messages,
+        );
         updatedMessages.insert(0, botMessage);
         emit(state.copyWith(messages: updatedMessages, isSending: false));
       }
@@ -99,7 +104,9 @@ class ChatBotBloc extends Bloc<ChatBotEvent, ChatBotState> {
         content: errorMessage,
         createdAt: DateTime.now(),
       );
-      final List<ChatBotMessageModel> updatedMessages = List.from(state.messages);
+      final List<ChatBotMessageModel> updatedMessages = List.from(
+        state.messages,
+      );
       updatedMessages.insert(0, botMessage);
 
       emit(state.copyWith(messages: updatedMessages, isSending: false));

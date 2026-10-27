@@ -20,6 +20,7 @@ import 'package:cell_it/core/utils/validation_helper.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/auth_login_bottom_sheet.dart';
 import 'package:cell_it/core/di/injection_container.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class AuthSignupBottomSheet extends StatefulWidget {
   const AuthSignupBottomSheet({super.key});
@@ -125,7 +126,7 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Sign up',
+                    context.l10n.signUpTitle,
                     style: AppTextStyles.title2.copyWith(
                       fontSize: 18.sp,
                       fontWeight: FontWeight.w700,
@@ -150,10 +151,10 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
               ),
               SizedBox(height: 24.sp),
 
-              Text('Create Account', style: AppTextStyles.title),
+              Text(context.l10n.createAccount, style: AppTextStyles.title),
               SizedBox(height: 8.sp),
               Text(
-                'Login or sign up to access full app',
+                context.l10n.loginOrSignUp,
                 style: AppTextStyles.bodyMedium16,
               ),
               SizedBox(height: 24.sp),
@@ -162,12 +163,15 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
 
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4.sp),
-                child: Text('Full Name', style: AppTextStyles.labelText),
+                child: Text(
+                  context.l10n.fullName,
+                  style: AppTextStyles.labelText,
+                ),
               ),
               SizedBox(height: 10.sp),
               CustomTextField(
                 controller: nameController,
-                hintText: 'e.g., Alex Doe',
+                hintText: context.l10n.fullNameHint,
                 prefixIcon: Image.asset(AppImages.personIcon, scale: 4.sp),
                 onChanged: (_) {
                   if (_errorMessage != null) {
@@ -179,13 +183,13 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
 
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4.sp),
-                child: Text('Email', style: AppTextStyles.labelText),
+                child: Text(context.l10n.email, style: AppTextStyles.labelText),
               ),
               SizedBox(height: 10.sp),
               CustomTextField(
                 keyboardType: TextInputType.emailAddress,
                 controller: emailController,
-                hintText: 'alex@example.com',
+                hintText: context.l10n.emailHint,
                 prefixIcon: Image.asset(AppImages.emailIcon, scale: 4.sp),
                 onChanged: (_) {
                   if (_errorMessage != null) {
@@ -197,7 +201,7 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
 
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4.sp),
-                child: Text('Phone', style: AppTextStyles.labelText),
+                child: Text(context.l10n.phone, style: AppTextStyles.labelText),
               ),
               SizedBox(height: 10.sp),
               PhoneField(
@@ -210,7 +214,10 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
 
               Padding(
                 padding: EdgeInsets.symmetric(horizontal: 4.sp),
-                child: Text('Password', style: AppTextStyles.labelText),
+                child: Text(
+                  context.l10n.password,
+                  style: AppTextStyles.labelText,
+                ),
               ),
               SizedBox(height: 10.sp),
               CustomTextField(
@@ -232,7 +239,10 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          'OTP: ${state.responseModel.otpCode} - ${state.responseModel.message}',
+                          context.l10n.otpWithMessage(
+                            '${state.responseModel.otpCode}',
+                            '${state.responseModel.message}',
+                          ),
                         ),
                         backgroundColor: Colors.green,
                       ),
@@ -258,7 +268,7 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
                 },
                 builder: (context, state) {
                   return ButtonComponent(
-                    text: 'Create Account',
+                    text: context.l10n.createAccount,
                     showIconLeft: false,
                     isLoading:
                         state is SignupLoading && state.provider == 'email',
@@ -289,7 +299,7 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
                 builder: (context, state) {
                   return SocialButtonComponent(
                     image: AppImages.googleIcon,
-                    text: 'Continue with Google',
+                    text: context.l10n.continueWithGoogleCap,
                     isLoading:
                         state is SignupLoading && state.provider == 'google',
                     onTap: () {
@@ -307,7 +317,7 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
                   builder: (context, state) {
                     return SocialButtonComponent(
                       image: AppImages.appleIcon,
-                      text: 'Continue with Apple',
+                      text: context.l10n.continueWithApple,
                       isLoading:
                           state is SignupLoading && state.provider == 'apple',
                       onTap: () {
@@ -323,8 +333,8 @@ class _AuthSignupBottomSheetState extends State<AuthSignupBottomSheet> {
               SizedBox(height: 24.sp),
 
               AuthFooterLink(
-                leadingText: 'Already have an account? ',
-                linkText: 'Sign In',
+                leadingText: context.l10n.alreadyHaveAnAccount,
+                linkText: context.l10n.signIn,
                 onTap: () {
                   Navigator.pop(context);
                   AuthLoginBottomSheet.show(context);

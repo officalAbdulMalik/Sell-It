@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/components/button_component.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MapActionBottomSheet extends StatefulWidget {
   final String location;
@@ -17,10 +18,10 @@ class MapActionBottomSheet extends StatefulWidget {
 class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
   int _selectedOptionIndex = 0;
 
-  final List<String> _options = [
-    'Open in Maps',
-    'Open in Google Maps',
-    'Cancel',
+  List<String> get _options => [
+    context.l10n.openInMaps,
+    context.l10n.openInGoogleMaps,
+    context.l10n.cancel,
   ];
 
   @override
@@ -49,7 +50,7 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 24.sp),
             child: ButtonComponent(
-              text: 'Continue',
+              text: context.l10n.continueButton,
               height: 47.sp,
               showIconLeft: false,
               showIcon: false,
@@ -61,13 +62,17 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
 
                 if (_selectedOptionIndex == 0) {
                   // Open in Maps (Apple Maps)
-                  final url = Uri.parse('https://maps.apple.com/?q=${Uri.encodeComponent(location)}');
+                  final url = Uri.parse(
+                    'https://maps.apple.com/?q=${Uri.encodeComponent(location)}',
+                  );
                   if (await canLaunchUrl(url)) {
                     await launchUrl(url);
                   }
                 } else if (_selectedOptionIndex == 1) {
                   // Open in Google Maps
-                  final url = Uri.parse('https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(location)}');
+                  final url = Uri.parse(
+                    'https://www.google.com/maps/search/?api=1&query=${Uri.encodeComponent(location)}',
+                  );
                   if (await canLaunchUrl(url)) {
                     await launchUrl(url);
                   }
@@ -101,12 +106,13 @@ class _MapActionBottomSheetState extends State<MapActionBottomSheet> {
                 onTap: () => Navigator.pop(context),
                 child: Image.asset(
                   AppImages.arrowleft,
+                  matchTextDirection: true,
                   height: 24.sp,
                   width: 24.sp,
                 ),
               ),
               SizedBox(width: 25.sp),
-              Text('Location', style: AppTextStyles.labelText1),
+              Text(context.l10n.location, style: AppTextStyles.labelText1),
             ],
           ),
         ],

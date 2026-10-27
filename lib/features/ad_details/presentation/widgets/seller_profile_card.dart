@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:intl/intl.dart';
 
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class SellerProfileCard extends StatelessWidget {
   final String userName;
@@ -43,7 +44,9 @@ class SellerProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isTablet = Responsive.isTablet(context);
-    final String displayName = userName.isNotEmpty ? userName : 'Unknown User';
+    final String displayName = userName.isNotEmpty
+        ? userName
+        : context.l10n.unknownUser;
 
     return GestureDetector(
       onTap: onTap,
@@ -108,7 +111,10 @@ class SellerProfileCard extends StatelessWidget {
                   ),
                   SizedBox(height: isTablet ? 4.sp : 4.sp),
                   Text(
-                    'Member since $_formattedMemberSince · $listingCount listings',
+                    context.l10n.memberSinceDotListings(
+                      _formattedMemberSince,
+                      listingCount,
+                    ),
                     style: AppTextStyles.bodyMedium20.copyWith(
                       fontSize: isTablet ? 12.sp : null,
                       color: AppColors.cardLightTextColor,

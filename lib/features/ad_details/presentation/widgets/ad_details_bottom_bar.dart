@@ -3,6 +3,7 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// Animated three-dot loading indicator for buttons.
 /// Dots pulse in sequence with a staggered fade animation.
@@ -36,9 +37,10 @@ class _ThreeDotLoadingState extends State<ThreeDotLoading>
     );
     _animations = _controllers
         .map(
-          (c) => Tween<double>(begin: 0.3, end: 1.0).animate(
-            CurvedAnimation(parent: c, curve: Curves.easeInOut),
-          ),
+          (c) => Tween<double>(
+            begin: 0.3,
+            end: 1.0,
+          ).animate(CurvedAnimation(parent: c, curve: Curves.easeInOut)),
         )
         .toList();
 
@@ -83,7 +85,6 @@ class _ThreeDotLoadingState extends State<ThreeDotLoading>
     );
   }
 }
-
 
 class AdDetailsBottomBar extends StatelessWidget {
   final VoidCallback? onChatTapped;
@@ -140,7 +141,7 @@ class AdDetailsBottomBar extends StatelessWidget {
                   width: isLandscape ? 13 : 14.sp,
                 ),
                 label: Text(
-                  'Call',
+                  context.l10n.callBtn,
                   style: AppTextStyles.buttonText4.copyWith(
                     color: AppColors.whiteColor,
                   ),
@@ -174,7 +175,7 @@ class AdDetailsBottomBar extends StatelessWidget {
                         width: isLandscape ? 13 : 14.63.sp,
                       ),
                 label: Text(
-                  'Chat',
+                  context.l10n.chatBtn,
                   style: AppTextStyles.buttonText4.copyWith(
                     color: AppColors.whiteColor,
                   ),

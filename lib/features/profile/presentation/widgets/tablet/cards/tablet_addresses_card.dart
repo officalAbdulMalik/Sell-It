@@ -13,6 +13,7 @@ import 'package:cell_it/features/profile/presentation/widgets/tablet/tablet_righ
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletAddressesCard extends StatefulWidget {
   final VoidCallback onAddNew;
@@ -43,8 +44,8 @@ class _TabletAddressesCardState extends State<TabletAddressesCard> {
     if (_addressDebounce?.isActive ?? false) _addressDebounce!.cancel();
     _addressDebounce = Timer(const Duration(milliseconds: 500), () {
       context.read<AddressBloc>().add(
-            LoadAddresses(query: _addressSearchController.text),
-          );
+        LoadAddresses(query: _addressSearchController.text),
+      );
     });
   }
 
@@ -74,15 +75,15 @@ class _TabletAddressesCardState extends State<TabletAddressesCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const TabletRightHeader(
-          title: 'Addresses',
-          subtitle: 'Address and billing info',
+        TabletRightHeader(
+          title: context.l10n.addresses,
+          subtitle: context.l10n.addressesSubtitle,
         ),
         SizedBox(height: 18.sp),
         CustomSearchTextField(
           imagePath: AppImages.searchIcon,
           searchController: _addressSearchController,
-          hintText: 'Search Address',
+          hintText: context.l10n.searchAddress,
           onChanged: (val) {
             setState(() {});
           },
@@ -111,8 +112,8 @@ class _TabletAddressesCardState extends State<TabletAddressesCard> {
                 child: Center(
                   child: Text(
                     query.isNotEmpty
-                        ? 'No addresses match "$query"'
-                        : 'No addresses found',
+                        ? context.l10n.noAddressesMatch(query)
+                        : context.l10n.noAddressesFoundShort,
                     style: AppTextStyles.descriptions2,
                   ),
                 ),
@@ -132,8 +133,7 @@ class _TabletAddressesCardState extends State<TabletAddressesCard> {
                   cityArea: address.cityArea,
                   isDefault: address.isDefault,
                   onEdit: () => widget.onEdit(address),
-                  onDelete: () =>
-                      _showDeleteAddressDialog(context, address.id),
+                  onDelete: () => _showDeleteAddressDialog(context, address.id),
                 );
               },
             );
@@ -154,7 +154,7 @@ class _TabletAddressesCardState extends State<TabletAddressesCard> {
                 elevation: 0,
               ),
               child: Text(
-                'Add New Address',
+                context.l10n.addNewAddress,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 15.sp,

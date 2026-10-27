@@ -35,7 +35,12 @@ class FeedAdAppBar extends StatelessWidget implements PreferredSizeWidget {
       leading: Padding(
         padding: EdgeInsets.only(left: 16.sp),
         child: IconButton(
-          icon: Image.asset(AppImages.arrowleft, width: 24.sp, height: 24.sp),
+          icon: Image.asset(
+            AppImages.arrowleft,
+            matchTextDirection: true,
+            width: 24.sp,
+            height: 24.sp,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
       ),
@@ -50,11 +55,7 @@ class FeedAdAppBar extends StatelessWidget implements PreferredSizeWidget {
               color: AppColors.containerColor,
             ),
             child: Center(
-              child: Image.asset(
-                AppImages.share,
-                height: 13.sp,
-                width: 13.sp,
-              ),
+              child: Image.asset(AppImages.share, height: 13.sp, width: 13.sp),
             ),
           ),
         ),
@@ -66,9 +67,7 @@ class FeedAdAppBar extends StatelessWidget implements PreferredSizeWidget {
               onTap: () {
                 AuthGate.check(context, () {
                   final state = context.read<FeedAdBloc>().state;
-                  final item = (state is FeedAdLoaded)
-                      ? state.ad
-                      : previewItem;
+                  final item = (state is FeedAdLoaded) ? state.ad : previewItem;
                   context.read<FavoriteBloc>().add(
                     ToggleFavorite(adId, optimisticItem: item),
                   );

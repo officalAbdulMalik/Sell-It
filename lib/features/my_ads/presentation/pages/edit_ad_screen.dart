@@ -29,6 +29,8 @@ import 'package:path/path.dart' as p;
 import 'package:shimmer/shimmer.dart';
 import 'package:cell_it/core/widgets/bottom_sheets/image_source_bottom_sheet.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/utils/condition_l10n.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class EditAdScreen extends StatefulWidget {
   final String adId;
@@ -177,7 +179,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
     if (_isSubmitting) return;
 
     if (_isUploadingThumbnail) {
-      AppSnackBar.showInfo(context, 'Please wait, image is still uploading...');
+      AppSnackBar.showInfo(context, context.l10n.imageStillUploading);
       return;
     }
 
@@ -276,7 +278,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
       setState(() {
         _isUploadingThumbnail = false;
       });
-      AppSnackBar.showError(context, 'Upload failed: ${e.toString()}');
+      AppSnackBar.showError(context, context.l10n.uploadFailed(e.toString()));
     }
   }
 
@@ -308,7 +310,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
     debugPrint('=== EDIT_THUMBNAIL_UPLOAD_SIGN === Body: ${signResponse.body}');
 
     if (signResponse.statusCode < 200 || signResponse.statusCode >= 300) {
-      throw Exception('Could not get an upload URL for the thumbnail.');
+      throw Exception(AppLocale.tr.noUploadUrl);
     }
 
     final decoded = jsonDecode(signResponse.body);
@@ -320,7 +322,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
     final key = (signJson['key'] ?? signJson['thumbnailKey'])?.toString();
 
     if (uploadUrl == null || uploadUrl.isEmpty || key == null || key.isEmpty) {
-      throw Exception('Thumbnail sign response is missing url/key.');
+      throw Exception(AppLocale.tr.thumbnailSignMissing);
     }
 
     final ext = p.extension(localPath).toLowerCase();
@@ -377,7 +379,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
     if (_brand.isNotEmpty) {
       list.add(
         _ReviewDetailRow(
-          label: 'Brand',
+          label: context.l10n.fieldBrand,
           value: _brand,
           onChanged: (v) => _brand = v,
           onDelete: () => setState(() => _brand = ''),
@@ -387,7 +389,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
     if (_model.isNotEmpty) {
       list.add(
         _ReviewDetailRow(
-          label: 'Model',
+          label: context.l10n.fieldModel,
           value: _model,
           onChanged: (v) => _model = v,
           onDelete: () => setState(() => _model = ''),
@@ -397,7 +399,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
     if (_year.isNotEmpty) {
       list.add(
         _ReviewDetailRow(
-          label: 'Year',
+          label: context.l10n.fieldYear,
           value: _year,
           onChanged: (v) => _year = v,
           onDelete: () => setState(() => _year = ''),
@@ -407,7 +409,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
     if (_processor.isNotEmpty) {
       list.add(
         _ReviewDetailRow(
-          label: 'Processor',
+          label: context.l10n.fieldProcessor,
           value: _processor,
           onChanged: (v) => _processor = v,
           onDelete: () => setState(() => _processor = ''),
@@ -417,7 +419,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
     if (_memory.isNotEmpty) {
       list.add(
         _ReviewDetailRow(
-          label: 'Memory',
+          label: context.l10n.fieldMemory,
           value: _memory,
           onChanged: (v) => _memory = v,
           onDelete: () => setState(() => _memory = ''),
@@ -427,7 +429,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
     if (_storage.isNotEmpty) {
       list.add(
         _ReviewDetailRow(
-          label: 'Storage',
+          label: context.l10n.fieldStorage,
           value: _storage,
           onChanged: (v) => _storage = v,
           onDelete: () => setState(() => _storage = ''),
@@ -458,7 +460,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const _SectionLabel('THUMBNAIL'),
+          _SectionLabel(context.l10n.sectionThumbnail),
           SizedBox(height: 10.sp),
           Stack(
             children: [
@@ -569,7 +571,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
         child: Scaffold(
           backgroundColor: AppColors.bgColor,
           appBar: CustomAppBar(
-            title: 'Edit Ad',
+            title: context.l10n.editAd,
             onBackPressed: () => Navigator.of(context).pop(),
           ),
           body: BlocBuilder<MyAdDetailBloc, MyAdDetailState>(
@@ -578,7 +580,9 @@ class _EditAdScreenState extends State<EditAdScreen> {
                 return const _EditAdShimmerLoading();
               } else if (state is MyAdDetailError) {
                 return Center(
-                  child: Text('Failed to load ad: ${state.message}'),
+                  child: Text(
+                    context.l10n.failedToLoadAdWithMessage(state.message),
+                  ),
                 );
               } else if (state is MyAdDetailLoaded) {
                 _initializeData(state);
@@ -592,7 +596,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const _SectionLabel('TITLE'),
+                      _SectionLabel(context.l10n.sectionTitle),
                       SizedBox(height: 6.sp),
                       TextFormField(
                         initialValue: _title,
@@ -607,7 +611,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                           border: InputBorder.none,
                           isDense: true,
                           contentPadding: EdgeInsets.zero,
-                          hintText: 'Enter Title',
+                          hintText: context.l10n.enterTitle,
                           hintStyle: TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: isTablet ? 14.sp : 13.sp,
@@ -626,7 +630,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const _SectionLabel('PRICE'),
+                            _SectionLabel(context.l10n.sectionPrice),
                             SizedBox(height: 4.sp),
                             TextFormField(
                               initialValue: _price == 0
@@ -660,7 +664,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.blackTextColor,
                                 ),
-                                hintText: 'Enter Price',
+                                hintText: context.l10n.enterPrice,
                                 hintStyle: TextStyle(
                                   fontFamily: 'PlusJakartaSans',
                                   fontSize: isTablet ? 20.sp : 22.sp,
@@ -678,7 +682,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const _SectionLabel('CONDITION'),
+                            _SectionLabel(context.l10n.sectionCondition),
                             SizedBox(height: 8.sp),
                             Container(
                               padding: EdgeInsets.symmetric(
@@ -690,7 +694,10 @@ class _EditAdScreenState extends State<EditAdScreen> {
                                 borderRadius: BorderRadius.circular(20.r),
                               ),
                               child: Text(
-                                _condition.isNotEmpty ? _condition : 'New',
+                                conditionLabel(
+                                  context.l10n,
+                                  _condition.isNotEmpty ? _condition : 'New',
+                                ),
                                 style: TextStyle(
                                   fontFamily: 'PlusJakartaSans',
                                   color: AppColors.primaryColor,
@@ -710,7 +717,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const _SectionLabel('CATEGORY'),
+                      _SectionLabel(context.l10n.sectionCategory),
                       SizedBox(height: 6.sp),
                       TextFormField(
                         initialValue: _category,
@@ -725,7 +732,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                           border: InputBorder.none,
                           isDense: true,
                           contentPadding: EdgeInsets.zero,
-                          hintText: 'Enter Category',
+                          hintText: context.l10n.enterCategory,
                           hintStyle: TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: isTablet ? 14.sp : 13.sp,
@@ -741,7 +748,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const _SectionLabel('DESCRIPTION'),
+                      _SectionLabel(context.l10n.sectionDescription),
                       SizedBox(height: 6.sp),
                       TextFormField(
                         initialValue: _description,
@@ -757,7 +764,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                           border: InputBorder.none,
                           isDense: true,
                           contentPadding: EdgeInsets.zero,
-                          hintText: 'Enter Description',
+                          hintText: context.l10n.enterDescription,
                           hintStyle: TextStyle(
                             fontFamily: 'PlusJakartaSans',
                             fontSize: isTablet ? 14.sp : 13.sp,
@@ -794,7 +801,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const _SectionLabel('LOCATION'),
+                        _SectionLabel(context.l10n.sectionLocation),
                         SizedBox(height: 8.sp),
                         Row(
                           children: [
@@ -808,7 +815,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                               child: Text(
                                 _location.isNotEmpty
                                     ? _location
-                                    : 'No locations',
+                                    : context.l10n.noLocations,
                                 style: TextStyle(
                                   fontFamily: 'PlusJakartaSans',
                                   fontSize: isTablet ? 14.sp : 13.sp,
@@ -831,7 +838,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                     children: [
                       Padding(
                         padding: EdgeInsets.symmetric(horizontal: 14.sp),
-                        child: const _SectionLabel('DETAILS'),
+                        child: _SectionLabel(context.l10n.sectionDetails),
                       ),
                       SizedBox(height: 12.sp),
 
@@ -851,7 +858,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                               ),
                               SizedBox(width: 4.sp),
                               Text(
-                                'Add new field',
+                                context.l10n.addNewField,
                                 style: TextStyle(
                                   fontFamily: 'PlusJakartaSans',
                                   color: AppColors.stepperTextColor,
@@ -873,7 +880,7 @@ class _EditAdScreenState extends State<EditAdScreen> {
                     final isSubmitting =
                         _isSubmitting || editState is EditAdLoading;
                     return ReviewBottomButton(
-                      label: 'Update',
+                      label: context.l10n.update,
                       isLoading: isSubmitting,
                       isFixed: false,
                       onPressed: isSubmitting ? () {} : _saveEdit,
@@ -1035,7 +1042,7 @@ class _ReviewDetailRow extends StatelessWidget {
                     border: InputBorder.none,
                     isDense: true,
                     contentPadding: EdgeInsets.zero,
-                    hintText: 'Enter $label',
+                    hintText: context.l10n.enterField(label),
                     hintStyle: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       color: AppColors.TextFieldHintColor,

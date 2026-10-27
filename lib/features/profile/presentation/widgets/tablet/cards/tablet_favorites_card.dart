@@ -14,6 +14,7 @@ import 'package:cell_it/features/profile/presentation/widgets/tablet/tablet_righ
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletFavoritesCard extends StatefulWidget {
   const TabletFavoritesCard({super.key});
@@ -37,8 +38,8 @@ class _TabletFavoritesCardState extends State<TabletFavoritesCard> {
     if (_favoriteDebounce?.isActive ?? false) _favoriteDebounce!.cancel();
     _favoriteDebounce = Timer(const Duration(milliseconds: 500), () {
       context.read<FavoriteBloc>().add(
-            LoadFavorites(query: _favoriteSearchController.text),
-          );
+        LoadFavorites(query: _favoriteSearchController.text),
+      );
     });
   }
 
@@ -54,15 +55,15 @@ class _TabletFavoritesCardState extends State<TabletFavoritesCard> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const TabletRightHeader(
-          title: 'Favourite',
-          subtitle: 'Manage your favourite items',
+        TabletRightHeader(
+          title: context.l10n.favourite,
+          subtitle: context.l10n.favouriteSubtitle,
         ),
         SizedBox(height: 18.sp),
         CustomSearchTextField(
           imagePath: AppImages.searchIcon,
           searchController: _favoriteSearchController,
-          hintText: 'Search Ad',
+          hintText: context.l10n.searchAd,
           onChanged: (val) {
             setState(() {});
           },
@@ -117,8 +118,8 @@ class _TabletFavoritesCardState extends State<TabletFavoritesCard> {
                 child: Center(
                   child: Text(
                     query.isNotEmpty
-                        ? 'No results found for "$query"'
-                        : 'No favorites yet',
+                        ? context.l10n.noResultsForQuery(query)
+                        : context.l10n.noFavoritesYet,
                     style: AppTextStyles.descriptions2,
                   ),
                 ),

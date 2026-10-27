@@ -8,6 +8,7 @@ import 'package:cell_it/core/constants/local/token_manager.dart';
 import 'package:cell_it/core/services/media/listing_upload_service.dart';
 import 'package:cell_it/core/services/media/models/media_pipeline_result.dart';
 import 'package:cell_it/features/create_ad/data/models/listing_upload_sign_response.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ListingUploadRepository {
   final ListingUploadService _uploadService;
@@ -43,10 +44,9 @@ class ListingUploadRepository {
     }
 
     final decoded = jsonDecode(response.body);
-    final signJson =
-        decoded is Map && decoded['data'] is Map
-            ? Map<String, dynamic>.from(decoded['data'] as Map)
-            : Map<String, dynamic>.from(decoded as Map);
+    final signJson = decoded is Map && decoded['data'] is Map
+        ? Map<String, dynamic>.from(decoded['data'] as Map)
+        : Map<String, dynamic>.from(decoded as Map);
 
     return ListingUploadSignResponse.fromJson(signJson);
   }
@@ -98,20 +98,19 @@ class ListingUploadRepository {
     debugPrint('=== THUMBNAIL_UPLOAD_SIGN === Body: ${signResponse.body}');
 
     if (signResponse.statusCode < 200 || signResponse.statusCode >= 300) {
-      throw Exception('Could not get an upload URL for the thumbnail.');
+      throw Exception(AppLocale.tr.noUploadUrl);
     }
 
     final decoded = jsonDecode(signResponse.body);
-    final signJson =
-        decoded is Map && decoded['data'] is Map
-            ? Map<String, dynamic>.from(decoded['data'] as Map)
-            : Map<String, dynamic>.from(decoded as Map);
+    final signJson = decoded is Map && decoded['data'] is Map
+        ? Map<String, dynamic>.from(decoded['data'] as Map)
+        : Map<String, dynamic>.from(decoded as Map);
 
     final uploadUrl = (signJson['url'] ?? signJson['uploadUrl'])?.toString();
     final key = (signJson['key'] ?? signJson['thumbnailKey'])?.toString();
 
     if (uploadUrl == null || uploadUrl.isEmpty || key == null || key.isEmpty) {
-      throw Exception('Thumbnail sign response is missing url/key.');
+      throw Exception(AppLocale.tr.thumbnailSignMissing);
     }
 
     final ext = p.extension(localPath).toLowerCase();
@@ -124,9 +123,7 @@ class ListingUploadRepository {
       body: bytes,
     );
 
-    debugPrint(
-      '=== THUMBNAIL_UPLOAD === Status: ${uploadResponse.statusCode}',
-    );
+    debugPrint('=== THUMBNAIL_UPLOAD === Status: ${uploadResponse.statusCode}');
 
     if (uploadResponse.statusCode < 200 || uploadResponse.statusCode >= 300) {
       throw Exception(
@@ -137,4 +134,3 @@ class ListingUploadRepository {
     return key;
   }
 }
-

@@ -7,6 +7,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_event.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:cell_it/core/utils/gender_l10n.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
@@ -20,6 +21,7 @@ import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
 import 'package:cell_it/features/profile/presentation/widgets/field_label_widget.dart';
 import 'package:cell_it/features/profile/presentation/widgets/linked_account_card.dart';
 import 'package:cell_it/l10n/app_localizations.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class EditProfileScreen extends StatefulWidget {
   const EditProfileScreen({super.key});
@@ -74,7 +76,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
     _fullNameController = TextEditingController(text: initialName);
     _aboutController = TextEditingController(text: initialAbout);
-    _genderController = TextEditingController(text: initialGender);
+    _genderController = TextEditingController(
+      text: GenderL10n.label(AppLocale.tr, initialGender),
+    );
     _dobController = TextEditingController(text: initialDob);
     _phoneController = TextEditingController(text: initialPhone);
     _emailController = TextEditingController(text: initialEmail);
@@ -115,7 +119,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       final updateData = {
         "name": _fullNameController.text,
         "about": _aboutController.text,
-        "gender": _genderController.text,
+        "gender": GenderL10n.toValue(_genderController.text),
         "dateOfBirth": _dobController.text,
         "phone": _phoneController.text,
         "email": _emailController.text,
@@ -151,10 +155,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
   void _showGenderBottomSheet() {
     GenderBottomSheet.show(
       context: context,
-      initialGender: _genderController.text,
+      initialGender: GenderL10n.toValue(_genderController.text),
       onGenderSelected: (gender) {
         setState(() {
-          _genderController.text = gender;
+          _genderController.text = GenderL10n.label(context.l10n, gender);
         });
       },
     );
@@ -197,7 +201,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         backgroundColor: AppColors.whiteColor,
         elevation: 0,
         leading: IconButton(
-          icon: Image.asset(AppImages.arrowleft, height: 24.sp, width: 24.sp),
+          icon: Image.asset(
+            AppImages.arrowleft,
+            matchTextDirection: true,
+            height: 24.sp,
+            width: 24.sp,
+          ),
           onPressed: () => Navigator.pop(context),
         ),
         title: Text(

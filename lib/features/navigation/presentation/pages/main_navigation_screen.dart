@@ -14,6 +14,7 @@ import 'package:cell_it/features/my_ads/presentation/bloc/my_ads_event.dart';
 import 'package:cell_it/features/my_ads/data/repository/my_ads_repository.dart';
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   final int initialIndex;
@@ -53,9 +54,9 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
       ),
       // Index 2 = Sell button placeholder (the real action is the FAB onSellTap)
       CustomNavBarScreen(
-        screen: const NavigationPlaceholder(
-          title: 'Sell',
-          subtitle: 'Create a new listing from this action.',
+        screen: NavigationPlaceholder(
+          title: AppLocale.tr.sell,
+          subtitle: AppLocale.tr.createListingFromAction,
         ),
       ),
       CustomNavBarScreen(

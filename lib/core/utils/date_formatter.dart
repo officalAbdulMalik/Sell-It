@@ -1,17 +1,24 @@
+import 'package:cell_it/core/localization/app_locale.dart';
+
 class DateFormatter {
   static String formatTimeAgo(String? dateString) {
     if (dateString == null || dateString.isEmpty) return '';
     try {
-      final date = DateTime.parse(dateString).toLocal();
-      final diff = DateTime.now().difference(date);
-      if (diff.inDays > 365) return '${(diff.inDays / 365).floor()}y ago';
-      if (diff.inDays > 30) return '${(diff.inDays / 30).floor()}mo ago';
-      if (diff.inDays > 0) return '${diff.inDays}d ago';
-      if (diff.inHours > 0) return '${diff.inHours}h ago';
-      if (diff.inMinutes > 0) return '${diff.inMinutes}m ago';
-      return 'Just now';
+      return timeAgo(DateTime.parse(dateString).toLocal());
     } catch (e) {
       return '';
     }
+  }
+
+  /// "3d ago" style relative time in the active language.
+  static String timeAgo(DateTime date) {
+    final tr = AppLocale.tr;
+    final diff = DateTime.now().difference(date);
+    if (diff.inDays > 365) return tr.timeYearsAgo((diff.inDays / 365).floor());
+    if (diff.inDays > 30) return tr.timeMonthsAgo((diff.inDays / 30).floor());
+    if (diff.inDays > 0) return tr.timeDaysAgo(diff.inDays);
+    if (diff.inHours > 0) return tr.timeHoursAgo(diff.inHours);
+    if (diff.inMinutes > 0) return tr.timeMinutesAgo(diff.inMinutes);
+    return tr.justNow;
   }
 }

@@ -2,6 +2,8 @@ import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/features/my_ads/presentation/utils/my_ads_l10n.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MyAdsFilterTabs extends StatelessWidget {
   final TabController controller;
@@ -53,7 +55,11 @@ class MyAdsFilterTabs extends StatelessWidget {
           ),
           dividerColor: Colors.transparent,
           dividerHeight: 0,
-          tabs: tabs.map((t) => Tab(text: t, height: 44.sp)).toList(),
+          tabs: tabs
+              .map(
+                (t) => Tab(text: MyAdsL10n.tab(context.l10n, t), height: 44.sp),
+              )
+              .toList(),
         ),
       );
     }
@@ -75,10 +81,7 @@ class MyAdsFilterTabs extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: 16.sp),
         labelPadding: EdgeInsets.symmetric(horizontal: 14.sp),
         indicator: UnderlineTabIndicator(
-          borderSide: BorderSide(
-            color: AppColors.stepperTextColor,
-            width: 2.5,
-          ),
+          borderSide: BorderSide(color: AppColors.stepperTextColor, width: 2.5),
           insets: EdgeInsets.symmetric(horizontal: -4.sp),
         ),
         labelColor: AppColors.stepperTextColor,
@@ -94,7 +97,12 @@ class MyAdsFilterTabs extends StatelessWidget {
         dividerColor: AppColors.borderOutlineColor,
         dividerHeight: 1,
         tabs: tabs
-            .map((t) => Tab(text: t, height: isLandscape ? 36 : 36.sp))
+            .map(
+              (t) => Tab(
+                text: MyAdsL10n.tab(context.l10n, t),
+                height: isLandscape ? 36 : 36.sp,
+              ),
+            )
             .toList(),
       ),
     );

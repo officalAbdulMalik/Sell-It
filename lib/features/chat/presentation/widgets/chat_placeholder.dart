@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/app_images/app_images.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ChatPlaceholder extends StatelessWidget {
   const ChatPlaceholder({super.key});
@@ -26,7 +27,7 @@ class ChatPlaceholder extends StatelessWidget {
             ),
             SizedBox(height: 16.sp),
             Text(
-              'Select a chat to view\nconversation',
+              context.l10n.selectChatToView,
               textAlign: TextAlign.center,
               style: AppTextStyles.title2.copyWith(color: AppColors.dotsColor),
             ),

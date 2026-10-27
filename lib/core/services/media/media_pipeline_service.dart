@@ -12,6 +12,7 @@ import 'package:cell_it/core/services/media/models/media_pipeline_update.dart';
 import 'package:cell_it/core/services/media/models/video_metadata.dart';
 import 'package:cell_it/core/services/media/video_compressor.dart';
 import 'package:cell_it/core/services/media/video_probe.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// Runs the whole on-device media pipeline for one video:
 ///
@@ -292,7 +293,7 @@ class MediaPipelineService {
           error is MediaProcessingException
               ? error
               : MediaProcessingException(
-                  'The video could not be processed.',
+                  AppLocale.tr.videoCouldNotBeProcessed,
                   details: error.toString(),
                 ),
         );

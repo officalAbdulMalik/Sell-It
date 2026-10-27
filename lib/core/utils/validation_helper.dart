@@ -1,7 +1,9 @@
+import 'package:cell_it/core/localization/app_locale.dart';
+
 class ValidationHelper {
   static String? validateEmail(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Please enter your email';
+      return AppLocale.tr.enterEmail;
     }
 
     final email = value.trim();
@@ -12,13 +14,13 @@ class ValidationHelper {
     );
 
     if (!emailRegex.hasMatch(email)) {
-      return 'Please enter a valid email address';
+      return AppLocale.tr.enterValidEmail;
     }
 
     // Typo detection for common domains
     final typoMatch = _detectEmailTypo(email);
     if (typoMatch != null) {
-      return 'Did you mean "$typoMatch"? Please check for typos.';
+      return AppLocale.tr.didYouMeanTypo(typoMatch);
     }
 
     return null;
@@ -60,27 +62,27 @@ class ValidationHelper {
 
   static String? validatePassword(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Please enter your password';
+      return AppLocale.tr.enterPassword;
     }
     if (value.length < 8) {
-      return 'Password must be at least 8 characters long';
+      return AppLocale.tr.passwordLength;
     }
     return null;
   }
 
   static String? validateFullName(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Please enter your full name';
+      return AppLocale.tr.enterFullName;
     }
     return null;
   }
 
   static String? validatePhone(String? value) {
     if (value == null || value.trim().isEmpty) {
-      return 'Please enter your phone number';
+      return AppLocale.tr.enterPhone;
     }
     if (value.length < 7) {
-      return 'Please enter a valid phone number';
+      return AppLocale.tr.enterValidPhone;
     }
     return null;
   }

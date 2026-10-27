@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:cell_it/features/create_ad/data/models/category_field_l10n.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/components/custom_text_field.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
 import 'package:cell_it/features/create_ad/data/models/category_fields_config.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 /// Modal dialog for adding a new detail field (suggested or custom).
 class AddFieldDialog extends StatefulWidget {
@@ -35,14 +37,14 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
   @override
   void initState() {
     super.initState();
-    final allFields =
-        CategoryFieldsConfig.getFieldsForCategory(widget.category);
+    final allFields = CategoryFieldsConfig.getFieldsForCategory(
+      widget.category,
+    );
 
-    _availableFields =
-        allFields.where((f) {
-          final normName = f.name.trim().toLowerCase();
-          return !widget.existingFieldLabels.contains(normName);
-        }).toList();
+    _availableFields = allFields.where((f) {
+      final normName = f.name.trim().toLowerCase();
+      return !widget.existingFieldLabels.contains(normName);
+    }).toList();
 
     if (_availableFields.isNotEmpty) {
       _selectedField = _availableFields.first;
@@ -96,7 +98,7 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'Add Detail Field',
+                      context.l10n.addDetailField,
                       style: AppTextStyles.title4.copyWith(fontSize: 14.sp),
                     ),
                     if (widget.category.isNotEmpty)
@@ -127,7 +129,7 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
 
                 // ── Field Name Selection ──────────────────────────────────────────
                 Text(
-                  'Select Field',
+                  context.l10n.selectField,
                   style: AppTextStyles.buttonText1.copyWith(
                     fontSize: 12.sp,
                     color: AppColors.blackTextColor,
@@ -157,7 +159,7 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
                             (f) => DropdownMenuItem(
                               value: f,
                               child: Text(
-                                f.name,
+                                CategoryFieldL10n.name(context.l10n, f.name),
                                 style: AppTextStyles.buttonText1.copyWith(
                                   color: AppColors.blackTextColor,
                                   fontSize: 13.sp,
@@ -168,7 +170,7 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
                           DropdownMenuItem<CategoryFieldOption>(
                             value: null,
                             child: Text(
-                              '+ Custom Field...',
+                              context.l10n.customField,
                               style: AppTextStyles.buttonText2.copyWith(
                                 color: AppColors.stepperTextColor,
                                 fontSize: 13.sp,
@@ -195,10 +197,10 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
                 ] else ...[
                   CustomTextField(
                     controller: _customFieldController,
-                    hintText: 'e.g. Battery Health, Color',
+                    hintText: context.l10n.fieldNameHint,
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
-                        return 'Please enter field name';
+                        return context.l10n.enterFieldName;
                       }
                       return null;
                     },
@@ -216,7 +218,7 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
                           });
                         },
                         child: Text(
-                          'Choose from suggested',
+                          context.l10n.chooseFromSuggested,
                           style: AppTextStyles.buttonText2.copyWith(
                             fontSize: 11.sp,
                             color: AppColors.stepperTextColor,
@@ -231,7 +233,7 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
 
                 // ── Field Value Selection / Input ────────────────────────────────
                 Text(
-                  'Value',
+                  context.l10n.valueLabel,
                   style: AppTextStyles.buttonText1.copyWith(
                     fontSize: 12.sp,
                     color: AppColors.blackTextColor,
@@ -254,12 +256,12 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
                         value: _isCustomValue
                             ? '__custom__'
                             : (_selectedField!.predefinedValues.contains(
-                                  _selectedValue,
-                                )
-                                ? _selectedValue
-                                : null),
+                                    _selectedValue,
+                                  )
+                                  ? _selectedValue
+                                  : null),
                         hint: Text(
-                          'Select option',
+                          context.l10n.selectOption,
                           style: AppTextStyles.descriptions.copyWith(
                             fontSize: 13.sp,
                             color: AppColors.subtitleTextColor,
@@ -275,7 +277,7 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
                             return DropdownMenuItem(
                               value: v,
                               child: Text(
-                                v,
+                                CategoryFieldL10n.value(context.l10n, v),
                                 style: AppTextStyles.buttonText1.copyWith(
                                   color: AppColors.blackTextColor,
                                   fontSize: 13.sp,
@@ -287,7 +289,7 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
                             DropdownMenuItem<String>(
                               value: '__custom__',
                               child: Text(
-                                '+ Custom Value...',
+                                context.l10n.customValue,
                                 style: AppTextStyles.buttonText2.copyWith(
                                   color: AppColors.stepperTextColor,
                                   fontSize: 13.sp,
@@ -317,13 +319,15 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
                     SizedBox(height: 8.sp),
                     CustomTextField(
                       controller: _valueController,
-                      hintText:
-                          _selectedField!.hintText.isNotEmpty
-                              ? _selectedField!.hintText
-                              : 'Enter custom value',
+                      hintText: _selectedField!.hintText.isNotEmpty
+                          ? CategoryFieldL10n.hint(
+                              context.l10n,
+                              _selectedField!.hintText,
+                            )
+                          : context.l10n.enterCustomValue,
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) {
-                          return 'Please enter value';
+                          return context.l10n.enterValuePlease;
                         }
                         return null;
                       },
@@ -332,13 +336,15 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
                 ] else ...[
                   CustomTextField(
                     controller: _valueController,
-                    hintText:
-                        _selectedField?.hintText.isNotEmpty == true
-                            ? _selectedField!.hintText
-                            : 'e.g. Value',
+                    hintText: _selectedField?.hintText.isNotEmpty == true
+                        ? CategoryFieldL10n.hint(
+                            context.l10n,
+                            _selectedField!.hintText,
+                          )
+                        : context.l10n.valueHint,
                     validator: (val) {
                       if (val == null || val.trim().isEmpty) {
-                        return 'Please enter value';
+                        return context.l10n.enterValuePlease;
                       }
                       return null;
                     },
@@ -363,7 +369,7 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
                             ),
                           ),
                           child: Text(
-                            'Cancel',
+                            context.l10n.cancel,
                             style: AppTextStyles.buttonText3.copyWith(
                               color: AppColors.stepperTextColor,
                               fontSize: 12.sp,
@@ -382,22 +388,21 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
                                 !_formKey.currentState!.validate()) {
                               return;
                             }
-                            final label =
-                                _isCustomField
-                                    ? _customFieldController.text.trim()
-                                    : (_selectedField?.name ?? '').trim();
+                            final label = _isCustomField
+                                ? _customFieldController.text.trim()
+                                : (_selectedField?.name ?? '').trim();
                             final value = _isCustomValue
                                 ? _valueController.text.trim()
                                 : (_selectedValue != null &&
-                                        _selectedValue != '__custom__'
-                                    ? _selectedValue!.trim()
-                                    : _valueController.text.trim());
+                                          _selectedValue != '__custom__'
+                                      ? _selectedValue!.trim()
+                                      : _valueController.text.trim());
 
                             if (label.isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
+                                SnackBar(
                                   content: Text(
-                                    'Please select or enter a field name',
+                                    context.l10n.selectOrEnterFieldName,
                                   ),
                                 ),
                               );
@@ -406,9 +411,9 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
 
                             if (value.isEmpty) {
                               ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
+                                SnackBar(
                                   content: Text(
-                                    'Please select or enter a value',
+                                    context.l10n.selectOrEnterValue,
                                   ),
                                 ),
                               );
@@ -430,7 +435,7 @@ class _AddFieldDialogState extends State<AddFieldDialog> {
                             ),
                           ),
                           child: Text(
-                            'Add',
+                            context.l10n.addButton,
                             style: AppTextStyles.buttonText2.copyWith(
                               color: AppColors.whiteColor,
                               fontSize: 12.sp,

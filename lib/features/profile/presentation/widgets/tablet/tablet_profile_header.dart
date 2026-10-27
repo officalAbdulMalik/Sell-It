@@ -7,6 +7,7 @@ import 'package:cell_it/features/navigation/presentation/pages/main_navigation_s
 import 'package:cell_it/features/search/presentation/pages/search_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class TabletProfileHeader extends StatelessWidget {
   final TextEditingController searchController;
@@ -39,13 +40,11 @@ class TabletProfileHeader extends StatelessWidget {
         CustomSearchTextField(
           imagePath: AppImages.searchIcon,
           searchController: searchController,
-          hintText: 'Search for products',
+          hintText: context.l10n.searchForProducts,
           readOnly: true,
           onTap: () {
             Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (context) => const SearchScreen(),
-              ),
+              MaterialPageRoute(builder: (context) => const SearchScreen()),
             );
           },
         ),
@@ -59,9 +58,7 @@ class TabletProfileHeader extends StatelessWidget {
             AuthGate.check(context, () {
               Navigator.push(
                 context,
-                MaterialPageRoute(
-                  builder: (_) => const CreateListingScreen(),
-                ),
+                MaterialPageRoute(builder: (_) => const CreateListingScreen()),
               );
             });
           },

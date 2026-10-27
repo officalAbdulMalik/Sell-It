@@ -13,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:cell_it/features/chat/presentation/widgets/offer_bottom_sheet.dart';
 import 'package:cell_it/features/chat/presentation/widgets/location_picker_bottom_sheet.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ChatInputArea extends StatefulWidget {
   final void Function(
@@ -337,7 +338,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                 color: AppColors.titleTextColor,
               ),
               decoration: InputDecoration(
-                hintText: 'Type a message...',
+                hintText: context.l10n.typeMessage,
                 hintStyle: AppTextStyles.bodyMedium19.copyWith(
                   fontSize: textFieldFontSize,
                   color: AppColors.timeTextColor,
@@ -371,7 +372,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
                 ),
               ),
               child: Text(
-                'Offer',
+                context.l10n.offer,
                 style: AppTextStyles.title3.copyWith(
                   color: AppColors.stepperTextColor,
                   fontSize: offerFontSize,
@@ -428,9 +429,9 @@ class _ChatInputAreaState extends State<ChatInputArea> {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
     final replies = [
-      'Is this still available? 👋',
-      'Can you lower the price?',
-      'I can pick it up today',
+      context.l10n.quickReplyAvailable,
+      context.l10n.quickReplyLowerPrice,
+      context.l10n.quickReplyPickUpToday,
     ];
 
     return SingleChildScrollView(
@@ -476,52 +477,52 @@ class _ChatInputAreaState extends State<ChatInputArea> {
 
   void _showAttachmentBottomSheet(BuildContext context) {
     showModalBottomSheet(
-        context: context,
-        backgroundColor: Colors.transparent,
-        builder: (context) {
-          return Container(
-            padding: EdgeInsets.only(
-              top: 12.sp,
-              bottom: MediaQuery.of(context).padding.bottom + 16.sp,
-            ),
-            decoration: BoxDecoration(
-              color: AppColors.whiteColor,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Grabber
-                Container(
-                  width: 40.sp,
-                  height: 4.sp,
-                  decoration: BoxDecoration(
-                    color: AppColors.ScrollColor,
-                    borderRadius: BorderRadius.circular(4.r),
-                  ),
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          padding: EdgeInsets.only(
+            top: 12.sp,
+            bottom: MediaQuery.of(context).padding.bottom + 16.sp,
+          ),
+          decoration: BoxDecoration(
+            color: AppColors.whiteColor,
+            borderRadius: BorderRadius.vertical(top: Radius.circular(32.r)),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Grabber
+              Container(
+                width: 40.sp,
+                height: 4.sp,
+                decoration: BoxDecoration(
+                  color: AppColors.ScrollColor,
+                  borderRadius: BorderRadius.circular(4.r),
                 ),
-                SizedBox(height: 24.sp),
-                _buildAttachmentOption(
-                  AppImages.camera,
-                  'Camera',
-                  () => _pickImage(ImageSource.camera, context),
-                ),
-                _buildAttachmentOption(
-                  AppImages.gallery,
-                  'Photos',
-                  () => _pickImage(ImageSource.gallery, context),
-                ),
-                _buildAttachmentOption(
-                  AppImages.locationIcon,
-                  'Location',
-                  () => _openLocation(context),
-                ),
-                SizedBox(height: 16.sp),
-              ],
-            ),
-          );
-        },
-      );
+              ),
+              SizedBox(height: 24.sp),
+              _buildAttachmentOption(
+                AppImages.camera,
+                context.l10n.camera,
+                () => _pickImage(ImageSource.camera, context),
+              ),
+              _buildAttachmentOption(
+                AppImages.gallery,
+                context.l10n.photos,
+                () => _pickImage(ImageSource.gallery, context),
+              ),
+              _buildAttachmentOption(
+                AppImages.locationIcon,
+                context.l10n.location,
+                () => _openLocation(context),
+              ),
+              SizedBox(height: 16.sp),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _openLocation(BuildContext sheetContext) async {
@@ -535,7 +536,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
         widget.onLocationFetchEnd?.call();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Location services are disabled.')),
+            SnackBar(content: Text(context.l10n.locationServicesDisabled)),
           );
         }
         return;
@@ -548,7 +549,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
           widget.onLocationFetchEnd?.call();
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              const SnackBar(content: Text('Location permissions are denied.')),
+              SnackBar(content: Text(context.l10n.locationPermsDenied)),
             );
           }
           return;
@@ -559,9 +560,7 @@ class _ChatInputAreaState extends State<ChatInputArea> {
         widget.onLocationFetchEnd?.call();
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(
-              content: Text('Location permissions are permanently denied.'),
-            ),
+            SnackBar(content: Text(context.l10n.locationPermsPermDenied)),
           );
         }
         return;
@@ -582,9 +581,9 @@ class _ChatInputAreaState extends State<ChatInputArea> {
     } catch (e) {
       widget.onLocationFetchEnd?.call();
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error getting location: $e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(context.l10n.errorGettingLocation('$e'))),
+        );
       }
     }
   }
@@ -634,19 +633,19 @@ class _ChatInputAreaState extends State<ChatInputArea> {
     final isLandscape =
         MediaQuery.of(context).orientation == Orientation.landscape;
     showModalBottomSheet(
-        context: context,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
-        constraints: BoxConstraints(
-          maxHeight:
-              MediaQuery.of(context).size.height * (isLandscape ? 0.92 : 0.85),
-        ),
-        builder: (context) {
-          return OfferBottomSheet(
-            onSendOffer: widget.onSendOffer,
-            adPrice: widget.adPrice,
-          );
-        },
-      );
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      constraints: BoxConstraints(
+        maxHeight:
+            MediaQuery.of(context).size.height * (isLandscape ? 0.92 : 0.85),
+      ),
+      builder: (context) {
+        return OfferBottomSheet(
+          onSendOffer: widget.onSendOffer,
+          adPrice: widget.adPrice,
+        );
+      },
+    );
   }
 }

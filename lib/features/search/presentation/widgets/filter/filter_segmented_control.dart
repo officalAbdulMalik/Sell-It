@@ -2,6 +2,32 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
+import 'package:cell_it/l10n/app_localizations.dart';
+
+/// Display text for the English filter option values ("Any", "This week",
+/// "25 km", ...), which stay English because they are mapped to API values.
+String filterOptionLabel(AppLocalizations l10n, String option) {
+  switch (option) {
+    case 'Any':
+      return l10n.filterAny;
+    case 'New':
+      return l10n.filterNew;
+    case 'Used':
+      return l10n.filterUsed;
+    case 'Today':
+      return l10n.filterToday;
+    case 'This week':
+      return l10n.filterThisWeek;
+    case 'This month':
+      return l10n.filterThisMonth;
+    case 'Anywhere':
+      return l10n.filterAnywhere;
+  }
+  final km = RegExp(r'^(\d+) km$').firstMatch(option);
+  if (km != null) return l10n.distanceKm(int.parse(km.group(1)!));
+  return option;
+}
 
 class FilterSegmentedControl extends StatelessWidget {
   final List<String> options;
@@ -51,7 +77,7 @@ class FilterSegmentedControl extends StatelessWidget {
                     : null,
                 child: Center(
                   child: Text(
-                    option,
+                    filterOptionLabel(context.l10n, option),
                     style: AppTextStyles.bodyMedium17.copyWith(
                       color: isSelected
                           ? AppColors.recentColor

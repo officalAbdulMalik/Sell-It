@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/configs/color/colors.dart';
 import 'package:cell_it/configs/styles/app_text_styles.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class FeedAdErrorView extends StatelessWidget {
   final String message;
@@ -27,7 +28,7 @@ class FeedAdErrorView extends StatelessWidget {
               color: AppColors.redColor1,
             ),
             SizedBox(height: 12.sp),
-            Text('Failed to load ad', style: AppTextStyles.title2),
+            Text(context.l10n.failedToLoadAd, style: AppTextStyles.title2),
             SizedBox(height: 6.sp),
             Text(
               message,
@@ -40,7 +41,7 @@ class FeedAdErrorView extends StatelessWidget {
             ElevatedButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh_rounded),
-              label: const Text('Retry'),
+              label: Text(context.l10n.retry),
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppColors.stepperTextColor,
                 foregroundColor: AppColors.whiteColor,

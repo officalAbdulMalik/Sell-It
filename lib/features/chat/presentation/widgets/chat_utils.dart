@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class ChatUtils {
   static String getUserInitials(String name) {
@@ -34,23 +35,23 @@ class ChatUtils {
       final difference = now.difference(date);
 
       if (difference.inSeconds < 60) {
-        return 'now';
+        return AppLocale.tr.chatTimeNow;
       } else if (difference.inMinutes < 60) {
-        return '${difference.inMinutes}m';
+        return AppLocale.tr.chatTimeMinutes(difference.inMinutes);
       } else if (now.day == date.day &&
           now.month == date.month &&
           now.year == date.year) {
-        return '${difference.inHours}h';
+        return AppLocale.tr.chatTimeHours(difference.inHours);
       } else {
         final yesterday = DateTime(now.year, now.month, now.day - 1);
         final targetDate = DateTime(date.year, date.month, date.day);
 
         if (targetDate == yesterday) {
-          return 'Yesterday';
+          return AppLocale.tr.yesterday;
         } else {
           final days = difference.inDays;
           if (days > 0 && days < 7) {
-            return '${days}d';
+            return AppLocale.tr.chatTimeDays(days);
           } else {
             return '${date.day}/${date.month}/${date.year}';
           }

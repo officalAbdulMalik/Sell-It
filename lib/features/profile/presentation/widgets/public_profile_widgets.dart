@@ -14,6 +14,7 @@ import 'package:cell_it/l10n/app_localizations.dart';
 import 'package:cell_it/core/utils/price_formatter.dart';
 import 'package:cell_it/core/utils/date_formatter.dart';
 import 'package:cell_it/core/utils/responsive.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 // -- User Info Card -------------------------------------------------------------
 
@@ -431,8 +432,9 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
       width: isTablet ? 360.sp : double.infinity,
       padding: EdgeInsets.only(
         top: isTablet ? 20.sp : 12.sp,
-        bottom:
-            isTablet ? 20.sp : (MediaQuery.of(context).padding.bottom + 16.sp),
+        bottom: isTablet
+            ? 20.sp
+            : (MediaQuery.of(context).padding.bottom + 16.sp),
         left: isTablet ? 8.sp : 0,
         right: isTablet ? 8.sp : 0,
       ),
@@ -468,6 +470,7 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   child: Image.asset(
                     AppImages.arrowleft,
+                    matchTextDirection: true,
                     height: 24.sp,
                     width: 24.sp,
                   ),
@@ -481,7 +484,7 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
           _buildOptionItem(
             context: context,
             imagePath: AppImages.reportuser,
-            label: "Report User",
+            label: context.l10n.reportUser,
             color: AppColors.blackTextColor,
             onTap: () {
               Navigator.pop(context);
@@ -494,7 +497,7 @@ class ProfileOptionsBottomSheet extends StatelessWidget {
           _buildOptionItem(
             context: context,
             imagePath: AppImages.blockuser,
-            label: "Block User",
+            label: context.l10n.blockUser,
             color: AppColors.blackTextColor,
             onTap: () {
               Navigator.pop(context);
@@ -751,8 +754,11 @@ class ListingsGrid extends StatelessWidget {
       builder: (context, constraints) {
         final count = crossAxisCount;
         final spacing = 12.sp;
-        final itemWidth = (constraints.maxWidth - (spacing * (count - 1))) / count;
-        final displayItems = items.length > count ? items.sublist(0, count) : items;
+        final itemWidth =
+            (constraints.maxWidth - (spacing * (count - 1))) / count;
+        final displayItems = items.length > count
+            ? items.sublist(0, count)
+            : items;
 
         return Wrap(
           spacing: spacing,
@@ -762,12 +768,13 @@ class ListingsGrid extends StatelessWidget {
               width: itemWidth,
               child: UniversalProductCard(
                 id: item.id ?? '',
-                title: item.aiAnalysis?.suggestedTitle ?? 'No Title',
+                title: item.aiAnalysis?.suggestedTitle ?? context.l10n.noTitle,
                 price: formatPrice(item.aiAnalysis?.estimatedMarketPrice),
                 location: address,
                 timeAgo: DateFormatter.formatTimeAgo(item.createdAt),
                 tag: tag,
-                imageUrl: (item.thumbnailUrl != null && item.thumbnailUrl!.isNotEmpty)
+                imageUrl:
+                    (item.thumbnailUrl != null && item.thumbnailUrl!.isNotEmpty)
                     ? ApiUrl.resolveUrl(item.thumbnailUrl!)
                     : (item.extractedImages?.isNotEmpty == true
                           ? ApiUrl.resolveUrl(item.extractedImages!.first)
@@ -825,9 +832,7 @@ class _ReportUserCustomDialogState extends State<ReportUserCustomDialog> {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20.r),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20.r)),
       insetPadding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 24.sp),
       child: Container(
         width: 440.sp,
@@ -842,7 +847,7 @@ class _ReportUserCustomDialogState extends State<ReportUserCustomDialog> {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    'Report User',
+                    context.l10n.reportUser,
                     style: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 16.sp,
@@ -872,7 +877,7 @@ class _ReportUserCustomDialogState extends State<ReportUserCustomDialog> {
               SizedBox(height: 16.sp),
               // Message Label
               Text(
-                'Message',
+                context.l10n.messageLabel,
                 style: TextStyle(
                   fontFamily: 'PlusJakartaSans',
                   fontSize: 14.sp,
@@ -897,7 +902,7 @@ class _ReportUserCustomDialogState extends State<ReportUserCustomDialog> {
                     color: const Color(0xFF1E293B),
                   ),
                   decoration: InputDecoration(
-                    hintText: 'Please describe your issue in detail...',
+                    hintText: context.l10n.issueDetailHint,
                     hintStyle: TextStyle(
                       fontFamily: 'PlusJakartaSans',
                       fontSize: 13.sp,
@@ -969,8 +974,8 @@ class _ReportUserCustomDialogState extends State<ReportUserCustomDialog> {
                   if (state.status == ReportStatus.success) {
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Report submitted successfully'),
+                      SnackBar(
+                        content: Text(context.l10n.reportSubmittedNoDot),
                         backgroundColor: Color(0xFF10B981),
                       ),
                     );
@@ -978,7 +983,8 @@ class _ReportUserCustomDialogState extends State<ReportUserCustomDialog> {
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
                         content: Text(
-                          state.errorMessage ?? 'Failed to submit report',
+                          state.errorMessage ??
+                              context.l10n.failedToSubmitReportNoDot,
                         ),
                         backgroundColor: const Color(0xFFEF4444),
                       ),
@@ -999,16 +1005,15 @@ class _ReportUserCustomDialogState extends State<ReportUserCustomDialog> {
                                 return;
                               }
                               context.read<ReportBloc>().add(
-                                    SubmitReport(
-                                      reportedUserId: widget.userId,
-                                      reason: _options[_selectedOptionIndex],
-                                      comment: _commentController.text
-                                              .trim()
-                                              .isEmpty
-                                          ? null
-                                          : _commentController.text.trim(),
-                                    ),
-                                  );
+                                SubmitReport(
+                                  reportedUserId: widget.userId,
+                                  reason: _options[_selectedOptionIndex],
+                                  comment:
+                                      _commentController.text.trim().isEmpty
+                                      ? null
+                                      : _commentController.text.trim(),
+                                ),
+                              );
                             },
                       style: ElevatedButton.styleFrom(
                         backgroundColor: const Color(0xFFC04230),
@@ -1027,7 +1032,7 @@ class _ReportUserCustomDialogState extends State<ReportUserCustomDialog> {
                               ),
                             )
                           : Text(
-                              'Submit Report',
+                              context.l10n.submitReport,
                               style: TextStyle(
                                 fontFamily: 'PlusJakartaSans',
                                 fontSize: 14.sp,
@@ -1058,9 +1063,7 @@ class BlockUserCustomDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: Colors.white,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24.r),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24.r)),
       insetPadding: EdgeInsets.symmetric(horizontal: 24.sp),
       child: Container(
         width: 320.sp,
@@ -1089,7 +1092,7 @@ class BlockUserCustomDialog extends StatelessWidget {
             ),
             SizedBox(height: 20.sp),
             Text(
-              'Block User',
+              context.l10n.blockUser,
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 20.sp,
@@ -1100,7 +1103,7 @@ class BlockUserCustomDialog extends StatelessWidget {
             ),
             SizedBox(height: 8.sp),
             Text(
-              'Are you sure you want to block this\nUser?',
+              context.l10n.blockUserConfirm,
               style: TextStyle(
                 fontFamily: 'PlusJakartaSans',
                 fontSize: 14.sp,
@@ -1125,7 +1128,7 @@ class BlockUserCustomDialog extends StatelessWidget {
                   elevation: 0,
                 ),
                 child: Text(
-                  'Yes',
+                  context.l10n.yes,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 15.sp,
@@ -1150,7 +1153,7 @@ class BlockUserCustomDialog extends StatelessWidget {
                   elevation: 0,
                 ),
                 child: Text(
-                  'No',
+                  context.l10n.noBtn,
                   style: TextStyle(
                     fontFamily: 'PlusJakartaSans',
                     fontSize: 15.sp,
@@ -1166,4 +1169,3 @@ class BlockUserCustomDialog extends StatelessWidget {
     );
   }
 }
-

@@ -3,6 +3,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cell_it/core/utils/app_bottom_sheet.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class PriceNumpadBottomSheet extends StatefulWidget {
   final String title;
@@ -127,7 +128,7 @@ class _PriceNumpadBottomSheetState extends State<PriceNumpadBottomSheet> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
-                    'Rs ',
+                    context.l10n.currencyRsPrefix,
                     style: AppTextStyles.labelText1.copyWith(
                       color: AppColors.stepperTextColor,
                       fontSize: 26.sp,
@@ -173,7 +174,7 @@ class _PriceNumpadBottomSheetState extends State<PriceNumpadBottomSheet> {
                   elevation: 0,
                 ),
                 child: Text(
-                  'Set Price',
+                  context.l10n.setPrice,
                   style: AppTextStyles.bodyMedium18.copyWith(
                     color: AppColors.whiteColor,
                     fontSize: 16.sp,

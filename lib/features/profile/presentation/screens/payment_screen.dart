@@ -5,6 +5,7 @@ import 'package:cell_it/configs/styles/app_text_styles.dart';
 import 'package:cell_it/features/profile/presentation/widgets/payment_screen_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class PaymentScreen extends StatelessWidget {
   const PaymentScreen({super.key});
@@ -13,7 +14,7 @@ class PaymentScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bgColor,
-      appBar: CustomAppBar(title: 'Payment'),
+      appBar: CustomAppBar(title: context.l10n.payment),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.symmetric(horizontal: 16.sp),
@@ -65,7 +66,7 @@ class PaymentScreen extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Standard Boost',
+                            context.l10n.standardBoost,
                             style: AppTextStyles.title8.copyWith(
                               fontSize: 13.sp,
                             ),
@@ -91,7 +92,7 @@ class PaymentScreen extends StatelessWidget {
               SizedBox(height: 10.sp),
 
               Text(
-                'Choose Payment Method',
+                context.l10n.choosePaymentMethod,
                 style: AppTextStyles.title8.copyWith(
                   fontSize: 12.sp,
                   color: AppColors.blackColor,
@@ -112,7 +113,7 @@ class PaymentScreen extends StatelessWidget {
                   Padding(
                     padding: EdgeInsets.symmetric(horizontal: 12.sp),
                     child: Text(
-                      'OR',
+                      context.l10n.orDivider,
                       style: AppTextStyles.profileSubtitle.copyWith(
                         fontSize: 12.sp,
                         color: AppColors.profileSubtitleColor,

@@ -6,6 +6,8 @@ import 'package:cell_it/features/report/presentation/bloc/report_bloc.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
+
 class ReportAdBottomSheet extends StatelessWidget {
   /// The ID of the user who owns the reported ad.
   final String reportedUserId;
@@ -47,6 +49,17 @@ class _ReportAdViewState extends State<_ReportAdView> {
     'Other',
   ];
 
+  // Shown in place of [_reasons], which stay English for the API.
+  List<String> get _reasonLabels => [
+    context.l10n.reasonMisleadingPhotos,
+    context.l10n.reasonWrongPrice,
+    context.l10n.reasonAlreadySold,
+    context.l10n.reasonSpamDuplicate,
+    context.l10n.reasonProhibited,
+    context.l10n.reportPossibleScam,
+    context.l10n.reportOther,
+  ];
+
   @override
   void dispose() {
     _commentController.dispose();
@@ -76,7 +89,7 @@ class _ReportAdViewState extends State<_ReportAdView> {
 
   void _submit(BuildContext context) {
     if (_commentController.text.trim().isEmpty) {
-      _showInlineBanner('Please enter a message.', isError: true);
+      _showInlineBanner(context.l10n.pleaseEnterMessage, isError: true);
       return;
     }
 
@@ -94,13 +107,13 @@ class _ReportAdViewState extends State<_ReportAdView> {
     return BlocListener<ReportBloc, ReportState>(
       listener: (_, state) {
         if (state.status == ReportStatus.success) {
-          _showInlineBanner('Report submitted successfully.', isError: false);
+          _showInlineBanner(context.l10n.reportSubmitted, isError: false);
           Future.delayed(const Duration(seconds: 2), () {
             if (mounted) Navigator.of(context).pop();
           });
         } else if (state.status == ReportStatus.failure) {
           _showInlineBanner(
-            state.errorMessage ?? 'Something went wrong.',
+            state.errorMessage ?? context.l10n.somethingWentWrong,
             isError: true,
           );
         }
@@ -196,10 +209,13 @@ class _ReportAdViewState extends State<_ReportAdView> {
             ),
             Expanded(
               child: ListView(
-                padding: EdgeInsets.symmetric(horizontal: 24.sp, vertical: 20.sp),
+                padding: EdgeInsets.symmetric(
+                  horizontal: 24.sp,
+                  vertical: 20.sp,
+                ),
                 children: [
                   Text(
-                    'Message',
+                    context.l10n.messageLabel,
                     style: AppTextStyles.title2.copyWith(
                       fontWeight: FontWeight.w400,
                       color: AppColors.color1E1E1E,
@@ -209,7 +225,10 @@ class _ReportAdViewState extends State<_ReportAdView> {
                   _buildTextField(),
                   SizedBox(height: 10.sp),
                   ..._reasons.asMap().entries.map(
-                    (e) => _buildRadioOption(title: e.value, index: e.key),
+                    (e) => _buildRadioOption(
+                      title: _reasonLabels[e.key],
+                      index: e.key,
+                    ),
                   ),
                   SizedBox(height: 40.sp),
                 ],
@@ -236,12 +255,13 @@ class _ReportAdViewState extends State<_ReportAdView> {
                 onTap: () => Navigator.pop(context),
                 child: Image.asset(
                   AppImages.arrowleft,
+                  matchTextDirection: true,
                   width: 24.sp,
                   height: 24.sp,
                 ),
               ),
               SizedBox(width: 9.sp),
-              Text('Report this Ad', style: AppTextStyles.headerText),
+              Text(context.l10n.reportThisAd, style: AppTextStyles.headerText),
             ],
           ),
         ],
@@ -267,7 +287,7 @@ class _ReportAdViewState extends State<_ReportAdView> {
                 horizontal: 16.sp,
                 vertical: 14.sp,
               ),
-              hintText: 'Please describe your issue in detail...',
+              hintText: context.l10n.issueDetailHint,
               hintStyle: AppTextStyles.title2.copyWith(
                 color: AppColors.TextFieldHintColor,
                 fontWeight: FontWeight.w400,
@@ -278,11 +298,7 @@ class _ReportAdViewState extends State<_ReportAdView> {
         Positioned(
           bottom: 6.sp,
           right: 6.sp,
-          child: Image.asset(
-            AppImages.drag,
-            width: 7.sp,
-            height: 7.sp,
-          ),
+          child: Image.asset(AppImages.drag, width: 7.sp, height: 7.sp),
         ),
       ],
     );
@@ -363,7 +379,7 @@ class _ReportAdViewState extends State<_ReportAdView> {
               child: isLoading
                   ? const _ThreeDotsLoading()
                   : Text(
-                      'Submit Report',
+                      context.l10n.submitReport,
                       style: AppTextStyles.buttonText.copyWith(
                         color: AppColors.whiteColor,
                         fontSize: 15.sp,

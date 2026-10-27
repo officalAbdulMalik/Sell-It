@@ -7,6 +7,7 @@ import 'package:cell_it/data/network/network_api_services.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ads_response_model.dart';
 import 'package:cell_it/features/my_ads/data/models/my_ad_detail_response_model.dart';
 import 'package:cell_it/features/create_ad/data/models/analyze_video_response_model.dart';
+import 'package:cell_it/core/localization/app_locale.dart';
 
 class MyAdsRepository {
   final NetworkApiServices _apiServices = NetworkApiServices();
@@ -150,7 +151,7 @@ class MyAdsRepository {
     final detail = await fetchAdDetail(adId);
     final d = detail.data;
 
-    if (d == null) throw Exception('Ad not found');
+    if (d == null) throw Exception(AppLocale.tr.adNotFound);
 
     final ai = d.aiAnalysis;
 
