@@ -1,4 +1,4 @@
-package com.cellit.adscanner
+package com.buy.sell.video.marketplace
 
 import io.flutter.embedding.android.FlutterActivity
 

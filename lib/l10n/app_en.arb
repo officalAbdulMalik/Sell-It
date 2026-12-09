@@ -1,6 +1,6 @@
 {
   "@@locale": "en",
-  "appTitle": "Sell it",
+  "appTitle": "Merkat",
   "@appTitle": {
     "description": "The title of the application"
   },
@@ -156,7 +156,7 @@
   "helpCenterSubtitle": "See FAQ and Contact Support",
   "inviteFriends": "Invite friends",
   "inviteFriendsSubtitle": "Invite your friends to buy and sell",
-  "inviteFriendsShareText": "Check out Sell It app! Invite your friends to buy and sell.",
+  "inviteFriendsShareText": "Check out Merkat app! Invite your friends to buy and sell.",
   "versionLabel": "Version",
   "searchTopics": "Search topics",
   "noResultFound": "No Result Found",
@@ -194,7 +194,7 @@
     }
   },
   "startNow": "Start now",
-  "advertiseYourCompany": "Advertise Your\nCompany\nOn Sell It",
+  "advertiseYourCompany": "Advertise Your\nCompany\nOn Merkat",
   "categories": "Categories",
   "couldNotLoadFeed": "Could not load feed",
   "retry": "Retry",
@@ -307,8 +307,8 @@
   "errorPrefix": "Error: ",
   "publicProfileTitle": "Public Profile",
   "shareProfilePrefix": "Check out ",
-  "shareProfileSuffix": " profile on Sell It! ",
-  "shareProfileFallback": "Check out this profile on Sell It! cellit://",
+  "shareProfileSuffix": " profile on Merkat! ",
+  "shareProfileFallback": "Check out this profile on Merkat! cellit://",
   "publishedListings": "Published Listing",
   "seeAllCount": "See All ({count})",
   "@seeAllCount": {
@@ -549,7 +549,7 @@
   },
   "checkBackLater": "Check back later for new listings.",
   "seller": "Seller",
-  "shareListingText": "📱 Check out this listing on Sell It!\n\n🔥 Item: {title}\n💰 Price: {price}\n✨ Condition: {condition}\n\nTap the link below to view it in the app:\n{link}\n\nOr download the Sell It app from the App Store or Google Play to view more details and contact the seller!",
+  "shareListingText": "📱 Check out this listing on Merkat!\n\n🔥 Item: {title}\n💰 Price: {price}\n✨ Condition: {condition}\n\nTap the link below to view it in the app:\n{link}\n\nOr download the Merkat app from the App Store or Google Play to view more details and contact the seller!",
   "@shareListingText": {
     "placeholders": {
       "title": {
@@ -566,7 +566,7 @@
       }
     }
   },
-  "shareListingShortText": "📱 Check out this listing on Sell It!\n\n🔥 Item: {title}\n💰 Price: {price}\n✨ Condition: {condition}\n\nTap the link to view: {link}",
+  "shareListingShortText": "📱 Check out this listing on Merkat!\n\n🔥 Item: {title}\n💰 Price: {price}\n✨ Condition: {condition}\n\nTap the link to view: {link}",
   "@shareListingShortText": {
     "placeholders": {
       "title": {
@@ -583,7 +583,7 @@
       }
     }
   },
-  "shareListingEmailSubject": "Check out this listing on Sell It: {title}",
+  "shareListingEmailSubject": "Check out this listing on Merkat: {title}",
   "@shareListingEmailSubject": {
     "placeholders": {
       "title": {
@@ -593,7 +593,7 @@
   },
   "cannotChatOwnListing": "You cannot start a chat on your own listing.",
   "searchForProducts": "Search for products",
-  "advertiseYourCompanyOnSellIt": "Advertise Your\nCompany On Sell It",
+  "advertiseYourCompanyOnSellIt": "Advertise Your\nCompany On Merkat",
   "user": "User",
   "resetAll": "Reset All",
   "noPlacesFound": "No places found",
@@ -668,7 +668,7 @@
   "maxRs": "Max - Rs",
   "maxDash": "Max - ",
   "description": "Description",
-  "shareProductText": "Check out this amazing product: {title} for {price} on Sell It!\n\nTap the link below to view it in the app:\n{link}",
+  "shareProductText": "Check out this amazing product: {title} for {price} on Merkat!\n\nTap the link below to view it in the app:\n{link}",
   "@shareProductText": {
     "placeholders": {
       "title": {
@@ -682,7 +682,7 @@
       }
     }
   },
-  "shareListingNoConditionText": "📱 Check out this listing on Sell It!\n\n🔥 Item: {title}\n💰 Price: {price}\n\nTap the link to view: {link}",
+  "shareListingNoConditionText": "📱 Check out this listing on Merkat!\n\n🔥 Item: {title}\n💰 Price: {price}\n\nTap the link to view: {link}",
   "@shareListingNoConditionText": {
     "placeholders": {
       "title": {
@@ -1249,7 +1249,7 @@
   "failedToUpdateAddress": "Failed to update address",
   "noListingsFound": "No listings found",
   "anErrorOccurred": "An error occurred",
-  "inviteShareText": "Check out Sell It app! Invite your friends to buy and sell.\n\nOpen in app:\n{link}",
+  "inviteShareText": "Check out Merkat app! Invite your friends to buy and sell.\n\nOpen in app:\n{link}",
   "@inviteShareText": {
     "placeholders": {
       "link": {
@@ -1353,7 +1353,7 @@
   "updateAddressDetails": "Update your address details",
   "updateAddress": "Update Address",
   "pleaseEnterFullName": "Please enter full name",
-  "appleConnectSubtitleSellIt": "Connect your Sell It account to your apple account for simplicity and ease",
+  "appleConnectSubtitleSellIt": "Connect your Merkat account to your apple account for simplicity and ease",
   "noResultsForQuery": "No results found for \"{query}\"",
   "@noResultsForQuery": {
     "placeholders": {
@@ -1391,8 +1391,8 @@
   "faq5Question": "Do you support secure payments and delivery?",
   "faq5Answer": "Yes, we use industry-standard encryption for payments and automatically handle delivery and escrow securely.",
   "privacyPolicyBody": "We respect your privacy and are committed to protecting your personal data. This privacy policy explains how we look after your personal data when you visit our application and tell you about your privacy rights and how the law protects you.\n\n1. Information We Collect\nWe may collect, use, store and transfer different kinds of personal data including Identity Data, Contact Data, Financial Data, and Transaction Data.\n\n2. How We Use Your Data\nWe only use your personal data when the law allows us to, such as to perform the contract with you, comply with legal obligations, or pursue our legitimate interests.",
-  "termsOfUseBody": "By accessing or using Sell It, you agree to be bound by these terms. If you disagree with any part of the terms, you may not access the service.\n\n1. Use License\nPermission is granted to temporarily use the materials for personal, non-commercial transitory viewing only.\n\n2. User Responsibilities\nYou are responsible for safeguarding your account details and for all activities that occur under your account.",
-  "disclaimerBody": "The information provided by Sell It is for general guidance and marketplace interaction only. While we endeavor to keep the platform secure and verified, all transactions and agreements between buyers and sellers are conducted at their own discretion.\n\nSell It does not guarantee the quality, safety, or legality of items advertised.",
+  "termsOfUseBody": "By accessing or using Merkat, you agree to be bound by these terms. If you disagree with any part of the terms, you may not access the service.\n\n1. Use License\nPermission is granted to temporarily use the materials for personal, non-commercial transitory viewing only.\n\n2. User Responsibilities\nYou are responsible for safeguarding your account details and for all activities that occur under your account.",
+  "disclaimerBody": "The information provided by Merkat is for general guidance and marketplace interaction only. While we endeavor to keep the platform secure and verified, all transactions and agreements between buyers and sellers are conducted at their own discretion.\n\nMarket does not guarantee the quality, safety, or legality of items advertised.",
   "privacyPolicy": "Privacy Policy",
   "termsOfUse": "Terms of Use",
   "disclaimer": "Disclaimer",

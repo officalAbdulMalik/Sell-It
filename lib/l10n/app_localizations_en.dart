@@ -9,7 +9,7 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
-  String get appTitle => 'Sell it';
+  String get appTitle => 'Merkat';
 
   @override
   String get createAccount => 'Create Account';
@@ -456,7 +456,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get inviteFriendsShareText =>
-      'Check out Sell It app! Invite your friends to buy and sell.';
+      'Check out Merkat app! Invite your friends to buy and sell.';
 
   @override
   String get versionLabel => 'Version';
@@ -533,7 +533,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get startNow => 'Start now';
 
   @override
-  String get advertiseYourCompany => 'Advertise Your\nCompany\nOn Sell It';
+  String get advertiseYourCompany => 'Advertise Your\nCompany\nOn Merkat';
 
   @override
   String get categories => 'Categories';
@@ -837,11 +837,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shareProfilePrefix => 'Check out ';
 
   @override
-  String get shareProfileSuffix => ' profile on Sell It! ';
+  String get shareProfileSuffix => ' profile on Merkat! ';
 
   @override
   String get shareProfileFallback =>
-      'Check out this profile on Sell It! cellit://';
+      'Check out this profile on Merkat! cellit://';
 
   @override
   String get publishedListings => 'Published Listing';
@@ -1307,7 +1307,7 @@ class AppLocalizationsEn extends AppLocalizations {
     String condition,
     String link,
   ) {
-    return '📱 Check out this listing on Sell It!\n\n🔥 Item: $title\n💰 Price: $price\n✨ Condition: $condition\n\nTap the link below to view it in the app:\n$link\n\nOr download the Sell It app from the App Store or Google Play to view more details and contact the seller!';
+    return '📱 Check out this listing on Merkat!\n\n🔥 Item: $title\n💰 Price: $price\n✨ Condition: $condition\n\nTap the link below to view it in the app:\n$link\n\nOr download the Merkat app from the App Store or Google Play to view more details and contact the seller!';
   }
 
   @override
@@ -1317,12 +1317,12 @@ class AppLocalizationsEn extends AppLocalizations {
     String condition,
     String link,
   ) {
-    return '📱 Check out this listing on Sell It!\n\n🔥 Item: $title\n💰 Price: $price\n✨ Condition: $condition\n\nTap the link to view: $link';
+    return '📱 Check out this listing on Merkat!\n\n🔥 Item: $title\n💰 Price: $price\n✨ Condition: $condition\n\nTap the link to view: $link';
   }
 
   @override
   String shareListingEmailSubject(String title) {
-    return 'Check out this listing on Sell It: $title';
+    return 'Check out this listing on Merkat: $title';
   }
 
   @override
@@ -1334,7 +1334,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get advertiseYourCompanyOnSellIt =>
-      'Advertise Your\nCompany On Sell It';
+      'Advertise Your\nCompany On Merkat';
 
   @override
   String get user => 'User';
@@ -1498,12 +1498,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String shareProductText(String title, String price, String link) {
-    return 'Check out this amazing product: $title for $price on Sell It!\n\nTap the link below to view it in the app:\n$link';
+    return 'Check out this amazing product: $title for $price on Merkat!\n\nTap the link below to view it in the app:\n$link';
   }
 
   @override
   String shareListingNoConditionText(String title, String price, String link) {
-    return '📱 Check out this listing on Sell It!\n\n🔥 Item: $title\n💰 Price: $price\n\nTap the link to view: $link';
+    return '📱 Check out this listing on Merkat!\n\n🔥 Item: $title\n💰 Price: $price\n\nTap the link to view: $link';
   }
 
   @override
@@ -2598,7 +2598,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String inviteShareText(String link) {
-    return 'Check out Sell It app! Invite your friends to buy and sell.\n\nOpen in app:\n$link';
+    return 'Check out Merkat app! Invite your friends to buy and sell.\n\nOpen in app:\n$link';
   }
 
   @override
@@ -2826,7 +2826,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get appleConnectSubtitleSellIt =>
-      'Connect your Sell It account to your apple account for simplicity and ease';
+      'Connect your Merkat account to your apple account for simplicity and ease';
 
   @override
   String noResultsForQuery(String query) {
@@ -2912,11 +2912,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get termsOfUseBody =>
-      'By accessing or using Sell It, you agree to be bound by these terms. If you disagree with any part of the terms, you may not access the service.\n\n1. Use License\nPermission is granted to temporarily use the materials for personal, non-commercial transitory viewing only.\n\n2. User Responsibilities\nYou are responsible for safeguarding your account details and for all activities that occur under your account.';
+      'By accessing or using Merkat, you agree to be bound by these terms. If you disagree with any part of the terms, you may not access the service.\n\n1. Use License\nPermission is granted to temporarily use the materials for personal, non-commercial transitory viewing only.\n\n2. User Responsibilities\nYou are responsible for safeguarding your account details and for all activities that occur under your account.';
 
   @override
   String get disclaimerBody =>
-      'The information provided by Sell It is for general guidance and marketplace interaction only. While we endeavor to keep the platform secure and verified, all transactions and agreements between buyers and sellers are conducted at their own discretion.\n\nSell It does not guarantee the quality, safety, or legality of items advertised.';
+      'The information provided by Merkat is for general guidance and marketplace interaction only. While we endeavor to keep the platform secure and verified, all transactions and agreements between buyers and sellers are conducted at their own discretion.\n\nMarket does not guarantee the quality, safety, or legality of items advertised.';
 
   @override
   String get privacyPolicy => 'Privacy Policy';

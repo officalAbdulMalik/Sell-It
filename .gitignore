@@ -44,3 +44,6 @@ app.*.map.json
 /android/app/profile
 /android/app/release
 .env
+
+# Landing page build archive (250MB - exceeds GitHub file limit)
+landing_page.zip

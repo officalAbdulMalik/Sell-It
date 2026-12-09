@@ -25,7 +25,8 @@ class DefaultFirebaseOptions {
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
         return android;
-
+      case TargetPlatform.iOS:
+        return ios;
       case TargetPlatform.macOS:
         throw UnsupportedError(
           'DefaultFirebaseOptions have not been configured for macos - '
@@ -49,10 +50,18 @@ class DefaultFirebaseOptions {
   }
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCTZ505Ix3x7M5aXy9vdxQZ2zINFAXL_p8',
-    appId: '1:283848642540:android:a1738cfb4494d115ab7ac9',
-    messagingSenderId: '283848642540',
-    projectId: 'cell-it-7ba63',
-    storageBucket: 'cell-it-7ba63.firebasestorage.app',
+    apiKey: 'AIzaSyBT6gdlgXZJdP-Tv8I4ZGqoyruz6TD015U',
+    appId: '1:886200752958:android:673f5978ab71ef9e546a6f',
+    messagingSenderId: '886200752958',
+    projectId: 'merkat-5a09c',
+    storageBucket: 'merkat-5a09c.firebasestorage.app',
+  );
+  static const FirebaseOptions ios = FirebaseOptions(
+    apiKey: 'AIzaSyCS7LoJUf7Z7aVRFyKqYdGuu_pDIZE0qz4',
+    appId: '1:886200752958:ios:ad3827429ca67fcd546a6f',
+    messagingSenderId: '886200752958',
+    projectId: 'merkat-5a09c',
+    storageBucket: 'merkat-5a09c.firebasestorage.app',
+    iosBundleId: 'com.buy.sell.video.marketplace',
   );
 }

@@ -101,7 +101,7 @@ abstract class AppLocalizations {
   /// The title of the application
   ///
   /// In en, this message translates to:
-  /// **'Sell it'**
+  /// **'Merkat'**
   String get appTitle;
 
   /// No description provided for @createAccount.
@@ -977,7 +977,7 @@ abstract class AppLocalizations {
   /// No description provided for @inviteFriendsShareText.
   ///
   /// In en, this message translates to:
-  /// **'Check out Sell It app! Invite your friends to buy and sell.'**
+  /// **'Check out Merkat app! Invite your friends to buy and sell.'**
   String get inviteFriendsShareText;
 
   /// No description provided for @versionLabel.
@@ -1121,7 +1121,7 @@ abstract class AppLocalizations {
   /// No description provided for @advertiseYourCompany.
   ///
   /// In en, this message translates to:
-  /// **'Advertise Your\nCompany\nOn Sell It'**
+  /// **'Advertise Your\nCompany\nOn Merkat'**
   String get advertiseYourCompany;
 
   /// No description provided for @categories.
@@ -1715,13 +1715,13 @@ abstract class AppLocalizations {
   /// No description provided for @shareProfileSuffix.
   ///
   /// In en, this message translates to:
-  /// **' profile on Sell It! '**
+  /// **' profile on Merkat! '**
   String get shareProfileSuffix;
 
   /// No description provided for @shareProfileFallback.
   ///
   /// In en, this message translates to:
-  /// **'Check out this profile on Sell It! cellit://'**
+  /// **'Check out this profile on Merkat! cellit://'**
   String get shareProfileFallback;
 
   /// No description provided for @publishedListings.
@@ -2543,7 +2543,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareListingText.
   ///
   /// In en, this message translates to:
-  /// **'📱 Check out this listing on Sell It!\n\n🔥 Item: {title}\n💰 Price: {price}\n✨ Condition: {condition}\n\nTap the link below to view it in the app:\n{link}\n\nOr download the Sell It app from the App Store or Google Play to view more details and contact the seller!'**
+  /// **'📱 Check out this listing on Merkat!\n\n🔥 Item: {title}\n💰 Price: {price}\n✨ Condition: {condition}\n\nTap the link below to view it in the app:\n{link}\n\nOr download the Merkat app from the App Store or Google Play to view more details and contact the seller!'**
   String shareListingText(
     String title,
     String price,
@@ -2554,7 +2554,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareListingShortText.
   ///
   /// In en, this message translates to:
-  /// **'📱 Check out this listing on Sell It!\n\n🔥 Item: {title}\n💰 Price: {price}\n✨ Condition: {condition}\n\nTap the link to view: {link}'**
+  /// **'📱 Check out this listing on Merkat!\n\n🔥 Item: {title}\n💰 Price: {price}\n✨ Condition: {condition}\n\nTap the link to view: {link}'**
   String shareListingShortText(
     String title,
     String price,
@@ -2565,7 +2565,7 @@ abstract class AppLocalizations {
   /// No description provided for @shareListingEmailSubject.
   ///
   /// In en, this message translates to:
-  /// **'Check out this listing on Sell It: {title}'**
+  /// **'Check out this listing on Merkat: {title}'**
   String shareListingEmailSubject(String title);
 
   /// No description provided for @cannotChatOwnListing.
@@ -2583,7 +2583,7 @@ abstract class AppLocalizations {
   /// No description provided for @advertiseYourCompanyOnSellIt.
   ///
   /// In en, this message translates to:
-  /// **'Advertise Your\nCompany On Sell It'**
+  /// **'Advertise Your\nCompany On Merkat'**
   String get advertiseYourCompanyOnSellIt;
 
   /// No description provided for @user.
@@ -2889,13 +2889,13 @@ abstract class AppLocalizations {
   /// No description provided for @shareProductText.
   ///
   /// In en, this message translates to:
-  /// **'Check out this amazing product: {title} for {price} on Sell It!\n\nTap the link below to view it in the app:\n{link}'**
+  /// **'Check out this amazing product: {title} for {price} on Merkat!\n\nTap the link below to view it in the app:\n{link}'**
   String shareProductText(String title, String price, String link);
 
   /// No description provided for @shareListingNoConditionText.
   ///
   /// In en, this message translates to:
-  /// **'📱 Check out this listing on Sell It!\n\n🔥 Item: {title}\n💰 Price: {price}\n\nTap the link to view: {link}'**
+  /// **'📱 Check out this listing on Merkat!\n\n🔥 Item: {title}\n💰 Price: {price}\n\nTap the link to view: {link}'**
   String shareListingNoConditionText(String title, String price, String link);
 
   /// No description provided for @fieldBrand.
@@ -4923,7 +4923,7 @@ abstract class AppLocalizations {
   /// No description provided for @inviteShareText.
   ///
   /// In en, this message translates to:
-  /// **'Check out Sell It app! Invite your friends to buy and sell.\n\nOpen in app:\n{link}'**
+  /// **'Check out Merkat app! Invite your friends to buy and sell.\n\nOpen in app:\n{link}'**
   String inviteShareText(String link);
 
   /// No description provided for @buyMoreAdsPrice.
@@ -5343,7 +5343,7 @@ abstract class AppLocalizations {
   /// No description provided for @appleConnectSubtitleSellIt.
   ///
   /// In en, this message translates to:
-  /// **'Connect your Sell It account to your apple account for simplicity and ease'**
+  /// **'Connect your Merkat account to your apple account for simplicity and ease'**
   String get appleConnectSubtitleSellIt;
 
   /// No description provided for @noResultsForQuery.
@@ -5487,13 +5487,13 @@ abstract class AppLocalizations {
   /// No description provided for @termsOfUseBody.
   ///
   /// In en, this message translates to:
-  /// **'By accessing or using Sell It, you agree to be bound by these terms. If you disagree with any part of the terms, you may not access the service.\n\n1. Use License\nPermission is granted to temporarily use the materials for personal, non-commercial transitory viewing only.\n\n2. User Responsibilities\nYou are responsible for safeguarding your account details and for all activities that occur under your account.'**
+  /// **'By accessing or using Merkat, you agree to be bound by these terms. If you disagree with any part of the terms, you may not access the service.\n\n1. Use License\nPermission is granted to temporarily use the materials for personal, non-commercial transitory viewing only.\n\n2. User Responsibilities\nYou are responsible for safeguarding your account details and for all activities that occur under your account.'**
   String get termsOfUseBody;
 
   /// No description provided for @disclaimerBody.
   ///
   /// In en, this message translates to:
-  /// **'The information provided by Sell It is for general guidance and marketplace interaction only. While we endeavor to keep the platform secure and verified, all transactions and agreements between buyers and sellers are conducted at their own discretion.\n\nSell It does not guarantee the quality, safety, or legality of items advertised.'**
+  /// **'The information provided by Merkat is for general guidance and marketplace interaction only. While we endeavor to keep the platform secure and verified, all transactions and agreements between buyers and sellers are conducted at their own discretion.\n\nMarket does not guarantee the quality, safety, or legality of items advertised.'**
   String get disclaimerBody;
 
   /// No description provided for @privacyPolicy.

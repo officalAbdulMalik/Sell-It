@@ -9,7 +9,7 @@ plugins {
 }
 
 android {
-    namespace = "com.cellit.adscanner"
+    namespace = "com.buy.sell.video.marketplace"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = "30.0.14904198"
     compileOptions {
@@ -24,7 +24,7 @@ android {
 
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.cellit.adscanner"
+        applicationId = "com.buy.sell.video.marketplace"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion

@@ -9,7 +9,7 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
-  String get appTitle => 'سیل اٹ';
+  String get appTitle => 'Merkat';
 
   @override
   String get createAccount => 'اکاؤنٹ بنائیں';
@@ -463,7 +463,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get inviteFriendsShareText =>
-      'سیل اٹ ایپ دیکھیں! اپنے دوستوں کو خرید و فروخت کے لیے مدعو کریں۔';
+      'Merkat ایپ دیکھیں! اپنے دوستوں کو خرید و فروخت کے لیے مدعو کریں۔';
 
   @override
   String get versionLabel => 'ورژن';
@@ -540,7 +540,7 @@ class AppLocalizationsUr extends AppLocalizations {
   String get startNow => 'ابھی شروع کریں';
 
   @override
-  String get advertiseYourCompany => 'سیل اٹ پر\nاپنی کمپنی کی\nتشہیر کریں';
+  String get advertiseYourCompany => 'Merkat پر\nاپنی کمپنی کی\nتشہیر کریں';
 
   @override
   String get categories => 'اقسام';
@@ -844,13 +844,13 @@ class AppLocalizationsUr extends AppLocalizations {
   String get publicProfileTitle => 'پبلک پروفائل';
 
   @override
-  String get shareProfilePrefix => 'سیل اٹ پر ';
+  String get shareProfilePrefix => 'Merkat پر ';
 
   @override
   String get shareProfileSuffix => ' کی پروفائل دیکھیں! ';
 
   @override
-  String get shareProfileFallback => 'سیل اٹ پر یہ پروفائل دیکھیں! cellit://';
+  String get shareProfileFallback => 'Merkat پر یہ پروفائل دیکھیں! cellit://';
 
   @override
   String get publishedListings => 'شائع شدہ اشتہارات';
@@ -1319,7 +1319,7 @@ class AppLocalizationsUr extends AppLocalizations {
     String condition,
     String link,
   ) {
-    return '📱 سیل اٹ پر یہ لسٹنگ دیکھیں!\n\n🔥 آئٹم: $title\n💰 قیمت: $price\n✨ حالت: $condition\n\nایپ میں دیکھنے کے لیے نیچے دیے گئے لنک پر ٹیپ کریں:\n$link\n\nیا مزید تفصیلات دیکھنے اور فروخت کنندہ سے رابطہ کرنے کے لیے App Store یا Google Play سے سیل اٹ ایپ ڈاؤن لوڈ کریں!';
+    return '📱 Merkat پر یہ لسٹنگ دیکھیں!\n\n🔥 آئٹم: $title\n💰 قیمت: $price\n✨ حالت: $condition\n\nایپ میں دیکھنے کے لیے نیچے دیے گئے لنک پر ٹیپ کریں:\n$link\n\nیا مزید تفصیلات دیکھنے اور فروخت کنندہ سے رابطہ کرنے کے لیے App Store یا Google Play سے Merkat ایپ ڈاؤن لوڈ کریں!';
   }
 
   @override
@@ -1329,12 +1329,12 @@ class AppLocalizationsUr extends AppLocalizations {
     String condition,
     String link,
   ) {
-    return '📱 سیل اٹ پر یہ لسٹنگ دیکھیں!\n\n🔥 آئٹم: $title\n💰 قیمت: $price\n✨ حالت: $condition\n\nدیکھنے کے لیے لنک پر ٹیپ کریں: $link';
+    return '📱 Merkat پر یہ لسٹنگ دیکھیں!\n\n🔥 آئٹم: $title\n💰 قیمت: $price\n✨ حالت: $condition\n\nدیکھنے کے لیے لنک پر ٹیپ کریں: $link';
   }
 
   @override
   String shareListingEmailSubject(String title) {
-    return 'سیل اٹ پر یہ لسٹنگ دیکھیں: $title';
+    return 'Merkat پر یہ لسٹنگ دیکھیں: $title';
   }
 
   @override
@@ -1345,7 +1345,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get advertiseYourCompanyOnSellIt =>
-      'اپنی کمپنی کی\nسیل اٹ پر تشہیر کریں';
+      'اپنی کمپنی کی\nMerkat پر تشہیر کریں';
 
   @override
   String get user => 'صارف';
@@ -1509,12 +1509,12 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String shareProductText(String title, String price, String link) {
-    return 'سیل اٹ پر یہ زبردست پروڈکٹ دیکھیں: $title صرف $price میں!\n\nایپ میں دیکھنے کے لیے نیچے دیے گئے لنک پر ٹیپ کریں:\n$link';
+    return 'Merkat پر یہ زبردست پروڈکٹ دیکھیں: $title صرف $price میں!\n\nایپ میں دیکھنے کے لیے نیچے دیے گئے لنک پر ٹیپ کریں:\n$link';
   }
 
   @override
   String shareListingNoConditionText(String title, String price, String link) {
-    return '📱 سیل اٹ پر یہ لسٹنگ دیکھیں!\n\n🔥 آئٹم: $title\n💰 قیمت: $price\n\nدیکھنے کے لیے لنک پر ٹیپ کریں: $link';
+    return '📱 Merkat پر یہ لسٹنگ دیکھیں!\n\n🔥 آئٹم: $title\n💰 قیمت: $price\n\nدیکھنے کے لیے لنک پر ٹیپ کریں: $link';
   }
 
   @override
@@ -2610,7 +2610,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String inviteShareText(String link) {
-    return 'سیل اٹ ایپ دیکھیں! اپنے دوستوں کو خرید و فروخت کی دعوت دیں۔\n\nایپ میں کھولیں:\n$link';
+    return 'Merkat ایپ دیکھیں! اپنے دوستوں کو خرید و فروخت کی دعوت دیں۔\n\nایپ میں کھولیں:\n$link';
   }
 
   @override
@@ -2644,7 +2644,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String shareItemText(String title, String price, String link) {
-    return 'سیل اٹ پر یہ آئٹم دیکھیں: $title صرف $price میں\n$link';
+    return 'Merkat پر یہ آئٹم دیکھیں: $title صرف $price میں\n$link';
   }
 
   @override
@@ -2840,7 +2840,7 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get appleConnectSubtitleSellIt =>
-      'آسانی کے لیے اپنا سیل اٹ اکاؤنٹ ایپل اکاؤنٹ سے جوڑیں';
+      'آسانی کے لیے اپنا Merkat اکاؤنٹ ایپل اکاؤنٹ سے جوڑیں';
 
   @override
   String noResultsForQuery(String query) {
@@ -2928,11 +2928,11 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get termsOfUseBody =>
-      'سیل اٹ استعمال کر کے آپ ان شرائط کی پابندی پر متفق ہوتے ہیں۔ اگر آپ شرائط کے کسی حصے سے متفق نہیں ہیں تو آپ یہ سروس استعمال نہیں کر سکتے۔\n\n1. استعمال کا لائسنس\nمواد کو صرف ذاتی، غیر تجارتی اور عارضی طور پر دیکھنے کے لیے استعمال کرنے کی اجازت ہے۔\n\n2. صارف کی ذمہ داریاں\nاپنے اکاؤنٹ کی تفصیلات کی حفاظت اور اپنے اکاؤنٹ پر ہونے والی تمام سرگرمیوں کی ذمہ داری آپ پر ہے۔';
+      'Merkat استعمال کر کے آپ ان شرائط کی پابندی پر متفق ہوتے ہیں۔ اگر آپ شرائط کے کسی حصے سے متفق نہیں ہیں تو آپ یہ سروس استعمال نہیں کر سکتے۔\n\n1. استعمال کا لائسنس\nمواد کو صرف ذاتی، غیر تجارتی اور عارضی طور پر دیکھنے کے لیے استعمال کرنے کی اجازت ہے۔\n\n2. صارف کی ذمہ داریاں\nاپنے اکاؤنٹ کی تفصیلات کی حفاظت اور اپنے اکاؤنٹ پر ہونے والی تمام سرگرمیوں کی ذمہ داری آپ پر ہے۔';
 
   @override
   String get disclaimerBody =>
-      'سیل اٹ کی فراہم کردہ معلومات صرف عمومی رہنمائی اور مارکیٹ پلیس میں رابطے کے لیے ہیں۔ اگرچہ ہم پلیٹ فارم کو محفوظ اور تصدیق شدہ رکھنے کی کوشش کرتے ہیں، خریداروں اور فروخت کنندگان کے درمیان تمام لین دین اور معاہدے ان کی اپنی صوابدید پر ہوتے ہیں۔\n\nسیل اٹ مشتہر کردہ اشیاء کے معیار، حفاظت یا قانونی حیثیت کی ضمانت نہیں دیتا۔';
+      'Merkat کی فراہم کردہ معلومات صرف عمومی رہنمائی اور مارکیٹ پلیس میں رابطے کے لیے ہیں۔ اگرچہ ہم پلیٹ فارم کو محفوظ اور تصدیق شدہ رکھنے کی کوشش کرتے ہیں، خریداروں اور فروخت کنندگان کے درمیان تمام لین دین اور معاہدے ان کی اپنی صوابدید پر ہوتے ہیں۔\n\nMerkat مشتہر کردہ اشیاء کے معیار، حفاظت یا قانونی حیثیت کی ضمانت نہیں دیتا۔';
 
   @override
   String get privacyPolicy => 'رازداری کی پالیسی';

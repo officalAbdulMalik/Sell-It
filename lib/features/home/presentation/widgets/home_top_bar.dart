@@ -49,7 +49,7 @@ class HomeTopBar extends StatelessWidget implements PreferredSizeWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Sell It',
+                    'Merkat',
                     style: AppTextStyles.title.copyWith(
                       fontSize: isTablet ? 20.sp : 20.sp,
                       height: 1.2,

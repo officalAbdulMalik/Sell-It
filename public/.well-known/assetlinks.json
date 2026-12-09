@@ -3,7 +3,7 @@
     "relation": ["delegate_permission/common.handle_all_urls"],
     "target": {
       "namespace": "android_app",
-      "package_name": "com.cellit.adscanner",
+      "package_name": "com.buy.sell.video.marketplace",
       "sha256_cert_fingerprints": [
         "41:99:12:9D:56:60:39:F0:C1:FB:D4:C1:C0:51:94:3A:D8:64:F5:B6:C5:9E:75:6F:35:BF:C8:9D:5F:82:03:46"
       ]

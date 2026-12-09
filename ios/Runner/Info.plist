@@ -7,7 +7,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Sell It</string>
+	<string>Merkat</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -15,27 +15,40 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>Sell It</string>
+	<string>Merkat</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
 	<string>$(FLUTTER_BUILD_NAME)</string>
 	<key>CFBundleSignature</key>
 	<string>????</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.497495101884-pu4hjem875cfesa25oimpkthih1687kh</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>GIDClientID</key>
+	<string>497495101884-pu4hjem875cfesa25oimpkthih1687kh.apps.googleusercontent.com</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSCameraUsageDescription</key>
-	<string>Sell It requires access to the camera to record video for your ad listing.</string>
-	<key>NSMicrophoneUsageDescription</key>
-	<string>Sell It requires access to the microphone to record audio with your video listing.</string>
-	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Sell It requires access to your photo library to select photos and videos for your ad listing.</string>
+	<string>Merkat requires access to the camera to record video for your ad listing.</string>
 	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Sell It needs access to location to show your current city and country.</string>
+	<string>Merkat needs access to location to show your current city and country.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Sell It needs access to location when open to show your current city and country in the home screen.</string>
+	<string>Merkat needs access to location when open to show your current city and country in the home screen.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Merkat requires access to the microphone to record audio with your video listing.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Merkat requires access to your photo library to select photos and videos for your ad listing.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

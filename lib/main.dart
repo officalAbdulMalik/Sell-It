@@ -38,7 +38,6 @@ import 'package:cell_it/features/localization/presentation/bloc/locale_state.dar
 
 import 'package:cell_it/core/services/notification_service.dart';
 import 'package:cell_it/core/services/deep_link_service.dart';
-import 'package:cell_it/core/services/location_service.dart';
 import 'package:cell_it/core/utils/responsive.dart';
 import 'package:cell_it/core/utils/app_snack_bar.dart';
 import 'package:cell_it/core/utils/logout_helper.dart';
@@ -68,7 +67,6 @@ void main() async {
   // the wrong language.
   AppLocale.current = Locale(SharedPref.instance.getLanguageCode() ?? 'en');
   await TokenManager.instance.init();
-  await LocationService.resetToDefaultLocation();
 
   // Initialize DeepLinkService so it starts listening for URIs
   DeepLinkService().init(navigatorKey);

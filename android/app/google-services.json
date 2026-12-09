@@ -1,42 +1,41 @@
 {
   "project_info": {
-    "project_number": "283848642540",
-    "project_id": "cell-it-7ba63",
-    "storage_bucket": "cell-it-7ba63.firebasestorage.app"
+    "project_number": "886200752958",
+    "project_id": "merkat-5a09c",
+    "storage_bucket": "merkat-5a09c.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:283848642540:android:a1738cfb4494d115ab7ac9",
+        "mobilesdk_app_id": "1:886200752958:android:673f5978ab71ef9e546a6f",
         "android_client_info": {
-          "package_name": "com.cellit.adscanner"
+          "package_name": "com.buy.sell.video.marketplace"
         }
       },
       "oauth_client": [
         {
-          "client_id": "283848642540-9n7ablkmesqk2k8s738l3u1itd1giufs.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.cellit.adscanner",
-            "certificate_hash": "9e8f2b00182228415fbd3be4455f334ba1a4eeb1"
-          }
-        },
-        {
-          "client_id": "283848642540-0bm79mhp8clsr990203nnmvinsgqdpij.apps.googleusercontent.com",
+          "client_id": "886200752958-bs72iqqkr7r7003jkppbkmqh7o8mv5co.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
         {
-          "current_key": "AIzaSyCTZ505Ix3x7M5aXy9vdxQZ2zINFAXL_p8"
+          "current_key": "AIzaSyBT6gdlgXZJdP-Tv8I4ZGqoyruz6TD015U"
         }
       ],
       "services": {
         "appinvite_service": {
           "other_platform_oauth_client": [
             {
-              "client_id": "283848642540-0bm79mhp8clsr990203nnmvinsgqdpij.apps.googleusercontent.com",
+              "client_id": "886200752958-bs72iqqkr7r7003jkppbkmqh7o8mv5co.apps.googleusercontent.com",
               "client_type": 3
+            },
+            {
+              "client_id": "886200752958-2isfgpvmgbd4qcr1hc55dt6j024v96ge.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.buy.sell.video.marketplace"
+              }
             }
           ]
         }
