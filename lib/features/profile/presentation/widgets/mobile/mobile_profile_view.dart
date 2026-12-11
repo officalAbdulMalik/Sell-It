@@ -8,7 +8,8 @@ import 'package:cell_it/features/favorites/presentation/screens/favorite_screen.
 import 'package:cell_it/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:cell_it/features/profile/presentation/bloc/profile_state.dart';
 import 'package:cell_it/features/profile/presentation/screens/help_and_support_screen.dart';
-import 'package:cell_it/features/profile/presentation/screens/increase_ad_limit_screen.dart';
+// HIDDEN: Increase Ad Limit — feature not released. Restore with its ProfileItemWidget below.
+// import 'package:cell_it/features/profile/presentation/screens/increase_ad_limit_screen.dart';
 import 'package:cell_it/features/profile/presentation/screens/my_addresses_screen.dart';
 import 'package:cell_it/features/profile/presentation/screens/settings_screen.dart';
 import 'package:cell_it/features/profile/presentation/screens/user_profile_screen.dart';
@@ -159,19 +160,20 @@ class MobileProfileView extends StatelessWidget {
                       ),
                       onTap: () {},
                     ),
-                    ProfileItemWidget(
-                      iconPath: AppImages.adslimit,
-                      title: context.l10n.increaseAdLimit,
-                      subtitle: context.l10n.increaseAdLimitSubtitle,
-                      iconSize: 22.sp,
-                      onTap: () {
-                        PersistentNavBarNavigator.pushNewScreen(
-                          context,
-                          screen: const IncreaseAdLimitScreen(),
-                          withNavBar: false,
-                        );
-                      },
-                    ),
+                    // ─── HIDDEN: Increase Ad Limit — feature not released (no backend endpoints yet). Restore by uncommenting.
+                    // ProfileItemWidget(
+                      // iconPath: AppImages.adslimit,
+                      // title: context.l10n.increaseAdLimit,
+                      // subtitle: context.l10n.increaseAdLimitSubtitle,
+                      // iconSize: 22.sp,
+                      // onTap: () {
+                        // PersistentNavBarNavigator.pushNewScreen(
+                          // context,
+                          // screen: const IncreaseAdLimitScreen(),
+                          // withNavBar: false,
+                        // );
+                      // },
+                    // ),
                     ProfileItemWidget(
                       iconPath: AppImages.favourite,
                       title: context.l10n.favourite,

@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+import 'package:cell_it/core/constants/api_url.dart';
 import 'package:cell_it/core/localization/app_locale.dart';
 import 'package:cell_it/data/exception/app_exceptions.dart';
 import 'package:cell_it/data/network/base_api_services.dart';
@@ -352,7 +353,17 @@ class NetworkApiServices implements BaseApiService {
     String message(String fallback) =>
         serverMessage.isNotEmpty ? serverMessage : fallback;
 
-    if (status == 401 && token != null && token.isNotEmpty) {
+    // A 401 from change-password means the *submitted* current password was
+    // wrong, not that the stored token died. Treating it as an expired session
+    // logged the user out instead of showing the field error (TC-ACC-50).
+    // Login/signup can't reach here: they send no token.
+    final requestedUrl = response.request?.url.toString() ?? '';
+    final isPasswordCheck = requestedUrl.startsWith(ApiUrl.changePassword);
+
+    if (status == 401 &&
+        token != null &&
+        token.isNotEmpty &&
+        !isPasswordCheck) {
       // Fire once per token, even if several requests fail together.
       if (_expiredToken != token) {
         _expiredToken = token;

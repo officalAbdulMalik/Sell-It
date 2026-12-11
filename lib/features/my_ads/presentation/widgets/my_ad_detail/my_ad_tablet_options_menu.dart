@@ -52,12 +52,13 @@ class MyAdTabletOptionsMenu {
       position: position,
       items: [
         _buildPopupOption(context, 'edit', 'Edit Ad', AppImages.editAd),
-        _buildPopupOption(
-          context,
-          'promote',
-          context.l10n.promoteAd,
-          AppImages.promoteAd,
-        ),
+        // ─── HIDDEN: Promote Ad — feature not released (no backend endpoints yet). Restore by uncommenting.
+        // _buildPopupOption(
+          // context,
+          // 'promote',
+          // context.l10n.promoteAd,
+          // AppImages.promoteAd,
+        // ),
         _buildPopupOption(context, 'pause', 'Pause Ad', AppImages.pauseAd),
         _buildPopupOption(
           context,

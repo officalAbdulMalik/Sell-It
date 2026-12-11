@@ -74,14 +74,15 @@ class MyAdOptionsBottomSheet {
                         onEdit();
                       },
                     ),
-                    BottomSheetOption(
-                      imagePath: AppImages.promoteAd,
-                      label: context.l10n.promoteAd,
-                      onTap: () {
-                        Navigator.pop(sheetContext);
-                        onPromote();
-                      },
-                    ),
+                    // ─── HIDDEN: Promote Ad — feature not released (no backend endpoints yet). Restore by uncommenting.
+                    // BottomSheetOption(
+                      // imagePath: AppImages.promoteAd,
+                      // label: context.l10n.promoteAd,
+                      // onTap: () {
+                        // Navigator.pop(sheetContext);
+                        // onPromote();
+                      // },
+                    // ),
                     BottomSheetOption(
                       imagePath: AppImages.pauseAd,
                       label: context.l10n.pauseAd,

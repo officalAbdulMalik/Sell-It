@@ -440,17 +440,18 @@ class _MyAdCardState extends State<MyAdCard> {
                               },
                               isOutlined: true,
                             ),
-                            SizedBox(width: 8.sp),
-                            _ActionButton(
-                              width: 92.sp,
-                              imagePath: AppImages.boster,
-                              containerColor: const Color(0xFFFFE4CA),
-                              textColor: const Color(0xFFED6F21),
-                              label: context.l10n.promote,
-                              // Promote screen is static for now — no navigation.
-                              onTap: () {},
-                              isOutlined: false,
-                            ),
+                            // ─── HIDDEN: Promote Ad — feature not released (no backend endpoints yet). Restore by uncommenting.
+                            // SizedBox(width: 8.sp),
+                            // _ActionButton(
+                              // width: 92.sp,
+                              // imagePath: AppImages.boster,
+                              // containerColor: const Color(0xFFFFE4CA),
+                              // textColor: const Color(0xFFED6F21),
+                              // label: context.l10n.promote,
+                              // // Promote screen is static for now — no navigation.
+                              // onTap: () {},
+                              // isOutlined: false,
+                            // ),
                           ],
                         );
 

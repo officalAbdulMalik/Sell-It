@@ -152,12 +152,13 @@ class _MobileMyAdDetailViewState extends State<MobileMyAdDetailView> {
                   ),
                 ),
                 actions: [
-                  AppBarAction(
-                    imagePath: AppImages.boster,
-                    bg: AppColors.boosterColor,
-                    onTap: widget.onPromote,
-                  ),
-                  SizedBox(width: 8.sp),
+                  // ─── HIDDEN: Promote Ad — feature not released (no backend endpoints yet). Restore by uncommenting.
+                  // AppBarAction(
+                    // imagePath: AppImages.boster,
+                    // bg: AppColors.boosterColor,
+                    // onTap: widget.onPromote,
+                  // ),
+                  // SizedBox(width: 8.sp),
                   AppBarAction(
                     imagePath: AppImages.editAd,
                     imageColor: AppColors.stepperTextColor,
